@@ -24,14 +24,14 @@
   }
   </script>
   <style>
-    .wa-hero { padding: 56px 0 40px; text-align: center; background: radial-gradient(700px 300px at 50% -10%, rgba(246,196,83,.22), transparent 70%), linear-gradient(180deg, #fff, var(--bg)); }
+    .wa-hero { padding: 64px 0 56px; text-align: center; }
     .wa-hero h1 { font-size: clamp(30px, 4.4vw, 50px); font-weight: 900; line-height: 1.4; margin-bottom: 14px; isolation: isolate; }
-    .wa-hero h1 mark { background: none; color: var(--gold); position: relative; white-space: nowrap; }
+    .wa-hero h1 mark { background: none; color: var(--gold-400); position: relative; white-space: nowrap; }
     .wa-hero h1 mark::after { content: ""; position: absolute; inset-inline: 0; bottom: 4px; height: 10px; border-radius: 6px; background: var(--gold-400); opacity: .3; z-index: -1; }
-    .wa-hero p { color: var(--text-2); font-size: clamp(15.5px, 1.5vw, 18px); max-width: 640px; margin: 0 auto 26px; }
+    .wa-hero p { color: #c7d8ec; font-size: clamp(15.5px, 1.5vw, 18px); max-width: 640px; margin: 0 auto 28px; }
     .wa-hero .hero__ctas, .wa-hero .hero__badges { justify-content: center; }
-    .wa-crumb { font-size: 14px; color: var(--muted); margin-bottom: 18px; display: inline-flex; gap: 6px; align-items: center; }
-    .wa-crumb a { color: var(--blue); }
+    .wa-crumb { font-size: 14px; color: #9fb7d2; margin-bottom: 18px; display: inline-flex; gap: 6px; align-items: center; }
+    .wa-crumb a { color: var(--sky); }
     .pillars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .pillar { display: flex; gap: 18px; align-items: flex-start; }
     .pillar__n { font-size: 13px; font-weight: 800; color: var(--gold); background: var(--gold-50); border-radius: 999px; padding: 2px 10px; display: inline-block; margin-bottom: 6px; }
@@ -71,25 +71,30 @@
       <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.5 19.5c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5M16 5.4a3.3 3.3 0 010 6.3M18 14.8c1.9.6 3.2 2.3 3.5 4.7"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></symbol>
-      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 13.5a6 6 0 1012 0V9" stroke-width="2.6"/><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="5" r="1.6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="ghesta-logo" viewBox="0 0 57 56">
+        <path style="fill:var(--logo-seg,#A5A7AA)" d="M37.1513 1.43569C34.9264 0.671392 32.6384 0.194317 30.3114 0.0068912C29.036 -0.0953405 27.9674 0.953752 28.0548 2.23164L28.4445 7.86897C28.5125 8.87181 29.2865 9.67506 30.2846 9.79918C32.2319 10.0377 34.0914 10.5878 35.8125 11.3984C36.713 11.8219 37.789 11.5371 38.3756 10.7314L41.7029 6.16024C42.4526 5.1282 42.1144 3.67017 40.9824 3.08113C39.7507 2.43853 38.4728 1.89086 37.1513 1.43569ZM53.5643 24.7639L48.0192 25.8543C47.0359 26.0466 46.3348 26.9132 46.3348 27.916C46.3348 29.8584 46.0233 31.8105 45.4441 33.6118C45.1397 34.5562 45.5586 35.5856 46.4274 36.0651L51.3761 38.7963C52.4908 39.4122 53.8976 38.8935 54.3405 37.6985C55.5552 34.4199 56.1443 30.9562 56.0735 27.4146C56.0689 27.1858 56.0615 26.957 56.0517 26.7306C55.9956 25.4503 54.82 24.518 53.5643 24.7639ZM52.4298 14.1172C51.269 12.0702 49.8692 10.1984 48.2507 8.51886C47.3621 7.59878 45.8651 7.67668 45.0862 8.69167L41.6444 13.1728C41.0334 13.9688 41.0796 15.0836 41.7441 15.8357C43.0441 17.3034 44.0761 18.9489 44.8283 20.6941C45.2225 21.6093 46.2181 22.1059 47.1891 21.8917L52.7099 20.6698C53.9536 20.3947 54.6667 19.0755 54.209 17.8852C53.7126 16.5903 53.1186 15.3343 52.4298 14.1172Z"/>
+        <path style="fill:var(--logo-ring,#0058A0)" d="M44.4704 39.5108C43.609 39.0119 42.5112 39.1895 41.8563 39.9442C38.8647 43.3884 34.6126 45.7081 29.8222 46.1752C29.2356 46.2337 28.6395 46.263 28.0356 46.263C27.4321 46.263 26.8356 46.2337 26.249 46.1752C23.0993 45.8687 20.181 44.761 17.7007 43.0572C16.715 42.3808 15.7996 41.6117 14.9671 40.7594C12.8398 38.5884 11.2477 35.8915 10.4081 32.8854C10.0918 31.7535 9.88001 30.5754 9.78981 29.3681C9.75317 28.9056 9.73627 28.4358 9.73627 27.9636C9.73627 25.2691 10.3204 22.7109 11.3721 20.4058C11.8685 19.3129 12.4699 18.2785 13.1636 17.3145C15.0742 14.6541 17.6785 12.5243 20.7116 11.1953C21.386 10.9007 22.0797 10.4139 22.4154 9.84681C22.6638 9.42815 24.0097 6.42691 24.0097 6.42691C24.6572 5.14659 24.8348 3.59365 23.07 3.0241L19.4313 1.85328C18.93 1.64151 18.3677 1.63179 17.8589 1.82895C17.613 1.92631 17.3646 2.0261 17.1212 2.12833C13.7816 3.5401 10.783 5.56282 8.21003 8.13564C6.8885 9.45736 5.71281 10.8886 4.69286 12.422C4.03332 13.4127 3.43685 14.4448 2.90626 15.5158C2.65787 16.0172 2.42429 16.5284 2.20515 17.0468C0.742332 20.508 0 24.1811 0 27.9636C0 29.0054 0.0560147 30.0399 0.168051 31.0647C0.296999 32.2525 0.503815 33.4257 0.783906 34.5819C1.13904 36.0447 1.6115 37.4783 2.20269 38.878C3.61477 42.2177 5.63742 45.2162 8.21003 47.7892C8.36576 47.9449 8.5243 48.0982 8.68249 48.2493C9.54884 49.0769 10.4617 49.8435 11.4158 50.5471C13.178 51.8468 15.0865 52.9348 17.1212 53.7941C20.0348 55.0258 23.0993 55.7463 26.2514 55.9432C26.843 55.9798 27.4395 55.9992 28.0381 55.9992C28.637 55.9992 29.2331 55.9798 29.8247 55.9432C32.9793 55.7463 36.0413 55.0258 38.9549 53.7941C42.2945 52.3823 45.2935 50.3597 47.8661 47.7867C48.6133 47.0395 49.3144 46.2559 49.9666 45.4403C50.7604 44.4446 50.4753 42.9744 49.3729 42.3392L44.4704 39.5108Z"/>
+      </symbol>
     </defs>
   </svg>
 
   <a class="skip" href="#main">رفتن به محتوای اصلی</a>
 
-  <header class="header">
+  <header class="header header--solid">
     <div class="container header__inner">
-      <a href="index.html" class="logo" aria-label="قسطا — صفحهٔ اصلی"><span class="logo__mark"><svg class="ico"><use href="#i-logo"/></svg></span>قسطا</a>
+      <a href="index.html" class="logo" aria-label="قسطا — صفحهٔ اصلی"><svg aria-hidden="true"><use href="#ghesta-logo"/></svg>قسطا</a>
       <div class="header__actions">
-        <a class="btn btn--outline" href="index.html">صفحهٔ اصلی</a>
-        <a class="btn btn--primary" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="header">ورود / ثبت‌نام</a>
+        <a class="btn btn--ghost-h" href="index.html">صفحهٔ اصلی</a>
+        <a class="btn btn--cta" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="header">ورود / ثبت‌نام</a>
       </div>
     </div>
   </header>
 
   <main id="main">
     <!-- 1. Hero -->
-    <section class="wa-hero">
+    <section class="band wa-hero on-dark">
+      <span class="aurora aurora--a" aria-hidden="true" style="background:#c98a12;opacity:.35"></span>
+      <svg class="watermark" aria-hidden="true" style="left:50%;translate:-50% -50%"><use href="#ghesta-logo"/></svg>
       <div class="container">
         <nav class="wa-crumb" aria-label="مسیر"><a href="index.html">قسطا</a><svg class="ico" style="width:16px;height:16px"><use href="#i-chev-l"/></svg><a href="index.html#advisory">مشاوره</a><svg class="ico" style="width:16px;height:16px"><use href="#i-chev-l"/></svg><span aria-current="page">مشاوره جنگ</span></nav>
         <div><span class="eyebrow eyebrow--gold"><svg class="ico" style="width:18px;height:18px"><use href="#i-compass"/></svg>مشاوره جنگ</span></div>
@@ -97,7 +102,7 @@
         <p>با هم بررسی می‌کنیم دارایی‌هایت در سناریوهای مختلف چقدر تاب‌آورند، نقدینگی‌ات کجاست و برای چه شرایطی باید آماده باشی؛ آرام، قدم‌به‌قدم و متناسب با وضعیت خودت.</p>
         <div class="hero__ctas">
           <a class="btn btn--gold btn--lg" data-svc="warAdvice" href="https://app.ghesta.ir/advisory/war" data-track="cta_login_click" data-loc="hero">شروع مشاوره <svg class="ico"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn--soft btn--lg" href="#how">نحوهٔ کار مشاوره</a>
+          <a class="btn btn--glass btn--lg" href="#how">نحوهٔ کار مشاوره</a>
         </div>
         <ul class="hero__badges">
           <li><svg class="ico"><use href="#i-check"/></svg>بدون پیش‌بینی سیاسی</li>
