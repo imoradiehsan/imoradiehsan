@@ -138,7 +138,7 @@
     <section class="band hero" id="hero" aria-roledescription="carousel" aria-label="معرفی قسطا">
       <span class="aurora aurora--a" aria-hidden="true"></span>
       <span class="aurora aurora--b" aria-hidden="true"></span>
-      <svg class="watermark" aria-hidden="true"><use href="#ghesta-logo"/></svg>
+      
       <div class="container">
         <div class="hero__track" id="heroTrack" aria-live="off">
           <div class="slide is-active" role="group" aria-roledescription="slide" data-slide="main">
@@ -156,33 +156,10 @@
                   <li><svg class="ico"><use href="#i-check"/></svg>احراز هویت آنلاین</li>
                   <li><svg class="ico"><use href="#i-check"/></svg>بدون مراجعهٔ حضوری</li>
                 </ul>
-                <div class="hero__trust" aria-label="مجوزها و نشان‌های اعتماد">
-                  <p class="hero__trust-title">دارای مجوز و عضو شبکه‌های رسمی</p>
-                  <div class="trust__list" id="trustList"></div>
-                </div>
               </div>
 
-              <!-- glass bento: installments ring + credit + interactive dashboard -->
+              <!-- interactive dashboard mockup -->
               <div class="bento on-dark" aria-label="نمای نمونه از اپ قسطا">
-                <div class="bento__tile bento__tile--ice">
-                  <span class="tag tag--sample">نمونه</span>
-                  <div class="inst">
-                    <svg class="ghring ghring--play" viewBox="0 0 57 56" aria-hidden="true" style="--ring-c:var(--brand);--seg-off:#b9c9da;--seg-on:var(--brand)">
-                      <use class="ring" href="#gh-ring"/><use class="seg seg-1" href="#gh-s1"/><use class="seg seg-2" href="#gh-s2"/><use class="seg seg-3" href="#gh-s3"/>
-                    </svg>
-                    <div><small>اقساط خرید</small><b class="num">۹ از ۱۲</b></div>
-                  </div>
-                </div>
-                <div class="bento__tile bento__tile--brand">
-                  <span class="tag tag--sample">نمونه</span>
-                  <small>اعتبار خرید</small>
-                  <b class="num">۳۵ میلیون</b>
-                  <svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">
-                    <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc8ff" stop-opacity=".5"/><stop offset="1" stop-color="#5cc8ff" stop-opacity="0"/></linearGradient></defs>
-                    <path d="M0 40 C20 36 30 30 50 32 S80 20 100 24 140 10 160 14 190 4 200 6 V46 H0Z" fill="url(#sp)"/>
-                    <path d="M0 40 C20 36 30 30 50 32 S80 20 100 24 140 10 160 14 190 4 200 6" fill="none" stroke="#9adcff" stroke-width="2"/>
-                  </svg>
-                </div>
                 <div class="bento__main glass">
                   <div class="mock__card">
                     <div class="mock__top">
@@ -212,7 +189,6 @@
                       <a class="mock__svc" data-svc="insurance" href="#svc-daily"><span><svg class="ico"><use href="#i-shield"/></svg></span><span>بیمه</span></a>
                     </div>
                   </div>
-                  <div class="float-chip float-chip--a glass" aria-hidden="true"><svg class="ico"><use href="#i-refund"/></svg><div>بازگشت وجه<small>روی خریدهای پذیرنده</small></div></div>
                 </div>
               </div>
             </div>
@@ -238,187 +214,105 @@
       </div>
     </section>
 
-    <!-- ================= D + E. Services bento ================= -->
-    <section class="section blobs" id="services">
+    <!-- ================= D + E. Services bento (logo in the middle) ================= -->
+    <section class="svc-bento blobs section" id="services" aria-label="خدمات قسطا">
       <div class="container">
-        <div class="section__head reveal">
-          <span class="kicker"><svg aria-hidden="true"><use href="#ghesta-logo"/></svg>خدمات قسطا</span>
-          <h2>هر چه برای کارهای مالی‌ات لازم داری</h2>
-          <p>از خرید اقساطی و وام تا طلا، اسناد رسمی و پرداخت‌های هر روز؛ همه با یک حساب.</p>
-        </div>
+        <div class="bt-grid">
+          <!-- center -->
+          <div class="bt bt--hero reveal">
+            <span class="bt__brand"><svg aria-hidden="true"><use href="#ghesta-logo"/></svg>خدمات قسطا</span>
+            <h2>هر چه برای کارهای مالی‌ات لازم داری</h2>
+            <p>از خرید اقساطی و وام تا طلا، اسناد رسمی و پرداخت‌های هر روز؛ همه با یک حساب.</p>
+            <div class="orb" aria-hidden="true">
+              <svg class="orb__text" viewBox="0 0 200 200">
+                <defs><path id="orbPath" d="M100,100 m-86,0 a86,86 0 1,1 172,0 a86,86 0 1,1 -172,0"/></defs>
+                <text><textPath href="#orbPath" textLength="535" lengthAdjust="spacing">خرید اقساطی • وام خرد • طلای دیجیتال • کارنامهٔ اعتباری • سفته و چک • پرداخت روزمره • بیمه •</textPath></text>
+              </svg>
+              <svg class="orb__ring ghring ghring--play" viewBox="0 0 57 56" style="--ring-c:#0058a0;--seg-off:#b9c6d6;--seg-on:var(--brand)">
+                <use class="ring" href="#gh-ring"/><use class="seg seg-1" href="#gh-s1"/><use class="seg seg-2" href="#gh-s2"/><use class="seg seg-3" href="#gh-s3"/>
+              </svg>
+            </div>
+          </div>
 
-        <div class="bx">
-          <!-- BNPL (hero card) -->
-          <article class="bx__card bx__card--top bx--bnpl reveal" id="svc-bnpl">
-            <div class="bx__body">
-              <h3>الان بخر، <em>قسطی</em> پرداخت کن</h3>
-              <p>از فروشگاه‌های آنلاین و حضوری پذیرندهٔ قسطا خرید کن و مبلغش را در چند قسط بپرداز. بدون کارت بانکی، فقط با موبایل؛ روی خریدهای منتخب هم بخشی از پولت برمی‌گردد.</p>
-              <a class="bx__link" data-svc="bnpl" href="https://app.ghesta.ir/services/bnpl" data-track="cta_login_click" data-loc="tab">شروع خرید اقساطی <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-            <div class="bx__vis">
-              <span class="tag tag--sample">نمونه</span>
-              <div class="mini-ring" aria-hidden="true">
-                <svg class="ghring ghring--play" viewBox="0 0 57 56" style="--ring-c:var(--brand);--seg-off:#d3dde8;--seg-on:var(--brand)"><use class="ring" href="#gh-ring"/><use class="seg seg-1" href="#gh-s1"/><use class="seg seg-2" href="#gh-s2"/><use class="seg seg-3" href="#gh-s3"/></svg>
-              </div>
-              <span class="fchip fchip--green fchip--a" aria-hidden="true"><svg class="ico"><use href="#i-refund"/></svg>بازگشت وجه</span>
-              <span class="fchip fchip--b" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>بدون کارت بانکی</span>
-              <div class="ck" aria-label="نمونه پرداخت چهار قسطی">
-                <div class="ck__head">
-                  <span class="ck__thumb"><svg class="ico"><use href="#i-cart"/></svg></span>
-                  <div><b>سبد خرید</b><small>فروشگاه پذیرنده</small></div>
-                  <div class="ck__sum num">۱۲٬۰۰۰٬۰۰۰<small>تومان</small></div>
-                </div>
-                <div class="ck__label"><span>پرداخت در ۴ قسط</span><span class="num">هر قسط ۳ میلیون</span></div>
-                <div class="ck__plan">
-                  <div class="ck__step"><span class="ck__dot num">۱</span><b>امروز</b></div>
-                  <div class="ck__step"><span class="ck__dot num">۲</span><b>ماه بعد</b></div>
-                  <div class="ck__step"><span class="ck__dot num">۳</span><b>۲ ماه بعد</b></div>
-                  <div class="ck__step"><span class="ck__dot num">۴</span><b>۳ ماه بعد</b></div>
-                </div>
-                <div class="ck__btn">پرداخت قسط اول</div>
-              </div>
-            </div>
-          </article>
+          <!-- under the orb -->
+          <a class="bt bt--e bt--e1 reveal" id="svc-docs" data-svc="docs" href="https://app.ghesta.ir/services/documents">
+            <span class="bt__ico"><svg class="ico"><use href="#i-sign"/></svg></span>
+            <h3>سفته، چک و امضای دیجیتال</h3>
+            <p>سفتهٔ الکترونیک صادر کن، چک صیادی را ثبت و استعلام کن و قراردادها را آنلاین امضا کن.</p>
+            <span class="bt__go">اسناد من <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="bt bt--e bt--e2 reveal" id="svc-ins" data-svc="insurance" href="https://app.ghesta.ir/services/insurance">
+            <span class="bt__ico"><svg class="ico"><use href="#i-shield"/></svg></span>
+            <h3>بیمه، بدون صف</h3>
+            <p>بیمه‌نامه‌ها را کنار هم مقایسه کن و آنلاین بخر یا تمدید کن.</p>
+            <span class="bt__go">خرید بیمه <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
 
-          <!-- Loan -->
-          <article class="bx__card bx--loan reveal" id="svc-loan">
-            <div class="bx__vis">
-              <span class="tag tag--sample">نمونه</span>
-              <div class="ln" aria-label="نمونه سقف وام">
-                <small>سقف وام تو</small>
-                <div class="ln__amt num">۵۰٬۰۰۰٬۰۰۰ <span>تومان</span></div>
-                <div class="ln__bar"><i></i></div>
-                <div class="ln__scale num"><span>۵ میلیون</span><span>۲۰۰ میلیون</span></div>
-                <div class="ln__chips"><span><svg class="ico"><use href="#i-sign"/></svg>سفتهٔ الکترونیک</span><span><svg class="ico"><use href="#i-gold"/></svg>توثیق طلا</span></div>
-              </div>
-            </div>
-            <div class="bx__body">
-              <h3>وام خرد، <em>بدون ضامن</em> شخصی</h3>
-              <p>سقف وامت را آنلاین ببین و درخواست بده. ضمانت با سفتهٔ الکترونیک یا توثیق طلا انجام می‌شود و نوعش پیش از تأیید به تو نشان داده می‌شود.</p>
-              <a class="bx__link" data-svc="loan" href="https://app.ghesta.ir/services/loan" data-track="cta_login_click" data-loc="tab">ببین چقدر وام می‌گیری <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-          </article>
+          <!-- side column (start) -->
+          <a class="bt bt--daily reveal" id="svc-daily" data-svc="all" href="https://app.ghesta.ir/services">
+            <h3>پرداخت روزمره</h3>
+            <div class="mini-pills" aria-hidden="true"><div>
+              <span class="pill"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill pill--on"><svg class="ico"><use href="#i-bill"/></svg>قبض</span><span class="pill"><svg class="ico"><use href="#i-bank"/></svg>شبا</span><span class="pill pill--soft"><svg class="ico"><use href="#i-mobile"/></svg>شارژ</span><span class="pill"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>جریمه</span>
+              <span class="pill"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill pill--on"><svg class="ico"><use href="#i-bill"/></svg>قبض</span><span class="pill"><svg class="ico"><use href="#i-bank"/></svg>شبا</span><span class="pill pill--soft"><svg class="ico"><use href="#i-mobile"/></svg>شارژ</span><span class="pill"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>جریمه</span>
+            </div></div>
+            <div class="mini-pills" aria-hidden="true"><div>
+              <span class="pill"><svg class="ico"><use href="#i-transfer"/></svg>پایا و ساتنا</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>قبض گاز</span><span class="pill"><svg class="ico"><use href="#i-bank"/></svg>شبا</span><span class="pill pill--on"><svg class="ico"><use href="#i-mobile"/></svg>بستهٔ اینترنت</span><span class="pill"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>خلافی خودرو</span>
+              <span class="pill"><svg class="ico"><use href="#i-transfer"/></svg>پایا و ساتنا</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>قبض گاز</span><span class="pill"><svg class="ico"><use href="#i-bank"/></svg>شبا</span><span class="pill pill--on"><svg class="ico"><use href="#i-mobile"/></svg>بستهٔ اینترنت</span><span class="pill"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>خلافی خودرو</span>
+            </div></div>
+            <p>کارت‌به‌کارت، شبا، قبض و شارژ؛ بدون رفتن به چند اپ.</p>
+            <span class="bt__go">همهٔ پرداخت‌ها <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="bt bt--loan reveal" id="svc-loan" data-svc="loan" href="https://app.ghesta.ir/services/loan">
+            <span class="tag tag--sample">نمونه</span>
+            <h3>وام خرد، بدون ضامن</h3>
+            <div class="mini-amt num">۵۰٬۰۰۰٬۰۰۰ <span>تومان سقف</span></div>
+            <div class="mini-bar" aria-hidden="true"><i></i></div>
+            <p>ضمانت با سفتهٔ الکترونیک یا توثیق طلا.</p>
+            <span class="bt__go">ببین چقدر وام می‌گیری <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="bt bt--credit reveal" id="svc-credit" data-svc="credit" href="https://app.ghesta.ir/services/credit-report">
+            <span class="tag tag--sample">نمونه</span>
+            <div class="bt__stat num">۵۸۰</div>
+            <span class="bt__bracket">نمرهٔ اعتباری تو</span>
+            <p>کارنامهٔ رسمی از شرکت رتبه‌بندی اعتباری ایران (ICS).</p>
+            <span class="bt__go">دریافت کارنامه <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
 
-          <!-- Gold -->
-          <article class="bx__card bx--gold reveal" id="svc-gold">
-            <div class="bx__vis">
-              <div class="gd" aria-hidden="true">
-                <div class="gd__price">قیمت هر گرم ۱۸ عیار<b class="num" id="goldPrice">قیمت لحظه‌ای در اپ</b><span class="tag tag--green" id="goldChange" hidden></span></div>
-                <svg class="gd__chart" viewBox="0 0 340 170" preserveAspectRatio="none">
-                  <defs><linearGradient id="gdA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c453" stop-opacity=".35"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></linearGradient></defs>
-                  <path d="M0 150 C40 140 60 146 90 128 S140 118 170 120 210 90 240 94 290 64 340 52 V170 H0Z" fill="url(#gdA)"/>
-                  <path class="line" d="M0 150 C40 140 60 146 90 128 S140 118 170 120 210 90 240 94 290 64 340 52" fill="none" stroke="#e0a526" stroke-width="3" stroke-linecap="round"/>
-                </svg>
-                <svg class="gd__bars" viewBox="0 0 170 90">
-                  <defs><linearGradient id="gdB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f6c453"/><stop offset="1" stop-color="#c98a12"/></linearGradient></defs>
-                  <path d="M18 48h52l12 40H6z" fill="url(#gdB)"/><path d="M18 48h52l3 8H15z" fill="#fff" fill-opacity=".5"/>
-                  <path d="M100 48h52l12 40H88z" fill="url(#gdB)"/><path d="M100 48h52l3 8H97z" fill="#fff" fill-opacity=".5"/>
-                  <path d="M59 6h52l12 40H47z" fill="url(#gdB)"/><path d="M59 6h52l3 8H56z" fill="#fff" fill-opacity=".5"/>
-                </svg>
+          <!-- side column (end) -->
+          <a class="bt bt--gold reveal" id="svc-gold" data-svc="gold" href="https://app.ghesta.ir/services/gold">
+            <h3>طلای دیجیتال</h3>
+            <div class="mini-gold" aria-hidden="true">
+              <b><span id="goldPrice">قیمت لحظه‌ای در اپ</span> <span class="tag tag--green" id="goldChange" hidden></span></b>
+              <svg viewBox="0 0 240 70" preserveAspectRatio="none">
+                <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c453" stop-opacity=".4"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 62 C30 58 45 60 70 50 S110 44 130 46 165 30 190 32 220 16 240 12 V70 H0Z" fill="url(#mg)"/>
+                <path class="line" d="M0 62 C30 58 45 60 70 50 S110 44 130 46 165 30 190 32 220 16 240 12" fill="none" stroke="#e0a526" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p>با هر مبلغی طلا بخر، بفروش یا برای وام توثیقش کن.</p>
+            <span class="bt__go">خرید طلا <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="bt bt--bnpl reveal" id="svc-bnpl" data-svc="bnpl" href="https://app.ghesta.ir/services/bnpl" data-track="cta_login_click" data-loc="tab">
+            <span class="bt__ico"><svg class="ico"><use href="#i-cart"/></svg></span>
+            <h3>الان بخر، قسطی پرداخت کن</h3>
+            <p>از پذیرندگان آنلاین و حضوری بخر و مبلغش را در چند قسط بپرداز.</p>
+            <div class="ck" aria-hidden="true">
+              <div class="ck__head">
+                <span class="ck__thumb"><svg class="ico"><use href="#i-cart"/></svg></span>
+                <div><b>سبد خرید</b><small>نمونه</small></div>
+                <div class="ck__sum num">۱۲ میلیون<small>تومان</small></div>
+              </div>
+              <div class="ck__label"><span>پرداخت در ۴ قسط</span></div>
+              <div class="ck__plan">
+                <div class="ck__step"><span class="ck__dot num">۱</span><b>امروز</b></div>
+                <div class="ck__step"><span class="ck__dot num">۲</span><b>ماه ۱</b></div>
+                <div class="ck__step"><span class="ck__dot num">۳</span><b>ماه ۲</b></div>
+                <div class="ck__step"><span class="ck__dot num">۴</span><b>ماه ۳</b></div>
               </div>
             </div>
-            <div class="bx__body">
-              <h3>طلای دیجیتال، <em>با هر مبلغ</em></h3>
-              <p>به اندازهٔ بودجه‌ات طلا بخر، نگه دار، بفروش یا به طلای آب‌شده تبدیلش کن. برای وام گرفتن هم می‌توانی طلایت را توثیق کنی، بدون اینکه بفروشی‌اش.</p>
-              <a class="bx__link" data-svc="gold" href="https://app.ghesta.ir/services/gold" data-track="cta_login_click" data-loc="tab">خرید طلا <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-          </article>
-
-          <!-- Daily payments -->
-          <article class="bx__card bx__card--top bx--daily reveal" id="svc-daily">
-            <div class="bx__body">
-              <h3>پرداخت روزمره، <em>همه در یک اپ</em></h3>
-              <p>کارت‌به‌کارت، انتقال شبا، قبض و جریمه، شارژ و بستهٔ اینترنت و بیمه؛ هر کاری که هر روز با پولت داری، بدون رفتن به چند اپ مختلف.</p>
-              <a class="bx__link" data-svc="all" href="https://app.ghesta.ir/services" data-track="cta_login_click" data-loc="tab">همهٔ پرداخت‌ها <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-            <div class="bx__vis">
-              <div class="cloud" aria-label="سرویس‌های پرداخت روزمره">
-                <div class="cloud__row">
-                  <span class="pill"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill pill--soft"><svg class="ico"><use href="#i-bank"/></svg>انتقال شبا</span><span class="pill"><svg class="ico"><use href="#i-bank"/></svg>پایا و ساتنا</span><span class="pill pill--on"><svg class="ico"><use href="#i-bill"/></svg>قبض برق و آب</span><span class="pill"><svg class="ico"><use href="#i-mobile"/></svg>شارژ</span><span class="pill pill--soft"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-bank"/></svg>انتقال شبا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bank"/></svg>پایا و ساتنا</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض برق و آب</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>شارژ</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-bank"/></svg>انتقال شبا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bank"/></svg>پایا و ساتنا</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض برق و آب</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>شارژ</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-bank"/></svg>انتقال شبا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bank"/></svg>پایا و ساتنا</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض برق و آب</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>شارژ</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span>
-                </div>
-                <div class="cloud__row">
-                  <span class="pill"><svg class="ico"><use href="#i-wallet"/></svg>بستهٔ اینترنت</span><span class="pill pill--on"><svg class="ico"><use href="#i-transfer"/></svg>ساتنا</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>قبض گاز</span><span class="pill pill--soft"><svg class="ico"><use href="#i-doc"/></svg>انتقال پایا</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>خلافی خودرو</span><span class="pill"><svg class="ico"><use href="#i-mobile"/></svg>قبض موبایل</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-wallet"/></svg>بستهٔ اینترنت</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>ساتنا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض گاز</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-doc"/></svg>انتقال پایا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>خلافی خودرو</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>قبض موبایل</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-wallet"/></svg>بستهٔ اینترنت</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>ساتنا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض گاز</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-doc"/></svg>انتقال پایا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>خلافی خودرو</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>قبض موبایل</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-wallet"/></svg>بستهٔ اینترنت</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>ساتنا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض گاز</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-doc"/></svg>انتقال پایا</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>خلافی خودرو</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>قبض موبایل</span>
-                </div>
-                <div class="cloud__row">
-                  <span class="pill pill--soft"><svg class="ico"><use href="#i-bill"/></svg>جریمهٔ رانندگی</span><span class="pill"><svg class="ico"><use href="#i-phone"/></svg>قبض تلفن ثابت</span><span class="pill pill--on"><svg class="ico"><use href="#i-mobile"/></svg>شارژ مستقیم</span><span class="pill"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill pill--soft"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill"><svg class="ico"><use href="#i-bill"/></svg>قبض آب</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>جریمهٔ رانندگی</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg>قبض تلفن ثابت</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>شارژ مستقیم</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض آب</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>جریمهٔ رانندگی</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg>قبض تلفن ثابت</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>شارژ مستقیم</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض آب</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>جریمهٔ رانندگی</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg>قبض تلفن ثابت</span><span class="pill pill--on" aria-hidden="true"><svg class="ico"><use href="#i-mobile"/></svg>شارژ مستقیم</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg>بیمه</span><span class="pill pill--soft" aria-hidden="true"><svg class="ico"><use href="#i-transfer"/></svg>کارت‌به‌کارت</span><span class="pill" aria-hidden="true"><svg class="ico"><use href="#i-bill"/></svg>قبض آب</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Credit report -->
-          <article class="bx__card bx--credit reveal" id="svc-credit">
-            <div class="bx__vis">
-              <span class="tag tag--sample">نمونه</span>
-              <div class="cr" aria-label="نمونه نمرهٔ اعتباری">
-                <svg class="ghring ghring--play" viewBox="0 0 57 56" aria-hidden="true" style="--ring-c:var(--brand);--seg-off:#d8e1ec;--seg-on:#16a34a"><use class="ring" href="#gh-ring"/><use class="seg seg-1" href="#gh-s1"/><use class="seg seg-2" href="#gh-s2"/><use class="seg seg-3" href="#gh-s3"/></svg>
-                <div class="cr__val"><b class="num">۵۸۰</b><small>رتبهٔ B · خوب</small></div>
-              </div>
-            </div>
-            <div class="bx__body">
-              <h3>کارنامهٔ <em>اعتباری</em> رسمی</h3>
-              <p>نمرهٔ اعتباری‌ات را از شرکت رتبه‌بندی اعتباری ایران (ICS) بگیر؛ همان گزارشی که بانک‌ها می‌بینند.</p>
-              <a class="bx__link" data-svc="credit" href="https://app.ghesta.ir/services/credit-report" data-track="cta_login_click" data-loc="tab">دریافت کارنامه <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-          </article>
-
-          <!-- Documents -->
-          <article class="bx__card bx--docs reveal" id="svc-docs">
-            <div class="bx__vis">
-              <div class="stack" aria-hidden="true">
-                <span class="stack__item"><svg class="ico"><use href="#i-sign"/></svg>سفتهٔ الکترونیک</span>
-                <span class="stack__link"></span>
-                <span class="stack__item"><svg class="ico"><use href="#i-cheque"/></svg>چک صیادی</span>
-                <span class="stack__link"></span>
-                <span class="stack__item"><svg class="ico"><use href="#i-doc"/></svg>امضای دیجیتال</span>
-              </div>
-            </div>
-            <div class="bx__body">
-              <h3>سفته، چک و <em>امضای دیجیتال</em></h3>
-              <p>سفتهٔ الکترونیک صادر کن، چک صیادی را ثبت و استعلام کن و قراردادهایت را آنلاین امضا کن.</p>
-              <a class="bx__link" data-svc="docs" href="https://app.ghesta.ir/services/documents" data-track="cta_login_click" data-loc="tab">اسناد من <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-          </article>
-
-          <!-- Insurance -->
-          <article class="bx__card bx--ins reveal" id="svc-ins">
-            <div class="bx__vis">
-              <div class="orbit" aria-hidden="true">
-                <span class="orbit__ring"></span>
-                <span class="orbit__ring orbit__ring--2"></span>
-                <span class="orbit__core"><svg class="ico"><use href="#i-shield"/></svg></span>
-                <div class="orbit__ring" style="border:0">
-                  <span class="orbit__sat"><svg class="ico"><use href="#i-car"/></svg></span>
-                  <span class="orbit__sat"><svg class="ico"><use href="#i-home"/></svg></span>
-                  <span class="orbit__sat"><svg class="ico"><use href="#i-heart"/></svg></span>
-                  <span class="orbit__sat"><svg class="ico"><use href="#i-plane"/></svg></span>
-                </div>
-              </div>
-            </div>
-            <div class="bx__body">
-              <h3>بیمه، <em>بدون صف</em></h3>
-              <p>بیمه‌نامه‌ها را کنار هم مقایسه کن و آنلاین بخر یا تمدید کن.</p>
-              <a class="bx__link" data-svc="insurance" href="https://app.ghesta.ir/services/insurance" data-track="cta_login_click" data-loc="tab">خرید بیمه <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-          </article>
-
-          <!-- One account hub -->
-          <article class="bx__card bx--hub reveal" id="svc-all">
-            <div class="bx__vis">
-              <div class="hub" aria-hidden="true">
-                <span class="hub__app"><svg class="ico"><use href="#i-cart"/></svg></span>
-                <span class="hub__wire"></span>
-                <span class="hub__core"><svg><use href="#ghesta-logo"/></svg></span>
-                <span class="hub__wire hub__wire--r"></span>
-                <span class="hub__app hub__app--gold"><svg class="ico"><use href="#i-gold"/></svg></span>
-              </div>
-            </div>
-            <div class="bx__body">
-              <h3>همهٔ خدمات، <em>یک حساب</em></h3>
-              <p>یک بار ثبت‌نام و احراز هویت کن و به همهٔ سرویس‌های قسطا دسترسی داشته باش.</p>
-              <a class="bx__link" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="tab">ورود به قسطا <svg class="ico"><use href="#i-arrow"/></svg></a>
-            </div>
-          </article>
+            <div class="bt__chips"><span class="is-green"><svg class="ico"><use href="#i-refund"/></svg>بازگشت وجه</span><span><svg class="ico"><use href="#i-mobile"/></svg>بدون کارت بانکی</span></div>
+            <span class="bt__go">شروع خرید اقساطی <svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
         </div>
       </div>
     </section>

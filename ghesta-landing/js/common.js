@@ -58,7 +58,7 @@
     const el = e.target.closest("[data-track], [data-svc]");
     if (!el) return;
     if (el.dataset.track) track(el.dataset.track, { location: el.dataset.loc || "" });
-    if (el.dataset.svc && el.closest(".bx, .mock__grid")) track("service_card_click", { service: el.dataset.svc });
+    if (el.dataset.svc && el.closest(".bt-grid, .mock__grid")) track("service_card_click", { service: el.dataset.svc });
   });
 
   /* ---------- Trust badges ---------- */
