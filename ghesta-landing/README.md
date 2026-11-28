@@ -39,3 +39,13 @@ cd ghesta-landing && python3 -m http.server 8000
 - [ ] شماره تماس و ایمیل فوتر
 - [ ] ریدایرکت ۳۰۱ صفحات سرویس‌های حذف‌شده، HSTS و CSP روی سرور
 - [ ] آمار و نظرات کاربران عمداً نیامده‌اند تا دادهٔ واقعی برسد
+
+## بخش‌های جدید (اقتباس از طرح MoneyHub)
+- «پولت را راحت جابه‌جا کن» و «قسطاکارت»: دو بخش دوستونه با ویژگی‌ها و تصویر متحرک.
+- «قسطا را بیشتر بشناس»: به جای آمار ساختگی، چهار واقعیت از متن خود قسطا (۱۳۹۷، عضو شتاب، دانش‌بنیان، سراسر کشور).
+- نظرات کاربران: از `testimonials` در `config.js` خوانده می‌شود. نظرات فعلی **نمونه** هستند و برچسب «نظر نمونه» دارند؛ طبق PRD پیش از انتشار با نظر واقعی جایگزین شوند یا `enabled: false` شود.
+- نوار دانلود اپ: لینک اندروید در `appLinks.android`؛ تا تنظیم نشده، به وب‌اپ می‌رود.
+
+## هدر و فوتر (از فیگما)
+فایل‌های این بخش‌ها باید در `assets/figma/` قرار بگیرند (تا آن موقع نسخهٔ جایگزین نمایش داده می‌شود):
+`ghesta-logo.svg`، `so-instagram.svg`، `so-threads.svg`، `so-rubika.svg`، `so-telegram.svg`، `so-shad.svg`، `so-aparat.svg`، `so-linkedin.svg`، `badge-knowledge-based.png`، `badge-creative.png`، `badge-ecommerce-union.png`، `badge-enamad.png`، `ic-location.svg`، `ic-phone.svg`، `ic-postal.svg`

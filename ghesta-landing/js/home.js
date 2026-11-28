@@ -284,3 +284,53 @@
   });
   show(6, false);
 })();
+
+/* Reviews carousel (from config.testimonials) + app download link */
+(function () {
+  const G = window.Ghesta; if (!G) return;
+  const C = G.C, fa = G.fa;
+
+  const android = (C.appLinks || {}).android;
+  document.querySelectorAll('[data-app-link="android"]').forEach((a) => {
+    if (android && android !== "#") a.href = android;
+    else a.href = G.appUrl(C.loginPath || "/login"); // fall back to the web app until a store link exists
+  });
+
+  const cfg = C.testimonials;
+  const sec = document.getElementById("reviews");
+  if (!sec || !cfg || !cfg.enabled || !(cfg.items || []).length) return;
+  sec.hidden = false;
+  const items = cfg.items;
+  const $ = (id) => document.getElementById(id);
+  const rev = sec.querySelector(".rev");
+  const dots = $("revDots");
+  $("revTag").hidden = !cfg.sample;
+  let i = 0, timer;
+  items.forEach((it, n) => {
+    const d = document.createElement("button");
+    d.type = "button";
+    d.setAttribute("aria-label", "نظر " + fa(n + 1));
+    d.addEventListener("click", () => go(n, true));
+    dots.appendChild(d);
+  });
+  function go(n, user) {
+    i = (n + items.length) % items.length;
+    const it = items[i];
+    rev.classList.remove("is-swapping"); void rev.offsetWidth; rev.classList.add("is-swapping");
+    $("revText").textContent = "«" + it.text + "»";
+    $("revName").textContent = it.name;
+    $("revRole").textContent = it.role || "";
+    $("revAvatar").textContent = (it.name || "؟").trim().charAt(0);
+    const r = Math.max(0, Math.min(5, it.rating || 5));
+    $("revStars").textContent = "★".repeat(r) + "☆".repeat(5 - r);
+    $("revStars").setAttribute("aria-label", fa(r) + " از ۵");
+    Array.from(dots.children).forEach((d, k) => { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+    clearInterval(timer);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => go(i + 1), 8000);
+    if (user) G.track("testimonial_view", { index: i + 1 });
+  }
+  $("revNext").addEventListener("click", () => go(i + 1, true));
+  $("revPrev").addEventListener("click", () => go(i - 1, true));
+  sec.addEventListener("mouseenter", () => clearInterval(timer));
+  go(0, false);
+})();
