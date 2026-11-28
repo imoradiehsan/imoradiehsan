@@ -1497,3 +1497,47 @@ a.bt--e:hover { transform: none; }
   .adv2__pane { padding: 22px; }
 }
 @media (max-width: 560px) { .hp__screen .balance__tab { font-size: 11px; min-height: 30px; } .hp__screen .balance__amount { font-size: 19px; } .hp__screen .mock__user { font-size: 12.5px; } }
+
+/* ================= UX / accessibility pass ================= */
+/* 1) small blue text: darker ink so it passes 4.5:1 on white and on light-blue fills */
+:root { --brand-ink: #1452d0; }
+.kicker, .eyebrow, .hero--light .eyebrow, .btn--soft, .hd__btn--soft, .step__n, .panel-note a, .bt__go, .bx__link,
+.link, .adv .link, .ft__more, .pill--soft, .ln__chips span, .bt__chips span, .pick__top, .dd__item:hover .dd__txt b, .hd__item.is-open > .hd__link { color: var(--brand-ink); }
+.btn--soft .btn__dot, .hero--light .btn--chip .btn__dot { background: var(--brand); color: #fff; }
+
+/* 2) touch targets ≥ 44px (visual size unchanged where it matters) */
+.hero__dot, .rev__dots button { position: relative; }
+.hero__dot::after, .rev__dots button::after { content: ""; position: absolute; inset: -18px -4px; }
+.bt__go { min-height: 44px; }
+.pick__chips button { min-height: 44px; }
+.balance__tab { min-height: 40px; }
+@media (max-width: 768px) {
+  .ft__col a { min-height: 44px; display: flex; align-items: center; }
+  .ft__so { width: 44px; height: 44px; }
+  .hd__btn--primary { min-height: 44px; }
+}
+/* 3) the hide-amount button must never be squeezed */
+.balance__eye { flex-shrink: 0; min-width: 44px; }
+.balance__amount { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 6) mobile bar: hidden while the hero CTAs are on screen */
+@media (max-width: 768px) { .mbar { transform: translateY(110%); } .mbar.is-visible { transform: none; } }
+
+/* 7) shorter mobile page: compact club + steps */
+@media (max-width: 640px) {
+  .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .level { padding: 12px 6px; text-align: center; }
+  .level__medal { width: 36px; height: 36px; margin: 0 auto 6px; }
+  .level__medal .ico { width: 18px; height: 18px; }
+  .level h3 { font-size: 14px; } .level p { font-size: 11px; }
+  .club-row { gap: 10px; }
+  .earn { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .earn div { padding: 10px 6px; font-size: 12px; text-align: center; align-items: center; }
+  .steps { gap: 10px; }
+  .step { flex-direction: row; text-align: start; align-items: center; gap: 14px; padding: 16px; display: grid; grid-template-columns: auto 1fr; }
+  .step__logo { width: 52px; height: 52px; margin: 0; grid-row: span 3; }
+  .step h3 { font-size: 16px; } .step p { font-size: 13.5px; }
+  .section { padding: 52px 0; }
+  .section__head { margin-bottom: 28px; }
+}
+@media (max-width: 560px) { .hp__screen .balance__tab { min-height: 40px; } }

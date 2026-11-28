@@ -142,7 +142,13 @@
 
   /* ---------- Mobile bar ---------- */
   const mbar = $("#mbar");
-  if (mbar) mbar.classList.add("is-visible");
+  if (mbar) {
+    // show the sticky mobile bar only once the hero's own CTAs have scrolled away
+    const heroCtas = document.querySelector(".hero__ctas, .wa-hero .hero__ctas");
+    if (heroCtas && "IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => mbar.classList.toggle("is-visible", !en.isIntersecting && en.boundingClientRect.top < 0)).observe(heroCtas);
+    } else mbar.classList.add("is-visible");
+  }
 
   /* ---------- Reveal ---------- */
   const reveals = $$(".reveal");
