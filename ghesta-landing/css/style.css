@@ -1072,3 +1072,25 @@ a.bt--e:hover { transform: none; }
   border: 1.5px solid #cfdcf6; background: radial-gradient(circle, transparent 60%, rgba(30, 108, 255, .08));
 }
 .svc-bento { background: linear-gradient(180deg, transparent, #eaf1ff 40%, transparent); }
+
+/* ===== Bento v4: two rows, one idea per card ===== */
+.bt-grid { grid-template-areas: "daily hero hero gold" "loan e1 e2 bnpl"; }
+.bt--e { padding-top: calc(var(--notch) + 6px); }
+.bt--e::before, .bt--e::after { display: none; }
+.bt--bnpl { gap: 8px; }
+.pick { margin-top: 4px; padding: 14px; border-radius: 18px; background: var(--blue-50); border: 1px solid var(--blue-100); }
+.pick__top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.pick__top .tag--sample { position: static; }
+.pick__chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.pick__chips button { min-height: 40px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-weight: 800; font-size: 13px; color: var(--text-2); transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.pick__chips button:hover { border-color: var(--brand); transform: translateY(-1px); }
+.pick__chips button[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 8px 18px -10px rgba(30, 108, 255, .8); }
+.pick__out { display: flex; align-items: baseline; gap: 6px; }
+.pick__out b { font-size: 24px; font-weight: 900; color: var(--brand); transition: transform .25s var(--ease); }
+.pick__out b.bump { transform: scale(1.08); }
+.pick__out span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.bt--bnpl .bt__go { margin-top: 4px; }
+@media (max-width: 1024px) { .bt-grid { grid-template-areas: "hero hero" "e1 e2" "daily gold" "loan bnpl"; } }
+@media (max-width: 600px) { .bt-grid { grid-template-areas: "hero" "e1" "e2" "bnpl" "daily" "gold" "loan"; } }
+.bt--hero { padding-bottom: calc(var(--notch) + 10px); }
+.bt--daily .mini-pills { margin-top: auto; margin-bottom: auto; }

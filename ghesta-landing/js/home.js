@@ -260,3 +260,27 @@
     update(false);
   })();
 })();
+
+/* BNPL card: pick the number of installments, see the monthly amount (uses the calculator rate) */
+(function () {
+  const box = document.getElementById("instPick");
+  if (!box || !window.Ghesta) return;
+  const { C, fa, track } = window.Ghesta;
+  const P = +box.dataset.amount, r = (C.calculator && C.calculator.monthlyRate) || 0;
+  const out = document.getElementById("instOut");
+  const btns = Array.from(box.querySelectorAll("[data-n]"));
+  function show(n, user) {
+    const m = r > 0 ? (P * r) / (1 - Math.pow(1 + r, -n)) : P / n;
+    out.textContent = fa(Math.round(m / 1000) * 1000);
+    out.classList.remove("bump"); void out.offsetWidth; out.classList.add("bump");
+    btns.forEach((b) => { const on = +b.dataset.n === n; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+    if (user) track("calculator_change", { amount: P, months: n, location: "bnpl_card" });
+  }
+  btns.forEach((b) => b.addEventListener("click", () => show(+b.dataset.n, true)));
+  box.querySelector('[role="radiogroup"]').addEventListener("keydown", (e) => {
+    const i = btns.indexOf(document.activeElement); if (i < 0) return;
+    const d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; if (!d) return;
+    e.preventDefault(); const nb = btns[(i + d + btns.length) % btns.length]; nb.focus(); show(+nb.dataset.n, true);
+  });
+  show(6, false);
+})();
