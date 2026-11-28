@@ -1012,3 +1012,63 @@ a.bt:hover .bt__ico { transform: rotate(-8deg) scale(1.06); }
 .hero .band::before, .band.hero::before { opacity: .55; }
 .hero .slide__grid { gap: 64px; }
 .hero .hero__badges { margin-top: 4px; }
+
+/* ===== Bento center v3: real cut-out (notch) holding the orb ===== */
+.bt-grid { --orb: 220px; --gap-half: 7px; --notch: calc(var(--orb) / 2 + 14px); position: relative; }
+.bt--hero {
+  padding-bottom: calc(var(--notch) + 22px);
+  -webkit-mask: radial-gradient(circle at 50% calc(100% + var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px));
+          mask: radial-gradient(circle at 50% calc(100% + var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px));
+}
+.bt--e1 { -webkit-mask: radial-gradient(circle at calc(0% - var(--gap-half)) calc(0% - var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px));
+                  mask: radial-gradient(circle at calc(0% - var(--gap-half)) calc(0% - var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px)); }
+.bt--e2 { -webkit-mask: radial-gradient(circle at calc(100% + var(--gap-half)) calc(0% - var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px));
+                  mask: radial-gradient(circle at calc(100% + var(--gap-half)) calc(0% - var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px)); }
+a.bt--e:hover { transform: none; }
+.bt--e { padding-top: 150px; }
+/* circuit lines sit in the outer top corner, away from the notch */
+.bt--e1::before { right: 30px; left: auto; } .bt--e1::after { right: 27px; left: auto; }
+.bt--e2::before { left: 30px; right: auto; } .bt--e2::after { left: 27px; right: auto; }
+
+.orb-slot { grid-area: hero; position: relative; z-index: 4; pointer-events: none; }
+.orb-slot .orb {
+  position: absolute; left: 50%; bottom: calc(-1 * var(--gap-half)); translate: -50% 50%;
+  width: var(--orb); height: var(--orb); border-radius: 50%; overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 50% 55%, #0b2f86 0%, #061a4d 70%);
+  box-shadow: 0 0 0 1px rgba(140, 190, 255, .35), 0 0 50px 4px rgba(30, 108, 255, .45), 0 30px 60px -20px rgba(10, 40, 140, .7);
+}
+.orb-slot .orb::after { display: none; }
+.orb__swirl {
+  position: absolute; inset: -30%; z-index: -1; border-radius: 50%; filter: blur(14px) saturate(140%);
+  background: conic-gradient(from 0deg, #1e6cff, #7fd3ff, #0b2f86, #5b9dff, #ffffff 46%, #1e6cff 52%, #0a2463, #3d83ff, #9ad7ff, #1e6cff);
+  animation: spin 14s linear infinite;
+}
+.orb__gloss { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.75), rgba(255,255,255,0) 32%), radial-gradient(circle at 70% 85%, rgba(127, 211, 255, .45), transparent 45%); box-shadow: inset 0 -18px 40px rgba(5, 20, 70, .55), inset 0 10px 30px rgba(255, 255, 255, .25); }
+.orb-slot .orb__ring { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; translate: -50% -50%; filter: drop-shadow(0 6px 14px rgba(0, 20, 80, .45)); animation: none; }
+
+/* curved service names following the notch edge: white on the blue tile, blue on the white tiles */
+.orb-ring-text { position: absolute; left: 50%; bottom: calc(-1 * var(--gap-half)); width: calc(var(--notch) * 2 + 56px); aspect-ratio: 1; translate: -50% 50%; }
+.orb-ring-text__half { position: absolute; inset: 0; }
+.orb-ring-text__half--top { clip-path: inset(0 0 50% 0); }
+.orb-ring-text__half--bottom { clip-path: inset(50% 0 0 0); }
+.orb-ring-text svg { width: 100%; height: 100%; animation: spin 60s linear infinite; }
+.orb-ring-text text { direction: ltr; font-family: Vazirmatn, Tahoma, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; }
+.orb-ring-text__half--top text { fill: rgba(255, 255, 255, .55); }
+.orb-ring-text__half--bottom text { fill: rgba(30, 108, 255, .4); }
+
+@media (max-width: 600px) {
+  .bt-grid { --orb: 180px; }
+  .bt--e1 { -webkit-mask: radial-gradient(circle at 50% calc(0% - var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px));
+                    mask: radial-gradient(circle at 50% calc(0% - var(--gap-half)), transparent var(--notch), #000 calc(var(--notch) + 1px)); padding-top: calc(var(--notch) + 30px); }
+  .bt--e2 { -webkit-mask: none; mask: none; padding-top: 20px; }
+  .bt--e1::before, .bt--e1::after { display: none; }
+  .orb-ring-text__half--bottom text { fill: rgba(30, 108, 255, .35); }
+}
+@media (prefers-reduced-motion: reduce) { .orb__swirl, .orb-ring-text svg { animation: none; } }
+/* make the notch edge readable on light tiles */
+.orb-slot::before {
+  content: ""; position: absolute; left: 50%; bottom: calc(-1 * var(--gap-half)); translate: -50% 50%;
+  width: calc(var(--notch) * 2 + 2px); aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid #cfdcf6; background: radial-gradient(circle, transparent 60%, rgba(30, 108, 255, .08));
+}
+.svc-bento { background: linear-gradient(180deg, transparent, #eaf1ff 40%, transparent); }
