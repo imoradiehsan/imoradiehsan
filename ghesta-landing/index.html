@@ -88,6 +88,7 @@
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 006 6l1.5-2 4.5 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/></symbol>
     
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
       <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5V12l2-5h10l2 5v4.5M5 16.5h14M5 16.5V19h3v-2.5M16 16.5V19h3v-2.5M7.5 13.5h.01M16.5 13.5h.01M5 12h14"/></symbol>
       <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4zM10 20v-5h4v5"/></symbol>
       <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.3 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
@@ -107,28 +108,79 @@
 
   <a class="skip" href="#main">رفتن به محتوای اصلی</a>
 
-  <!-- ================= A. Header ================= -->
-  <header class="header" id="top">
-    <div class="container header__inner">
-      <a href="#top" class="logo" aria-label="قسطا — بازگشت به بالای صفحه">
-        <svg aria-hidden="true"><use href="#ghesta-logo"/></svg>قسطا
+  <!-- ================= Header (Figma: Desktop Header 3402:7411) ================= -->
+  <header class="hd" id="top">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="hd-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="hd-login" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.5h3a2 2 0 012 2v9a2 2 0 01-2 2h-3"/><path d="M8.5 13.5L5 10l3.5-3.5M5 10h8.5"/></g></symbol>
+        <symbol id="hd-bank" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11L14 5.5 24 11z"/><path d="M7 14v6M11.5 14v6M16 14v2.5M4 23h10"/></g></symbol>
+      </defs>
+    </svg>
+    <div class="hd__in">
+      <a href="#top" class="hd__logo" aria-label="قسطا — صفحهٔ اصلی">
+        <img src="assets/figma/ghesta-logo.svg" width="146" height="48" alt="قسطا" onerror="this.parentNode.classList.add('no-img')">
+        <span class="hd__logo-fb" aria-hidden="true"><svg><use href="#ghesta-logo"/></svg>قسطا</span>
       </a>
-      <nav class="nav" id="nav" aria-label="منوی اصلی">
-        <a href="#svc-daily">پرداخت روزمره</a>
-        <a href="#svc-bnpl">خرید اقساطی</a>
-        <a href="#svc-loan">وام و طلا</a>
-        <a href="#svc-docs">اسناد و اعتبارسنجی</a>
-        <a href="#advisory">مشاوره</a>
-        <a href="war-advisory.html" data-war data-track="war_advisory_click" data-loc="nav">مشاوره جنگ <span class="tag tag--special">ویژه</span></a>
-        <a href="#merchants">پذیرندگان</a>
-        <div class="nav__extra">
-          <a class="btn btn--outline" data-merchant href="https://app.ghesta.ir/merchant/signup" data-track="merchant_signup_click" data-loc="nav">پذیرنده شوید</a>
+
+      <nav class="hd__nav" id="nav" aria-label="منوی اصلی">
+        <div class="hd__item" data-dd>
+          <button class="hd__link" type="button" aria-expanded="false" aria-controls="dd-services">خدمات <svg class="hd__chev" aria-hidden="true"><use href="#hd-chev"/></svg></button>
+          <div class="hd__dd" id="dd-services">
+            <a class="dd__item" data-svc="instantLoan" href="https://app.ghesta.ir/loans/instant">
+              <span class="dd__ico"><svg><use href="#hd-bank"/></svg><i class="dd__badge dd__badge--bolt"></i></span>
+              <span class="dd__txt"><b>وام فوری</b><small>دریافت اعتبار سریع و بدون معطلی</small></span>
+            </a>
+            <a class="dd__item" data-svc="noGuarantorLoan" href="https://app.ghesta.ir/loans/no-guarantor">
+              <span class="dd__ico"><svg><use href="#hd-bank"/></svg><i class="dd__badge dd__badge--ok"></i></span>
+              <span class="dd__txt"><b>وام بدون ضامن</b><small>دریافت وام بدون معرفی ضامن</small></span>
+            </a>
+            <a class="dd__item" data-svc="noDepositLoan" href="https://app.ghesta.ir/loans/no-deposit">
+              <span class="dd__ico"><svg><use href="#hd-bank"/></svg><i class="dd__badge dd__badge--pct"></i></span>
+              <span class="dd__txt"><b>وام بدون سپرده</b><small>دریافت اعتبار بدون سپرده‌گذاری</small></span>
+            </a>
+            <a class="dd__item" data-svc="saderatLoan" href="https://app.ghesta.ir/loans/bank-saderat">
+              <span class="dd__ico"><svg><use href="#hd-bank"/></svg><i class="dd__badge dd__badge--bank"></i></span>
+              <span class="dd__txt"><b>وام بانک صادرات</b><small>تسهیلات ویژه بانک صادرات ایران</small></span>
+              <span class="dd__new">جدید</span>
+            </a>
+          </div>
+        </div>
+        <div class="hd__item" data-dd>
+          <button class="hd__link" type="button" aria-expanded="false" aria-controls="dd-tools">سرویس‌ها <svg class="hd__chev" aria-hidden="true"><use href="#hd-chev"/></svg></button>
+          <div class="hd__dd" id="dd-tools">
+            <a class="dd__item" data-svc="goldInstallment" href="https://app.ghesta.ir/services/gold-installment"><span class="dd__ico"><svg class="ico"><use href="#i-gold"/></svg></span><span class="dd__txt"><b>خرید اقساطی طلا</b><small>طلا بخر و هزینه‌اش را قسطی بپرداز</small></span></a>
+            <a class="dd__item" data-svc="noGuarantorLoan" href="https://app.ghesta.ir/loans/no-guarantor"><span class="dd__ico"><svg class="ico"><use href="#i-cash"/></svg></span><span class="dd__txt"><b>وام بدون ضامن</b><small>دریافت وام بدون معرفی ضامن</small></span></a>
+            <a class="dd__item" data-svc="creditUpgrade" href="https://app.ghesta.ir/services/credit-upgrade"><span class="dd__ico"><svg class="ico"><use href="#i-gauge"/></svg></span><span class="dd__txt"><b>ارتقای رتبه اعتباری</b><small>راهکار بهتر کردن نمرهٔ اعتباری</small></span></a>
+            <a class="dd__item" data-svc="carLoanAdvice" href="https://app.ghesta.ir/advisory/car-loan"><span class="dd__ico"><svg class="ico"><use href="#i-car"/></svg></span><span class="dd__txt"><b>مشاوره وام خرید خودرو</b><small>انتخاب وام مناسب برای خرید خودرو</small></span></a>
+            <a class="dd__item" data-svc="guarantorCheck" href="https://app.ghesta.ir/services/guarantor-check"><span class="dd__ico"><svg class="ico"><use href="#i-users"/></svg></span><span class="dd__txt"><b>بررسی شرایط ضامن</b><small>ببین ضامنت شرایط لازم را دارد یا نه</small></span></a>
+          </div>
+        </div>
+        <div class="hd__item" data-dd>
+          <button class="hd__link" type="button" aria-expanded="false" aria-controls="dd-stores">فروشگاه <svg class="hd__chev" aria-hidden="true"><use href="#hd-chev"/></svg></button>
+          <div class="hd__dd" id="dd-stores">
+            <a class="dd__item" href="/stores/digital"><span class="dd__ico"><svg class="ico"><use href="#i-mobile"/></svg></span><span class="dd__txt"><b>خرید دیجیتال قسطی</b><small>موبایل، لپ‌تاپ و لوازم دیجیتال</small></span></a>
+            <a class="dd__item" href="/stores/home-appliances"><span class="dd__ico"><svg class="ico"><use href="#i-home"/></svg></span><span class="dd__txt"><b>خرید لوازم خانگی قسطی</b><small>یخچال، تلویزیون، کولر و بیشتر</small></span></a>
+            <a class="dd__item" href="/stores/fashion"><span class="dd__ico"><svg class="ico"><use href="#i-gift"/></svg></span><span class="dd__txt"><b>خرید پوشاک قسطی</b><small>لباس، کیف و کفش</small></span></a>
+            <a class="dd__item" href="/stores/health-beauty"><span class="dd__ico"><svg class="ico"><use href="#i-heart"/></svg></span><span class="dd__txt"><b>سلامت و زیبایی قسطی</b><small>خدمات درمانی، دندان‌پزشکی و زیبایی</small></span></a>
+          </div>
+        </div>
+        <div class="hd__item" data-dd>
+          <button class="hd__link" type="button" aria-expanded="false" aria-controls="dd-mag">مجله <svg class="hd__chev" aria-hidden="true"><use href="#hd-chev"/></svg></button>
+          <div class="hd__dd" id="dd-mag">
+            <a class="dd__item" href="/blog"><span class="dd__ico"><svg class="ico"><use href="#i-doc"/></svg></span><span class="dd__txt"><b>مجله قسطا</b><small>راهنما و مطالب خرید اقساطی و وام</small></span></a>
+          </div>
+        </div>
+        <a class="hd__link" href="/about">درباره‌ما</a>
+        <div class="hd__nav-extra">
+          <a class="hd__btn hd__btn--soft" data-svc="bankLoanAdvice" href="https://app.ghesta.ir/advisory/bank-loan">مشاوره وام بانکی</a>
         </div>
       </nav>
-      <div class="header__actions">
-        <a class="btn btn--ghost-h" data-merchant href="https://app.ghesta.ir/merchant/signup" data-track="merchant_signup_click" data-loc="header">پذیرنده شوید</a>
-        <a class="btn btn--cta" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="header">ورود / ثبت‌نام</a>
-        <button class="burger" id="burger" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nav"><svg class="ico"><use href="#i-menu"/></svg></button>
+
+      <div class="hd__actions">
+        <a class="hd__btn hd__btn--soft hd__btn--advice" data-svc="bankLoanAdvice" href="https://app.ghesta.ir/advisory/bank-loan">مشاوره وام بانکی</a>
+        <a class="hd__btn hd__btn--primary" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="header">ورود/ ثبت نام <svg aria-hidden="true"><use href="#hd-login"/></svg></a>
+        <button class="hd__burger" id="burger" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nav"><svg class="ico"><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>
@@ -475,59 +527,100 @@
     </section>
   </main>
 
-  <!-- ================= Footer ================= -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__grid">
-        <div>
-          <a href="#top" class="logo"><svg aria-hidden="true"><use href="#ghesta-logo"/></svg>قسطا</a>
-          <p class="footer__about">قسطا، پلتفرم یکپارچهٔ خدمات مالی و اعتباری؛ خرید اقساطی، وام، طلا، اسناد و پرداخت روزمره در یک اپ.</p>
-          <div class="footer__contact">
-            <span><svg class="ico" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-inline-end:6px"><use href="#i-phone"/></svg><span class="num">۰۲۱-۰۰۰۰۰۰۰۰</span></span>
-            <span><svg class="ico" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-inline-end:6px"><use href="#i-mail"/></svg>support@ghesta.ir</span>
+  <!-- ================= Footer (Figma: Footer / Desktop 3402:7903) ================= -->
+  <footer class="ft">
+    <div class="ft__main">
+      <div class="ft__top">
+        <div class="ft__brand">
+          <a href="#top" class="ft__logo" aria-label="قسطا">
+            <img src="assets/figma/ghesta-logo.svg" width="146" height="48" alt="قسطا" onerror="this.parentNode.classList.add('no-img')">
+            <span class="hd__logo-fb" aria-hidden="true"><svg><use href="#ghesta-logo"/></svg>قسطا</span>
+          </a>
+          <p>قسطا با ارائه اعتبار خرید، مسیر خرید اقساطی کالا و خدمات را ساده کرده تا کاربران بتوانند نیازهای خود را امروز تهیه و هزینه آن را در آینده پرداخت کنند.</p>
+          <div class="ft__social">
+            <a href="#" aria-label="اینستاگرام" class="ft__so"><img src="assets/figma/so-instagram.svg" width="24" height="24" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">IG</span></a>
+            <a href="#" aria-label="تردز" class="ft__so ft__so--full"><img src="assets/figma/so-threads.svg" width="40" height="40" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">@</span></a>
+            <a href="#" aria-label="روبیکا" class="ft__so"><img src="assets/figma/so-rubika.svg" width="24" height="24" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">R</span></a>
+            <a href="#" aria-label="تلگرام" class="ft__so ft__so--full"><img src="assets/figma/so-telegram.svg" width="40" height="40" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">T</span></a>
+            <a href="#" aria-label="شاد" class="ft__so"><img src="assets/figma/so-shad.svg" width="22" height="24" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">S</span></a>
+            <a href="#" aria-label="آپارات" class="ft__so"><img src="assets/figma/so-aparat.svg" width="24" height="24" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">A</span></a>
+            <a href="#" aria-label="لینکدین" class="ft__so"><img src="assets/figma/so-linkedin.svg" width="24" height="24" alt="" onerror="this.parentNode.classList.add('no-img')"><span class="ft__so-fb">in</span></a>
           </div>
         </div>
-        <div>
-          <h3>خدمات</h3>
-          <ul>
-            <li><a href="#svc-bnpl">خرید اقساطی</a></li>
-            <li><a href="#svc-loan">وام و اعتبار</a></li>
-            <li><a href="#svc-gold">طلای دیجیتال</a></li>
-            <li><a href="#svc-docs">اسناد و اعتبارسنجی</a></li>
-            <li><a href="#svc-daily">پرداخت روزمره</a></li>
-          </ul>
+
+        <nav class="ft__cols" aria-label="پیوندهای فوتر">
+          <div class="ft__col">
+            <h3>خدمات</h3>
+            <a data-svc="instantLoan" href="https://app.ghesta.ir/loans/instant">وام فوری</a>
+            <a data-svc="noGuarantorLoan" href="https://app.ghesta.ir/loans/no-guarantor">وام بدون ضامن</a>
+            <a data-svc="noDepositLoan" href="https://app.ghesta.ir/loans/no-deposit">وام بدون سپرده</a>
+            <a data-svc="saderatLoan" href="https://app.ghesta.ir/loans/bank-saderat">وام بانک صادرات</a>
+          </div>
+          <div class="ft__col">
+            <h3>سرویس‌ها</h3>
+            <a data-svc="goldInstallment" href="https://app.ghesta.ir/services/gold-installment">خرید اقساطی طلا</a>
+            <a data-svc="noGuarantorLoan" href="https://app.ghesta.ir/loans/no-guarantor">وام بدون ضامن</a>
+            <a data-svc="creditUpgrade" href="https://app.ghesta.ir/services/credit-upgrade">ارتقای رتبه اعتباری</a>
+            <a data-svc="carLoanAdvice" href="https://app.ghesta.ir/advisory/car-loan">مشاوره وام خرید خودرو</a>
+            <a data-svc="guarantorCheck" href="https://app.ghesta.ir/services/guarantor-check">بررسی شرایط ضامن</a>
+          </div>
+          <div class="ft__col">
+            <h3>فروشگاه‌ها</h3>
+            <a href="/stores/digital">خرید دیجیتال قسطی</a>
+            <a href="/stores/home-appliances">خرید لوازم خانگی قسطی</a>
+            <a href="/stores/fashion">خرید پوشاک قسطی</a>
+            <a href="/stores/health-beauty">سلامت و زیبایی قسطی</a>
+          </div>
+          <div class="ft__col">
+            <h3>با قسطا</h3>
+            <a href="/about">درباره ما</a>
+            <a href="/business">همکاری سازمانی</a>
+            <a href="#merchants">فروشندگان همکار</a>
+            <a href="/terms">قوانین و مقررات</a>
+          </div>
+        </nav>
+      </div>
+
+      <hr class="ft__hr">
+
+      <div class="ft__contact">
+        <div class="ft__ci">
+          <span class="ft__ci-ico"><img src="assets/figma/ic-location.svg" width="20" height="20" alt="" onerror="this.parentNode.classList.add('no-img')"><svg class="ico ft__ci-fb"><use href="#i-pin"/></svg></span>
+          <p><b>آدرس:</b> تهران، خیابان آزادی، خیابان حبیب‌الله، ایستگاه نوآوری شریف، دفتر قسطا</p>
         </div>
-        <div>
-          <h3>مشاوره</h3>
-          <ul>
-            <li><a data-svc="investAdvice" href="https://app.ghesta.ir/advisory/investment">مشاورهٔ سرمایه‌گذاری</a></li>
-            <li><a data-svc="insuranceAdvice" href="https://app.ghesta.ir/advisory/insurance">مشاورهٔ بیمه</a></li>
-            <li><a data-svc="savingAdvice" href="https://app.ghesta.ir/advisory/saving">مدیریت پس‌انداز</a></li>
-            <li><a data-war href="war-advisory.html" data-track="war_advisory_click" data-loc="footer">مشاوره جنگ</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>قسطا</h3>
-          <ul>
-            <li><a href="/about">درباره ما</a></li>
-            <li><a href="#merchants">پذیرندگان</a></li>
-            <li><a href="#club">باشگاه مشتریان</a></li>
-            <li><a href="/blog">بلاگ</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>پشتیبانی</h3>
-          <ul>
-            <li><a href="/contact">تماس با ما</a></li>
-            <li><a href="#faq">سؤالات متداول</a></li>
-            <li><a href="/terms">قوانین و مقررات</a></li>
-            <li><a href="/privacy">حریم خصوصی</a></li>
-          </ul>
+        <div class="ft__ci-group">
+          <div class="ft__ci">
+            <span class="ft__ci-ico"><img src="assets/figma/ic-phone.svg" width="20" height="20" alt="" onerror="this.parentNode.classList.add('no-img')"><svg class="ico ft__ci-fb"><use href="#i-phone"/></svg></span>
+            <p><b>تماس:</b> <span class="num" dir="ltr">۰۲۱ ۹۱۰۷۰۰۹۲</span></p>
+          </div>
+          <div class="ft__ci">
+            <span class="ft__ci-ico"><img src="assets/figma/ic-postal.svg" width="20" height="20" alt="" onerror="this.parentNode.classList.add('no-img')"><svg class="ico ft__ci-fb"><use href="#i-mail"/></svg></span>
+            <p><b>کد پستی:</b> <span class="num">۱۴۵۸۸۸۳۵۴۲</span></p>
+          </div>
         </div>
       </div>
-      <div class="footer__trust trust__list" id="footerTrust" aria-label="نشان‌های اعتماد"></div>
-      <p class="footer__legal">© <span id="year"></span> قسطا. تمامی حقوق محفوظ است.</p>
+
+      <hr class="ft__hr">
+
+      <div class="ft__bottom">
+        <div class="ft__about">
+          <h3>الان بخر بعدا پرداخت کن</h3>
+          <div class="ft__about-text" id="ftAbout">
+            <p>قسطا اولین لندتک ارائه‌دهنده اعتبار برای خرید اقساطی کالا و خدمات است که فعالیت خود را از تیرماه ۱۳۹۷ آغاز کرد. این مجموعه در مدت کوتاهی توانست با ارائه خدمات نوآورانه، اعتماد و رضایت کاربران را به دست آورد.</p>
+            <p>قسطا با هدف ساده‌تر کردن فرآیند خرید و دسترسی آسان‌تر به اعتبار، شرایطی را فراهم کرده است تا کاربران بتوانند بدون نیاز به ضامن یا چک کارمندی، اعتبار خرید دریافت کنند. اعتبار قسطا در قالب یک کارت اعتباری عضو شتاب با نام قسطاکارت در اختیار کاربران قرار می‌گیرد و دارندگان آن می‌توانند از فروشگاه‌های سراسر کشور، چه حضوری و چه اینترنتی، خرید کنند و هزینه آن را به‌صورت اقساطی به قسطا بازپرداخت نمایند.</p>
+            <p>امروز با قسطاکارت، خرید اقساطی انواع کالا و خدمات به سادگی امکان‌پذیر است؛ از خرید موبایل، لپ‌تاپ و لوازم دیجیتال گرفته تا لوازم خانگی، ابزار، لوازم یدکی، طلا، مبلمان، تلویزیون، کولر گازی و سایر کالاهای موردنیاز. همچنین کاربران می‌توانند هزینه خدمات مختلف مانند خدمات دندان‌پزشکی، درمانی، زیبایی و حتی سفر را به‌صورت اقساطی پرداخت کنند.</p>
+          </div>
+          <button class="ft__more" type="button" aria-expanded="false" aria-controls="ftAbout">مشاهده بیشتر</button>
+        </div>
+        <div class="ft__badges">
+          <a class="ft__badge" href="#" aria-label="دانش‌بنیان"><img src="assets/figma/badge-knowledge-based.png" alt="شرکت دانش‌بنیان" onerror="this.parentNode.classList.add('no-img')"><span>دانش‌بنیان</span></a>
+          <a class="ft__badge" href="#" aria-label="شرکت‌های خلاق"><img src="assets/figma/badge-creative.png" alt="شرکت‌های خلاق" onerror="this.parentNode.classList.add('no-img')"><span>شرکت‌های خلاق</span></a>
+          <a class="ft__badge" href="#" aria-label="اتحادیه کسب و کارهای مجازی"><img src="assets/figma/badge-ecommerce-union.png" alt="اتحادیه کشوری کسب و کارهای مجازی" onerror="this.parentNode.classList.add('no-img')"><span>اتحادیه کسب و کارهای مجازی</span></a>
+          <a class="ft__badge" href="#" aria-label="نماد اعتماد الکترونیکی"><img src="assets/figma/badge-enamad.png" alt="نماد اعتماد الکترونیکی" onerror="this.parentNode.classList.add('no-img')"><span>نماد اعتماد الکترونیکی</span></a>
+        </div>
+      </div>
     </div>
+    <div class="ft__copy">© تمامی حقوق برای شرکت اعتبار ایران شریف محفوظ است.</div>
   </footer>
 
   <div class="mbar" id="mbar">

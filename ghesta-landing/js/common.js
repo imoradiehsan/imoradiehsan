@@ -77,7 +77,7 @@
   renderTrust($("#footerTrust"));
 
   /* ---------- Header / menu ---------- */
-  const header = $(".header");
+  const header = $(".hd") || $(".header");
   const onScroll = () => header && header.classList.toggle("is-scrolled", scrollY > 8);
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -97,6 +97,48 @@
     addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
     matchMedia("(min-width: 1241px)").addEventListener("change", () => setMenu(false));
   }
+
+  /* ---------- Header dropdowns (hover on desktop, click everywhere, Esc closes) ---------- */
+  const dds = Array.from(document.querySelectorAll("[data-dd]"));
+  const fine = matchMedia("(hover: hover) and (min-width: 1241px)");
+  function setDD(item, open) {
+    item.classList.toggle("is-open", open);
+    const b = item.querySelector(".hd__link");
+    if (b) b.setAttribute("aria-expanded", String(open));
+  }
+  dds.forEach((item) => {
+    const btn = item.querySelector(".hd__link");
+    let t;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const o = !item.classList.contains("is-open");
+      dds.forEach((d) => { if (d !== item) setDD(d, false); });
+      setDD(item, o);
+    });
+    item.addEventListener("mouseenter", () => {
+      if (!fine.matches) return;
+      clearTimeout(t);
+      dds.forEach((d) => { if (d !== item) setDD(d, false); });
+      setDD(item, true);
+    });
+    item.addEventListener("mouseleave", () => { if (fine.matches) t = setTimeout(() => setDD(item, false), 120); });
+    item.addEventListener("focusout", (e) => { if (fine.matches && !item.contains(e.relatedTarget)) setDD(item, false); });
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest("[data-dd]")) dds.forEach((d) => setDD(d, false)); });
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    dds.forEach((d) => { if (d.classList.contains("is-open")) { setDD(d, false); d.querySelector(".hd__link").focus(); } });
+  });
+
+  /* ---------- Footer "read more" ---------- */
+  const more = document.querySelector(".ft__more");
+  const about = document.getElementById("ftAbout");
+  if (more && about) more.addEventListener("click", () => {
+    const o = !about.classList.contains("is-open");
+    about.classList.toggle("is-open", o);
+    more.setAttribute("aria-expanded", String(o));
+    more.textContent = o ? "بستن" : "مشاهده بیشتر";
+  });
 
   /* ---------- Mobile bar ---------- */
   const mbar = $("#mbar");

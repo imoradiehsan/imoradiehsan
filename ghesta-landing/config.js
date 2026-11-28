@@ -28,6 +28,16 @@ window.GHESTA = {
     savingAdvice: "/advisory/saving",
     warAdvice: "/advisory/war",
     club: "/club",
+    // header menus (from the Figma design) — replace with real paths
+    instantLoan: "/loans/instant",
+    noGuarantorLoan: "/loans/no-guarantor",
+    noDepositLoan: "/loans/no-deposit",
+    saderatLoan: "/loans/bank-saderat",
+    goldInstallment: "/services/gold-installment",
+    creditUpgrade: "/services/credit-upgrade",
+    carLoanAdvice: "/advisory/car-loan",
+    guarantorCheck: "/services/guarantor-check",
+    bankLoanAdvice: "/advisory/bank-loan",
     referral: "/club/referral"
   },
 
