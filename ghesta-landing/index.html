@@ -189,21 +189,18 @@
 
   <main id="main">
     <!-- ================= B + C. Hero (slider) with trust badges ================= -->
-    <section class="band hero" id="hero" aria-roledescription="carousel" aria-label="معرفی قسطا">
-      <span class="aurora aurora--a" aria-hidden="true"></span>
-      <span class="aurora aurora--b" aria-hidden="true"></span>
-      
+    <section class="hero hero--light" id="hero" aria-roledescription="carousel" aria-label="معرفی قسطا">
       <div class="container">
         <div class="hero__track" id="heroTrack" aria-live="off">
           <div class="slide is-active" role="group" aria-roledescription="slide" data-slide="main">
             <div class="slide__grid">
-              <div class="slide__text on-dark">
+              <div class="slide__text">
                 <span class="eyebrow">سوپراپ خدمات مالی و اعتباری</span>
                 <h1>همهٔ کارهای مالی‌ات، <mark>یک‌جا</mark> در قسطا</h1>
                 <p class="hero__lead"><span class="hero__pillars">خرید اقساطی، وام و طلا، اسناد و اعتبارسنجی و پرداخت روزمره</span>؛ بدون صف و کاغذبازی، از گوشی خودت.</p>
                 <div class="hero__ctas">
-                  <a class="btn btn--white btn--lg" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="hero">ورود به قسطا <svg class="ico"><use href="#i-arrow"/></svg></a>
-                  <a class="btn btn--glass btn--lg btn--chip" href="#calculator"><span class="btn__dot"><svg class="ico"><use href="#i-gauge"/></svg></span>سقف اعتبارم چقدر است؟</a>
+                  <a class="btn btn--primary btn--lg" data-app="login" href="https://app.ghesta.ir/login" data-track="cta_login_click" data-loc="hero">ورود به قسطا <svg class="ico"><use href="#i-arrow"/></svg></a>
+                  <a class="btn btn--soft btn--lg btn--chip" href="#calculator"><span class="btn__dot"><svg class="ico"><use href="#i-gauge"/></svg></span>سقف اعتبارم چقدر است؟</a>
                 </div>
                 <ul class="hero__badges">
                   <li><svg class="ico"><use href="#i-check"/></svg>ثبت‌نام با موبایل</li>
@@ -212,9 +209,10 @@
                 </ul>
               </div>
 
-              <!-- interactive dashboard mockup -->
-              <div class="bento on-dark" aria-label="نمای نمونه از اپ قسطا">
-                <div class="bento__main glass">
+              <!-- phone with the interactive dashboard (Payer-style) -->
+              <div class="hp" aria-label="نمای نمونه از اپ قسطا">
+                <div class="hp__glow" aria-hidden="true"></div>
+                <div class="hp__phone"><div class="hp__notch" aria-hidden="true"></div><div class="hp__screen">
                   <div class="mock__card">
                     <div class="mock__top">
                       <div class="mock__user"><span class="mock__avatar"><svg class="ico"><use href="#i-user"/></svg></span><div>سلام، سارا<small>سطح نقره‌ای</small></div></div>
@@ -243,7 +241,10 @@
                       <a class="mock__svc" data-svc="insurance" href="#svc-daily"><span><svg class="ico"><use href="#i-shield"/></svg></span><span>بیمه</span></a>
                     </div>
                   </div>
-                </div>
+                </div></div>
+                <span class="hp-chip hp-chip--a" aria-hidden="true"><span class="hp-chip__ico hp-chip__ico--green"><svg class="ico"><use href="#i-shield"/></svg></span>پرداخت امن</span>
+                <span class="hp-chip hp-chip--b" aria-hidden="true"><span class="hp-chip__ico hp-chip__ico--green"><svg class="ico"><use href="#i-check"/></svg></span>پرداخت تأیید شد</span>
+                <span class="hp-chip hp-chip--c" aria-hidden="true"><span class="hp-chip__ico hp-chip__ico--logo"><svg><use href="#ghesta-logo"/></svg></span>همه در یک اپ</span>
               </div>
             </div>
           </div>
@@ -465,18 +466,66 @@
           <h2>برای تصمیم‌های مالی، تنها نیستی</h2>
           <p>مشاورهٔ هوشمند و انسانی برای سرمایه‌گذاری، بیمه و پس‌انداز.</p>
         </div>
-        <div class="grid grid--3">
-          <a class="card adv glass-light reveal" data-svc="investAdvice" href="https://app.ghesta.ir/advisory/investment"><span class="icon"><svg class="ico"><use href="#i-chart"/></svg></span><h3>مشاورهٔ سرمایه‌گذاری</h3><p>متناسب با هدف و میزان ریسک‌پذیری‌ات، سبد مناسب را بشناس.</p><span class="link">شروع مشاوره <svg class="ico"><use href="#i-arrow"/></svg></span></a>
-          <a class="card adv glass-light reveal" data-svc="insuranceAdvice" href="https://app.ghesta.ir/advisory/insurance"><span class="icon"><svg class="ico"><use href="#i-umbrella"/></svg></span><h3>مشاورهٔ بیمه</h3><p>بفهم چه پوششی لازم داری و کدام بیمه‌نامه به کارت می‌آید.</p><span class="link">شروع مشاوره <svg class="ico"><use href="#i-arrow"/></svg></span></a>
-          <a class="card adv glass-light reveal" data-svc="savingAdvice" href="https://app.ghesta.ir/advisory/saving"><span class="icon icon--green"><svg class="ico"><use href="#i-piggy"/></svg></span><h3>مدیریت پس‌انداز</h3><p>برای هدف‌هایت برنامهٔ پس‌انداز بچین و پیشرفتش را دنبال کن.</p><span class="link">شروع مشاوره <svg class="ico"><use href="#i-arrow"/></svg></span></a>
-          <div class="war reveal">
-            <span class="icon"><svg class="ico"><use href="#i-compass"/></svg></span>
-            <div>
-              <h3>مشاوره جنگ <span class="tag tag--special">ویژه</span></h3>
-              <p>در شرایط بحران و نااطمینانی، بدان با دارایی‌هایت چه کنی.</p>
-            </div>
-            <a class="btn btn--gold btn--lg" data-war href="war-advisory.html" data-track="war_advisory_click" data-loc="card">اطلاعات بیشتر <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <div class="adv2">
+          <div class="adv2__list" role="tablist" aria-label="انواع مشاوره">
+            <button class="adv2__item" role="tab" aria-selected="true" aria-controls="advVis" data-adv="invest" type="button">
+              <span class="adv2__ico"><svg class="ico"><use href="#i-chart"/></svg></span>
+              <span class="adv2__txt"><b>مشاورهٔ سرمایه‌گذاری</b><small>متناسب با هدف و میزان ریسک‌پذیری‌ات، سبد مناسب را بشناس.</small></span>
+            </button>
+            <button class="adv2__item" role="tab" aria-selected="false" aria-controls="advVis" data-adv="insurance" type="button" tabindex="-1">
+              <span class="adv2__ico"><svg class="ico"><use href="#i-umbrella"/></svg></span>
+              <span class="adv2__txt"><b>مشاورهٔ بیمه</b><small>بفهم چه پوششی لازم داری و کدام بیمه‌نامه به کارت می‌آید.</small></span>
+            </button>
+            <button class="adv2__item" role="tab" aria-selected="false" aria-controls="advVis" data-adv="saving" type="button" tabindex="-1">
+              <span class="adv2__ico"><svg class="ico"><use href="#i-piggy"/></svg></span>
+              <span class="adv2__txt"><b>مدیریت پس‌انداز</b><small>برای هدف‌هایت برنامهٔ پس‌انداز بچین و پیشرفتش را دنبال کن.</small></span>
+            </button>
+            <a class="btn btn--primary btn--lg adv2__cta" id="advCta" data-svc="investAdvice" href="https://app.ghesta.ir/advisory/investment">شروع مشاوره <svg class="ico"><use href="#i-arrow"/></svg></a>
           </div>
+
+          <div class="adv2__vis panel grid-paper" id="advVis" role="tabpanel" aria-live="polite">
+            <span class="tag tag--sample adv2__tag">نمونه</span>
+            <!-- investment -->
+            <div class="adv2__pane is-active" data-pane="invest">
+              <div class="pv-card">
+                <small>سبد پیشنهادی برای ریسک متوسط</small>
+                <div class="donut"><span class="donut__c"><b class="num">۱۰۰٪</b><small>سبد تو</small></span></div>
+                <ul class="legend">
+                  <li><i style="background:#1e6cff"></i>صندوق درآمد ثابت<b class="num">۵۰٪</b></li>
+                  <li><i style="background:#f0b52c"></i>طلا<b class="num">۳۰٪</b></li>
+                  <li><i style="background:#8fb8ff"></i>سهام<b class="num">۲۰٪</b></li>
+                </ul>
+              </div>
+            </div>
+            <!-- insurance -->
+            <div class="adv2__pane" data-pane="insurance">
+              <div class="pv-card">
+                <small>وضعیت پوشش بیمه‌ای تو</small>
+                <div class="pol"><span class="pol__ico"><svg class="ico"><use href="#i-car"/></svg></span><b>بیمهٔ بدنه</b><span class="pill-s pill-s--warn">نیاز به بررسی</span></div>
+                <div class="pol"><span class="pol__ico"><svg class="ico"><use href="#i-heart"/></svg></span><b>بیمهٔ درمان</b><span class="pill-s pill-s--ok">پوشش کامل</span></div>
+                <div class="pol"><span class="pol__ico"><svg class="ico"><use href="#i-home"/></svg></span><b>بیمهٔ آتش‌سوزی خانه</b><span class="pill-s">پیشنهاد</span></div>
+              </div>
+            </div>
+            <!-- saving -->
+            <div class="adv2__pane" data-pane="saving">
+              <div class="pv-card">
+                <small>هدف پس‌انداز</small>
+                <div class="goal"><span class="goal__ico"><svg class="ico"><use href="#i-home"/></svg></span><div><b>پیش‌پرداخت خانه</b><small class="num">۴۵٪ از هدف</small></div></div>
+                <div class="goal__bar"><i></i></div>
+                <div class="goal__row"><span>پیشنهاد ماهانه</span><b class="num">۸٬۰۰۰٬۰۰۰ تومان</b></div>
+                <div class="goal__row"><span>زمان رسیدن به هدف</span><b class="num">۱۸ ماه</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="war reveal" style="margin-top:18px">
+          <span class="icon"><svg class="ico"><use href="#i-compass"/></svg></span>
+          <div>
+            <h3>مشاوره جنگ <span class="tag tag--special">ویژه</span></h3>
+            <p>در شرایط بحران و نااطمینانی، بدان با دارایی‌هایت چه کنی.</p>
+          </div>
+          <a class="btn btn--gold btn--lg" data-war href="war-advisory.html" data-track="war_advisory_click" data-loc="card">اطلاعات بیشتر <svg class="ico"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </section>

@@ -334,3 +334,29 @@
   sec.addEventListener("mouseenter", () => clearInterval(timer));
   go(0, false);
 })();
+
+/* Advisory: pick a type on the list, the visual and the CTA follow */
+(function () {
+  const list = document.querySelector(".adv2__list");
+  if (!list || !window.Ghesta) return;
+  const G = window.Ghesta;
+  const items = Array.from(list.querySelectorAll(".adv2__item"));
+  const panes = Array.from(document.querySelectorAll(".adv2__pane"));
+  const cta = document.getElementById("advCta");
+  const svc = { invest: "investAdvice", insurance: "insuranceAdvice", saving: "savingAdvice" };
+  function pick(btn, focus) {
+    const k = btn.dataset.adv;
+    items.forEach((b) => { const on = b === btn; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    panes.forEach((p) => p.classList.toggle("is-active", p.dataset.pane === k));
+    const path = (G.C.services || {})[svc[k]];
+    if (cta && path) { cta.href = G.appUrl(path); cta.dataset.svc = svc[k]; }
+    if (focus) btn.focus();
+    G.track("tab_view", { tab: "advisory_" + k });
+  }
+  items.forEach((b) => b.addEventListener("click", () => pick(b)));
+  list.addEventListener("keydown", (e) => {
+    const i = items.indexOf(document.activeElement); if (i < 0) return;
+    const d = (e.key === "ArrowDown" || e.key === "ArrowLeft") ? 1 : (e.key === "ArrowUp" || e.key === "ArrowRight") ? -1 : 0;
+    if (!d) return; e.preventDefault(); pick(items[(i + d + items.length) % items.length], true);
+  });
+})();
