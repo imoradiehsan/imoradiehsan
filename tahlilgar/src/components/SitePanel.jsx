@@ -84,7 +84,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
+const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port', trend: 'index' }   // header items that live in the app panel
 export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
