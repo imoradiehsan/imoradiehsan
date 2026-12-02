@@ -7,12 +7,14 @@ import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
+import Indices from './Indices'
 import { AlertsHome, AlertForm, AlertHistory, AlertHelp } from './Alerts'
 
 const TABS = [
   { k: 'watch', t: 'دیده‌بان', I: Category },
   { k: 'port', t: 'پرتفوی', I: Wallet },
   { k: 'alert', t: 'هشدار', I: Notification },
+  { k: 'index', t: 'شاخص‌ها', I: Chart },
 ]
 
 export default function AppPanel({ sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
@@ -73,7 +75,7 @@ export default function AppPanel({ sym, setSym, tab, setTab, collapsed, setColla
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
+          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'index') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page ? (
@@ -86,6 +88,8 @@ export default function AppPanel({ sym, setSym, tab, setTab, collapsed, setColla
               <Watchlist sym={sym} setSym={setSym} initial="watch" />
             ) : tab === 'port' ? (
               <Watchlist sym={sym} setSym={setSym} initial="port" />
+            ) : tab === 'index' ? (
+              <Indices setSym={setSym} />
             ) : (
               tab === 'alert' && <AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} />
             )}
