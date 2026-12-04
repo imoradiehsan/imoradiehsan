@@ -4,7 +4,7 @@ import { fa, SYMBOLS } from '../data/market'
 import { toast } from './Toast'
 
 // sample market: industries → symbols with market cap (size) and change % (colour)
-const RAW = {
+export const RAW = {
   'خودرو و قطعات': ['خودرو', 'خساپا', 'خپارس', 'خگستر', 'خاور', 'ختور', 'خمحور', 'خزر', 'خشرق', 'خکمک'],
   'فلزات اساسی': ['فولاد', 'فملی', 'فخوز', 'کاوه', 'فسرب', 'فاسمین', 'ذوب', 'فلوله', 'فجر', 'فزرین'],
   'شیمیایی': ['فارس', 'شپدیس', 'پارس', 'شبندر', 'شستا', 'نوری', 'شیراز', 'جم', 'زاگرس', 'شخارک'],
