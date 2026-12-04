@@ -37,17 +37,24 @@ const ICONS = {
   list: <path d="M4 6h16M4 12h16M4 18h10" />,
 }
 export const Ico = ({ k, s = 14 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONS[k]}</svg>
+// search ignores spaces/half-spaces and Arabic ي/ك so «سرمایه گذاری» finds «سرمایه‌گذاری»
+const norm = (t) => t.replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک')
 const maxFlow = Math.max(...INDUSTRIES.map((i) => Math.abs(i[1])))
 
 /* ---------- right panel: all industries ---------- */
 export function IndustryList({ active, onPick }) {
   const [q, setQ] = useState(''), [sort, setSort] = useState('in')
-  const list = useMemo(() => INDUSTRIES.filter(([n]) => n.includes(q)).sort((a, b) => (sort === 'in' ? b[1] - a[1] : a[1] - b[1])), [q, sort])
+  const list = useMemo(() => INDUSTRIES.filter(([n]) => norm(n).includes(norm(q))).sort((a, b) => (sort === 'in' ? b[1] - a[1] : a[1] - b[1])), [q, sort])
   const net = INDUSTRIES.reduce((a, i) => a + i[1], 0)
   return (
     <div className="flex h-full flex-col">
       <div className="shrink-0 space-y-2 border-b border-line p-3">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی صنعت…" className="h-9 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60" />
+        <label className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 text-sm transition-colors focus-within:border-brand/60">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setQ('')} placeholder="جستجوی صنعت…" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
+          {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted hover:bg-surface2 hover:text-ink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>}
+          {q && <span className="num shrink-0 text-[11px] text-muted">{fa(list.length)}</span>}
+        </label>
         <div className="flex items-center justify-between text-[11px]">
           <span className="text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(net))}</b></span>
           <div className="seg !h-7">{[['in', 'بیشترین ورود'], ['out', 'بیشترین خروج']].map(([k, t]) => (
