@@ -86,10 +86,12 @@ function SettingsPanel({ cfg, set, all, close }) {
   )
   const togInd = (x) => { const cur = inds; const nx = cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x]; set({ inds: nx.length === all.length ? null : nx }) }
   return (
-    <motion.aside initial={{ x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -24, opacity: 0 }} transition={{ duration: .22, ease: [.2, .8, .2, 1] }}
-      className="flex w-[300px] shrink-0 flex-col border-r border-line bg-surface">
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-4">
-        <b className="text-sm">تنظیمات نقشه</b>
+    <>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
+    <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+      data-overlay className="fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+        <b>تنظیمات نقشه بازار</b>
         <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
       </div>
       <div className="scroll-y min-h-0 flex-1">
@@ -130,6 +132,7 @@ function SettingsPanel({ cfg, set, all, close }) {
         <button onClick={() => { set(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت', 'info') }} className="font-bold text-brand-light">بازنشانی</button>
       </div>
     </motion.aside>
+    </>
   )
 }
 
