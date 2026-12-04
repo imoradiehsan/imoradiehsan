@@ -245,7 +245,7 @@ export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIn
       <AnimatePresence>{page && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {page === 'map'
-            ? <><PageBar title="نقشه بازار" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketMap openSym={(code) => { const x = SYMBOLS.find((y) => y.s === code); if (x) { setPage(null); setTab('نمای کلی'); setSym(x) } else toast(`صفحه نماد ${code} در داده نمونه نیست`, 'info') }} /></div></>
+            ? <><PageBar title="نقشه بازار" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketMap openSym={(code) => { const x = SYMBOLS.find((y) => y.s === code); if (x) { setPage(null); setTab('نمای کلی'); setSym(x) } else toast(`صفحه نماد ${code} در داده نمونه نیست`, 'info') }} /></div></>
             : page === 'holders'
             ? <MajorHolders close={() => setPage(null)} openSym={(code) => { setPage(null); setTab('نمای کلی'); setSym(toSymbol(code)) }} />
             : <SoonPage k={page} close={() => setPage(null)} />}
@@ -1281,13 +1281,16 @@ function TradeHistory({ sym }) {
 }
 
 const MENU_ITEMS = Object.fromEntries(MENUS.flatMap(([g, items]) => items.map(([k, label, desc, I]) => [k, { g, label, desc, I }])))
-function PageBar({ title, close, children }) {
+function PageBar({ title, close, group, children }) {
+  // breadcrumb (same style as the symbol page) instead of an app bar
   return (
-    <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4">
-      <button onClick={close} title="بازگشت به نماد" className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </button>
-      <b className="min-w-0 flex-1 truncate">{title}</b>{children}
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-5">
+      <nav className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted">
+        <button onClick={close} className="hover:text-brand-light">بازار</button>
+        {group && <><span>/</span><span>{group}</span></>}
+        <span>/</span><b className="truncate text-ink">{title}</b>
+      </nav>
+      {children}
     </div>
   )
 }
@@ -1295,7 +1298,7 @@ function SoonPage({ k, close }) {
   const m = MENU_ITEMS[k]
   return (
     <>
-      <PageBar title={m.label} close={close} />
+      <PageBar title={m.label} group={m.g} close={close} />
       <div className="grid flex-1 place-items-center p-8 text-center">
         <motion.div initial={{ scale: .9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
           <span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-brand/10 text-brand-light">{ico(m.I, 36)}</span>
@@ -1315,7 +1318,7 @@ function MajorHolders({ close, openSym }) {
   if (pick) return <Holders sym={pick} close={() => setPick(null)} openSym={openSym} />
   return (
     <>
-      <PageBar title="سهامداران عمده" close={close}><HoldersHelp /></PageBar>
+      <PageBar title="سهامداران عمده" group="امکانات" close={close}><HoldersHelp /></PageBar>
       <div className="scroll-y min-h-0 flex-1">
         <div className="mx-auto max-w-3xl p-5">
           <h2 className="text-lg font-extrabold">نماد را انتخاب کنید</h2>
