@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { fa, SYMBOLS } from '../data/market'
-import { Dropdown, Modal } from './SitePanel'
 import { toast } from './Toast'
 
 // sample market: industries → symbols with market cap (size) and change % (colour)
@@ -71,97 +70,72 @@ export const SIZE_OPTS = [['val', 'ارزش معاملات'], ['cap', 'ارزش 
 const DEF = { color: 'last', size: 'val', inds: null, byInd: false, groups: GROUPS, font: 'm', allLabels: false }
 const loadCfg = () => { try { return { ...DEF, ...JSON.parse(localStorage.getItem('mmCfg') || '{}') } } catch { return DEF } }
 
-function IndustryPicker({ open, all, value, onClose, onDone }) {
-  const [q, setQ] = useState(''), [sel, setSel] = useState(value)
-  useEffect(() => { if (open) { setSel(value); setQ('') } }, [open])
-  const list = all.filter((x) => x.includes(q))
-  const tog = (x) => setSel(sel.includes(x) ? sel.filter((y) => y !== x) : [...sel, x])
-  return (
-    <Modal open={open} onClose={onClose} title="انتخاب صنعت"
-      actions={<>
-        <button onClick={() => setSel(sel.length === all.length ? [] : all)} className="h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2">{sel.length === all.length ? 'حذف همه' : 'انتخاب همه'}</button>
-        <button onClick={() => onDone(sel)} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white">تایید ({fa(sel.length)})</button>
-      </>}>
-      <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی صنعت" className="mb-3 h-10 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60" />
-      <div className="space-y-1">{list.map((x) => (
-        <label key={x} className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2.5 text-sm hover:bg-surface2">
-          <span className={`grid h-5 w-5 place-items-center rounded-md border transition-colors ${sel.includes(x) ? 'border-brand bg-brand text-white' : 'border-line'}`}>{sel.includes(x) && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}</span>
-          <input type="checkbox" className="hidden" checked={sel.includes(x)} onChange={() => tog(x)} />{x}
-        </label>
-      ))}{!list.length && <p className="py-6 text-center text-xs text-muted">صنعتی پیدا نشد</p>}</div>
-    </Modal>
+// live settings side panel: every change applies to the map immediately and is remembered
+function SettingsPanel({ cfg, set, all, close }) {
+  const [q, setQ] = useState('')
+  const inds = cfg.inds || all
+  const tick = <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+  const sec = (title, children, aside) => (
+    <section className="border-b border-line px-4 py-4">
+      <div className="mb-2.5 flex items-center justify-between"><h4 className="text-xs font-bold text-muted">{title}</h4>{aside}</div>
+      {children}
+    </section>
   )
-}
-
-function Legend({ open, onClose }) {
-  return (
-    <Modal open={open} onClose={onClose} title="راهنمای رنگ‌ها" actions={<button onClick={onClose} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white">فهمیدم</button>}>
-      <div className="space-y-2.5">{BUCKETS.map(([, c, t]) => <div key={t} className="flex items-center gap-3 text-sm"><i className="h-5 w-5 rounded-md" style={{ background: c }} />تغییر {t}</div>)}</div>
-    </Modal>
+  const chip = (on, label, onClick, key) => (
+    <button key={key ?? label} onClick={onClick} className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition-colors ${on ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{on && tick}{label}</button>
   )
-}
-function Display({ open, cfg, onClose, onSave }) {
-  const [c, setC] = useState(cfg)
-  useEffect(() => { if (open) setC(cfg) }, [open])
-  const box = (on) => <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{on && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}</span>
-  const tog = (g) => setC({ ...c, groups: c.groups.includes(g) ? c.groups.filter((x) => x !== g) : [...c.groups, g] })
+  const togInd = (x) => { const cur = inds; const nx = cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x]; set({ inds: nx.length === all.length ? null : nx }) }
   return (
-    <Modal open={open} onClose={onClose} title="تنظیمات نقشه بازار" visible
-      actions={<>
-        <button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2">انصراف</button>
-        <button disabled={!c.groups.length} onClick={() => onSave(c)} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white disabled:opacity-40">ذخیره</button>
-      </>}>
-      <div className="space-y-4">
-        <div>
-          <div className="mb-2 text-sm text-muted">نمایش گروه‌ها</div>
-          <div className="grid grid-cols-2 gap-2">{GROUPS.map((g) => (
-            <button key={g} onClick={() => tog(g)} className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition-colors ${c.groups.includes(g) ? 'border-brand/50 bg-brand/5' : 'border-line'}`}>{box(c.groups.includes(g))}{g}</button>
-          ))}</div>
-        </div>
-        <div className="flex items-center gap-3"><span className="w-20 shrink-0 text-sm text-muted">اندازه متن</span><div className="flex-1"><Dropdown full value={c.font} options={FONT.map(([k, t]) => [k, t])} onChange={(v) => setC({ ...c, font: v })} /></div></div>
-        <button onClick={() => setC({ ...c, allLabels: !c.allLabels })} className="flex items-center gap-2 text-right text-sm">{box(c.allLabels)}نمایش نام و قیمت همه نمادها حتی در صورت ریز بودن</button>
+    <motion.aside initial={{ x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -24, opacity: 0 }} transition={{ duration: .22, ease: [.2, .8, .2, 1] }}
+      className="flex w-[300px] shrink-0 flex-col border-r border-line bg-surface">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-4">
+        <b className="text-sm">تنظیمات نقشه</b>
+        <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
       </div>
-    </Modal>
-  )
-}
-
-function Settings({ open, cfg, all, onClose, onApply, openDisplay }) {
-  const [c, setC] = useState(cfg), [save, setSave] = useState(true), [pick, setPick] = useState(false), [legend, setLegend] = useState(false)
-  useEffect(() => { if (open) setC(cfg) }, [open])
-  const indLabel = !c.inds || c.inds.length === all.length ? 'همه' : c.inds.length ? `${fa(c.inds.length)} صنعت` : 'هیچ'
-  const row = (label, el) => <div className="flex items-center gap-3"><span className="w-16 shrink-0 text-sm text-muted">{label}</span><div className="flex-1">{el}</div></div>
-  return (
-    <>
-      <Modal open={open && !pick && !legend} onClose={onClose} title="فیلتر نقشه بازار" visible
-        actions={<>
-          <button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2">انصراف</button>
-          <button onClick={() => { onApply(c, save) }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white">تایید</button>
-        </>}>
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2">
-            <button onClick={openDisplay} className="btn !h-10 justify-center">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>تنظیمات نمایش
+      <div className="scroll-y min-h-0 flex-1">
+        {sec('نوع نقشه', <div className="seg !h-9 w-full">{[[false, 'نمادها'], [true, 'صنایع']].map(([k, t]) => (
+          <button key={t} onClick={() => set({ byInd: k })} className="seg-item flex-1 justify-center">
+            {cfg.byInd === k && <motion.span layoutId="mm-type" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative ${cfg.byInd === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
+          </button>
+        ))}</div>)}
+        {sec('رنگ بر اساس', <>
+          <div className="space-y-1">{COLOR_OPTS.map(([k, t]) => (
+            <button key={k} onClick={() => set({ color: k })} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-right text-xs transition-colors ${cfg.color === k ? 'bg-brand/10 font-bold text-ink' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
+              <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 ${cfg.color === k ? 'border-brand' : 'border-line'}`}>{cfg.color === k && <i className="h-1.5 w-1.5 rounded-full bg-brand" />}</span>{t}
             </button>
-            <button onClick={() => setC({ ...c, byInd: !c.byInd })} className={`btn !h-10 justify-center ${c.byInd ? 'btn-on' : ''}`}>نقشه بازار صنایع</button>
-          </div>
-          <div className="border-t border-line" />
-          {row(<span className="flex items-center gap-1">رنگ<button onClick={() => setLegend(true)} title="راهنمای رنگ‌ها" className="text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></button></span>, <Dropdown full value={c.color} options={COLOR_OPTS} onChange={(v) => setC({ ...c, color: v })} />)}
-          {row('اندازه', <Dropdown full value={c.size} options={SIZE_OPTS} onChange={(v) => setC({ ...c, size: v })} />)}
-          {row('صنعت', <button onClick={() => setPick(true)} className="btn !h-10 w-full justify-between">{indLabel}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>)}
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-4 w-4 accent-[#2E62FF]" />ذخیره آخرین تغییرات برای دفعات بعدی
-          </label>
-        </div>
-      </Modal>
-      <Legend open={open && legend} onClose={() => setLegend(false)} />
-      <IndustryPicker open={open && pick} all={all} value={c.inds || all} onClose={() => setPick(false)} onDone={(v) => { setC({ ...c, inds: v }); setPick(false) }} />
-    </>
+          ))}</div>
+          <div className="mt-3 flex overflow-hidden rounded-lg" dir="ltr">{[...BUCKETS].reverse().map(([, c, t]) => <span key={t} title={t} className="h-2 flex-1" style={{ background: c }} />)}</div>
+          <div className="mt-1 flex justify-between text-[10px] text-muted" dir="ltr"><span>−۳٫۵٪</span><span>۰</span><span>+۳٫۵٪</span></div>
+        </>)}
+        {sec('اندازه بر اساس', <div className="flex flex-wrap gap-1.5">{SIZE_OPTS.map(([k, t]) => chip(cfg.size === k, t, () => set({ size: k }), k))}</div>)}
+        {sec('صنایع', <>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی صنعت…" className="mb-2 h-9 w-full rounded-xl border border-line bg-surface2/40 px-3 text-xs outline-none placeholder:text-muted focus:border-brand/60" />
+          <div className="flex flex-wrap gap-1.5">{all.filter((x) => x.includes(q)).map((x) => chip(inds.includes(x), x, () => togInd(x)))}</div>
+        </>, <span className="flex gap-2 text-[11px]"><button onClick={() => set({ inds: null })} className="text-brand-light">همه</button><button onClick={() => set({ inds: [] })} className="text-muted hover:text-ink">هیچ</button></span>)}
+        {sec('گروه‌ها', <div className="flex flex-wrap gap-1.5">{GROUPS.map((g) => chip(cfg.groups.includes(g), g, () => set({ groups: cfg.groups.includes(g) ? cfg.groups.filter((x) => x !== g) : [...cfg.groups, g] })))}</div>)}
+        {sec('اندازه متن', <div className="seg !h-9 w-full">{FONT.map(([k, t, z]) => (
+          <button key={k} title={t} onClick={() => set({ font: k })} className="seg-item flex-1 justify-center">
+            {cfg.font === k && <motion.span layoutId="mm-font" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative font-bold ${cfg.font === k ? 'text-brand-light' : ''}`} style={{ fontSize: 10 * z }}>الف</span>
+          </button>
+        ))}</div>)}
+        <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-4 text-xs">
+          <span>نام و درصد همه نمادها، حتی خانه‌های ریز</span>
+          <button onClick={() => set({ allLabels: !cfg.allLabels })} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${cfg.allLabels ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>
+        </label>
+      </div>
+      <div className="flex shrink-0 items-center justify-between border-t border-line px-4 py-3 text-[11px] text-muted">
+        <span className="flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full bg-up" />تغییرات خودکار ذخیره می‌شوند</span>
+        <button onClick={() => { set(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت', 'info') }} className="font-bold text-brand-light">بازنشانی</button>
+      </div>
+    </motion.aside>
   )
 }
 
 export default function MarketMap({ openSym }) {
-  const [cfg, setCfg] = useState(loadCfg), [setOpen, setSetOpen] = useState(false), [dispOpen, setDispOpen] = useState(false)
-  const persist = (c) => { try { localStorage.setItem('mmCfg', JSON.stringify(c)) } catch {} }
+  const [cfg, setCfg] = useState(loadCfg), [setOpen, setSetOpen] = useState(false)
+  const update = (patch) => setCfg((c) => { const n = { ...c, ...patch }; try { localStorage.setItem('mmCfg', JSON.stringify(n)) } catch {} return n })
   const box = useRef(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [hover, setHover] = useState(null)
@@ -190,7 +164,7 @@ export default function MarketMap({ openSym }) {
             <span className={`relative ${mode === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>
         ))}</div>
-        <button onClick={() => setSetOpen(true)} className="btn !h-8">
+        <button onClick={() => setSetOpen(!setOpen)} className={`btn !h-8 ${setOpen ? 'btn-on' : ''}`}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>تنظیمات
         </button>
         <span className="text-muted">اندازه: {SIZE_OPTS.find((o) => o[0] === cfg.size)[1]} · رنگ: {COLOR_OPTS.find((o) => o[0] === cfg.color)[1]}{cfg.byInd ? ' · صنایع' : ''}</span>
@@ -200,12 +174,8 @@ export default function MarketMap({ openSym }) {
           {[-5, -2, 0, 2, 5].map((v) => <span key={v} className="num grid h-5 w-9 place-items-center rounded text-[9px] text-white" style={{ background: color(v) }}>{['<−۳٫۵', '−۱…−۳٫۵', '±۱', '۱…۳٫۵', '>۳٫۵'][[-5, -2, 0, 2, 5].indexOf(v)]}</span>)}
         </span>
       </div>
-      <Display open={dispOpen} cfg={cfg} onClose={() => setDispOpen(false)} onSave={(c) => { setCfg(c); persist(c); setDispOpen(false); toast('تنظیمات نمایش ذخیره شد') }} />
-      <Settings open={setOpen && !dispOpen} openDisplay={() => setDispOpen(true)} cfg={cfg} all={allInds} onClose={() => setSetOpen(false)} onApply={(c, save) => {
-        setCfg(c); setSetOpen(false); try { save ? localStorage.setItem('mmCfg', JSON.stringify(c)) : localStorage.removeItem('mmCfg') } catch {}
-        toast('تنظیمات نقشه بازار اعمال شد')
-      }} />
-      <div ref={box} className="relative min-h-0 flex-1 overflow-hidden bg-bg" onMouseLeave={() => setHover(null)}>
+      <div className="flex min-h-0 flex-1">
+      <div ref={box} className="relative min-w-0 flex-1 overflow-hidden bg-bg" onMouseLeave={() => setHover(null)}>
         {groups.map((g, gi) => (
           <div key={g.ind}>
             {!cfg.byInd && <div className="absolute overflow-hidden border border-bg" style={{ left: g.x, top: g.y, width: g.w, height: g.h }}>
@@ -215,7 +185,7 @@ export default function MarketMap({ openSym }) {
               const k = FONT.find((f) => f[0] === cfg.font)[2], fs = Math.max(cfg.allLabels ? 7 : 9, Math.min(26, Math.sqrt(d.w * d.h) / 5 * k))
               return (
                 <motion.button key={d.s + cfg.size + cfg.byInd} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: gi * .03 + i * .01, duration: .3 }}
-                  onMouseEnter={(e) => setHover({ d, x: d.x + d.w / 2, y: d.y })} onClick={() => (d.isInd ? setCfg({ ...cfg, byInd: false, inds: [d.ind] }) : openSym(d.s))}
+                  onMouseEnter={(e) => setHover({ d, x: d.x + d.w / 2, y: d.y })} onClick={() => (d.isInd ? update({ byInd: false, inds: [d.ind] }) : openSym(d.s))}
                   className="absolute grid place-items-center overflow-hidden border border-bg text-white transition-[filter] hover:z-10 hover:brightness-125"
                   style={{ left: d.x, top: d.y, width: d.w, height: d.h, background: color(d.c) }}>
                   {(cfg.allLabels ? d.w > 14 && d.h > 10 : d.w > 34 * k && d.h > 22 * k) && (
@@ -236,6 +206,8 @@ export default function MarketMap({ openSym }) {
             <div className={`num mt-0.5 font-bold ${hover.d.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{hover.d.c >= 0 ? '+' : ''}{fa(hover.d.c, 2)}٪</div>
           </div>
         )}
+      </div>
+      <AnimatePresence>{setOpen && <SettingsPanel cfg={cfg} set={update} all={allInds} close={() => setSetOpen(false)} />}</AnimatePresence>
       </div>
     </div>
   )
