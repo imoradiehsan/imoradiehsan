@@ -45,6 +45,7 @@ const key = (j) => `${j.y}/${String(j.m).padStart(2, '0')}/${String(j.d).padStar
 function DatePicker({ value, onPick, close }) {
   const tj = jp(TODAY)
   const [ym, setYm] = useState({ y: value.y, m: value.m }), [view, setView] = useState('days')
+  const [yPage, setYPage] = useState(() => Math.min(jp(TODAY).y - 5, value.y - 2))   // first year in the 6-year strip
   const days = monthDays(ym.y, ym.m), lead = (days[0].getDay() + 1) % 7   // Saturday-first week
   const shift = (n) => setYm(({ y, m }) => { const t = m + n; return t < 1 ? { y: y - 1, m: 12 } : t > 12 ? { y: y + 1, m: 1 } : { y, m: t } })
   const atEnd = ym.y === tj.y && ym.m === tj.m
@@ -52,7 +53,7 @@ function DatePicker({ value, onPick, close }) {
     <motion.div initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .98 }} transition={{ duration: .15 }}
       className="absolute left-0 top-10 z-30 w-72 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
       <div className="mb-2 flex items-center justify-between">
-        <button onClick={() => (view === 'days' ? shift(-1) : setYm({ ...ym, y: ym.y - 1 }))} aria-label={view === 'days' ? 'ماه قبل' : 'سال قبل'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>
+        <button onClick={() => (view === 'days' ? shift(-1) : (setYm({ ...ym, y: ym.y - 1 }), ym.y - 1 < yPage && setYPage(yPage - 6)))} aria-label={view === 'days' ? 'ماه قبل' : 'سال قبل'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>
         <button onClick={() => setView(view === 'days' ? 'months' : 'days')} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold hover:bg-surface2">
           {view === 'days' ? MONTHS[ym.m - 1] : 'سال'} <span className="num">{faD(ym.y)}</span>
           <motion.svg animate={{ rotate: view === 'months' ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
@@ -66,10 +67,12 @@ function DatePicker({ value, onPick, close }) {
             return <button key={mn} disabled={future} onClick={() => { setYm({ ...ym, m: i + 1 }); setView('days') }}
               className={`h-10 rounded-xl text-xs transition-colors ${on ? 'bg-brand font-bold text-white' : 'hover:bg-surface2'} disabled:opacity-25`}>{mn}</button>
           })}
-          <div className="col-span-3 mt-1 flex flex-wrap justify-center gap-1 border-t border-line pt-2">
-            {Array.from({ length: 6 }, (_, k) => tj.y - 5 + k).map((yy) => (
+          <div className="col-span-3 mt-1 flex items-center justify-center gap-1 border-t border-line pt-2">
+            <button onClick={() => setYPage(yPage - 6)} aria-label="سال‌های قبل" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>
+            {Array.from({ length: 6 }, (_, k) => yPage + k).map((yy) => (
               <button key={yy} onClick={() => setYm({ y: yy, m: yy === tj.y ? Math.min(ym.m, tj.m) : ym.m })} className={`num rounded-lg px-2 py-1 text-[11px] ${yy === ym.y ? 'bg-brand/15 font-bold text-brand-light ring-1 ring-brand/50' : 'text-muted hover:bg-surface2'}`}>{faD(yy)}</button>
             ))}
+            <button disabled={yPage + 6 > tj.y} onClick={() => setYPage(Math.min(tj.y - 5, yPage + 6))} aria-label="سال‌های بعد" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button>
           </div>
         </div>
       ) : (<>
