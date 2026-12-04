@@ -5,9 +5,72 @@ import { fa, SYMBOLS } from '../data/market'
 import { series, INDEX, INDUSTRIES } from './Indices'
 import { toast } from './Toast'
 import { Modal } from './SitePanel'
+import { RAW } from './MarketMap'
+import CloseIcon from './CloseIcon'
+import Opinions from './Social'
+import TVChart from './TVChart'
+import MarketTrend from './MarketTrend'
 
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 const KEYS = ['bourse', 'fara', 'eq']
+// symbols of an industry for the drawer (sample data, deterministic per industry)
+// sample symbols per industry (RAW from the market map, plus lists for industries it doesn't cover)
+const EXTRA = {
+  'برق': ['بمپنا', 'بفجر', 'بکهنوج', 'بزاگرس', 'بجهرم'], 'زراعت': ['زماهان', 'زکشت', 'زقیام', 'زشریف', 'زملارد'],
+  'لاستیک': ['پکرمان', 'پاسا', 'پتایر', 'پکویر', 'پدرخش'], 'ماشین': ['تکنو', 'خعمرا', 'تپمپی', 'فنوال', 'لکما'],
+  'انبوه': ['ثشاهد', 'ثباغ', 'ثاخت', 'ثمسکن', 'وساخت'], 'کاشی': ['کساوه', 'کحافظ', 'کپارس', 'کلوند', 'کسعدی', 'کترام', 'کپرسپولیس', 'کصدف', 'کارام', 'کهرام'],
+  'سایر واسطه': ['وکغدیر', 'ولساپا', 'ولصنم', 'ونیکی'], 'شیمیایی': ['فارس', 'پارسان', 'تاپیکو', 'نوری', 'شپدیس', 'پارس', 'جم', 'پاکشو', 'شیراز', 'بوعلی', 'جم پیلن', 'خراسان', 'شیران', 'شخارک', 'شاراک', 'کرماشا', 'قرن', 'پترول', 'شاملا', 'شفن'],
+}
+function industrySymbols(name) {
+  const words = name.split(/[،\s]+/).filter((w) => w.length > 2)
+  const ek = Object.keys(EXTRA).find((k) => name.includes(k))
+  const rk = Object.keys(RAW).find((k) => words.some((w) => k.includes(w.replace(/ها$/, '')) || w.includes(k.split(/[‌\s]/)[0])))
+  const codes = ek ? EXTRA[ek] : rk ? [...new Set(RAW[rk])] : words[0] ? [words[0].slice(0, 3) + 'ا', words[0].slice(0, 3) + 'ن', words[0].slice(0, 2) + 'س'] : []
+  let r = name.length * 97; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280)
+  return codes.map((s, i) => {
+    const real = SYMBOLS.find((y) => y.s === s), last = real ? real.p : Math.round(2000 + R() * 90000), lc = real ? real.c : +((R() - .25) * 6).toFixed(2)
+    const close = Math.round(last * (1 - R() * .015)), cc = +(lc - R() * .8).toFixed(2)
+    return { s, real, last, lc, close, cc, key: i < 3 || R() > .6 }
+  })
+}
+const MODES = { list: 'نمادهای', comments: 'نظرات شاخص', trend: 'روند شاخص', tech: 'شاخص' }
+function IndustryDrawer({ view, close, pick }) {
+  const name = view?.name, mode = view?.mode || 'list'
+  const rows = useMemo(() => (name ? industrySymbols(name) : []), [name])
+  const pseudo = useMemo(() => name && { s: name, n: 'شاخص ' + name, p: 400000 + (name.length * 37919) % 500000, c: 1.2 }, [name])
+  const dark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  const pc = (v) => <span className={`num text-[11px] ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">({v >= 0 ? '' : '−'}{fa(Math.abs(v), 2)}٪)</span>
+  return (
+    <AnimatePresence>{name && <>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
+      <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+        data-overlay className={`fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl ${mode === 'trend' || mode === 'tech' ? 'max-w-5xl' : 'max-w-lg'}`}>
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4"><b className="truncate">{MODES[mode]} {name}</b>
+          <button onClick={close} aria-label="بستن" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></div>
+        {mode === 'comments' ? <div className="scroll-y min-h-0 flex-1"><Opinions key={name} sym={pseudo} /></div>
+        : mode === 'trend' ? <div className="min-h-0 flex-1"><MarketTrend key={name} /></div>
+        : mode === 'tech' ? <div className="min-h-0 flex-1" data-chart><TVChart key={name} sym={pseudo} dark={dark} technical /></div>
+        : <>
+        <div className="grid shrink-0 grid-cols-[1fr_110px_110px_64px] gap-2 border-b border-line bg-surface2 px-4 py-2 text-[11px] text-muted">
+          <span>نماد</span><span className="text-center">آخرین قیمت</span><span className="text-center">قیمت پایانی</span><span className="text-center leading-4">تاثیرگذار در شاخص</span>
+        </div>
+        <div className="scroll-y min-h-0 flex-1">
+          {rows.map((x, i) => (
+            <motion.button key={x.s} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * .02 }}
+              onClick={() => (x.real ? pick(x.real) : toast(`صفحه نماد ${x.s} در داده نمونه نیست`, 'info'))}
+              className="grid w-full grid-cols-[1fr_110px_110px_64px] items-center gap-2 border-b border-line/60 px-4 py-2.5 text-right text-sm transition-colors hover:bg-surface2/50">
+              <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lc >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>
+              <span className="num text-center"><b className="block text-xs">{fa(x.last)}</b>{pc(x.lc)}</span>
+              <span className="num text-center"><b className="block text-xs">{fa(x.close)}</b>{pc(x.cc)}</span>
+              <span className="text-center text-brand-light">{x.key ? '★' : ''}</span>
+            </motion.button>
+          ))}
+        </div>
+        </>}
+      </motion.aside>
+    </>}</AnimatePresence>
+  )
+}
 // equal-weight index: each sampled point carries a demand-trend class (strong buy → strong sell)
 const DEMAND = [['#22C55E', 'تقاضای بسیار زیاد خرید'], ['#1F7A4C', 'تقاضای نسبتاً زیاد خرید'], ['#F5B800', 'بدون تغییر روند'], ['#7A2E46', 'تقاضای نسبتاً زیاد فروش'], ['#EF3E4A', 'تقاضای بسیار زیاد فروش']]
 const demandOf = (d, i) => { if (!i) return 2; const prev = d[Math.max(0, i - 2)].v, ch = (d[i].v - prev) / prev * 1000; return ch > 1.6 ? 0 : ch > .5 ? 1 : ch < -1.6 ? 4 : ch < -.5 ? 3 : 2 }
@@ -32,7 +95,7 @@ function Spark({ d, up }) {
 }
 
 export default function IndicesDash({ setSym }) {
-  const [sel, setSel] = useState('bourse'), [range, setRange] = useState('d'), [flow, setFlow] = useState('in'), [help, setHelp] = useState(false)
+  const [sel, setSel] = useState('bourse'), [range, setRange] = useState('d'), [flow, setFlow] = useState('in'), [help, setHelp] = useState(false), [ind, setInd] = useState(null)
   const stats = useMemo(() => Object.fromEntries(KEYS.map((k) => [k, stat(k)])), [])
   const data = useMemo(() => rangeSeries(sel, range), [sel, range])
   const x = INDEX[sel.eq ? 'bourse' : sel] || INDEX.bourse, base = INDEX[sel].eq ? INDEX.bourse : INDEX[sel]
@@ -42,7 +105,7 @@ export default function IndicesDash({ setSym }) {
   const inds = useMemo(() => [...INDUSTRIES].sort((a, b) => (flow === 'in' ? b[1] - a[1] : a[1] - b[1])).slice(0, 8), [flow])
   const maxFlow = Math.max(...INDUSTRIES.map((i) => Math.abs(i[1])))
   const netIn = INDUSTRIES.reduce((a, i) => a + i[1], 0)
-  const openInd = (name) => { const s = SYMBOLS.find((y) => name.includes(y.ind) || y.ind.includes(name.split('،')[0].split(' ')[0])); s ? setSym(s) : toast('نمادی از این صنعت در فهرست نمونه نیست', 'info') }
+  const openInd = (name, mode = 'list') => setInd({ name, mode })
 
   return (
     <div className="grid h-full grid-rows-[auto_1fr] gap-3 overflow-hidden p-4">
@@ -141,11 +204,23 @@ export default function IndicesDash({ setSym }) {
           <div className="mt-3 flex min-h-0 flex-1 flex-col justify-between gap-1">
             <AnimatePresence mode="popLayout" initial={false}>
               {inds.map(([name, v], i) => (
-                <motion.button key={name} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ delay: i * .03 }}
-                  onClick={() => openInd(name)} className="group rounded-lg px-1.5 py-1 text-right hover:bg-surface2">
-                  <div className="flex items-center justify-between text-xs"><span className="truncate group-hover:text-brand-light">{name}</span><b className={`num shrink-0 ${v >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(v))}</b></div>
+                <motion.div key={name} layout role="button" tabIndex={0} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ delay: i * .03 }}
+                  onClick={() => openInd(name)} onKeyDown={(e) => e.key === 'Enter' && openInd(name)} className="group cursor-pointer rounded-lg px-1.5 py-1 text-right hover:bg-surface2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="min-w-0 truncate group-hover:text-brand-light">{name}</span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="flex items-center opacity-60 transition-opacity group-hover:opacity-100">
+                        {[['comments', 'نظرات', <path key="c" d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />], ['trend', 'روند شاخص', <path key="t" d="M3 17l6-6 4 4 8-8M15 7h6v6" />], ['tech', 'نمودار تکنیکال', <path key="k" d="M6 4v16M6 8h-2v6h2M12 4v16M12 6h-2v8h2M18 4v16M18 10h-2v6h2" />]].map(([m, t, d]) => (
+                          <button key={m} title={t} onClick={(e) => { e.stopPropagation(); openInd(name, m) }} className="grid h-6 w-6 place-items-center rounded-md text-muted hover:bg-brand/15 hover:text-brand-light">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+                          </button>
+                        ))}
+                      </span>
+                      <b className={`num ${v >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(v))}</b>
+                    </span>
+                  </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface2"><motion.div initial={{ width: 0 }} animate={{ width: `${Math.abs(v) / maxFlow * 100}%` }} transition={{ duration: .6, delay: i * .03 }} className={`mr-0 ml-auto h-full rounded-full ${v >= 0 ? 'bg-up' : 'bg-down'}`} /></div>
-                </motion.button>
+                </motion.div>
               ))}
             </AnimatePresence>
           </div>
@@ -156,6 +231,7 @@ export default function IndicesDash({ setSym }) {
         <p className="mb-4 text-sm leading-7 text-muted">در نمودار شاخص کل هم‌وزن می‌توانید تغییر روند تقاضای خرید و فروش را هم ببینید. این روند با دایره‌های رنگی روی نمودار رسم می‌شود:</p>
         <div className="space-y-2.5">{DEMAND.map(([c, t]) => <div key={t} className="flex items-center gap-3 text-sm"><i className="h-4 w-4 rounded-full ring-2 ring-surface" style={{ background: c }} />{t}</div>)}</div>
       </Modal>
+      <IndustryDrawer view={ind} close={() => setInd(null)} pick={(x) => { setInd(null); setSym(x) }} />
     </div>
   )
 }
