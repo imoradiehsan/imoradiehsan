@@ -9,7 +9,7 @@ const ic = (I, s = 18) => <I set="light" size={s} primaryColor="currentColor" />
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' T' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 1) + ' B' : fa(n / 1e6, 1) + ' M')
 
 // deterministic intraday series: opening gap then a gentle drift (08:30 → 12:30)
-function series(base, gap, seed) {
+export function series(base, gap, seed) {
   let v = base, r = seed
   const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280)
   return Array.from({ length: 49 }, (_, i) => {
@@ -19,12 +19,12 @@ function series(base, gap, seed) {
     return { t: `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, v: Math.round(v) }
   })
 }
-const INDEX = {
+export const INDEX = {
   bourse: { t: 'بورس', name: 'شاخص کل بورس', base: 8591499, gap: .0114, seed: 7, pos: 394, neg: 93, qb: 232, qs: 25, n: 941886, vol: 53.61e9, val: 268199e9, fund: 395682e9, all: 663881e9 },
   fara: { t: 'فرابورس', name: 'شاخص کل فرابورس', base: 118240, gap: .0081, seed: 13, pos: 211, neg: 74, qb: 96, qs: 18, n: 412310, vol: 21.4e9, val: 96410e9, fund: 120330e9, all: 216740e9 },
   eq: { t: 'هم‌وزن', name: 'شاخص کل هم‌وزن', base: 2580955, gap: .0142, seed: 21, eq: true },
 }
-const INDUSTRIES = [
+export const INDUSTRIES = [
   ['محصولات شیمیایی', 5.8e12], ['فلزات اساسی', 8.9e12], ['بانکها و موسسات اعتباری', -999.7e9], ['فرآورده های نفتی، کک و سوخت هسته ای', 1.2e12],
   ['خودرو و ساخت قطعات', -581.6e9], ['سرمایه گذاریها', 1.1e12], ['استخراج کانه های فلزی', 2.7e12], ['سیمان، آهک و گچ', -946.4e9],
   ['انبوه سازی، املاک و مستغلات', 1.3e12], ['مواد و محصولات دارویی', -3.5e12], ['زراعت و خدمات وابسته', 311.8e9], ['لاستیک و پلاستیک', 168.6e9],
