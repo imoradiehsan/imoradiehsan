@@ -4,6 +4,7 @@ import { fa, SYMBOLS } from '../data/market'
 import { INDUSTRIES } from './Indices'
 import { RAW } from './MarketMap'
 import { toast } from './Toast'
+import { useSort, SortHead } from './sort'
 import Opinions from './Social'
 import TVChart from './TVChart'
 import MarketTrend from './MarketTrend'
@@ -105,6 +106,7 @@ export function IndustryList({ active, onPick }) {
 export function IndustryView({ view, setView, pick, dark }) {
   const { name, mode } = view
   const rows = useMemo(() => industrySymbols(name), [name])
+  const [sorted, st, tog] = useSort(rows, { s: (x) => x.s, last: (x) => x.lc, close: (x) => x.cc, key: (x) => (x.key ? 1 : 0) })
   const pseudo = useMemo(() => ({ s: name, n: 'شاخص ' + name, p: 400000 + (name.length * 37919) % 500000, c: 1.2 }), [name])
   const flow = INDUSTRIES.find((i) => i[0] === name)?.[1] ?? 0
   const up = rows.filter((r) => r.lc >= 0).length
@@ -133,11 +135,11 @@ export function IndustryView({ view, setView, pick, dark }) {
             : mode === 'tech' ? <div className="min-h-0 flex-1 p-4" data-chart><div className="h-full overflow-hidden rounded-2xl border border-line"><TVChart sym={pseudo} dark={dark} technical /></div></div>
             : <>
               <div className="grid shrink-0 grid-cols-[1fr_140px_140px_90px] gap-2 border-b border-line bg-surface2 px-5 py-2 text-[11px] text-muted">
-                <span>نماد</span><span className="text-center">آخرین قیمت</span><span className="text-center">قیمت پایانی</span><span className="text-center">تاثیرگذار در شاخص</span>
+                <SortHead label="نماد" k="s" s={st} toggle={tog} align="start" /><SortHead label="آخرین قیمت" k="last" s={st} toggle={tog} /><SortHead label="قیمت پایانی" k="close" s={st} toggle={tog} /><SortHead label="تاثیرگذار در شاخص" k="key" s={st} toggle={tog} />
               </div>
               <div className="scroll-y min-h-0 flex-1">
-                {rows.map((x, i) => (
-                  <motion.button key={x.s} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * .02 }}
+                {sorted.map((x, i) => (
+                  <motion.button key={x.s} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * .02 }}
                     onClick={() => (x.real ? pick(x.real) : toast(`صفحه نماد ${x.s} در داده نمونه نیست`, 'info'))}
                     className="grid w-full grid-cols-[1fr_140px_140px_90px] items-center gap-2 border-b border-line/60 px-5 py-2.5 text-right text-sm transition-colors hover:bg-surface2/50">
                     <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lc >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>
