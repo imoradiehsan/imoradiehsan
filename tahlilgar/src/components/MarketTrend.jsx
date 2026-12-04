@@ -1,12 +1,10 @@
-import { useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ComposedChart, Line, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { TimeCircle } from 'react-iconly'
 import { fa } from '../data/market'
 import { toast } from './Toast'
 
 const faD = (t) => String(t).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
-const T = (v) => faD((v / 1e12).toFixed(v >= 1e13 ? 0 : 1)) + ' T'
 const UP = 'rgb(var(--up))', DN = 'rgb(var(--down))', BL = '#3C7CFF'
 
 // one deterministic trading session, 08:45 → 12:30, one point per minute
@@ -46,7 +44,7 @@ function monthDays(y, m) {
 const key = (j) => `${j.y}/${String(j.m).padStart(2, '0')}/${String(j.d).padStart(2, '0')}`
 function DatePicker({ value, onPick, close }) {
   const tj = jp(TODAY)
-  const [ym, setYm] = useState({ y: value.y, m: value.m })
+  const [ym, setYm] = useState({ y: value.y, m: value.m }), [view, setView] = useState('days')
   const days = monthDays(ym.y, ym.m), lead = (days[0].getDay() + 1) % 7   // Saturday-first week
   const shift = (n) => setYm(({ y, m }) => { const t = m + n; return t < 1 ? { y: y - 1, m: 12 } : t > 12 ? { y: y + 1, m: 1 } : { y, m: t } })
   const atEnd = ym.y === tj.y && ym.m === tj.m
@@ -54,10 +52,27 @@ function DatePicker({ value, onPick, close }) {
     <motion.div initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .98 }} transition={{ duration: .15 }}
       className="absolute left-0 top-10 z-30 w-72 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
       <div className="mb-2 flex items-center justify-between">
-        <button onClick={() => shift(-1)} aria-label="ماه قبل" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>
-        <b className="text-sm">{MONTHS[ym.m - 1]} <span className="num">{faD(ym.y)}</span></b>
-        <button disabled={atEnd} onClick={() => shift(1)} aria-label="ماه بعد" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button>
+        <button onClick={() => (view === 'days' ? shift(-1) : setYm({ ...ym, y: ym.y - 1 }))} aria-label={view === 'days' ? 'ماه قبل' : 'سال قبل'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>
+        <button onClick={() => setView(view === 'days' ? 'months' : 'days')} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold hover:bg-surface2">
+          {view === 'days' ? MONTHS[ym.m - 1] : 'سال'} <span className="num">{faD(ym.y)}</span>
+          <motion.svg animate={{ rotate: view === 'months' ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
+        </button>
+        <button disabled={view === 'days' ? atEnd : ym.y >= tj.y} onClick={() => (view === 'days' ? shift(1) : setYm({ ...ym, y: Math.min(tj.y, ym.y + 1), m: ym.y + 1 >= tj.y ? Math.min(ym.m, tj.m) : ym.m }))} aria-label={view === 'days' ? 'ماه بعد' : 'سال بعد'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button>
       </div>
+      {view === 'months' ? (
+        <div className="grid grid-cols-3 gap-1.5 py-1">
+          {MONTHS.map((mn, i) => {
+            const future = ym.y > tj.y || (ym.y === tj.y && i + 1 > tj.m), on = ym.m === i + 1
+            return <button key={mn} disabled={future} onClick={() => { setYm({ ...ym, m: i + 1 }); setView('days') }}
+              className={`h-10 rounded-xl text-xs transition-colors ${on ? 'bg-brand font-bold text-white' : 'hover:bg-surface2'} disabled:opacity-25`}>{mn}</button>
+          })}
+          <div className="col-span-3 mt-1 flex flex-wrap justify-center gap-1 border-t border-line pt-2">
+            {Array.from({ length: 6 }, (_, k) => tj.y - 5 + k).map((yy) => (
+              <button key={yy} onClick={() => setYm({ y: yy, m: yy === tj.y ? Math.min(ym.m, tj.m) : ym.m })} className={`num rounded-lg px-2 py-1 text-[11px] ${yy === ym.y ? 'bg-brand/15 font-bold text-brand-light ring-1 ring-brand/50' : 'text-muted hover:bg-surface2'}`}>{faD(yy)}</button>
+            ))}
+          </div>
+        </div>
+      ) : (<>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted">{['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map((w) => <span key={w} className="py-1">{w}</span>)}</div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {Array.from({ length: lead }, (_, i) => <span key={'e' + i} />)}
@@ -69,6 +84,7 @@ function DatePicker({ value, onPick, close }) {
           )
         })}
       </div>
+      </>)}
       <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
         <span>پنجشنبه و جمعه بازار تعطیل است</span>
         <button onClick={() => { onPick(tj); close() }} className="font-bold text-brand-light">امروز</button>
@@ -77,29 +93,84 @@ function DatePicker({ value, onPick, close }) {
   )
 }
 
-const axis = { tick: { fill: 'rgb(var(--muted))', fontSize: 10 }, tickLine: false, axisLine: false }
-function Panel({ title, legend, children, i }) {
+/* ---------- lightweight SVG chart: one <path> per series, shared crosshair ---------- */
+function useSize() {
+  const ref = useRef(null), [sz, setSz] = useState({ w: 0, h: 0 })
+  useEffect(() => { const ro = new ResizeObserver(([e]) => setSz({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) })); ro.observe(ref.current); return () => ro.disconnect() }, [])
+  return [ref, sz]
+}
+const niceTicks = (max, n = 4) => { const raw = max / n, p = 10 ** Math.floor(Math.log10(raw || 1)), step = [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= raw); return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step) }
+const PAD = { r: 44, b: 18, t: 6 }
+
+const Chart = memo(function Chart({ data, series, type, fmt, hover, setHover }) {
+  const [ref, { w, h }] = useSize()
+  const iw = Math.max(0, w - PAD.r), ih = Math.max(0, h - PAD.b - PAD.t), n = data.length
+  const geom = useMemo(() => {
+    if (!iw || !ih) return null
+    const max = Math.max(...data.flatMap((d) => series.map((s) => d[s.k]))) * 1.08
+    const ticks = niceTicks(max), top = ticks.at(-1)
+    const X = (i) => (i + .5) * (iw / n), Y = (v) => PAD.t + ih - (v / top) * ih
+    let paths
+    if (type === 'line') paths = series.map((s) => data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(d[s.k]).toFixed(1)}`).join(''))
+    else {
+      const bw = (iw / n) * .8 / series.length
+      paths = series.map((s, si) => data.map((d, i) => { const x = X(i) - (iw / n) * .4 + si * bw, y = Y(d[s.k]); return `M${x.toFixed(1)} ${(PAD.t + ih).toFixed(1)}V${y.toFixed(1)}h${Math.max(.6, bw - .2).toFixed(2)}V${(PAD.t + ih).toFixed(1)}Z` }).join(''))
+    }
+    const nt = Math.max(2, Math.floor(iw / 80)), xt = Array.from({ length: nt }, (_, k) => Math.round(k * (n - 1) / (nt - 1)))
+    return { ticks, Y, X, paths, xt }
+  }, [data, series, type, iw, ih, n])
+  const onMove = (e) => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left) / (iw / n)); setHover(i >= 0 && i < n ? i : null) }
+  const hi = hover != null && geom ? hover : null
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06, duration: .35 }}
+    <div ref={ref} className="relative h-full w-full" dir="ltr">
+      {geom && (
+        <svg width={w} height={h} className="block select-none">
+          {geom.ticks.map((t) => <g key={t}><line x1={0} x2={iw} y1={geom.Y(t)} y2={geom.Y(t)} stroke="rgb(var(--line))" strokeDasharray="3 4" /><text x={iw + 6} y={geom.Y(t) + 3} fontSize="10" fill="rgb(var(--muted))">{fmt(t)}</text></g>)}
+          {geom.xt.map((i, k) => <text key={i} x={geom.X(i)} y={h - 4} fontSize="10" fill="rgb(var(--muted))" textAnchor={k === 0 ? 'start' : k === geom.xt.length - 1 ? 'end' : 'middle'}>{faD(data[i].t)}</text>)}
+          {geom.paths.map((d, k) => type === 'line'
+            ? <path key={k} d={d} fill="none" stroke={series[k].c} strokeWidth="1.8" strokeLinejoin="round" />
+            : <path key={k} d={d} fill={series[k].c} fillOpacity=".85" />)}
+          {hi != null && <line x1={geom.X(hi)} x2={geom.X(hi)} y1={PAD.t} y2={PAD.t + ih} stroke="rgb(var(--muted))" strokeDasharray="3 3" />}
+          {hi != null && type === 'line' && series.map((s) => <circle key={s.k} cx={geom.X(hi)} cy={geom.Y(data[hi][s.k])} r="3.5" fill={s.c} stroke="rgb(var(--surface))" strokeWidth="1.5" />)}
+          <rect width={iw} height={h} fill="transparent" onMouseMove={onMove} onMouseLeave={() => setHover(null)} />
+        </svg>
+      )}
+      {hi != null && (
+        <div className="pointer-events-none absolute top-1 z-10 rounded-lg border border-line bg-surface/95 px-2 py-1 text-[11px] shadow-xl backdrop-blur" dir="rtl"
+          style={geom.X(hi) > iw / 2 ? { right: w - geom.X(hi) + 10 } : { left: geom.X(hi) + 10 }}>
+          <div className="num text-muted">{faD(data[hi].t)}</div>
+          {series.map((s) => <div key={s.k} className="num flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full" style={{ background: s.c }} />{s.n}: <b>{fmt(data[hi][s.k])}</b></div>)}
+        </div>
+      )}
+    </div>
+  )
+})
+
+function Panel({ title, series, i, ...chart }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05, duration: .3 }}
       className="flex min-h-0 flex-col rounded-2xl border border-line bg-surface2/20 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <b className="truncate text-sm">{title}</b>
-        <span className="flex shrink-0 items-center gap-3 text-[11px] text-muted">{legend.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ background: c }} />{t}</span>)}</span>
+        <span className="flex shrink-0 items-center gap-3 text-[11px] text-muted">{series.map((s) => <span key={s.k} className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ background: s.c }} />{s.n}</span>)}</span>
       </div>
-      <div className="min-h-0 flex-1" dir="ltr"><ResponsiveContainer>{children}</ResponsiveContainer></div>
+      <div className="min-h-0 flex-1"><Chart series={series} {...chart} /></div>
     </motion.div>
   )
 }
-const tip = (fmt) => <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3', fill: 'rgb(var(--surface2))', fillOpacity: .4 }}
-  contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12, direction: 'rtl' }} labelFormatter={faD} formatter={fmt} />
+const S = {
+  sd: [{ k: 'dem', n: 'تقاضا', c: UP }, { k: 'sup', n: 'عرضه', c: DN }],
+  pn: [{ k: 'pos', n: 'مثبت', c: UP }, { k: 'neg', n: 'منفی', c: DN }],
+  ex: [{ k: 'eb', n: 'خرید', c: UP }, { k: 'es', n: 'فروش', c: DN }],
+  vl: [{ k: 'val', n: 'ارزش معاملات', c: BL }],
+}
+const fmtT = (v) => faD((v / 1e12).toFixed(v && v < 1e13 ? 1 : 0).replace(/\.0$/, '')) + ' T'
 
 export default function MarketTrend() {
   const [date, setDate] = useState(() => jp(TODAY)), [cal, setCal] = useState(false)
   const isToday = key(date) === key(jp(TODAY))
+  const [hover, setHover] = useState(null)   // shared crosshair across all four charts
   const data = useMemo(() => session(date.y * 7 + date.m * 31 + date.d), [date])
-  const g = <CartesianGrid stroke="rgb(var(--line))" strokeDasharray="3 4" />
-  const x = <XAxis dataKey="t" minTickGap={46} tickFormatter={faD} {...axis} />
-  const NAMES = { dem: 'تقاضا', sup: 'عرضه', pos: 'مثبت', neg: 'منفی', eb: 'هیجان خرید', es: 'هیجان فروش', val: 'ارزش' }
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden p-4">
       <div className="flex shrink-0 items-center justify-between text-xs">
@@ -113,33 +184,10 @@ export default function MarketTrend() {
         </div>
       </div>
       <div key={key(date)} className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3">
-        <Panel i={0} title="ارزش عرضه و تقاضای ثبت‌شده در کل بازار" legend={[[UP, 'تقاضا'], [DN, 'عرضه']]}>
-          <ComposedChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>{g}{x}
-            <YAxis orientation="right" width={46} tickFormatter={T} {...axis} />{tip((v, n) => [T(v), NAMES[n]])}
-            <Line dataKey="dem" stroke={UP} dot={false} strokeWidth={1.8} animationDuration={700} />
-            <Line dataKey="sup" stroke={DN} dot={false} strokeWidth={1.8} animationDuration={700} />
-          </ComposedChart>
-        </Panel>
-        <Panel i={1} title="تحرک قیمتی نمادها در جهت مثبت و منفی" legend={[[UP, 'مثبت'], [DN, 'منفی']]}>
-          <ComposedChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>{g}{x}
-            <YAxis orientation="right" width={36} tickFormatter={faD} {...axis} />{tip((v, n) => [faD(v), NAMES[n]])}
-            <Line dataKey="pos" stroke={UP} dot={false} strokeWidth={1.8} animationDuration={700} />
-            <Line dataKey="neg" stroke={DN} dot={false} strokeWidth={1.8} animationDuration={700} />
-          </ComposedChart>
-        </Panel>
-        <Panel i={2} title="هیجان خرید و فروش" legend={[[UP, 'خرید'], [DN, 'فروش']]}>
-          <ComposedChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barGap={0} barCategoryGap="20%">{g}{x}
-            <YAxis orientation="right" width={30} tickFormatter={faD} {...axis} />{tip((v, n) => [faD(v), NAMES[n]])}
-            <Bar dataKey="eb" fill={UP} fillOpacity={.85} animationDuration={700} />
-            <Bar dataKey="es" fill={DN} fillOpacity={.85} animationDuration={700} />
-          </ComposedChart>
-        </Panel>
-        <Panel i={3} title="ارزش لحظه‌ای معاملات کل بازار" legend={[[BL, 'ارزش معاملات']]}>
-          <ComposedChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barCategoryGap="15%">{g}{x}
-            <YAxis orientation="right" width={40} tickFormatter={(v) => faD(Math.round(v / 1e12)) + ' T'} {...axis} />{tip((v) => [T(v), 'ارزش'])}
-            <Bar dataKey="val" fill={BL} animationDuration={700} />
-          </ComposedChart>
-        </Panel>
+        <Panel i={0} title="ارزش عرضه و تقاضای ثبت‌شده در کل بازار" series={S.sd} type="line" fmt={fmtT} data={data} hover={hover} setHover={setHover} />
+        <Panel i={1} title="تحرک قیمتی نمادها در جهت مثبت و منفی" series={S.pn} type="line" fmt={faD} data={data} hover={hover} setHover={setHover} />
+        <Panel i={2} title="هیجان خرید و فروش" series={S.ex} type="bar" fmt={faD} data={data} hover={hover} setHover={setHover} />
+        <Panel i={3} title="ارزش لحظه‌ای معاملات کل بازار" series={S.vl} type="bar" fmt={fmtT} data={data} hover={hover} setHover={setHover} />
       </div>
     </div>
   )
