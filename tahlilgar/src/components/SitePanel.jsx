@@ -3,6 +3,7 @@ import { toast } from './Toast'
 import { AlertIntro } from './Alerts'
 import MarketMap from './MarketMap'
 import MarketTrend from './MarketTrend'
+import Indices from './Indices'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -19,6 +20,7 @@ import { symbolData } from '../data/symbol'
 const MENUS = [
   ['امکانات', [
     ['map', 'نقشه بازار', 'نمای رنگی همه نمادها بر اساس تغییر قیمت', Category],
+    ['indices', 'شاخص‌ها', 'شاخص کل، فرابورس، هم‌وزن و صنایع', Chart],
     ['alert', 'هشدار', 'اطلاع از رسیدن قیمت و اندیکاتورها به هدف', Notification],
     ['filter', 'فیلتر', 'پیدا کردن نمادها با شرط‌های دلخواه', Discovery],
     ['strategy', 'استراتژی', 'استراتژی‌های آماده و شخصی معاملاتی', Activity],
@@ -86,7 +88,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-const READY = new Set(['map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend'])   // header items that already have a real page
+const READY = new Set(['indices', 'map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend'])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
 export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const [tab, setTab] = useState('نمای کلی')
@@ -245,7 +247,9 @@ export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIn
       )}</AnimatePresence>
       <AnimatePresence>{page && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {page === 'trend'
+          {page === 'indices'
+            ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><div className="mx-auto h-full max-w-4xl"><Indices setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></div></>
+            : page === 'trend'
             ? <><PageBar title="روند بازار" group="دسترسی سریع" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketTrend setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></>
             : page === 'map'
             ? <><PageBar title="نقشه بازار" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketMap openSym={(code) => { const x = SYMBOLS.find((y) => y.s === code); if (x) { setPage(null); setTab('نمای کلی'); setSym(x) } else toast(`صفحه نماد ${code} در داده نمونه نیست`, 'info') }} /></div></>
