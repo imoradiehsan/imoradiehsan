@@ -7,22 +7,23 @@ import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
-import Indices from './Indices'
+import { IndustryList } from './Industry'
 import { AlertsHome, AlertForm, AlertHistory, AlertHelp } from './Alerts'
 
 const TABS = [
   { k: 'watch', t: 'دیده‌بان', I: Category },
   { k: 'port', t: 'پرتفوی', I: Wallet },
   { k: 'alert', t: 'هشدار', I: Notification },
-  { k: 'index', t: 'شاخص‌ها', I: Chart },
+  { k: 'ind', t: 'صنایع', I: Chart },
 ]
 
-export default function AppPanel({ sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
+export default function AppPanel({ indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
   const [stack, setStack] = useState([])
   const [dir, setDir] = useState(1)
   const [alerts, setAlerts] = useState([{ id: 1, s: 'خودرو', type: 'general', cond: 'از بین رفتن صف خرید' }, { id: 2, s: 'فولاد', type: 'value', metric: 'قیمت آخرین معامله', op: 'بزرگتر از', val: '۶۵۰۰' }])
   const [help, setHelp] = useState(false)
+  useEffect(() => { if (tab === 'ind' && !indView) setIndView({ name: 'فلزات اساسی', mode: 'list' }) }, [tab])
   useEffect(() => { setAlertIntro?.(tab === 'alert' && alerts.length === 0) }, [tab, alerts.length])
   useEffect(() => { if (alertReq) { setDir(1); setTimeout(() => setStack([{ k: 'newAlert', title: 'هشدار جدید', a: alertReq.preset }]), 0) } }, [alertReq])
   const saveAlert = (a) => { setAlerts((al) => (al.some((b) => b.id === a.id) ? al.map((b) => (b.id === a.id ? a : b)) : [...al, a])); back() }
@@ -75,7 +76,7 @@ export default function AppPanel({ sym, setSym, tab, setTab, collapsed, setColla
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'index') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
+          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page ? (
@@ -88,8 +89,8 @@ export default function AppPanel({ sym, setSym, tab, setTab, collapsed, setColla
               <Watchlist sym={sym} setSym={setSym} initial="watch" />
             ) : tab === 'port' ? (
               <Watchlist sym={sym} setSym={setSym} initial="port" />
-            ) : tab === 'index' ? (
-              <Indices setSym={setSym} />
+            ) : tab === 'ind' ? (
+              <IndustryList active={indView} onPick={(name, mode) => setIndView({ name, mode })} />
             ) : (
               tab === 'alert' && <AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} />
             )}

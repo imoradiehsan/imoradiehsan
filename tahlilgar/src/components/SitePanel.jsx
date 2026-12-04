@@ -4,6 +4,7 @@ import { AlertIntro } from './Alerts'
 import MarketMap from './MarketMap'
 import MarketTrend from './MarketTrend'
 import IndicesDash from './IndicesDash'
+import { IndustryView } from './Industry'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -90,7 +91,7 @@ function toSymbol(code) {
 
 const READY = new Set(['indices', 'map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend'])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
-export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
+export default function SitePanel({ appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
   const [drawer, setDrawer] = useState(null)
@@ -240,6 +241,12 @@ export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIn
         </AnimatePresence>
       </div>
 
+      <AnimatePresence>{appTab === 'ind' && indView && !page && (
+        <motion.div key="industry" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-surface">
+          <PageBar title={indView.name} group="صنایع" close={() => setIndView(null)} />
+          <div className="min-h-0 flex-1"><IndustryView view={indView} setView={setIndView} dark={dark} pick={(x) => { setIndView(null); setTab('نمای کلی'); setSym(x) }} /></div>
+        </motion.div>
+      )}</AnimatePresence>
       <AnimatePresence>{alertIntro && !page && (
         <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
           <AlertIntro create={newAlert} />
@@ -248,7 +255,7 @@ export default function SitePanel({ sym, dark, setDark, setSym, openApp, alertIn
       <AnimatePresence>{page && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {page === 'indices'
-            ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></>
+            ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'
             ? <><PageBar title="روند بازار" group="دسترسی سریع" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketTrend setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></>
             : page === 'map'
