@@ -96,6 +96,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
   const [menu, setMenu] = useState(null)
   const [drawer, setDrawer] = useState(null)
   const [page, setPage] = useState(null)
+  const [indBack, setIndBack] = useState(null)   // page to return to from an industry (e.g. the indices dashboard)
   const [fav, setFav] = useState(false)
   const d = useMemo(() => symbolData(sym), [sym])
 
@@ -243,8 +244,19 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
 
       <AnimatePresence>{appTab === 'ind' && indView && !page && (
         <motion.div key="industry" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-surface">
-          <PageBar title={indView.name} group="صنایع" close={() => setIndView(null)} />
-          <div className="min-h-0 flex-1"><IndustryView view={indView} setView={setIndView} dark={dark} pick={(x) => { setIndView(null); setTab('نمای کلی'); setSym(x) }} /></div>
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
+            {indBack && (
+              <button onClick={() => { const b = indBack; setIndBack(null); setIndView(null); setPage(b) }} title="بازگشت" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            )}
+            <nav className="flex min-w-0 flex-1 items-center gap-1.5 px-2 text-xs text-muted">
+              <button onClick={() => { setIndBack(null); setIndView(null) }} className="hover:text-brand-light">بازار</button><span>/</span>
+              {indBack === 'indices' && <><button onClick={() => { setIndBack(null); setIndView(null); setPage('indices') }} className="hover:text-brand-light">شاخص‌ها</button><span>/</span></>}
+              <span>صنایع</span><span>/</span><b className="truncate text-ink">{indView.name}</b>
+            </nav>
+          </div>
+          <div className="min-h-0 flex-1"><IndustryView view={indView} setView={setIndView} dark={dark} pick={(x) => { setIndBack(null); setIndView(null); setTab('نمای کلی'); setSym(x) }} /></div>
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence>{alertIntro && !page && (
@@ -255,7 +267,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
       <AnimatePresence>{page && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {page === 'indices'
-            ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setPage(null); openIndustry(n, m) }} /></div></>
+            ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'
             ? <><PageBar title="روند بازار" group="دسترسی سریع" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketTrend setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></>
             : page === 'map'
