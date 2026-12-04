@@ -4,9 +4,13 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { fa, SYMBOLS } from '../data/market'
 import { series, INDEX, INDUSTRIES } from './Indices'
 import { toast } from './Toast'
+import { Modal } from './SitePanel'
 
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 const KEYS = ['bourse', 'fara', 'eq']
+// equal-weight index: each sampled point carries a demand-trend class (strong buy → strong sell)
+const DEMAND = [['#22C55E', 'تقاضای بسیار زیاد خرید'], ['#1F7A4C', 'تقاضای نسبتاً زیاد خرید'], ['#F5B800', 'بدون تغییر روند'], ['#7A2E46', 'تقاضای نسبتاً زیاد فروش'], ['#EF3E4A', 'تقاضای بسیار زیاد فروش']]
+const demandOf = (d, i) => { if (!i) return 2; const prev = d[Math.max(0, i - 2)].v, ch = (d[i].v - prev) / prev * 1000; return ch > 1.6 ? 0 : ch > .5 ? 1 : ch < -1.6 ? 4 : ch < -.5 ? 3 : 2 }
 const faDigits = (t) => String(t).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
 const RANGES = [['d', 'امروز'], ['w', 'هفته'], ['m', 'ماه']]
 
@@ -28,7 +32,7 @@ function Spark({ d, up }) {
 }
 
 export default function IndicesDash({ setSym }) {
-  const [sel, setSel] = useState('bourse'), [range, setRange] = useState('d'), [flow, setFlow] = useState('in')
+  const [sel, setSel] = useState('bourse'), [range, setRange] = useState('d'), [flow, setFlow] = useState('in'), [help, setHelp] = useState(false)
   const stats = useMemo(() => Object.fromEntries(KEYS.map((k) => [k, stat(k)])), [])
   const data = useMemo(() => rangeSeries(sel, range), [sel, range])
   const x = INDEX[sel.eq ? 'bourse' : sel] || INDEX.bourse, base = INDEX[sel].eq ? INDEX.bourse : INDEX[sel]
@@ -66,6 +70,10 @@ export default function IndicesDash({ setSym }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-baseline gap-2">
               <b>{INDEX[sel].name}</b>
+              {sel === 'eq' && <button onClick={() => setHelp(true)} className="flex items-center gap-1.5 rounded-lg bg-amber-400/10 px-2 py-0.5 text-[11px] text-amber-400 hover:bg-amber-400/20">
+                در ۵ دقیقه اخیر تغییری در روند عرضه و تقاضا مشاهده نشده
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></svg>
+              </button>}
               <span className={`num text-sm font-bold ${up ? 'text-up' : 'text-down'}`} dir="ltr">{up ? '▲' : '▼'} {fa(Math.abs(data.at(-1).v - data[0].v))}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -89,21 +97,32 @@ export default function IndicesDash({ setSym }) {
                     <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={74} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
                     <ReferenceLine y={data[0].v} stroke="rgb(var(--muted))" strokeDasharray="4 4" strokeOpacity=".5" />
                     <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }} formatter={(v) => [fa(v), 'شاخص']} labelFormatter={faDigits} />
-                    <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#mt-g)" dot={false} activeDot={{ r: 4 }} animationDuration={700} />
+                    <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#mt-g)" dot={sel === 'eq' && range === 'd' ? ({ cx, cy, index }) => { const c = demandOf(data, index); return c == null ? <g key={index} /> : <circle key={index} cx={cx} cy={cy} r={3} fill={DEMAND[c][0]} stroke="rgb(var(--surface))" strokeWidth={1} /> } : false} activeDot={{ r: 4 }} animationDuration={700} />
                   </AreaChart>
                 </ResponsiveContainer>
               </motion.div>
             </AnimatePresence>
           </div>
-          {/* breadth + activity strip */}
-          <div className="mt-3 grid grid-cols-4 gap-3 border-t border-line pt-3 text-xs">
-            <div className="col-span-2">
-              <div className="mb-1.5 flex justify-between"><span className="text-up">مثبت <b className="num">{fa(base.pos)}</b></span><span className="text-muted">عرض بازار</span><span className="text-down">منفی <b className="num">{fa(base.neg)}</b></span></div>
-              <div className="flex h-2 overflow-hidden rounded-full bg-down/70"><motion.div initial={{ width: 0 }} animate={{ width: `${breadth}%` }} transition={{ duration: .8 }} className="h-full bg-up" /></div>
-              <div className="mt-1.5 flex justify-between text-[11px] text-muted"><span>صف خرید <b className="num text-up">{fa(base.qb)}</b></span><span>صف فروش <b className="num text-down">{fa(base.qs)}</b></span></div>
+          {/* breadth + activity strip (per selected index; equal-weight has no breadth of its own) */}
+          <div className="mt-3 flex items-stretch gap-4 border-t border-line pt-3 text-xs">
+            {!INDEX[sel].eq ? <>
+              <div className="min-w-0 flex-[2]">
+                <div className="mb-1.5 flex justify-between"><span className="text-up">نمادهای مثبت <b className="num">{fa(base.pos)}</b></span><span className="text-down">نمادهای منفی <b className="num">{fa(base.neg)}</b></span></div>
+                <div className="flex h-2 overflow-hidden rounded-full bg-down/70"><motion.div key={sel} initial={{ width: 0 }} animate={{ width: `${breadth}%` }} transition={{ duration: .8 }} className="h-full bg-up" /></div>
+                <div className="mt-1.5 flex justify-between text-[11px] text-muted"><span>صف خرید <b className="num text-up">{fa(base.qb)}</b></span><span>صف فروش <b className="num text-down">{fa(base.qs)}</b></span></div>
+              </div>
+              <div className="flex-1"><div className="text-muted">تعداد معاملات</div><b className="num mt-1 block text-sm">{fa(base.n)}</b><div className="mt-0.5 text-[11px] text-muted">حجم {big(base.vol)}</div></div>
+              <div className="flex-1"><div className="text-muted">ارزش معاملات</div><b className="num mt-1 block text-sm">{big(base.val)}</b><div className="mt-0.5 text-[11px] text-muted">فقط صندوق‌ها {big(base.fund)}</div></div>
+              <div className="flex-1"><div className="text-muted">سهام + صندوق</div><b className="num mt-1 block text-sm">{big(base.all)}</b></div>
+            </> : (
+              <div className="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted">
+                {DEMAND.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{t}</span>)}
+              </div>
+            )}
+            <div className="flex shrink-0 flex-col justify-center gap-1.5">
+              <button onClick={() => toast(`نظرات ${INDEX[sel].name} به‌زودی`, 'info')} className="btn !h-7 justify-center">نظرات</button>
+              <button onClick={() => toast(`تحلیل تکنیکال ${INDEX[sel].name} به‌زودی`, 'info')} className="btn !h-7 justify-center">تکنیکال</button>
             </div>
-            <div><div className="text-muted">ارزش معاملات</div><b className="num mt-1 block text-sm">{big(base.val)}</b><div className="mt-0.5 text-[11px] text-muted">با صندوق‌ها {big(base.all)}</div></div>
-            <div><div className="text-muted">تعداد معاملات</div><b className="num mt-1 block text-sm">{fa(base.n)}</b><div className="mt-0.5 text-[11px] text-muted">حجم {big(base.vol)}</div></div>
           </div>
         </div>
 
@@ -132,6 +151,11 @@ export default function IndicesDash({ setSym }) {
           </div>
         </div>
       </div>
+      <Modal open={help} onClose={() => setHelp(false)} title="نمایش روند تقاضای خرید و فروش"
+        actions={<button onClick={() => setHelp(false)} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white">فهمیدم</button>}>
+        <p className="mb-4 text-sm leading-7 text-muted">در نمودار شاخص کل هم‌وزن می‌توانید تغییر روند تقاضای خرید و فروش را هم ببینید. این روند با دایره‌های رنگی روی نمودار رسم می‌شود:</p>
+        <div className="space-y-2.5">{DEMAND.map(([c, t]) => <div key={t} className="flex items-center gap-3 text-sm"><i className="h-4 w-4 rounded-full ring-2 ring-surface" style={{ background: c }} />{t}</div>)}</div>
+      </Modal>
     </div>
   )
 }
