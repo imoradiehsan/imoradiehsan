@@ -45,7 +45,7 @@ export function Credit({ openSub }) {
   ]
   return (
     <div className="scroll-y h-full">
-      <div className="mx-auto grid max-w-5xl gap-5 p-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-5 p-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-5">
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-light to-brand-dark p-6 text-white shadow-glow">
             <div aria-hidden className="absolute -left-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
@@ -201,7 +201,7 @@ export function Support({ done }) {
   )
   return (
     <div className="scroll-y h-full">
-      <div className="mx-auto grid max-w-5xl gap-6 p-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 p-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-4">
           {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً احسان مرادی" className={field} />)}
           {F('phone', 'شماره تماس', <input value={f.phone} onBlur={() => setTouched({ ...touched, phone: 1 })} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" dir="ltr" className={field + ' num text-center'} />)}

@@ -143,7 +143,7 @@ export default function Subscription() {
   const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
   return (
     <div className="scroll-y h-full">
-      <div className="mx-auto max-w-6xl space-y-6 p-6">
+      <div className="w-full space-y-6 p-6">
         {/* current plan */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-gradient-to-l from-[#F2C55C]/10 to-transparent p-5">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>

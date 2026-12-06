@@ -203,7 +203,7 @@ export function AlertIntro({ create }) {
       <motion.div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[24rem] w-[24rem] rounded-full bg-up/10 blur-3xl" animate={{ x: [0, -30, 0], y: [0, -20, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.06] [background-image:linear-gradient(rgb(var(--ink))_1px,transparent_1px),linear-gradient(90deg,rgb(var(--ink))_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
 
-      <div className="relative mx-auto grid h-full max-w-6xl items-center gap-10 px-8 lg:grid-cols-[1.05fr_1fr]">
+      <div className="relative grid h-full items-center gap-10 px-8 lg:grid-cols-[1.05fr_1fr]">
         {/* copy */}
         <div>
           <motion.span {...fade(0)} className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-bold text-brand-light">
