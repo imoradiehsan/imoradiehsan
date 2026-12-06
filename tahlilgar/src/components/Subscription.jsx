@@ -179,7 +179,7 @@ export function CompareTable() {
           <span className="px-3 py-2 text-[11px] text-muted">امکان</span>
           {TIERS.map(([k, t]) => (
             <span key={k} className={`flex flex-col items-center gap-1 py-2 text-[11px] ${colCls(k)}`}>
-              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>{k === CURRENT.k && <span className="rounded bg-brand px-1 text-[8px] text-white">فعلی</span>}
+              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>
             </span>
           ))}
         </div>
