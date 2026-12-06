@@ -14,9 +14,9 @@ function Tiles({ id, value, options, onChange, cols }) {
       {options.map(([k, label, visual]) => {
         const on = value === k
         return (
-          <button key={k} onClick={() => onChange(k)} className={`relative flex flex-col items-center gap-2 rounded-xl border px-2 pb-2.5 pt-3 transition-colors ${on ? 'border-brand text-ink' : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
+          <button key={k} onClick={() => onChange(k)} className={`relative flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 transition-colors ${on ? 'border-brand text-ink' : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
             {on && <motion.span layoutId={`set-${id}`} transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-xl bg-brand/10" />}
-            <span className="relative grid h-10 place-items-center">{visual}</span>
+            <span className="relative grid h-9 place-items-center">{visual}</span>
             <span className="relative text-xs">{label}</span>
           </button>
         )
@@ -26,8 +26,8 @@ function Tiles({ id, value, options, onChange, cols }) {
 }
 
 const Section = ({ title, desc, children }) => (
-  <section className="flex min-h-0 flex-col justify-center rounded-2xl border border-line bg-surface2/20 p-4">
-    <div className="mb-3"><b className="text-sm">{title}</b><p className="mt-0.5 text-xs text-muted">{desc}</p></div>
+  <section className="flex flex-col justify-center gap-3 rounded-2xl border border-line bg-surface2/20 px-5 py-4">
+    <div><b className="text-sm">{title}</b><p className="mt-0.5 text-xs text-muted">{desc}</p></div>
     {children}
   </section>
 )
@@ -46,11 +46,11 @@ export default function Settings({ ui, setUi, dark, setDark }) {
   const reset = () => { setUi(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت') }
 
   return (
-    <div className="h-full overflow-hidden">
-      <div className="mx-auto grid h-full max-w-5xl grid-cols-[minmax(0,1fr)_340px] gap-6 p-5">
+    <div className="scroll-y h-full">
+      <div className="mx-auto grid min-h-full max-w-5xl grid-cols-[minmax(0,1fr)_300px] gap-6 px-6 py-5">
         {/* options: fill the panel height, no scrolling */}
-        <div className="grid min-h-0 grid-rows-[auto_1fr_1fr_1fr] gap-3">
-          <div className="flex items-center justify-between">
+        <div className="grid grid-rows-[auto_1fr_1fr_1fr] gap-3">
+          <div className="flex items-center justify-between pb-1">
             <div><h2 className="text-lg font-bold">ظاهر برنامه</h2><p className="text-xs text-muted">تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند</p></div>
             <button disabled={!changed} onClick={reset} className="btn text-xs disabled:opacity-40">بازنشانی</button>
           </div>
@@ -58,11 +58,11 @@ export default function Settings({ ui, setUi, dark, setDark }) {
             <Tiles id="size" cols="grid-cols-4" value={ui.size} onChange={set('size')}
               options={SIZES.map(([k, t, px]) => [k, t, <b style={{ fontSize: (px - 10) * 4 }}>آ</b>])} />
           </Section>
-          <div className="grid min-h-0 grid-cols-2 gap-3"><Section title="ضخامت متن" desc="متن ضخیم روی صفحه‌های کم‌نور خواناتر است">
+          <div className="grid grid-cols-2 gap-3"><Section title="ضخامت متن" desc="خوانایی بهتر در صفحه‌های کم‌نور">
             <Tiles id="weight" cols="grid-cols-2" value={ui.weight} onChange={set('weight')}
               options={[['m', 'متوسط', <span className="text-xl">بورس</span>], ['b', 'ضخیم', <span className="text-xl" style={{ WebkitTextStroke: '.6px currentColor' }}>بورس</span>]]} />
           </Section>
-          <Section title="نمایش اعداد" desc="قیمت‌ها، درصدها و تاریخ‌ها با این ارقام نوشته می‌شوند">
+          <Section title="نمایش اعداد" desc="ارقام قیمت‌ها، درصدها و تاریخ‌ها">
             <Tiles id="digits" cols="grid-cols-2" value={ui.digits} onChange={set('digits')}
               options={[['fa', 'فارسی', <b className="text-xl" style={{ fontFeatureSettings: '"ss02"' }}>۱۲۳</b>], ['en', 'انگلیسی', <b className="text-xl"><Lat>123</Lat></b>]]} />
           </Section>
@@ -78,7 +78,7 @@ export default function Settings({ ui, setUi, dark, setDark }) {
           <div className="overflow-hidden rounded-2xl border border-line bg-surface2/30">
             <div className="flex items-start justify-between p-4">
               <div><b className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-up" />فجام</b><span className="text-xs text-muted">جام دارو · ساخت محصولات فلزی</span></div>
-              <div className="text-left"><b className="num block">{fa(6420)}</b><span className="num text-xs text-up">+{fa(2.84, 2)}٪</span></div>
+              <div className="text-left"><b className="num block">{fa(6420)}</b><span className="num text-xs text-up" dir="ltr">+{fa(2.84, 2)}٪</span></div>
             </div>
             <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
               {[['حجم', fa(675629)], ['تعداد', fa(142)], ['حجم مبنا', fa(2.8, 1) + ' M'], ['م. حجم ۱ ماهه', fa(5.3, 1) + ' M']].map(([k, v]) => (
