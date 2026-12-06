@@ -19,9 +19,24 @@ const TX = [
   { t: 'افزایش اعتبار', a: 250000, d: '۱۴۰۵/۰۸/۲۸' },
   { t: 'درآمد فروش استراتژی', a: 45000, d: '۱۴۰۵/۰۸/۱۵' },
   { t: 'تسویه حساب', a: -175000, d: '۱۴۰۵/۰۸/۰۱' },
+  { t: 'خرید اشتراک طلایی ماهانه', a: -390000, d: '۱۴۰۵/۰۷/۲۴' },
+  { t: 'افزایش اعتبار', a: 500000, d: '۱۴۰۵/۰۷/۲۰' },
+  { t: 'درآمد فروش فیلتر', a: 30000, d: '۱۴۰۵/۰۷/۱۱' },
+  { t: 'خرید استراتژی «شکست مقاومت»', a: -80000, d: '۱۴۰۵/۰۶/۳۰' },
+  { t: 'پاداش معرفی دوستان', a: 50000, d: '۱۴۰۵/۰۶/۲۲' },
+  { t: 'افزایش اعتبار', a: 100000, d: '۱۴۰۵/۰۶/۰۵' },
+  { t: 'خرید فیلتر «حجم مشکوک»', a: -60000, d: '۱۴۰۵/۰۵/۲۸' },
+  { t: 'درآمد فروش استراتژی', a: 45000, d: '۱۴۰۵/۰۵/۱۲' },
 ]
+const TxRow = ({ x }) => (
+  <div className="flex items-center gap-3 py-3">
+    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${x.a > 0 ? 'bg-up/10 text-up' : 'bg-down/10 text-down'}`}><Ico s={16} d={x.a > 0 ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />} /></span>
+    <span className="min-w-0 flex-1"><b className="block truncate text-xs">{x.t}</b><span className="num text-[11px] text-muted">{x.d}</span></span>
+    <b className={`num text-xs ${x.a > 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.a > 0 ? '+' : '−'}{fa(Math.abs(x.a))}</b>
+  </div>
+)
 export function Credit({ openSub }) {
-  const [bal, setBal] = useState(0), [m, setM] = useState(null), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState('')
+  const [bal, setBal] = useState(0), [m, setM] = useState(null), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState(''), [txf, setTxf] = useState('all')
   const sheba = iban.replace(/\s/g, '').toUpperCase(), okSheba = /^(IR)?\d{24}$/.test(sheba)
   const extras = [
     ['pending', 'تکمیل پرداخت قبلی', 'مبلغ از حساب کسر شده ولی اعتبار افزایش نیافته؟', 'bg-down/10 text-down', <path key="a" d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />],
@@ -43,24 +58,24 @@ export function Credit({ openSub }) {
             <h3 className="mb-3 font-bold">سایر امکانات</h3>
             <div className="grid gap-3 md:grid-cols-3">{extras.map(([k, t, d, tone, ic]) => (
               <button key={k} onClick={() => (k === 'sub' ? openSub() : setM(k))} className="group flex flex-col gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
-                <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Ico d={ic} s={20} /></span>
+                <span className="flex items-center justify-between"><span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Ico d={ic} s={20} /></span>
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-surface2 text-muted transition-all group-hover:-translate-x-1 group-hover:bg-brand group-hover:text-white"><Ico s={16} d={<path d="m15 6-6 6 6 6" />} /></span></span>
                 <span><b className="block text-sm">{t}</b><span className="text-xs leading-5 text-muted">{d}</span></span>
               </button>
             ))}</div>
           </div>
         </div>
         <div className="rounded-3xl border border-line bg-surface2/20 p-5">
-          <h3 className="mb-3 font-bold">تراکنش‌های اخیر</h3>
-          <div className="divide-y divide-line/60">{TX.map((x, i) => (
-            <div key={i} className="flex items-center gap-3 py-3">
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${x.a > 0 ? 'bg-up/10 text-up' : 'bg-down/10 text-down'}`}><Ico s={16} d={x.a > 0 ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />} /></span>
-              <span className="min-w-0 flex-1"><b className="block truncate text-xs">{x.t}</b><span className="num text-[11px] text-muted">{x.d}</span></span>
-              <b className={`num text-xs ${x.a > 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.a > 0 ? '+' : '−'}{fa(Math.abs(x.a))}</b>
-            </div>
-          ))}</div>
+          <h3 className="mb-3 flex items-center justify-between font-bold">تراکنش‌های اخیر<span className="text-[11px] font-normal text-muted">{fa(5)} مورد آخر</span></h3>
+          <div className="divide-y divide-line/60">{TX.slice(0, 5).map((x, i) => <TxRow key={i} x={x} />)}</div>
+          {TX.length > 5 && <button onClick={() => setM('tx')} className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-line text-xs text-brand-light transition-colors hover:border-brand/40 hover:bg-brand/5">مشاهده همه تراکنش‌ها ({fa(TX.length)})<Ico s={14} d={<path d="m15 6-6 6 6 6" />} /></button>}
         </div>
       </div>
 
+      <Modal open={m === 'tx'} onClose={() => setM(null)} title="همه تراکنش‌ها">
+        <div className="seg mb-3">{[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']].map(([k, t]) => <button key={k} onClick={() => setTxf(k)} className={`seg-item flex-1 ${txf === k ? 'btn-on' : ''}`}>{t}</button>)}</div>
+        <div className="scroll-y max-h-[55vh] divide-y divide-line/60 pl-1">{TX.filter((x) => txf === 'all' || (txf === 'in' ? x.a > 0 : x.a < 0)).map((x, i) => <TxRow key={i} x={x} />)}</div>
+      </Modal>
       <Modal open={m === 'topup'} onClose={() => setM(null)} title="افزایش اعتبار"
         actions={<button disabled={amt < 10000} onClick={() => { setBal((b) => b + amt); setM(null); toast(`اعتبار ${T(amt)} افزایش یافت`) }} className={primary}>پرداخت {T(amt)}</button>}>
         <div className="grid grid-cols-2 gap-2">{AMOUNTS.map((a) => (
