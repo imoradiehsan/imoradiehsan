@@ -1365,7 +1365,7 @@ function MajorHolders({ close, openSym }) {
     <>
       <PageBar title="سهامداران عمده" group="امکانات" close={close}><HoldersHelp /></PageBar>
       <div className="scroll-y min-h-0 flex-1">
-        <div className="mx-auto max-w-3xl p-5">
+        <div className="p-5">
           <h2 className="text-lg font-extrabold">نماد را انتخاب کنید</h2>
           <p className="mt-1 text-sm text-muted">برای دیدن سهامداران عمده و معاملات‌شان، ابتدا نماد موردنظر را جست‌وجو یا انتخاب کنید.</p>
           <label className="mt-4 flex h-12 items-center gap-2 rounded-2xl border border-line bg-surface2/40 px-4 focus-within:border-brand/60">

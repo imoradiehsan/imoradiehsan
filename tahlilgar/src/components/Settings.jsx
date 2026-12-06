@@ -49,7 +49,7 @@ export default function Settings({ ui, setUi, dark, setDark }) {
 
   return (
     <div className="h-full overflow-hidden">
-      <div className="mx-auto grid h-full max-w-5xl grid-cols-[minmax(0,1fr)_300px] gap-6 px-6 py-5">
+      <div className="grid h-full grid-cols-[minmax(0,1fr)_300px] gap-6 px-6 py-5">
         {/* options: fill the panel height, no scrolling */}
         <div className="flex min-h-0 flex-col gap-3">
           <div className="flex items-center justify-between pb-1">
