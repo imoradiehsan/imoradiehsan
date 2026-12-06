@@ -64,8 +64,8 @@ export function Dialog({ open, title, text, input, value, setValue, placeholder,
   return (
     <AnimatePresence>{open && (
       <div className="fixed inset-0 z-[80] grid place-items-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCancel} className="absolute inset-0 bg-black/50" />
-        <motion.div data-overlay role="alertdialog" aria-label={title} initial={{ scale: .92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .92, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onCancel} className="absolute inset-0 bg-black/50" />
+        <motion.div data-overlay role="alertdialog" aria-label={title} initial={{ scale: .92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ pointerEvents: 'none', scale: .92, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           className="relative w-full max-w-xs overflow-hidden rounded-2xl border border-line bg-surface text-center shadow-2xl">
           <div className="space-y-3 px-5 pb-4 pt-5">
             <h4 className="font-bold">{title}</h4>
@@ -193,12 +193,12 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
     <>
       <AnimatePresence mode="wait" initial={false}>
       {reorder ? (
-        <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
+        <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
           <span className="text-brand-light">{I.move}</span><span className="flex-1">ردیف‌ها را با دستگیره بکشید و جابجا کنید</span>
           <button onClick={settings.done} className="btn btn-on !h-7">پایان</button>
         </motion.div>
       ) : (
-      <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="num flex h-12 shrink-0 items-center gap-1 border-b border-line px-3 text-xs text-muted">
+      <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num flex h-12 shrink-0 items-center gap-1 border-b border-line px-3 text-xs text-muted">
         <Tip text={period === 'day' ? 'نمایش بازده کلی' : 'نمایش بازده روز'}><button onClick={() => setPeriod(period === 'day' ? 'total' : 'day')} aria-label="تغییر بازه بازده" className="flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-surface2">
           {period === 'day' ? 'بازده روز' : 'بازده کلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b><span className="text-muted">{I.chev}</span>
         </button></Tip>
@@ -273,12 +273,12 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
           {/* toolbar: view switch on one side, row tools on the other; reorder mode replaces it with a clear "done" bar */}
           <AnimatePresence mode="wait" initial={false}>
             {reorder ? (
-              <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
+              <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
                 <span className="text-brand-light">{I.move}</span><span className="flex-1">ردیف‌ها را با دستگیره بکشید و جابجا کنید</span>
                 <button onClick={startReorder} className="btn btn-on !h-7">پایان</button>
               </motion.div>
             ) : (
-              <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-3">
+              <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-3">
                 <div className="seg !h-8">{[[false, 'جدول'], [true, 'تابلو']].map(([k, t]) => (
                   <button key={t} onClick={() => setBoard(k)} className="seg-item !px-2.5">
                     {board === k && <motion.span layoutId="wl-view" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
@@ -372,7 +372,7 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
       </Reorder.Group>
       <AnimatePresence initial={false}>
         {adding ? (
-          <motion.div key="new" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-2 flex items-center gap-2 rounded-xl border border-brand/50 bg-brand/5 px-3 py-2">
+          <motion.div key="new" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="mt-2 flex items-center gap-2 rounded-xl border border-brand/50 bg-brand/5 px-3 py-2">
             <input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveNew(); if (e.key === 'Escape') { e.stopPropagation(); setAdding(false); setNewName('') } }} placeholder={`نام ${kind} جدید`} className={field} />
             <button onClick={saveNew} disabled={!newName.trim()} className="btn btn-on !h-9 disabled:opacity-40">افزودن</button>
             <button onClick={() => { setAdding(false); setNewName('') }} aria-label="انصراف" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button>
@@ -492,7 +492,7 @@ function ChipRail({ items, active, pick, manage }) {
   const mask = `linear-gradient(to left, ${edge.start ? 'transparent, #000 28px' : '#000, #000'}, ${edge.end ? '#000 calc(100% - 28px), transparent' : '#000'})`
   const arrow = (show, dir, d) => (
     <AnimatePresence>{show && (
-      <motion.button initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .8 }} onClick={() => page(dir)} aria-label="فهرست‌های بیشتر"
+      <motion.button initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, scale: .8 }} onClick={() => page(dir)} aria-label="فهرست‌های بیشتر"
         className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d={d} /></svg>
       </motion.button>

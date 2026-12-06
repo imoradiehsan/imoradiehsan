@@ -129,7 +129,7 @@ export function IndustryView({ view, setView, pick, dark }) {
         ))}</div>
       </div>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={name + mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }} className="flex min-h-0 flex-1 flex-col">
+        <motion.div key={name + mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }} className="flex min-h-0 flex-1 flex-col">
           {mode === 'comments' ? <div className="scroll-y min-h-0 flex-1"><Opinions sym={pseudo} /></div>
             : mode === 'trend' ? <div className="min-h-0 flex-1"><MarketTrend /></div>
             : mode === 'tech' ? <div className="min-h-0 flex-1 p-4" data-chart><div className="h-full overflow-hidden rounded-2xl border border-line"><TVChart sym={pseudo} dark={dark} technical /></div></div>

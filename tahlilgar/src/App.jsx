@@ -36,14 +36,15 @@ export default function App() {
       else { setCollapsed(false); setRightW(clamp(raw)) }
     }
     const up = () => setDrag(false)
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+    // also end the drag if the pointer is cancelled or the window loses focus, so the page never stays in drag mode
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('blur', up)
     document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none'
     return () => {
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('blur', up)
       document.body.style.cursor = ''; document.body.style.userSelect = ''
     }
   }, [drag])
-  useEffect(() => { try { localStorage.setItem('rightW390', rightW) } catch {} }, [rightW])
+  useEffect(() => { if (!drag) try { localStorage.setItem('rightW390', rightW) } catch {} }, [rightW, drag])
   useEffect(() => {
     const fit = () => setRightW((w) => clamp(w))
     window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit)

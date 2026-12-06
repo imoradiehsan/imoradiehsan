@@ -87,8 +87,8 @@ function SettingsPanel({ cfg, set, all, close }) {
   const togInd = (x) => { const cur = inds; const nx = cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x]; set({ inds: nx.length === all.length ? null : nx }) }
   return (
     <>
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
-    <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
+    <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
       data-overlay className="fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
         <b>تنظیمات نقشه بازار</b>

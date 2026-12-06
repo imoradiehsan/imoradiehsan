@@ -144,7 +144,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
   const btn = 'grid h-9 w-9 place-items-center rounded-full text-white hover:bg-white/15'
   return (
     <AnimatePresence>{story && (
-      <motion.div data-overlay className="fixed inset-0 z-[70] flex items-center justify-center gap-6 bg-[#0b0d14]/95 px-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div data-overlay className="fixed inset-0 z-[70] flex items-center justify-center gap-6 bg-[#0b0d14]/95 px-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }}>
         <button onClick={onClose} aria-label="بستن" className="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full text-2xl text-white hover:bg-white/10"><CloseIcon /></button>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden">{[idx - 2, idx - 1].filter((k) => k >= 0).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
         {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button> : <span className="w-9" />}
@@ -167,12 +167,12 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
           <div className="relative flex-1" style={{ background: `linear-gradient(160deg, ${story.slides[i][1]}, #05070f)` }} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)}>
             <button aria-label="قبلی" className="absolute inset-y-0 right-0 z-[1] w-1/3" onClick={prev} />
             <button aria-label="بعدی" className="absolute inset-y-0 left-0 z-[1] w-2/3" onClick={next} />
-            <AnimatePresence mode="wait"><motion.p key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-3xl font-extrabold leading-relaxed text-white">{story.slides[i][0]}</motion.p></AnimatePresence>
+            <AnimatePresence mode="wait"><motion.p key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-3xl font-extrabold leading-relaxed text-white">{story.slides[i][0]}</motion.p></AnimatePresence>
             {story.slides[i][2] && <StoryPoll poll={story.slides[i][2]} vote={votes[`${story.u}-${i}`]} setVote={(k) => { setVotes({ ...votes, [`${story.u}-${i}`]: k }); say('رأی شما ثبت شد') }} />}
           </div>
           <AnimatePresence>{report && (
-            <motion.div className="absolute inset-0 z-20 flex flex-col justify-end bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { setReport(false); setPaused(false) }}>
-              <motion.div onClick={(e) => e.stopPropagation()} initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} className="m-3 space-y-2">
+            <motion.div className="absolute inset-0 z-20 flex flex-col justify-end bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={() => { setReport(false); setPaused(false) }}>
+              <motion.div onClick={(e) => e.stopPropagation()} initial={{ y: 60 }} animate={{ y: 0 }} exit={{ pointerEvents: 'none', y: 60 }} className="m-3 space-y-2">
                 <div className="overflow-hidden rounded-2xl bg-surface">
                   <h4 className="border-b border-line py-3 text-center text-sm font-bold">گزارش استوری {story.label}</h4>
                   {REASONS.map((r) => <button key={r} onClick={() => { setReport(false); setPaused(false); say('گزارش شما ثبت شد؛ متشکریم') }} className="block w-full border-b border-line/60 py-3.5 text-center text-sm last:border-0 hover:bg-surface2">{r}</button>)}
@@ -262,7 +262,7 @@ export default function Opinions({ sym }) {
       {/* once those tabs have scrolled away, a blurred pill slides down from the top and stays */}
       <div style={{ top: barH }} className="pointer-events-none sticky z-10 h-0">
         <AnimatePresence>{stuck && (
-          <motion.div initial={{ y: -64, opacity: 0 }} animate={{ y: 10, opacity: 1 }} exit={{ y: -64, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="flex justify-center">
+          <motion.div initial={{ y: -64, opacity: 0 }} animate={{ y: 10, opacity: 1 }} exit={{ pointerEvents: 'none', y: -64, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="flex justify-center">
             <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-full bg-surface2/55 p-1 shadow-[0_10px_30px_-8px_rgba(0,0,0,.6)] ring-1 ring-white/10 backdrop-blur-xl">
               {TABS.map(([k, t]) => (
                 <button key={k} onClick={() => pick(k)} className={`relative whitespace-nowrap rounded-full px-5 py-1.5 text-sm transition-colors ${tab === k ? 'font-bold text-white' : 'text-muted hover:text-ink'}`}>
@@ -288,7 +288,7 @@ export default function Opinions({ sym }) {
       {/* post menu */}
       <AnimatePresence>{menu && (
         <div className="fixed inset-0 z-[65]" onClick={() => setMenu(null)}>
-          <motion.div onClick={(e) => e.stopPropagation()} initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .92 }} transition={{ duration: .14 }}
+          <motion.div onClick={(e) => e.stopPropagation()} initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, scale: .92 }} transition={{ duration: .14 }}
             style={{ top: Math.min(innerHeight - 220, menu.rect.bottom + 6), left: Math.max(8, menu.rect.left) }} className="fixed w-48 overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
             {[['profile', 'پروفایل', Ico.user], ['copy', 'کپی', Ico.copy], ['share', 'اشتراک', Ico.share], ['report', 'گزارش', Ico.flag]].map(([k, t, ic]) => (
               <button key={k} onClick={() => {

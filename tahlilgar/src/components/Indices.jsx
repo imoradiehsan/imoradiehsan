@@ -147,7 +147,7 @@ export default function Indices({ setSym }) {
       </div>
       <div className="scroll-y min-h-0 flex-1">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }}>
+          <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }}>
             {tab === 'ind' ? <Industries setSym={setSym} /> : <Overview k={tab} />}
           </motion.div>
         </AnimatePresence>

@@ -38,7 +38,7 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
           <AnimatePresence initial={false}>{list.map((a, i) => {
             const n = SYMBOLS.find((x) => x.s === a.s)?.n
             return (
-              <motion.div key={a.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -30 }} onClick={() => pick(a.s)}
+              <motion.div key={a.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: -30 }} onClick={() => pick(a.s)}
                 className={`relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border p-3 pr-4 transition-colors ${sym?.s === a.s ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/30 hover:border-brand/40'}`}>
                 <i title={a.type === 'general' ? 'کلی' : 'مقادیر'} className={`absolute inset-y-3 right-0 w-1 rounded-l-full ${a.type === 'general' ? 'bg-up' : 'bg-brand-light'}`} />
                 <div className="min-w-0 flex-1">
@@ -96,7 +96,7 @@ export function AlertForm({ init, onSave, onCancel }) {
             <input value={q} onChange={(e) => { setQ(e.target.value); setS('') }} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} placeholder="مثلاً خودرو…" className={field + ' pr-9'} />
           </label>
           <AnimatePresence>{focus && hits.length > 0 && !s && (
-            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl">
+            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -4 }} className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl">
               {hits.map((x) => <button key={x.s} onMouseDown={() => { setS(x.s); setQ(x.s) }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2"><b>{x.s}</b><span className="text-[11px] text-muted">{x.n}</span></button>)}
             </motion.div>
           )}</AnimatePresence>
@@ -117,7 +117,7 @@ export function AlertForm({ init, onSave, onCancel }) {
               {type === 'general' ? <Dropdown full value={cond} options={opts(GENERAL)} onChange={setCond} /> : <Dropdown full value={metric} options={opts(METRICS)} onChange={setMetric} />}
             </div>
             <AnimatePresence initial={false}>{type === 'value' && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="flex items-start gap-2">
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="flex items-start gap-2">
                 <div className="w-36 shrink-0"><Dropdown full value={op} options={opts(OPS)} onChange={setOp} /></div>
                 <input value={val} onChange={(e) => setVal(e.target.value.replace(/[^\d.۰-۹٫]/g, ''))} inputMode="decimal" placeholder="مقدار را وارد کنید…" className={field + ' num !h-10 flex-1'} />
               </motion.div>
@@ -176,7 +176,7 @@ export function AlertHelp({ open, close }) {
         <motion.svg animate={{ rotate: more ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
       </button>
       <AnimatePresence initial={false}>{more && (
-        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} className="overflow-hidden">
           <ul className="mt-2 list-disc space-y-1.5 pr-5 text-xs leading-6 text-muted">
             <li>این تنظیم در هر برند جای متفاوتی دارد؛ معمولاً در <span dir="ltr">Battery Optimization</span>، <span dir="ltr">Battery Saver</span> یا <span dir="ltr">Auto Start</span>.</li>
             <li>سرویس دائمی یک اعلان ثابت بالای صفحه نشان می‌دهد؛ می‌توانید فقط در ساعات باز بودن بازار روشنش کنید.</li>

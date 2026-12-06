@@ -102,7 +102,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         )}
         <div className="min-h-0 flex-1 pt-3" dir="ltr">
           <AnimatePresence mode="wait">
-            <motion.div key={sel + range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} className="h-full">
+            <motion.div key={sel + range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="h-full">
               <ResponsiveContainer>
                 <AreaChart data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
                   <defs><linearGradient id="mt-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".35" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
