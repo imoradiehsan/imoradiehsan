@@ -127,13 +127,13 @@ export function InboxList({ openMsg, openSupport }) {
   const pick = (m) => { setIb((s) => ({ sel: m.id, list: s.list.map((x) => (x.id === m.id ? { ...x, fresh: false } : x)) })); openMsg() }
   return (
     <div className="relative flex h-full min-h-0 flex-col">
-      <div className="shrink-0 border-b border-line p-3">
-        <div className="seg !h-10 w-full">{[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
-          <button key={k} onClick={() => setIb({ box: k, sel: null })} className="seg-item flex-1 justify-center">
-            {box === k && <motion.span layoutId="ib-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative flex items-center gap-1.5 ${box === k ? 'font-bold text-brand-light' : ''}`}>{t}{unread(k) > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">{fa(unread(k))}</span>}</span>
+      <div className="grid shrink-0 grid-cols-2 border-b border-line">
+        {[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
+          <button key={k} onClick={() => setIb({ box: k, sel: null })} className={`relative flex items-center justify-center gap-1.5 py-2.5 text-sm ${box === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+            {t}{unread(k) > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{fa(unread(k))}</span>}
+            {box === k && <motion.span layoutId="ib-sub" className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-brand-light" />}
           </button>
-        ))}</div>
+        ))}
       </div>
       <div className="scroll-y min-h-0 flex-1 p-2 pb-24">
         {items.map((m) => {
