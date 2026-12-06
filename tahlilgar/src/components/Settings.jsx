@@ -1,47 +1,93 @@
 import { motion } from 'framer-motion'
 import { fa } from '../data/market'
-import { Dropdown } from './SitePanel'
+import { toast } from './Toast'
 
 export const SIZES = [['s', 'کوچک', 14], ['m', 'متوسط', 16], ['l', 'بزرگ', 17], ['xl', 'خیلی بزرگ', 18]]
-const Ico = ({ d }) => <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg></span>
+const DEF = { size: 'm', weight: 'm', digits: 'fa' }
+// literal Latin digits regardless of the font's Persian-digit feature
+const Lat = ({ children }) => <span style={{ fontFeatureSettings: 'normal' }}>{children}</span>
 
-export default function Settings({ ui, setUi, dark, setDark }) {
-  const row = (icon, title, desc, control) => (
-    <div className="flex items-center gap-3 px-5 py-4">
-      <Ico d={icon} />
-      <div className="min-w-0 flex-1"><b className="block text-sm">{title}</b><span className="text-xs text-muted">{desc}</span></div>
-      {control}
+// choice tiles: every option visible at once, the selection slides between them
+function Tiles({ id, value, options, onChange, cols }) {
+  return (
+    <div className={`grid gap-2 ${cols}`}>
+      {options.map(([k, label, visual]) => {
+        const on = value === k
+        return (
+          <button key={k} onClick={() => onChange(k)} className={`relative flex flex-col items-center gap-2 rounded-xl border px-2 pb-2.5 pt-3 transition-colors ${on ? 'border-brand text-ink' : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
+            {on && <motion.span layoutId={`set-${id}`} transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-xl bg-brand/10" />}
+            <span className="relative grid h-10 place-items-center">{visual}</span>
+            <span className="relative text-xs">{label}</span>
+          </button>
+        )
+      })}
     </div>
   )
+}
+
+const Section = ({ title, desc, children }) => (
+  <section className="border-b border-line py-5 last:border-0">
+    <div className="mb-3"><b className="text-sm">{title}</b><p className="mt-0.5 text-xs text-muted">{desc}</p></div>
+    {children}
+  </section>
+)
+
+const Theme = ({ dark }) => (
+  <span className={`flex h-10 w-16 flex-col gap-1 rounded-md border p-1.5 ${dark ? 'border-white/10 bg-[#0d1220]' : 'border-black/10 bg-white'}`}>
+    <i className={`h-1.5 w-8 rounded-full ${dark ? 'bg-white/60' : 'bg-black/60'}`} />
+    <i className={`h-1 w-11 rounded-full ${dark ? 'bg-white/20' : 'bg-black/20'}`} />
+    <i className="mt-auto h-1.5 w-5 rounded-full bg-brand" />
+  </span>
+)
+
+export default function Settings({ ui, setUi, dark, setDark }) {
+  const set = (k) => (v) => setUi({ ...ui, [k]: v })
+  const changed = ui.size !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
+  const reset = () => { setUi(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت') }
+
   return (
     <div className="scroll-y h-full">
-      <div className="mx-auto max-w-2xl space-y-5 p-6">
-        {/* live preview — reflects every change immediately */}
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_340px] gap-8 p-6">
+        {/* options */}
         <div>
-          <div className="mb-2 text-xs text-muted">پیش‌نمایش</div>
-          <motion.div layout className="rounded-2xl border border-brand/50 bg-surface2/30 p-4">
-            <div className="flex items-start justify-between">
-              <div><b className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-up" />فجام · جام دارو</b><span className="text-xs text-muted">ساخت محصولات فلزی</span></div>
-              <div className="text-left text-xs text-muted">بورس<div className="num">{fa(1401)}/{fa(12).padStart(2, fa(0))}/{fa(3).padStart(2, fa(0))} · {fa(16)}:{fa(25)}</div></div>
+          <div className="flex items-center justify-between">
+            <div><h2 className="text-lg font-bold">ظاهر برنامه</h2><p className="text-xs text-muted">تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند</p></div>
+            <button disabled={!changed} onClick={reset} className="btn text-xs disabled:opacity-40">بازنشانی</button>
+          </div>
+          <Section title="اندازه متن" desc="اندازه همه نوشته‌ها و اعداد در کل برنامه">
+            <Tiles id="size" cols="grid-cols-4" value={ui.size} onChange={set('size')}
+              options={SIZES.map(([k, t, px]) => [k, t, <b style={{ fontSize: (px - 10) * 4 }}>آ</b>])} />
+          </Section>
+          <Section title="ضخامت متن" desc="متن ضخیم روی صفحه‌های کم‌نور خواناتر است">
+            <Tiles id="weight" cols="grid-cols-2" value={ui.weight} onChange={set('weight')}
+              options={[['m', 'متوسط', <span className="text-xl">بورس</span>], ['b', 'ضخیم', <span className="text-xl" style={{ WebkitTextStroke: '.6px currentColor' }}>بورس</span>]]} />
+          </Section>
+          <Section title="نمایش اعداد" desc="قیمت‌ها، درصدها و تاریخ‌ها با این ارقام نوشته می‌شوند">
+            <Tiles id="digits" cols="grid-cols-2" value={ui.digits} onChange={set('digits')}
+              options={[['fa', 'فارسی', <b className="text-xl" style={{ fontFeatureSettings: '"ss02"' }}>۱۲۳</b>], ['en', 'انگلیسی', <b className="text-xl"><Lat>123</Lat></b>]]} />
+          </Section>
+          <Section title="پوسته" desc="تم تیره برای کار در شب و محیط کم‌نور">
+            <Tiles id="theme" cols="grid-cols-2" value={dark ? 'd' : 'l'} onChange={(v) => setDark(v === 'd')}
+              options={[['d', 'تیره', <Theme dark />], ['l', 'روشن', <Theme />]]} />
+          </Section>
+        </div>
+
+        {/* sticky live preview */}
+        <aside className="sticky top-0 self-start pt-1">
+          <div className="mb-2 flex items-center gap-1.5 text-xs text-muted"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-up" />پیش‌نمایش زنده</div>
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface2/30">
+            <div className="flex items-start justify-between p-4">
+              <div><b className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-up" />فجام</b><span className="text-xs text-muted">جام دارو · ساخت محصولات فلزی</span></div>
+              <div className="text-left"><b className="num block">{fa(6420)}</b><span className="num text-xs text-up">+{fa(2.84, 2)}٪</span></div>
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-2 border-t border-line pt-3 text-center">
+            <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
               {[['حجم', fa(675629)], ['تعداد', fa(142)], ['حجم مبنا', fa(2.8, 1) + ' M'], ['م. حجم ۱ ماهه', fa(5.3, 1) + ' M']].map(([k, v]) => (
-                <div key={k}><div className="text-[11px] text-muted">{k}</div><b className="num mt-1 block">{v}</b></div>
+                <div key={k} className="bg-surface px-4 py-2.5"><div className="text-[11px] text-muted">{k}</div><b className="num mt-0.5 block text-sm">{v}</b></div>
               ))}
             </div>
-          </motion.div>
-        </div>
-        <div className="divide-y divide-line rounded-2xl border border-line bg-surface2/20">
-          {row(<path d="M4 7V5h10v2M9 5v14M7 19h4M14 12v-1h6v1M17 11v8M16 19h2" />, 'اندازه متن', 'اندازه همه نوشته‌ها و اعداد',
-            <div className="w-36"><Dropdown full value={ui.size} options={SIZES.map(([k, t]) => [k, t])} onChange={(v) => setUi({ ...ui, size: v })} /></div>)}
-          {row(<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z" />, 'ضخامت متن', 'برای خوانایی بیشتر روی صفحه‌های کم‌نور',
-            <div className="w-36"><Dropdown full value={ui.weight} options={[['m', 'متوسط'], ['b', 'ضخیم']]} onChange={(v) => setUi({ ...ui, weight: v })} /></div>)}
-          {row(<path d="M4 7h10M4 7l3-3M4 7l3 3M20 17H10m10 0-3-3m3 3-3 3" />, 'نحوه نمایش اعداد', 'ارقام فارسی (۱۲۳) یا انگلیسی (123)',
-            <div className="w-36"><Dropdown full value={ui.digits} options={[['fa', 'فارسی ۱۲۳'], ['en', 'انگلیسی 123']]} onChange={(v) => setUi({ ...ui, digits: v })} /></div>)}
-          {row(<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />, 'حالت شب', 'تم تیره برای استفاده در شب',
-            <button onClick={() => setDark(!dark)} aria-label="حالت شب" className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${dark ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>)}
-        </div>
-        <button onClick={() => setUi({ size: 'm', weight: 'm', digits: 'fa' })} className="text-xs text-brand-light">بازگشت به تنظیمات پیش‌فرض</button>
+            <div className="num border-t border-line px-4 py-2 text-[11px] text-muted">آخرین معامله {fa(1401)}/{fa(12)}/{fa(3).padStart(2, fa(0))} · {fa(16)}:{fa(25)}</div>
+          </div>
+        </aside>
       </div>
     </div>
   )
