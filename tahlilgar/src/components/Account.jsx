@@ -124,23 +124,14 @@ const setIb = (f) => { ib = { ...ib, ...(typeof f === 'function' ? f(ib) : f) };
 export const useInbox = () => useSyncExternalStore((l) => (subs.add(l), () => subs.delete(l)), () => ib)
 export const inboxUnread = (st) => st.list.filter((m) => m.fresh).length
 
-const SupportCTA = ({ onClick, compact }) => (
-  <button onClick={onClick} className="group flex w-full items-center gap-3 rounded-2xl bg-gradient-to-l from-brand to-brand-dark p-3 text-right text-white shadow-glow transition-transform active:scale-[.98]">
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15"><Ico s={20} d={<path d="M4 5h16v11H8l-4 4V5ZM8 9h8M8 12h5" />} /></span>
-    <span className="min-w-0 flex-1"><b className="block text-sm">پیام به پشتیبانی</b>{!compact && <span className="text-[11px] opacity-80">معمولاً کمتر از ۲ ساعت پاسخ می‌دهیم</span>}</span>
-    <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition-transform group-hover:-translate-x-1"><Ico s={14} d={<path d="m15 6-6 6 6 6" />} /></span>
-  </button>
-)
-
 /* right panel: tabs + message list */
 export function InboxList({ openMsg, openSupport }) {
   const st = useInbox(), { list, box, sel } = st
   const items = list.filter((m) => m.box === box), unread = (b) => list.filter((m) => m.box === b && m.fresh).length
   const pick = (m) => { setIb((s) => ({ sel: m.id, list: s.list.map((x) => (x.id === m.id ? { ...x, fresh: false } : x)) })); openMsg() }
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="shrink-0 space-y-3 border-b border-line p-3">
-        <SupportCTA onClick={openSupport} />
+    <div className="relative flex h-full min-h-0 flex-col">
+      <div className="shrink-0 border-b border-line p-3">
         <div className="seg !h-10 w-full">{[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
           <button key={k} onClick={() => setIb({ box: k })} className="seg-item flex-1 justify-center">
             {box === k && <motion.span layoutId="ib-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
@@ -148,7 +139,7 @@ export function InboxList({ openMsg, openSupport }) {
           </button>
         ))}</div>
       </div>
-      <div className="scroll-y min-h-0 flex-1 p-2">
+      <div className="scroll-y min-h-0 flex-1 p-2 pb-24">
         {items.map((m) => {
           const on = sel === m.id
           return (
@@ -165,6 +156,11 @@ export function InboxList({ openMsg, openSupport }) {
         })}
         {!items.length && <p className="py-12 text-center text-sm text-muted">پیامی ندارید</p>}
       </div>
+      {/* FAB: new message to support */}
+      <motion.button onClick={openSupport} initial={{ scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileHover={{ y: -2 }} whileTap={{ scale: .94 }}
+        className="absolute bottom-4 left-4 z-10 flex h-12 items-center gap-2 rounded-2xl bg-brand pl-5 pr-4 text-sm font-bold text-white shadow-glow">
+        <Ico s={20} d={<path d="M4 5h16v11H8l-4 4V5ZM12 8v5M9.5 10.5h5" />} />پیام به پشتیبانی
+      </motion.button>
     </div>
   )
 }
