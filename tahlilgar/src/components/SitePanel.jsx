@@ -5,6 +5,7 @@ import MarketMap from './MarketMap'
 import MarketTrend from './MarketTrend'
 import IndicesDash from './IndicesDash'
 import Subscription from './Subscription'
+import { Credit, Inbox, Support } from './Account'
 import { IndustryView } from './Industry'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -177,7 +178,10 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م</span>
                 <span className="min-w-0"><b className="block text-sm">احسان مرادی</b><span className="text-[11px] text-muted">اشتراک طلایی · <span className="num">۶٬۹۷۵</span> روز</span></span>
               </div>
-              <button onClick={() => { setMenu(null); setPage('sub') }} className="mt-2 flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">خرید و تمدید اشتراک<span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">طلایی</span></button>
+              <button onClick={() => { setMenu(null); setPage('inbox') }} className="mt-2 flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">صندوق پیام<span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">۲</span></button>
+              <button onClick={() => { setMenu(null); setPage('support') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">پشتیبانی</button>
+              <button onClick={() => { setMenu(null); setPage('credit') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">اعتبار<span className="num text-[11px] text-muted">۰ تومان</span></button>
+              <button onClick={() => { setMenu(null); setPage('sub') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">خرید و تمدید اشتراک<span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">طلایی</span></button>
               <div className="px-2 pb-1 pt-3 text-[11px] text-muted">ظاهر</div>
               <div className="seg !h-9 w-full">
                 {[[false, 'روشن', <svg key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>],
@@ -268,7 +272,13 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
       )}</AnimatePresence>
       <AnimatePresence>{page && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {page === 'sub'
+          {page === 'support'
+            ? <><PageBar title="پشتیبانی" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Support done={() => setPage('inbox')} /></div></>
+            : page === 'inbox'
+            ? <><PageBar title="صندوق پیام" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Inbox openSupport={() => setPage('support')} /></div></>
+            : page === 'credit'
+            ? <><PageBar title="اعتبار" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Credit openSub={() => setPage('sub')} /></div></>
+            : page === 'sub'
             ? <><PageBar title="خرید اشتراک" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Subscription /></div></>
             : page === 'indices'
             ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
