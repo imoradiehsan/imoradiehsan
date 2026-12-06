@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
+import { COMPARE, TIERS } from '../data/compare'
 import { toast } from './Toast'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
@@ -152,6 +153,70 @@ function Extras({ k, close }) {
   return <Modal open={!!m} onClose={close} title={m?.t} actions={m?.act}>{m?.body}</Modal>
 }
 
+/* full plan comparison: sticky tier header, collapsible categories, search and «differences only» */
+const Mark = ({ v }) => v === true
+  ? <span className="mx-auto grid h-6 w-6 place-items-center rounded-full bg-up/15 text-up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span>
+  : v === false
+    ? <span className="mx-auto grid h-6 w-6 place-items-center rounded-full bg-down/10 text-down/80"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span>
+    : <span className="num text-xs">{v}</span>
+const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]' }
+function CompareTable() {
+  const [open, setOpen] = useState(() => new Set([COMPARE[0][0]]))
+  const [q, setQ] = useState(''), [diff, setDiff] = useState(false)
+  const hk = useHoverPlan()
+  const cols = 'grid grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] items-center'
+  const colCls = (k) => (k === CURRENT.k ? 'bg-brand/[.07]' : k === hk ? 'bg-surface2/70' : '')
+  const groups = COMPARE.map(([g, rows]) => [g, rows.filter((r) => (!q || r[0].includes(q)) && (!diff || new Set(r.slice(1).map(String)).size > 1))]).filter(([, r]) => r.length)
+  const searching = !!q || diff
+  const toggle = (g) => setOpen((o) => { const n = new Set(o); n.has(g) ? n.delete(g) : n.add(g); return n })
+  const allOpen = groups.every(([g]) => open.has(g))
+  return (
+    <section>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div><h3 className="text-lg font-bold">مقایسه کامل اشتراک‌ها</h3><p className="text-xs text-muted">جزئیات و سقف هر امکان در هر پلن</p></div>
+        <div className="flex items-center gap-2">
+          <label className="flex h-9 items-center gap-2 rounded-xl border border-line px-3 focus-within:border-brand"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جست‌وجوی امکان" className="w-36 bg-transparent text-xs outline-none placeholder:text-muted" /></label>
+          <button onClick={() => setDiff(!diff)} className={`h-9 rounded-xl border px-3 text-xs transition-colors ${diff ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>فقط تفاوت‌ها</button>
+          <button onClick={() => setOpen(allOpen ? new Set() : new Set(COMPARE.map(([g]) => g)))} className="h-9 rounded-xl border border-line px-3 text-xs text-muted hover:text-ink">{allOpen ? 'بستن همه' : 'باز کردن همه'}</button>
+        </div>
+      </div>
+      <div className="overflow-clip rounded-2xl border border-line">
+        <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface`}>
+          <span className="px-4 py-3 text-xs text-muted">امکان</span>
+          {TIERS.map(([k, t]) => (
+            <span key={k} className={`flex flex-col items-center gap-1.5 py-3 text-xs transition-colors ${colCls(k)}`}>
+              <i className={`h-6 w-6 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>{k === CURRENT.k && <span className="rounded-md bg-brand px-1.5 text-[9px] text-white">فعلی</span>}
+            </span>
+          ))}
+        </div>
+        {groups.map(([g, rows]) => {
+          const on = searching || open.has(g)
+          return (
+            <div key={g} className="border-b border-line last:border-0">
+              <button onClick={() => toggle(g)} className="flex w-full items-center justify-between bg-surface2/30 px-4 py-3 text-right hover:bg-surface2/60">
+                <b className="text-sm text-brand-light">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
+                <motion.span animate={{ rotate: on ? 180 : 0 }} className="text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg></motion.span>
+              </button>
+              <AnimatePresence initial={false}>{on && (
+                <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .2 }} className="overflow-hidden">
+                  {rows.map((r) => (
+                    <div key={r[0]} className={`${cols} border-t border-line/60 text-center`}>
+                      <span className="px-4 py-2.5 text-right text-xs leading-5">{r[0]}</span>
+                      {r.slice(1).map((v, i) => <span key={i} className={`self-stretch px-1 py-2.5 grid place-items-center ${colCls(TIERS[i][0])}`}><Mark v={v} /></span>)}
+                    </div>
+                  ))}
+                </motion.div>
+              )}</AnimatePresence>
+            </div>
+          )
+        })}
+        {!groups.length && <p className="py-10 text-center text-sm text-muted">امکانی پیدا نشد</p>}
+      </div>
+    </section>
+  )
+}
+
 export default function Subscription() {
   const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
   return (
@@ -181,6 +246,8 @@ export default function Subscription() {
 
         {/* plans */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
+
+        <CompareTable />
 
         {/* other options */}
         <div>
