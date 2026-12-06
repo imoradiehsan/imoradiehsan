@@ -7,7 +7,6 @@ import SitePanel from './components/SitePanel'
 import { SYMBOLS } from './data/market'
 
 const RAIL = 60, MIN_RIGHT = 300, MAX_RIGHT = 640, MIN_LEFT = 520, DEFAULT = 390, SNAP = 200
-const load = () => { try { return +localStorage.getItem('rightW390') || DEFAULT } catch { return DEFAULT } }
 
 export default function App() {
   const [dark, setDark] = useState(true)
@@ -23,7 +22,7 @@ export default function App() {
   }, [ui])
   const [sym, setSym] = useState(SYMBOLS[0])
   const [tab, setTab] = useState('watch')
-  const [rightW, setRightW] = useState(load)
+  const [rightW, setRightW] = useState(DEFAULT)  // always opens at 390; dragging changes it only for this visit
   const [drag, setDrag] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [alertIntro, setAlertIntro] = useState(false)   // alert tab with no alerts → site panel shows the intro
@@ -57,7 +56,6 @@ export default function App() {
       document.body.style.cursor = ''; document.body.style.userSelect = ''
     }
   }, [drag])
-  useEffect(() => { if (!drag) try { localStorage.setItem('rightW390', rightW) } catch {} }, [rightW, drag])
   useEffect(() => {
     const fit = () => setRightW((w) => clamp(w))
     window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit)
@@ -73,6 +71,7 @@ export default function App() {
       <div
         role="separator" aria-orientation="vertical" aria-label="تغییر اندازه پنل‌ها" tabIndex={0}
         aria-valuenow={rightW} aria-valuemin={MIN_RIGHT} aria-valuemax={MAX_RIGHT}
+        onDoubleClick={() => { setCollapsed(false); setRightW(DEFAULT) }}
         onPointerDown={(e) => { e.preventDefault(); if (!collapsed) startW.current = rightW; setDrag(true) }}
         onDoubleClick={() => { setCollapsed(false); setRightW(clamp(DEFAULT)) }}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { if (rightW <= MIN_RIGHT) setCollapsed(true); else nudge(-20) } if (e.key === 'ArrowLeft') { if (collapsed) setCollapsed(false); else nudge(20) } }}
