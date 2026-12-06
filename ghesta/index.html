@@ -2075,5 +2075,5 @@ const m=()=>{const t=s.querySelector('.tb[aria-selected=true]');if(!t){l.style.w
 new MutationObserver(m).observe(s,{subtree:true,attributes:true,attributeFilter:['aria-selected']});addEventListener('resize',m);setTimeout(m,100)}
 if(f){new MutationObserver(()=>{f.querySelectorAll('.cd:not(.fxin)').forEach((c,i)=>{c.style.animationDelay=i*60+'ms';c.classList.add('fxin')})}).observe(f,{childList:true});f.querySelectorAll('.cd').forEach(c=>c.classList.add('fxin'))}
 })();</script>
-<style>#feat .cd .cimg{translate:-14px -12px}</style>
+<style>#feat .cd .cimg{translate:-14px calc(-12px + 10%)}</style>
 </body></html>
