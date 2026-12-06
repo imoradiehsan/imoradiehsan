@@ -17,7 +17,7 @@ const TABS = [
   { k: 'ind', t: 'صنایع', I: Chart },
 ]
 
-export default function AppPanel({ indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
+export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
   const [stack, setStack] = useState([])
   const [dir, setDir] = useState(1)
@@ -47,7 +47,7 @@ export default function AppPanel({ indView, setIndView, sym, setSym, tab, setTab
           </button>
         ))}
         <div className="flex-1" />
-        <button title="تنظیمات" className="grid h-11 w-11 place-items-center text-muted hover:text-ink"><Category set="light" size={22} primaryColor="currentColor" /></button>
+        <button title="تنظیمات" onClick={() => openPage?.('settings')} className="grid h-11 w-11 place-items-center text-muted hover:text-ink"><Category set="light" size={22} primaryColor="currentColor" /></button>
       </nav>
 
       <div data-content className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:w-[var(--right-w)] lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out">

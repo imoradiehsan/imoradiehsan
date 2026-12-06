@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { fa } from '../data/market'
+import { fa, digits } from '../data/market'
 import { Modal } from './SitePanel'
 import { Dialog } from './Watchlist'
 import { toast } from './Toast'
 
-const faD = (t) => String(t).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
+const faD = digits
 const T = (n) => fa(n) + ' تومان'
 const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
 const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'

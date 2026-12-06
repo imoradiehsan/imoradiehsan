@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
-import { fa, SYMBOLS } from '../data/market'
+import { fa, digits, SYMBOLS } from '../data/market'
 import { series, INDEX, INDUSTRIES } from './Indices'
 import { toast } from './Toast'
 import { Modal } from './SitePanel'
@@ -12,7 +12,7 @@ const KEYS = ['bourse', 'fara', 'eq']
 // equal-weight index: each sampled point carries a demand-trend class (strong buy → strong sell)
 const DEMAND = [['#22C55E', 'تقاضای بسیار زیاد خرید'], ['#1F7A4C', 'تقاضای نسبتاً زیاد خرید'], ['#F5B800', 'بدون تغییر روند'], ['#7A2E46', 'تقاضای نسبتاً زیاد فروش'], ['#EF3E4A', 'تقاضای بسیار زیاد فروش']]
 const demandOf = (d, i) => { if (!i) return 2; const prev = d[Math.max(0, i - 2)].v, ch = (d[i].v - prev) / prev * 1000; return ch > 1.6 ? 0 : ch > .5 ? 1 : ch < -1.6 ? 4 : ch < -.5 ? 3 : 2 }
-const faDigits = (t) => String(t).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
+const faDigits = digits
 const RANGES = [['d', 'امروز'], ['w', 'هفته'], ['m', 'ماه']]
 
 // longer ranges are synthesised from the same seed so the dashboard has something to show

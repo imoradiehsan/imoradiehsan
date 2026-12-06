@@ -50,3 +50,9 @@ body { @apply bg-bg text-ink transition-colors duration-500; }
 html.lock .scroll-y:not([data-overlay] .scroll-y) { overflow: hidden !important; }
 html.lock { overflow: hidden; overscroll-behavior: none; }
 [data-overlay], [data-overlay] .scroll-y { overscroll-behavior: contain; }
+
+/* settings › text weight: heavier strokes everywhere without touching each component */
+html.heavy body { -webkit-text-stroke: .25px currentColor; }
+/* settings › English digits: the font's ss02 set draws Persian digits, so drop it */
+html.en-digits, html.en-digits body { font-feature-settings: normal; }
+html.en-digits .num { font-feature-settings: "tnum"; }
