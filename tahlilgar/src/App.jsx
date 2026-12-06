@@ -16,7 +16,7 @@ export default function App() {
   prefs.digits = ui.digits
   useEffect(() => {
     const h = document.documentElement
-    h.style.fontSize = (SIZES.find((x) => x[0] === ui.size)?.[2] || 16) + 'px'
+    h.style.fontSize = (typeof ui.size === 'number' ? ui.size : SIZES.find((x) => x[0] === ui.size)?.[2] || 16) + 'px'
     h.classList.toggle('heavy', ui.weight === 'b')
     h.classList.toggle('en-digits', ui.digits === 'en')
     try { localStorage.setItem('ui', JSON.stringify(ui)) } catch {}

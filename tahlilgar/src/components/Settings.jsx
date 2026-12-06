@@ -3,7 +3,8 @@ import { fa } from '../data/market'
 import { toast } from './Toast'
 
 export const SIZES = [['s', 'کوچک', 14], ['m', 'متوسط', 16], ['l', 'بزرگ', 17], ['xl', 'خیلی بزرگ', 18]]
-const DEF = { size: 'm', weight: 'm', digits: 'fa' }
+const MIN = 13, MAX = 20
+const DEF = { size: 16, weight: 'm', digits: 'fa' }
 // literal Latin digits regardless of the font's Persian-digit feature
 const Lat = ({ children }) => <span style={{ fontFeatureSettings: 'normal' }}>{children}</span>
 
@@ -14,7 +15,7 @@ function Tiles({ id, value, options, onChange, cols }) {
       {options.map(([k, label, visual]) => {
         const on = value === k
         return (
-          <button key={k} onClick={() => onChange(k)} className={`relative flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 transition-colors ${on ? 'border-brand text-ink' : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
+          <button key={k} onClick={() => onChange(k)} className={`relative flex min-w-0 flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2.5 transition-colors ${on ? 'border-brand text-ink' : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
             {on && <motion.span layoutId={`set-${id}`} transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-xl bg-brand/10" />}
             <span className="relative grid h-9 place-items-center">{visual}</span>
             <span className="relative text-xs">{label}</span>
@@ -26,39 +27,47 @@ function Tiles({ id, value, options, onChange, cols }) {
 }
 
 const Section = ({ title, desc, children }) => (
-  <section className="flex flex-col justify-center gap-3 rounded-2xl border border-line bg-surface2/20 px-5 py-4">
+  <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface2/20 px-5 py-4">
     <div><b className="text-sm">{title}</b><p className="mt-0.5 text-xs text-muted">{desc}</p></div>
     {children}
   </section>
 )
 
 const Theme = ({ dark }) => (
-  <span className={`flex h-10 w-16 flex-col gap-1 rounded-md border p-1.5 ${dark ? 'border-white/10 bg-[#0d1220]' : 'border-black/10 bg-white'}`}>
+  <span className={`flex h-9 w-12 max-w-full flex-col gap-1 rounded-md border p-1.5 ${dark ? 'border-white/10 bg-[#0d1220]' : 'border-black/10 bg-white'}`}>
     <i className={`h-1.5 w-8 rounded-full ${dark ? 'bg-white/60' : 'bg-black/60'}`} />
-    <i className={`h-1 w-11 rounded-full ${dark ? 'bg-white/20' : 'bg-black/20'}`} />
+    <i className={`h-1 w-full rounded-full ${dark ? 'bg-white/20' : 'bg-black/20'}`} />
     <i className="mt-auto h-1.5 w-5 rounded-full bg-brand" />
   </span>
 )
 
 export default function Settings({ ui, setUi, dark, setDark }) {
   const set = (k) => (v) => setUi({ ...ui, [k]: v })
-  const changed = ui.size !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
+  const px = typeof ui.size === 'number' ? ui.size : SIZES.find((x) => x[0] === ui.size)?.[2] || 16
+  const changed = px !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
   const reset = () => { setUi(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت') }
 
   return (
-    <div className="scroll-y h-full">
-      <div className="mx-auto grid min-h-full max-w-5xl grid-cols-[minmax(0,1fr)_300px] gap-6 px-6 py-5">
+    <div className="h-full overflow-hidden">
+      <div className="mx-auto grid h-full max-w-5xl grid-cols-[minmax(0,1fr)_300px] gap-6 px-6 py-5">
         {/* options: fill the panel height, no scrolling */}
-        <div className="grid grid-rows-[auto_1fr_1fr_1fr] gap-3">
+        <div className="flex min-h-0 flex-col gap-3">
           <div className="flex items-center justify-between pb-1">
             <div><h2 className="text-lg font-bold">ظاهر برنامه</h2><p className="text-xs text-muted">تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند</p></div>
             <button disabled={!changed} onClick={reset} className="btn text-xs disabled:opacity-40">بازنشانی</button>
           </div>
-          <Section title="اندازه متن" desc="اندازه همه نوشته‌ها و اعداد در کل برنامه">
-            <Tiles id="size" cols="grid-cols-4" value={ui.size} onChange={set('size')}
-              options={SIZES.map(([k, t, px]) => [k, t, <b style={{ fontSize: (px - 10) * 4 }}>آ</b>])} />
+          <Section title="اندازه متن" desc="با کشیدن، اندازه همه نوشته‌ها و اعداد تغییر می‌کند">
+            <div className="flex items-center gap-4">
+              <b className="text-sm text-muted">آ</b>
+              <div className="flex flex-1">
+                <input type="range" min={MIN} max={MAX} step={1} value={px} onChange={(e) => setUi({ ...ui, size: +e.target.value })} aria-label="اندازه متن"
+                  className="range w-full" style={{ '--p': ((px - MIN) / (MAX - MIN)) * 100 + '%' }} />
+              </div>
+              <b className="text-2xl text-muted">آ</b>
+              <span dir="ltr" className="num w-14 shrink-0 rounded-lg bg-surface2 py-1 text-center text-xs">{fa(px)} px</span>
+            </div>
           </Section>
-          <div className="grid grid-cols-2 gap-3"><Section title="ضخامت متن" desc="خوانایی بهتر در صفحه‌های کم‌نور">
+          <div className="grid grid-cols-3 gap-3"><Section title="ضخامت متن" desc="خوانایی بهتر در صفحه‌های کم‌نور">
             <Tiles id="weight" cols="grid-cols-2" value={ui.weight} onChange={set('weight')}
               options={[['m', 'متوسط', <span className="text-xl">بورس</span>], ['b', 'ضخیم', <span className="text-xl" style={{ WebkitTextStroke: '.6px currentColor' }}>بورس</span>]]} />
           </Section>
@@ -66,10 +75,10 @@ export default function Settings({ ui, setUi, dark, setDark }) {
             <Tiles id="digits" cols="grid-cols-2" value={ui.digits} onChange={set('digits')}
               options={[['fa', 'فارسی', <b className="text-xl" style={{ fontFeatureSettings: '"ss02"' }}>۱۲۳</b>], ['en', 'انگلیسی', <b className="text-xl"><Lat>123</Lat></b>]]} />
           </Section>
-          </div><Section title="پوسته" desc="تم تیره برای کار در شب و محیط کم‌نور">
+          <Section title="پوسته" desc="تیره برای محیط کم‌نور">
             <Tiles id="theme" cols="grid-cols-2" value={dark ? 'd' : 'l'} onChange={(v) => setDark(v === 'd')}
               options={[['d', 'تیره', <Theme dark />], ['l', 'روشن', <Theme />]]} />
-          </Section>
+          </Section></div>
         </div>
 
         {/* sticky live preview */}
