@@ -2051,4 +2051,28 @@ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const 
 .fx-faq .q .pm .v{transform-origin:10px 10px;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .3s}
 .fx-faq .q.open .pm{transform:rotate(180deg)}
 .fx-faq .q.open .pm .v{transform:scaleY(0);opacity:0}
-</style><script>addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#fxFaqList .q button img').forEach(i=>i.insertAdjacentHTML('afterend','<svg class="pm" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.33"/><path d="M6.67 10h6.66"/><path class="v" d="M10 6.67v6.66"/></svg>'))});</script></body></html>
+</style><script>addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#fxFaqList .q button img').forEach(i=>i.insertAdjacentHTML('afterend','<svg class="pm" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.33"/><path d="M6.67 10h6.66"/><path class="v" d="M10 6.67v6.66"/></svg>'))});</script><style>
+@keyframes fxUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fxZoom{from{transform:scale(1.08);opacity:.6}to{transform:none;opacity:1}}
+.fx-hero .ht>*{animation:fxUp .7s cubic-bezier(.2,.8,.2,1) both}
+.fx-hero .ht>*:nth-child(2){animation-delay:.1s}.fx-hero .ht>*:nth-child(3){animation-delay:.2s}.fx-hero .ht>*:nth-child(4){animation-delay:.3s}
+.fx-hero .glb{animation:fxZoom 1.4s cubic-bezier(.2,.8,.2,1) both}
+#segc{position:relative}
+#segc .ul{position:absolute;bottom:0;height:3px;border-radius:3px;background:#1e6cff;transition:left .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#feat .cd.fxin{animation:fxUp .5s cubic-bezier(.2,.8,.2,1) both}
+.fx-hd{transition:box-shadow .3s,background .3s}
+.fx-hd .fxi{transition:height .3s cubic-bezier(.2,.8,.2,1)}
+.fx-hd .fxlogo{transition:width .3s,height .3s}
+.fx-hd.scd{background:rgba(255,255,255,.8)!important;backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 6px 24px rgba(17,24,39,.08)}
+.fx-hd.scd .fxi{height:64px}
+.fx-hd.scd .fxlogo{width:122px;height:40px}
+@media (prefers-reduced-motion:reduce){.fx-hero .ht>*,.fx-hero .glb,#feat .cd.fxin{animation:none}#segc .ul,.fx-hd,.fx-hd .fxi,.fx-hd .fxlogo{transition:none}}
+</style>
+<script>(()=>{const s=document.getElementById('segc'),f=document.getElementById('feat'),h=document.querySelector('.fx-hd');
+if(h){const u=()=>h.classList.toggle('scd',scrollY>40);addEventListener('scroll',u,{passive:true});u()}
+if(s){const l=document.createElement('span');l.className='ul';s.appendChild(l);
+const m=()=>{const t=s.querySelector('.tb[aria-selected=true]');if(!t){l.style.width=0;return}l.style.left=t.offsetLeft+t.offsetWidth*.2+'px';l.style.width=t.offsetWidth*.6+'px'};
+new MutationObserver(m).observe(s,{subtree:true,attributes:true,attributeFilter:['aria-selected']});addEventListener('resize',m);setTimeout(m,100)}
+if(f){new MutationObserver(()=>{f.querySelectorAll('.cd:not(.fxin)').forEach((c,i)=>{c.style.animationDelay=i*60+'ms';c.classList.add('fxin')})}).observe(f,{childList:true});f.querySelectorAll('.cd').forEach(c=>c.classList.add('fxin'))}
+})();</script>
+</body></html>
