@@ -68,8 +68,8 @@ function Checkout({ plan, per, setPer, close }) {
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید · ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
       <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
         <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
-          {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
-          <span className={`relative ${per === k ? 'font-bold text-brand-light' : ''}`}>{t}{off ? <span className="num mr-1 text-[10px] text-up">٪{fa(off)}−</span> : null}</span>
+          {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-[10px] bg-brand shadow-glow" />}
+          <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className="num mr-1 text-[10px] text-up">٪{fa(off)}−</span> : null}</span>
         </button>
       ))}</div>
       <div className="divide-y divide-line/60">
@@ -156,21 +156,18 @@ export default function Subscription() {
 
         {/* billing period */}
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="text-xl font-black">پلن مناسب خود را انتخاب کنید</h2><p className="mt-1 text-sm text-muted">هر چه دوره طولانی‌تر، تخفیف بیشتر.</p></div>
+          <div><h2 className="text-xl font-black">پلن مناسب خود را انتخاب کنید</h2><p className="mt-1 text-sm text-muted">هر چه دوره طولانی‌تر، تخفیف بیشتر.</p>
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p></div>
           <div className="seg !h-11">{PERIODS.map(([k, t, , off]) => (
             <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
-              {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
-              <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-brand-light' : ''}`}>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</span>
+              {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-[10px] bg-brand shadow-glow" />}
+              <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num rounded-md px-1.5 text-[10px] font-bold ${per === k ? 'bg-white/20 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
             </button>
           ))}</div>
         </div>
 
         {/* plans */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
-        <div className="flex items-center gap-2 rounded-xl bg-brand/10 px-4 py-2.5 text-xs text-brand-light">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-          به مبالغ بالا ۱۰٪ مالیات بر ارزش افزوده اضافه می‌شود. پرداخت از طریق درگاه امن بانکی انجام می‌شود.
-        </div>
 
         {/* other options */}
         <div>

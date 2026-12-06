@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { fa } from '../data/market'
+import { fa, watchlist } from '../data/market'
 import { toast } from './Toast'
 
 export const SIZES = [['s', 'کوچک', 14], ['m', 'متوسط', 16], ['l', 'بزرگ', 17], ['xl', 'خیلی بزرگ', 18]]
@@ -59,9 +59,18 @@ export default function Settings({ ui, setUi, dark, setDark }) {
           <Section title="اندازه متن" desc="با کشیدن، اندازه همه نوشته‌ها و اعداد تغییر می‌کند">
             <div className="flex items-center gap-4">
               <b className="text-sm text-muted">آ</b>
-              <div className="flex flex-1">
+              <div className="flex-1 pt-1">
                 <input type="range" min={MIN} max={MAX} step={1} value={px} onChange={(e) => setUi({ ...ui, size: +e.target.value })} aria-label="اندازه متن"
-                  className="range w-full" style={{ '--p': ((px - MIN) / (MAX - MIN)) * 100 + '%' }} />
+                  className="range block w-full" style={{ '--p': ((px - MIN) / (MAX - MIN)) * 100 + '%' }} />
+                {/* step indicator: one tick per size, aligned with the thumb centre, clickable */}
+                <div className="mt-2 flex justify-between px-[9px]">
+                  {Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i).map((v) => (
+                    <button key={v} onClick={() => setUi({ ...ui, size: v })} className="relative flex w-0 flex-col items-center gap-1">
+                      <i className={`w-0.5 rounded-full ${v === px ? 'h-2.5 bg-brand' : v === DEF.size ? 'h-2 bg-muted' : 'h-1.5 bg-line'}`} />
+                      <span className={`num whitespace-nowrap text-[10px] ${v === px ? 'font-bold text-brand-light' : 'text-muted'}`}>{fa(v)}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
               <b className="text-2xl text-muted">آ</b>
               <span dir="ltr" className="num w-14 shrink-0 rounded-lg bg-surface2 py-1 text-center text-xs">{fa(px)} px</span>
@@ -82,19 +91,20 @@ export default function Settings({ ui, setUi, dark, setDark }) {
         </div>
 
         {/* sticky live preview */}
-        <aside className="self-start">
+        <aside className="flex min-h-0 flex-col">
           <div className="mb-2 flex items-center gap-1.5 text-xs text-muted"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-up" />پیش‌نمایش زنده</div>
           <div className="overflow-hidden rounded-2xl border border-line bg-surface2/30">
-            <div className="flex items-start justify-between p-4">
-              <div><b className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-up" />فجام</b><span className="text-xs text-muted">جام دارو · ساخت محصولات فلزی</span></div>
-              <div className="text-left"><b className="num block">{fa(6420)}</b><span className="num text-xs text-up" dir="ltr">+{fa(2.84, 2)}٪</span></div>
-            </div>
-            <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
-              {[['حجم', fa(675629)], ['تعداد', fa(142)], ['حجم مبنا', fa(2.8, 1) + ' M'], ['م. حجم ۱ ماهه', fa(5.3, 1) + ' M']].map(([k, v]) => (
-                <div key={k} className="bg-surface px-4 py-2.5"><div className="text-[11px] text-muted">{k}</div><b className="num mt-0.5 block text-sm">{v}</b></div>
-              ))}
-            </div>
-            <div className="num border-t border-line px-4 py-2 text-[11px] text-muted">آخرین معامله {fa(1401)}/{fa(12)}/{fa(3).padStart(2, fa(0))} · {fa(16)}:{fa(25)}</div>
+            <div className="flex items-center justify-between border-b border-line px-4 py-2.5"><b className="text-sm">دیده‌بان</b><span className="text-[11px] text-muted">{fa(3)} نماد</span></div>
+            {watchlist.slice(0, 3).map((w) => (
+              <div key={w.s} className="flex items-center justify-between border-b border-line/60 px-4 py-2 last:border-0">
+                <div className="min-w-0"><b className="flex items-center gap-1.5 text-sm"><i className={`h-2 w-2 rounded-sm ${w.c >= 0 ? 'bg-up' : 'bg-down'}`} />{w.s}</b><span className="block truncate text-[11px] text-muted">{w.n}</span></div>
+                <div className="text-left"><b className="num block text-sm">{fa(w.p)}</b><span dir="ltr" className={`num text-[11px] ${w.c >= 0 ? 'text-up' : 'text-down'}`}>{w.c >= 0 ? '+' : ''}{fa(w.c, 2)}٪</span></div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 min-h-0 shrink overflow-hidden rounded-2xl border border-line bg-surface2/30 p-4">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted"><span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-brand-light">تحلیل</span><span className="num">{fa(16)}:{fa(25)}</span></div>
+            <p className="line-clamp-3 text-sm leading-7">شاخص کل با رشد {fa(1.2, 1)} درصدی به {fa(2148350)} واحد رسید و ارزش معاملات خرد از {fa(9)} هزار میلیارد تومان گذشت.</p>
           </div>
         </aside>
       </div>
