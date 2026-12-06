@@ -99,6 +99,11 @@ let hoverT
 export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
+  // hover-intent: open after a short pause, close shortly after the pointer leaves trigger+dropdown
+  const hover = (t) => ({
+    onMouseEnter: () => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu(t), 80) },
+    onMouseLeave: () => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu((m) => (m === t ? null : m)), 150) },
+  })
   const [drawer, setDrawer] = useState(null)
   const [page, setPage] = useState(null)
   const [indBack, setIndBack] = useState(null)
@@ -155,10 +160,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         </label>
         <nav className="hidden items-center lg:flex">
           {MENUS.map(([t, items]) => (
-            <div key={t} className="relative"
-              onMouseEnter={() => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu(t), 90) }}
-              onMouseLeave={() => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu((m) => (m === t ? null : m)), 180) }}>
-              <button onClick={() => setMenu(menu === t ? null : t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
+            <div key={t} className="relative" {...hover(t)}>
+              <button onClick={() => setMenu(t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
                 {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
               </button>
               <AnimatePresence>{menu === t && (
@@ -176,8 +179,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           ))}
         </nav>
         <div className="flex-1" />
-        <div className="relative">
-          <button onClick={() => setMenu(menu === 'profile' ? null : 'profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
+        <div className="relative" {...hover('profile')}>
+          <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-64 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               <div className="flex items-center gap-3 border-b border-line px-2 pb-3 pt-1">
