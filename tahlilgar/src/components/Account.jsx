@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, digits } from '../data/market'
 import { Modal } from './SitePanel'
@@ -133,7 +133,7 @@ export function InboxList({ openMsg, openSupport }) {
     <div className="relative flex h-full min-h-0 flex-col">
       <div className="shrink-0 border-b border-line p-3">
         <div className="seg !h-10 w-full">{[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
-          <button key={k} onClick={() => setIb({ box: k })} className="seg-item flex-1 justify-center">
+          <button key={k} onClick={() => setIb({ box: k, sel: null })} className="seg-item flex-1 justify-center">
             {box === k && <motion.span layoutId="ib-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative flex items-center gap-1.5 ${box === k ? 'font-bold text-brand-light' : ''}`}>{t}{unread(k) > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">{fa(unread(k))}</span>}</span>
           </button>
@@ -167,15 +167,17 @@ export function InboxList({ openMsg, openSupport }) {
 
 /* left panel: the open message */
 export function InboxView({ openSupport }) {
-  const st = useInbox(), { list, sel, vote } = st
+  const st = useInbox(), { list, sel, vote, box } = st
   const [del, setDel] = useState(null)
-  const cur = list.find((m) => m.id === sel)
+  // default to the first message of the open tab
+  const cur = list.find((m) => m.id === sel && m.box === box) || list.find((m) => m.box === box)
+  useEffect(() => { if (cur && (cur.id !== sel || cur.fresh)) setIb((s) => ({ sel: cur.id, list: s.list.map((x) => (x.id === cur.id ? { ...x, fresh: false } : x)) })) }, [cur?.id])
   if (!cur) return (
     <div className="grid h-full place-items-center p-6">
       <div className="max-w-sm text-center">
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 text-brand-light"><Ico s={30} d={<path d="M3 7l9 6 9-6M4 5h16v14H4z" />} /></span>
-        <b className="mt-4 block">پیامی را از فهرست انتخاب کنید</b>
-        <p className="mt-1 text-xs leading-6 text-muted">پیام‌های عمومی و پاسخ‌های پشتیبانی در پنل سمت راست فهرست شده‌اند.</p>
+        <b className="mt-4 block">صندوق {box === 'me' ? 'شخصی' : 'عمومی'} خالی است</b>
+        <p className="mt-1 text-xs leading-6 text-muted">فعلاً پیامی ندارید. پیام‌های جدید اینجا نمایش داده می‌شوند.</p>
       </div>
     </div>
   )
