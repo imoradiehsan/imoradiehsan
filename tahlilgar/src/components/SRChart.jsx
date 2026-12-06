@@ -78,7 +78,7 @@ export default function SRChart({ sym, dark }) {
       </div>
       <AnimatePresence initial={false}>
         {levels.length === 0 && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="flex items-center justify-center gap-2 border-b border-amber-400/40 bg-amber-400/10 py-2.5 text-sm font-semibold text-amber-300">
               <span className="grid h-5 w-5 place-items-center rounded-full border border-current text-xs">i</span>
               خط حمایت و مقاومت در بازه انتخابی وجود ندارد. بازه بلندتری را انتخاب کنید.

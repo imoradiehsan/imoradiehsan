@@ -50,7 +50,7 @@ function DatePicker({ value, onPick, close }) {
   const shift = (n) => setYm(({ y, m }) => { const t = m + n; return t < 1 ? { y: y - 1, m: 12 } : t > 12 ? { y: y + 1, m: 1 } : { y, m: t } })
   const atEnd = ym.y === tj.y && ym.m === tj.m
   return (
-    <motion.div initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .98 }} transition={{ duration: .15 }}
+    <motion.div initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6, scale: .98 }} transition={{ duration: .15 }}
       className="absolute left-0 top-10 z-30 w-72 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
       <div className="mb-2 flex items-center justify-between">
         <button onClick={() => (view === 'days' ? shift(-1) : (setYm({ ...ym, y: ym.y - 1 }), ym.y - 1 < yPage && setYPage(yPage - 6)))} aria-label={view === 'days' ? 'ماه قبل' : 'سال قبل'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>

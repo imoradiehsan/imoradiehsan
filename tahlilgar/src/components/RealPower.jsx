@@ -29,7 +29,7 @@ function RangeDrop({ value, set }) {
         <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
       </button>
       <AnimatePresence>{open && (
-        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .15 }}
+        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }}
           className="absolute left-0 top-10 z-30 w-32 rounded-xl border border-line bg-surface p-1 shadow-2xl" dir="rtl">
           {RANGES.map(([t]) => (
             <button key={t} onClick={() => { set(t); setOpen(false) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2 ${t === value ? 'text-brand-light' : ''}`}>
@@ -64,7 +64,7 @@ function Pane({ ctx, id, title, h, max, min = 0, fmt, children, tip }) {
           {hd && <line x1={X(hover)} x2={X(hover)} y1={0} y2={h} stroke="rgb(var(--down) / .7)" />}
         </svg>
         <AnimatePresence>{hd && tip && active && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .1 }}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
             style={{ left: X(hover) > W / 2 ? X(hover) - 172 : X(hover) + 14, top: 24 }}
             className="pointer-events-none absolute z-10 w-40 rounded-xl border border-line bg-surface2/95 p-2 text-[11px] shadow-2xl backdrop-blur" dir="rtl">
             <div className="num mb-1 border-b border-line pb-1 text-center font-bold text-brand-light">{pdate(hd.t)}</div>

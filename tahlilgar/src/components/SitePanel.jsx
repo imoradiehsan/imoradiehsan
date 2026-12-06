@@ -154,7 +154,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
                 {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
               </button>
               <AnimatePresence>{menu === t && (
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .15 }} className={`absolute right-0 top-11 z-50 grid gap-1 rounded-2xl border border-line bg-surface p-2 shadow-2xl ${items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
+                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className={`absolute right-0 top-11 z-50 grid gap-1 rounded-2xl border border-line bg-surface p-2 shadow-2xl ${items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
                   {items.map(([k, label, desc, I], n) => (
                     <motion.button key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * .025 }} onClick={() => { setMenu(null); if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }}
                       className={`group flex items-start gap-3 rounded-xl p-2.5 text-right transition-colors hover:bg-surface2 ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? '' : 'opacity-45 hover:opacity-80'}`}>
@@ -171,7 +171,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
         <div className="relative">
           <button onClick={() => setMenu(menu === 'profile' ? null : 'profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
           <AnimatePresence>{menu === 'profile' && (
-            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-64 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-64 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               <div className="flex items-center gap-3 border-b border-line px-2 pb-3 pt-1">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م</span>
                 <span className="min-w-0"><b className="block text-sm">احسان مرادی</b><span className="text-[11px] text-muted">اشتراک پایه</span></span>
@@ -192,7 +192,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
         {/* Breadcrumb + symbol header */}
         <AnimatePresence mode="wait">
-          <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5 pt-4">
+          <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5 pt-4">
             <div className="flex items-center gap-1.5 text-xs text-muted">
               <button className="hover:text-brand-light">بازار</button><span>/</span><button className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
             </div>
@@ -231,7 +231,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
         </div>
 
         <AnimatePresence mode="wait">
-          <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .2 }} className="space-y-4 p-5">
+          <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .2 }} className="space-y-4 p-5">
             {tab === 'نمای کلی' && <Overview sym={sym} d={d} open={setDrawer} dark={dark} />}
             {tab === 'چارت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} /></div>}
             {tab === 'اخبار و اطلاعیه‌ها' && <News d={d} />}
@@ -243,7 +243,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
       </div>
 
       <AnimatePresence>{appTab === 'ind' && indView && !page && (
-        <motion.div key="industry" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-surface">
+        <motion.div key="industry" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-surface">
           <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
             {indBack && (
               <button onClick={() => { const b = indBack; setIndBack(null); setIndView(null); setPage(b) }} title="بازگشت" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">
@@ -260,12 +260,12 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence>{alertIntro && !page && (
-        <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
+        <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
           <AlertIntro create={newAlert} />
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence>{page && (
-        <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
+        <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {page === 'indices'
             ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'
@@ -435,7 +435,7 @@ function Tip({ label, tip }) {
       <span tabIndex={0} className="cursor-help border-b border-dotted border-muted/60 text-xs text-muted outline-none">{label}</span>
       <span className={`pointer-events-none absolute bottom-full z-40 mb-2 w-52 ${pos}`}>
         <AnimatePresence>{open && (
-          <motion.span role="tooltip" initial={{ opacity: 0, y: 4, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: .96 }} transition={{ duration: .14 }}
+          <motion.span role="tooltip" initial={{ opacity: 0, y: 4, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: 4, scale: .96 }} transition={{ duration: .14 }}
             className="relative block rounded-xl border border-line bg-surface2 px-3 py-2 text-right text-xs font-normal leading-6 text-ink shadow-2xl">
             <b className="mb-0.5 block text-brand-light">{label}</b>{tip}
             <i className={`absolute top-full -mt-1 h-2 w-2 rotate-45 border-b border-r border-line bg-surface2 ${arrow}`} />
@@ -509,7 +509,7 @@ function News({ d }) {
       </div>
       <AnimatePresence initial={false}>
         {list.map((n, i) => (
-          <motion.article key={n.t} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} transition={{ delay: i * .04 }}
+          <motion.article key={n.t} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} transition={{ delay: i * .04 }}
             onClick={() => setOpen(open === i ? null : i)} className="cursor-pointer rounded-2xl border border-line bg-surface2/25 p-4 transition-colors hover:border-brand/40">
             <h4 className="font-bold">{n.t}</h4>
             <p className={`mt-2 text-sm leading-7 text-muted ${open === i ? '' : 'line-clamp-2'}`}>{n.b}</p>
@@ -532,8 +532,8 @@ function Drawer({ k, close, sym, d, openSym }) {
     <AnimatePresence>
       {k && (
         <>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
-          <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
+          <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
             data-overlay className={`fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
             {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
             <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
@@ -623,7 +623,7 @@ export function Dropdown({ value, options, onChange, up = false, full = false })
         <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
       </button>
       <AnimatePresence>{open && (
-        <motion.div initial={{ opacity: 0, y: up ? 6 : -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: up ? 6 : -6 }} transition={{ duration: .15 }}
+        <motion.div initial={{ opacity: 0, y: up ? 6 : -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: up ? 6 : -6 }} transition={{ duration: .15 }}
           className={`absolute z-30 max-h-64 ${full ? (up ? 'bottom-12 inset-x-0' : 'top-12 inset-x-0') : up ? 'bottom-10 left-0' : 'top-10 right-0'} w-full ${full ? '' : 'min-w-[11rem]'} overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl`} >
           {options.map(([k, t]) => (
             <button key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2 ${k === value ? 'text-brand-light' : ''}`}>
@@ -699,8 +699,8 @@ export function Modal({ open, title, onClose, children, closeText = 'بستن', 
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/55 backdrop-blur-sm" />
-          <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title} initial={{ y: 60, opacity: 0, scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 60, opacity: 0, scale: .97 }} transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/55 backdrop-blur-sm" />
+          <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title} initial={{ y: 60, opacity: 0, scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', y: 60, opacity: 0, scale: .97 }} transition={{ type: 'spring', stiffness: 360, damping: 32 }}
             className={`relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
             <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />
             <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
@@ -884,7 +884,7 @@ function IndustryPie({ rows }) {
                 <div className="mr-4.5 mt-1 h-1 overflow-hidden rounded-full bg-surface2"><motion.div initial={{ width: 0 }} animate={{ width: `${sl.pct}%` }} transition={{ duration: .6, delay: i * .05 }} className="h-full rounded-full" style={{ background: color(sl, i) }} /></div>
               </button>
               <AnimatePresence initial={false}>{sl.k === 'سایر' && openRest && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} className="overflow-hidden">
                   <div className="mr-6 space-y-1 border-r border-line py-1 pl-2 pr-3 text-[11px]">
                     {rest.map((x) => <div key={x.k} className="num flex items-center gap-2"><span className="min-w-0 flex-1 text-muted">{x.k}</span><span className="w-12 shrink-0 text-left tabular-nums">{fa(x.pct, 1)}٪</span></div>)}
                   </div>
@@ -919,7 +919,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
   return (
     <div className="flex h-full flex-col">
       <AnimatePresence initial={false}>{!hist && (
-        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .2 }} className="shrink-0 overflow-hidden">
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} transition={{ duration: .2 }} className="shrink-0 overflow-hidden">
       <div className="border-b border-line bg-surface2/40 px-4 py-3">
         <div className="flex items-start justify-between gap-2">
           <b className="text-sm leading-6">{h.n}</b>
@@ -930,7 +930,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={hist ? 'h' : 'p'} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: .18 }} className="scroll-y min-h-0 flex-1 p-4">
+        <motion.div key={hist ? 'h' : 'p'} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 20 }} transition={{ duration: .18 }} className="scroll-y min-h-0 flex-1 p-4">
           {hist ? (
             <div className="space-y-2">
               {trades.length ? trades.map((t, i) => <TradeCard key={i} i={i} t={t} title={t.c} onClick={() => openSym(t.c)} />) : <Empty text="معامله‌ای برای این سهامدار ثبت نشده است." />}
@@ -992,23 +992,23 @@ function Holders({ sym, close, openSym }) {
       {/* app bar: back arrow appears on inner pages, title follows the current page */}
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3">
         <AnimatePresence initial={false}>{sel != null && (
-          <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 36 }} exit={{ opacity: 0, width: 0 }} className="grid h-9 shrink-0 place-items-center overflow-hidden rounded-xl text-ink hover:bg-surface2">
+          <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 36 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }} className="grid h-9 shrink-0 place-items-center overflow-hidden rounded-xl text-ink hover:bg-surface2">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </motion.button>
         )}</AnimatePresence>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.b key={title} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: .15 }} className="min-w-0 flex-1"><Marquee>{title}</Marquee></motion.b>
+          <motion.b key={title} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 12 }} transition={{ duration: .15 }} className="min-w-0 flex-1"><Marquee>{title}</Marquee></motion.b>
         </AnimatePresence>
         <HoldersHelp />
         <button onClick={close} title="بستن" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         {sel != null ? (
-          <motion.div key="page" className="min-h-0 flex-1" initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: .22 }}>
+          <motion.div key="page" className="min-h-0 flex-1" initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ pointerEvents: 'none', x: -40, opacity: 0 }} transition={{ duration: .22 }}>
             <HolderPage h={list[sel]} sym={sym} hist={hist} setHist={setHist} openSym={openSym} />
           </motion.div>
         ) : (
-          <motion.div key="list" className="flex min-h-0 flex-1 flex-col" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: .22 }}>
+          <motion.div key="list" className="flex min-h-0 flex-1 flex-col" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ pointerEvents: 'none', x: 40, opacity: 0 }} transition={{ duration: .22 }}>
             <div className="num flex items-center justify-between border-b border-line bg-surface2/40 px-4 py-3 text-xs">
               <span className="text-muted">مجموع سهم سهامداران عمده: <b className="text-ink">{fa(sum, 2)}٪</b></span>
               <span className="text-muted">سهام شناور: <b className="text-ink">{fa(float, 2)}٪</b></span>
@@ -1055,7 +1055,7 @@ function HoldersHelp({ items = HOLDERS_HELP }) {
                 {q}<motion.svg animate={{ rotate: acc === i ? 180 : 0 }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
               </button>
               <AnimatePresence initial={false}>{acc === i && (
-                <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="whitespace-pre-line px-4 pb-3 text-sm leading-7 text-muted">{a}</motion.p>
+                <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} className="whitespace-pre-line px-4 pb-3 text-sm leading-7 text-muted">{a}</motion.p>
               )}</AnimatePresence>
             </div>
           ))}
@@ -1147,7 +1147,7 @@ function HolderHistory({ sym, close, openSym }) {
     <div className="flex h-full flex-col overflow-hidden">
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3">
         <AnimatePresence initial={false}>{view !== 'list' && (
-          <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 36 }} exit={{ opacity: 0, width: 0 }} className="grid h-9 shrink-0 place-items-center overflow-hidden rounded-xl hover:bg-surface2">
+          <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 36 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }} className="grid h-9 shrink-0 place-items-center overflow-hidden rounded-xl hover:bg-surface2">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </motion.button>
         )}</AnimatePresence>
@@ -1162,7 +1162,7 @@ function HolderHistory({ sym, close, openSym }) {
         </div>
       )}
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={view} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: .18 }} className={`min-h-0 flex-1 ${view === 'list' ? 'scroll-y p-4' : ''}`}>
+        <motion.div key={view} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 20 }} transition={{ duration: .18 }} className={`min-h-0 flex-1 ${view === 'list' ? 'scroll-y p-4' : ''}`}>
           {view === 'chart' && <HistoryChart sym={sym} trades={list} type={ctype} setType={setCtype} filter={filterBtn(false)} onPick={openHolder} />}
           {view === 'holder' && <HolderPage h={holder} sym={sym} hist={hist} setHist={setHist} openSym={openSym} />}
           {view === 'list' && (list.length
@@ -1256,7 +1256,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
             </g> })}
         </svg>
         <AnimatePresence>{ci != null && (() => { const b = bars[ci], x = X(ci); return (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .1 }} style={{ left: x > W / 2 ? x - (hv ? 228 : 150) : x + 14, top: Math.min(H - (hv ? 190 : 150), Math.max(8, Y(b.close) + 14)) }}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }} style={{ left: x > W / 2 ? x - (hv ? 228 : 150) : x + 14, top: Math.min(H - (hv ? 190 : 150), Math.max(8, Y(b.close) + 14)) }}
             className={`num pointer-events-none absolute z-10 rounded-xl border bg-surface2/95 p-2.5 text-[11px] shadow-2xl backdrop-blur ${hv ? 'w-52 border-brand/40' : 'w-36 border-line'}`} dir="rtl">
             <div className="mb-1 border-b border-line pb-1 text-center font-bold text-brand-light">{new Date(b.time * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })}</div>
             {(type === 'line' || hv ? [['قیمت', b.close], ['حجم', b.volume]] : [['اولین', b.open], ['آخرین', b.close], ['بیشترین', b.high], ['کمترین', b.low], ['حجم', b.volume]]).map(([k, v]) => (

@@ -55,7 +55,7 @@ export default function AppPanel({ indView, setIndView, sym, setSym, tab, setTab
         <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-2">
           <AnimatePresence initial={false}>
             {stack.length > 0 && (
-              <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 40 }} exit={{ opacity: 0, width: 0 }}
+              <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 40 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }}
                 className="grid h-10 shrink-0 place-items-center overflow-hidden rounded-xl text-ink hover:bg-surface2 active:scale-90">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </motion.button>
@@ -63,7 +63,7 @@ export default function AppPanel({ indView, setIndView, sym, setSym, tab, setTab
           </AnimatePresence>
           <div className="min-w-0 flex-1 overflow-hidden px-2 leading-tight">
             <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-              <motion.div key={pageKey} custom={dir} initial={{ opacity: 0, x: dir * -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * 24 }} transition={{ duration: .2 }}>
+              <motion.div key={pageKey} custom={dir} initial={{ opacity: 0, x: dir * -24 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: dir * 24 }} transition={{ duration: .2 }}>
                 <div className="truncate font-bold">{page ? page.title : root}</div>
               </motion.div>
             </AnimatePresence>
@@ -76,7 +76,7 @@ export default function AppPanel({ indView, setIndView, sym, setSym, tab, setTab
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
+          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page ? (

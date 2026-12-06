@@ -102,7 +102,7 @@ export function Intraday({ sym, dark }) {
       <div className="relative min-h-64 flex-1" dir="ltr" onMouseLeave={() => setTip(null)}>
         <div ref={host} className="absolute inset-0" />
         <AnimatePresence>{tip && (
-          <motion.div initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: .12 }}
+          <motion.div initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .12 }}
             style={{ left: tip.x > tip.w / 2 ? tip.x - 152 : tip.x + 16, top: 8 }}
             className="pointer-events-none absolute z-10 w-36 rounded-xl border border-line bg-surface2/95 p-2.5 text-xs shadow-2xl backdrop-blur" dir="rtl">
             <div className="num mb-1.5 border-b border-line pb-1.5 text-center font-bold text-brand-light" dir="ltr">{new Date(tip.time * 1000).toISOString().slice(11, 16)}</div>
@@ -184,7 +184,7 @@ function ReturnsInfo() {
       <button aria-label="توضیح انواع بازده" onClick={() => setOpen(!open)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
         className={`grid h-5 w-5 place-items-center rounded-full border text-[11px] transition-colors ${open ? 'border-brand bg-brand text-white' : 'border-muted text-muted hover:border-brand hover:text-brand-light'}`}>?</button>
       <AnimatePresence>{open && (
-        <motion.div role="tooltip" initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .15 }}
+        <motion.div role="tooltip" initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6, scale: .97 }} transition={{ duration: .15 }}
           className="pointer-events-none absolute right-0 top-full z-40 mt-2 w-80 space-y-2 rounded-2xl border border-line bg-surface2 p-4 text-right text-xs font-normal leading-6 text-ink shadow-2xl">
           <p><b className="text-brand-light">بازده تقویمی:</b> تغییر نسبت به روزهای تقویمی. مثلاً بازده ۱ ماهه تقویمی تغییر قیمت نسبت به همین روز در ماه قبل است.</p>
           <p><b className="text-brand-light">بازده معاملاتی:</b> تغییر نسبت به روزهای معاملاتی (روزهایی که بازار باز است). مثلاً بازده ۱ ماهه معاملاتی تغییر نسبت به ۳۰ کندل قبل است.</p>
@@ -203,7 +203,7 @@ export function Returns({ sym }) {
   return (
     <Card title={<span className="flex items-center gap-1.5">بازدهی نماد <ReturnsInfo /></span>}>
       <Underline id="ret" items={['تقویمی', 'معاملاتی', 'ابتدای دوره']} value={mode} onChange={setMode} />
-      <AnimatePresence mode="wait"><motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
+      <AnimatePresence mode="wait"><motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
     </Card>
   )
 }
@@ -219,12 +219,12 @@ export function Compare({ sym }) {
     <Card title="مقایسه با صنعت و شاخص" actions={
       <div className="relative">
         <button onClick={() => setOpen(!open)} className={`btn ${open ? 'btn-on' : ''}`}>{period}<motion.span animate={{ rotate: open ? 180 : 0 }} className="grid"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></motion.span></button>
-        <AnimatePresence>{open && <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute left-0 top-10 z-30 w-28 rounded-xl border border-line bg-surface p-1 shadow-xl">
+        <AnimatePresence>{open && <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="absolute left-0 top-10 z-30 w-28 rounded-xl border border-line bg-surface p-1 shadow-xl">
           {['۱ هفته', '۱ ماه', '۳ ماه', '۱ سال'].map((p) => <button key={p} onClick={() => { setPeriod(p); setOpen(false) }} className={`block w-full rounded-lg px-3 py-1.5 text-right text-xs hover:bg-surface2 ${p === period ? 'text-brand-light' : ''}`}>{p}</button>)}
         </motion.div>}</AnimatePresence>
       </div>}>
       <Underline id="cmp" items={['تقویمی', 'معاملاتی', 'ابتدای دوره']} value={mode} onChange={setMode} />
-      <AnimatePresence mode="wait"><motion.div key={mode + period} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
+      <AnimatePresence mode="wait"><motion.div key={mode + period} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
     </Card>
   )
 }
@@ -241,7 +241,7 @@ export function Poll({ sym }) {
       <motion.button whileTap={{ scale: .97 }} onClick={() => setVote(mine ? null : k)}
         className={`relative flex flex-1 items-center justify-between overflow-hidden rounded-xl border p-4 transition-colors ${mine ? (good ? 'border-up' : 'border-down') : 'border-line hover:border-muted'}`}>
         <motion.span initial={{ width: 0 }} animate={{ width: vote ? `${pct}%` : '0%' }} transition={{ duration: .6 }} className={`absolute inset-y-0 right-0 ${good ? 'bg-up/15' : 'bg-down/15'}`} />
-        <span className={`relative flex h-7 items-center gap-2 text-lg font-extrabold ${good ? 'text-up' : 'text-down'}`}>{good ? '↗' : '↘'} {label}<AnimatePresence>{mine && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className={`rounded-full px-2 py-0.5 text-[10px] text-on-signal ${good ? 'bg-up' : 'bg-down'}`}>رأی شما</motion.span>}</AnimatePresence></span>
+        <span className={`relative flex h-7 items-center gap-2 text-lg font-extrabold ${good ? 'text-up' : 'text-down'}`}>{good ? '↗' : '↘'} {label}<AnimatePresence>{mine && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ pointerEvents: 'none', scale: 0 }} className={`rounded-full px-2 py-0.5 text-[10px] text-on-signal ${good ? 'bg-up' : 'bg-down'}`}>رأی شما</motion.span>}</AnimatePresence></span>
         <motion.span animate={{ opacity: vote ? 1 : 0 }} className="relative flex items-baseline gap-2" aria-hidden={!vote}><span className="num text-[11px] text-muted">{fa(n)} نفر</span><b className="num text-xl">{fa(pct)}٪</b></motion.span>
       </motion.button>
     )
