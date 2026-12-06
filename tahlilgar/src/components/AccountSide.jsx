@@ -114,9 +114,11 @@ export function SupportSide({ openInbox }) {
         {FAQ.map(([q, a], i) => (
           <div key={q} className="mb-1.5 overflow-hidden rounded-xl bg-surface2/40">
             <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-2 p-3 text-right text-xs font-bold">{q}
-              <motion.span animate={{ rotate: open === i ? 180 : 0 }} className="text-muted"><Ico s={14} d={<path d="m6 9 6 6 6-6" />} /></motion.span></button>
+              <motion.span animate={{ rotate: open === i ? 180 : 0 }} transition={{ duration: .18 }} className="text-muted"><Ico s={14} d={<path d="m6 9 6 6 6-6" />} /></motion.span></button>
             <AnimatePresence initial={false}>{open === i && (
-              <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} className="px-3 pb-3 text-[11px] leading-6 text-muted">{a}</motion.p>
+              <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }} className="overflow-hidden">
+                <p className="px-3 pb-3 text-[11px] leading-6 text-muted">{a}</p>
+              </motion.div>
             )}</AnimatePresence>
           </div>
         ))}
