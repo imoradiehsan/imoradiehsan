@@ -210,7 +210,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </motion.div>
           )}</AnimatePresence>
         </div>
-        <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className="whitespace-nowrap rounded-xl bg-gradient-to-l from-brand-light to-brand-dark px-4 py-2 text-sm font-bold text-white shadow-glow">ارتقای اشتراک</motion.button>
+        <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className="btn-flow whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold text-white shadow-glow">ارتقای اشتراک</motion.button>
       </header>
 
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
