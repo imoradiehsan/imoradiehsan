@@ -1,0 +1,194 @@
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { fa } from '../data/market'
+import { Modal } from './SitePanel'
+import { toast } from './Toast'
+
+const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
+const PLANS = [
+  { k: 'bronze', t: 'برنزی', monthly: 140000, grad: 'from-[#8B5E4A] to-[#C08B6F]', ring: 'ring-[#C08B6F]/60',
+    top: ['مشاهده الگوها، واگرایی‌ها، پولبک‌ها', 'شخصی‌سازی نقشه بازار', 'شخصی‌سازی هشدار پیام ناظر'],
+    more: ['هشدارهای کلی نامحدود', 'دیده‌بان چندگانه'] },
+  { k: 'silver', t: 'نقره‌ای', monthly: 280000, grad: 'from-[#6B7280] to-[#B8BFCC]', ring: 'ring-[#B8BFCC]/60', inherits: 'برنزی',
+    top: ['دسترسی کامل به روند بازار', 'تغییر پارامتر اندیکاتورها در فیلتر و استراتژی', 'کسب درآمد از فیلتر و استراتژی'],
+    more: ['ساخت استراتژی شخصی', 'تاریخچه نامحدود نمودارها'] },
+  { k: 'gold', t: 'طلایی', monthly: 560000, grad: 'from-[#C9922E] to-[#F2C55C]', ring: 'ring-[#F2C55C]/70', inherits: 'نقره‌ای', popular: true,
+    top: ['هشدار با پیامک', 'اجرای فیلتر زنده', 'دسترسی کامل به اطلاعات سهامداران عمده'],
+    more: ['سابقه کامل معاملات سهامداران', 'پشتیبانی اختصاصی'] },
+  { k: 'option', t: 'آپشن', monthly: 390000, grad: 'from-[#2E62FF] to-[#5BC0F8]', ring: 'ring-[#5BC0F8]/60', separate: true,
+    top: ['دسترسی کامل به بخش آپشن', 'نقشه بازار آپشن', 'استراتژی‌های اختیار معامله'], more: [] },
+]
+const CURRENT = { k: 'gold', days: 6975, expires: '۱۴۲۴/۱۰/۲۲' }
+const price = (pl, per) => { const [, , m, off] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
+const T = (n) => fa(n) + ' تومان'
+const Check = ({ c = 'text-up' }) => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+
+function PlanCard({ pl, per, onBuy, i }) {
+  const [open, setOpen] = useState(false)
+  const p = price(pl, per), cur = CURRENT.k === pl.k
+  return (
+    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06 }}
+      className={`relative flex flex-col overflow-hidden rounded-3xl border bg-surface2/20 ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line'}`}>
+      {pl.popular && <span className="absolute left-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur">پرطرفدار</span>}
+      <div className={`bg-gradient-to-l ${pl.grad} px-5 pb-4 pt-5 text-white`}>
+        <div className="text-xs opacity-80">{pl.separate ? 'اشتراک جداگانه' : 'اشتراک'}</div>
+        <b className="text-xl font-black">{pl.t}</b>
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={per} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 4 }} transition={{ duration: .15 }}>
+            <div className="flex items-baseline gap-1.5"><span className="num text-2xl font-black">{fa(p.pay)}</span><span className="text-xs text-muted">تومان</span></div>
+            <div className="mt-1 flex h-5 items-center gap-2 text-[11px]">
+              {p.off ? <><span className="num text-muted line-through">{fa(p.full)}</span><span className="num rounded-md bg-down px-1.5 font-bold text-white">٪{fa(p.off)}</span><span className="text-up">سود <b className="num">{fa(p.save)}</b></span></>
+                : <span className="text-muted">ماهانه، بدون تخفیف</span>}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+        <div className="my-4 h-px bg-line" />
+        {pl.inherits && <div className="mb-2 flex gap-2 text-xs font-bold"><Check c="text-brand-light" />همه امکانات {pl.inherits}، به‌علاوه:</div>}
+        <ul className="space-y-2 text-xs">{[...pl.top, ...(open ? pl.more : [])].map((f) => <li key={f} className="flex gap-2"><Check />{f}</li>)}</ul>
+        {pl.more.length > 0 && <button onClick={() => setOpen(!open)} className="mt-2 self-start text-[11px] text-brand-light">{open ? 'کمتر' : `+${fa(pl.more.length)} امکان دیگر`}</button>}
+        <div className="flex-1" />
+        <motion.button whileTap={{ scale: .97 }} onClick={() => onBuy(pl)}
+          className={`mt-5 h-11 rounded-xl text-sm font-bold transition-colors ${cur ? 'border border-brand/50 bg-brand/10 text-brand-light hover:bg-brand/20' : 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow'}`}>
+          {cur ? 'تمدید اشتراک فعلی' : 'خرید'}
+        </motion.button>
+      </div>
+    </motion.div>
+  )
+}
+
+function Checkout({ plan, per, setPer, close }) {
+  const [code, setCode] = useState(''), [applied, setApplied] = useState(0)
+  if (!plan) return <Modal open={false} onClose={close} />
+  const p = price(plan, per), disc = Math.round(p.pay * applied / 100), tax = Math.round((p.pay - disc) * .1), total = p.pay - disc + tax
+  const row = (k, v, cls = '') => <div className="flex items-center justify-between py-1.5 text-sm"><span className="text-muted">{k}</span><b className={`num ${cls}`}>{v}</b></div>
+  return (
+    <Modal open={!!plan} onClose={close} title={`خرید اشتراک ${plan.t}`}
+      actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید · ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
+      <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
+        <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
+          {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+          <span className={`relative ${per === k ? 'font-bold text-brand-light' : ''}`}>{t}{off ? <span className="num mr-1 text-[10px] text-up">٪{fa(off)}−</span> : null}</span>
+        </button>
+      ))}</div>
+      <div className="divide-y divide-line/60">
+        {row('قیمت پایه', T(p.full))}
+        {p.off > 0 && row(`تخفیف دوره (٪${fa(p.off)})`, '−' + T(p.save), 'text-up')}
+        {applied > 0 && row(`کد تخفیف (٪${fa(applied)})`, '−' + T(disc), 'text-up')}
+        {row('مالیات بر ارزش افزوده (٪۱۰)', T(tax))}
+        {row('مبلغ قابل پرداخت', T(total), 'text-lg')}
+      </div>
+      <div className="mt-4 flex gap-2">
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="کد معرف یا تخفیف" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60" />
+        <button onClick={() => { if (code.trim().length >= 4) { setApplied(15); toast('کد تخفیف ۱۵٪ اعمال شد') } else toast('کد وارد شده معتبر نیست', 'error') }} className="btn !h-10">اعمال</button>
+      </div>
+    </Modal>
+  )
+}
+
+const EXTRAS = [
+  ['warn', 'تکمیل خرید قبلی', 'مبلغ از حسابتان کسر شده ولی اشتراک فعال نشده؟', 'bg-down/10 text-down', <path key="w" d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />],
+  ['gift', 'اشتراک رایگان', 'با دعوت دوستان اشتراک رایگان بگیرید', 'bg-up/10 text-up', <path key="g" d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10 3 7.5 4 9 7 12 7Zm0 0s2-4 4.5-3S15 7 12 7Z" />],
+  ['code', 'کد معرف یا تخفیف', 'اگر کد معرف یا تخفیف دارید وارد کنید', 'bg-brand/10 text-brand-light', <path key="c" d="M3 6h18v12H3zM3 10h18M7 15h4" />],
+  ['broker', 'اشتراک پیشرو', 'با معامله در کارگزاری پیشرو اشتراک رایگان بگیرید', 'bg-amber-400/10 text-amber-400', <path key="b" d="M4 20V10M10 20V4M16 20v-7M22 20H2" />],
+]
+
+function Extras({ k, close }) {
+  const [v, setV] = useState('')
+  const REF = 'AAIAWPJ8'
+  const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
+  const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'
+  const field = 'h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60'
+  const copy = async () => { try { await navigator.clipboard.writeText(REF); toast('کد معرف کپی شد') } catch { toast('کپی نشد؛ کد را دستی انتخاب کنید', 'warn') } }
+  const nid = v.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '')
+  const M = {
+    warn: { t: 'تکمیل خرید قبلی', body: <div className="space-y-3 text-sm leading-7">
+        <p>این گزینه فقط زمانی کاربرد دارد که مبلغ از حساب شما کسر شده ولی اشتراکتان هنوز فعال نشده است. آیا از کسر مبلغ از حسابتان اطمینان دارید؟</p>
+        <p className="rounded-xl bg-surface2/50 p-3 text-xs text-muted">اگر پیام «خرید قبلی وجود ندارد» را دیدید، حداکثر تا ۷۲ ساعت دیگر مبلغ کسرشده به حسابتان بازگردانده می‌شود.</p></div>,
+      act: <><button onClick={close} className={ghost}>خیر</button><button onClick={() => { close(); toast('در حال بررسی تراکنش… نتیجه را اعلان می‌کنیم', 'info') }} className={primary}>بله، بررسی کن</button></> },
+    gift: { t: 'اشتراک رایگان', body: <div className="space-y-4 text-sm leading-7">
+        <div className="rounded-2xl border border-brand/40 bg-brand/5 p-4">
+          <b className="block">کد معرف خود را برای دوستانتان بفرستید</b>
+          <p className="mt-1 text-muted">دوستانتان با این کد هنگام خرید <b className="text-ink">۳۰٪ تخفیف</b> می‌گیرند و شما به اندازه <b className="text-ink">۱۰٪ روزهای خریداری‌شده</b>، اشتراک رایگان دریافت می‌کنید. اگر سطح اشتراک شما با خرید دوستتان متفاوت باشد، روزها به نسبت اشتراک شما تبدیل می‌شود.</p>
+          <p className="mt-2 border-t border-brand/20 pt-2 text-xs text-muted">مثال: دوستتان ۳ ماه نقره‌ای می‌خرد ← شما ۹ روز نقره‌ای می‌گیرید؛ اگر برنزی دارید، به ۱۸ روز برنزی تبدیل و به اشتراکتان اضافه می‌شود.</p>
+        </div>
+        <button onClick={copy} className="group w-full rounded-2xl border-2 border-dashed border-line p-4 text-center transition-colors hover:border-brand/50">
+          <div className="text-[11px] text-down">تخفیف ۳۰٪ برای هر کاربر فقط یک بار قابل استفاده است</div>
+          <div className="mt-2 font-mono text-2xl font-black tracking-[.25em] text-ink" dir="ltr">{REF}</div>
+          <div className="mt-1 text-[11px] text-muted group-hover:text-brand-light">برای کپی کلیک کنید</div>
+        </button></div>,
+      act: <><button onClick={copy} className={ghost}>کپی کردن کد</button><button onClick={() => { navigator.share ? navigator.share({ text: `با کد ${REF} در تحلیل‌گر بورس ۳۰٪ تخفیف بگیر` }).catch(() => {}) : copy() }} className={primary}>ارسال کد</button></> },
+    code: { t: 'کد معرف یا تخفیف', body: <div className="space-y-2"><label className="text-sm text-muted">کد معرف یا تخفیف خود را وارد کنید</label>
+        <input autoFocus value={v} onChange={(e) => setV(e.target.value.toUpperCase())} placeholder="مثلاً AAIAWPJ8" dir="ltr" className={field + ' text-center font-mono tracking-widest'} /></div>,
+      act: <button disabled={v.trim().length < 4} onClick={() => { close(); toast('کد ثبت شد و در خرید بعدی اعمال می‌شود') }} className={primary}>ثبت</button> },
+    broker: { t: 'اشتراک پیشرو', body: <div className="space-y-4 text-sm leading-7">
+        <div className="flex items-center gap-3 rounded-2xl bg-surface2/40 p-4">
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#0F9D58]/15 text-[#0F9D58]"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v4H3zm6 6h12v4H9zm6 6h6v4h-6z" /></svg></span>
+          <div><b className="block">کارگزاری پیشرو</b><span className="text-xs text-muted">اندیشه و بینش پیشرو</span></div>
+          <button onClick={() => toast('معرفی طرح پیشرو به‌زودی', 'info')} className="btn mr-auto">آشنایی با طرح</button>
+        </div>
+        <p className="rounded-xl bg-brand/10 p-3 text-xs text-brand-light">برای فعال‌سازی، بعد از تکمیل ثبت‌نام در کارگزاری، کد ملی خود را وارد کنید و ثبت را بزنید.</p>
+        <div><label className="mb-1.5 block text-xs font-bold">کد ملی</label>
+          <input value={v} onChange={(e) => setV(e.target.value)} inputMode="numeric" maxLength={10} placeholder="۱۰ رقم" dir="ltr" className={field + ' num text-center tracking-widest'} />
+          {v && nid.length !== 10 && <span className="mt-1 block text-[11px] text-down">کد ملی باید ۱۰ رقم باشد</span>}</div>
+        <button onClick={() => toast('به سایت ثبت‌نام کارگزاری منتقل می‌شوید', 'info')} className="w-full rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-right text-xs text-amber-400">عضو کارگزاری پیشرو نیستید؟ از اینجا ثبت‌نام کنید</button></div>,
+      act: <button disabled={nid.length !== 10} onClick={() => { close(); toast('درخواست فعال‌سازی ثبت شد') }} className={primary}>ثبت</button> },
+  }
+  const m = k && M[k]
+  return <Modal open={!!m} onClose={close} title={m?.t} actions={m?.act}>{m?.body}</Modal>
+}
+
+export default function Subscription() {
+  const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
+  return (
+    <div className="scroll-y h-full">
+      <div className="mx-auto max-w-6xl space-y-6 p-6">
+        {/* current plan */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-gradient-to-l from-[#F2C55C]/10 to-transparent p-5">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs text-muted">اشتراک فعلی شما</div>
+            <b className="text-lg">طلایی</b> <span className="text-sm text-muted">· انقضا <span className="num">{CURRENT.expires}</span></span>
+          </div>
+          <div className="text-left"><div className="num text-2xl font-black text-brand-light">{fa(CURRENT.days)}</div><div className="text-[11px] text-muted">روز باقی‌مانده</div></div>
+        </motion.div>
+
+        {/* billing period */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="text-xl font-black">پلن مناسب خود را انتخاب کنید</h2><p className="mt-1 text-sm text-muted">هر چه دوره طولانی‌تر، تخفیف بیشتر.</p></div>
+          <div className="seg !h-11">{PERIODS.map(([k, t, , off]) => (
+            <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
+              {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+              <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-brand-light' : ''}`}>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</span>
+            </button>
+          ))}</div>
+        </div>
+
+        {/* plans */}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
+        <div className="flex items-center gap-2 rounded-xl bg-brand/10 px-4 py-2.5 text-xs text-brand-light">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+          به مبالغ بالا ۱۰٪ مالیات بر ارزش افزوده اضافه می‌شود. پرداخت از طریق درگاه امن بانکی انجام می‌شود.
+        </div>
+
+        {/* other options */}
+        <div>
+          <h3 className="mb-3 font-bold">سایر امکانات</h3>
+          <div className="grid gap-3 md:grid-cols-2">
+            {EXTRAS.map(([k, t, d, tone, icon]) => (
+              <button key={k} onClick={() => setExtra(k)}
+                className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
+                <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="text-xs text-muted">{d}</span></span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted transition-transform group-hover:-translate-x-1"><path d="m15 6-6 6 6 6" /></svg>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <Extras key={extra} k={extra} close={() => setExtra(null)} />
+      <Checkout plan={buy} per={per} setPer={setPer} close={() => setBuy(null)} />
+    </div>
+  )
+}
