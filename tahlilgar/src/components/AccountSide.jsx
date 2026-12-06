@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { TX, TxRow, useInbox } from './Account'
-import { PLANS, CURRENT, REF, useHoverPlan, CompareTable } from './Subscription'
+import { PLANS, CURRENT, useHoverPlan, CompareTable } from './Subscription'
 import { toast } from './Toast'
 
 const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -42,7 +42,6 @@ export function CreditSide() {
 export function SubSide() {
   const hk = useHoverPlan(), k = hk || CURRENT.k, isCur = k === CURRENT.k
   const pl = PLANS.find((p) => p.k === k)
-  const copy = async () => { try { await navigator.clipboard.writeText(REF); toast('کد معرف کپی شد') } catch { toast('کپی نشد', 'warn') } }
   return (
     <div className="scroll-y h-full space-y-4 p-3">
       <motion.div layout className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${pl.grad} p-4 text-white transition-colors`}>
@@ -53,11 +52,6 @@ export function SubSide() {
         {!isCur && pl.separate && <p className="mt-1 text-[11px] opacity-85">امکانات آپشن جدا از جدول زیر است و به اشتراک فعلی اضافه می‌شود.</p>}
       </motion.div>
       <CompareTable />
-      <div className="rounded-2xl border border-dashed border-brand/40 p-4">
-        <b className="text-sm">دعوت دوستان</b>
-        <p className="mt-1 text-[11px] leading-5 text-muted">هر دوستی که با کد شما اشتراک بخرد ۳۰٪ تخفیف می‌گیرد و شما اعتبار هدیه.</p>
-        <button onClick={copy} className="mt-3 flex h-10 w-full items-center justify-between rounded-xl bg-surface2 px-3 font-mono text-sm tracking-widest hover:bg-brand/10" dir="ltr">{REF}<span className="text-brand-light"><Ico s={16} d={<path d="M9 9h10v10H9zM5 15V5h10" />} /></span></button>
-      </div>
     </div>
   )
 }
