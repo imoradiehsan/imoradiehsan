@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useState, useSyncExternalStore } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { fa, watchlist } from '../data/market'
 import { toast } from './Toast'
 
@@ -41,7 +42,7 @@ const Theme = ({ dark }) => (
   </span>
 )
 
-export default function Settings({ ui, setUi, dark, setDark }) {
+function Appearance({ ui, setUi, dark, setDark }) {
   const set = (k) => (v) => setUi({ ...ui, [k]: v })
   const px = typeof ui.size === 'number' ? ui.size : SIZES.find((x) => x[0] === ui.size)?.[2] || 16
   const changed = px !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
@@ -109,5 +110,187 @@ export default function Settings({ ui, setUi, dark, setDark }) {
         </aside>
       </div>
     </div>
+  )
+}
+
+/* ---------- section store: nav in the app panel (right), content in the site panel (left) ---------- */
+let sec = 'look'
+const subs = new Set()
+export const setSettingsSec = (k) => { sec = k; subs.forEach((f) => f()) }
+const useSec = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => sec)
+
+const I = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+export const SECTIONS = [
+  ['look', 'ظاهر برنامه', 'اندازه متن، ارقام، پوسته', I(<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3ZM7.5 11h.01M10 7h.01M15 7.5h.01" />)],
+  ['notif', 'اعلان‌ها', 'هشدارها، پیام‌ها، ساعت سکوت', I(<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0" />)],
+  ['data', 'نمایش داده‌ها', 'واحد قیمت، حجم، رنگ‌ها', I(<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />)],
+  ['account', 'حساب کاربری', 'نام، شماره، ایمیل', I(<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0" />)],
+  ['security', 'امنیت و دستگاه‌ها', 'ورود دومرحله‌ای، نشست‌ها', I(<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3ZM9 12l2 2 4-4" />)],
+]
+
+/* right panel */
+export function SettingsNav({ openPage }) {
+  const cur = useSec()
+  return (
+    <div className="space-y-1 p-3">
+      {SECTIONS.map(([k, t, d, ic]) => {
+        const on = cur === k
+        return (
+          <button key={k} onClick={() => { setSettingsSec(k); openPage() }} className={`relative flex w-full items-center gap-3 rounded-2xl p-3 text-right transition-colors ${on ? '' : 'hover:bg-surface2/60'}`}>
+            {on && <motion.span layoutId="set-nav" transition={{ type: 'spring', stiffness: 500, damping: 40 }} className="absolute inset-0 rounded-2xl bg-brand/10 ring-1 ring-brand/40" />}
+            <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? 'bg-brand text-white' : 'bg-surface2 text-muted'}`}>{ic}</span>
+            <span className="relative min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
+            <span className={`relative ${on ? 'text-brand-light' : 'text-muted/60'}`}>{I(<path d="m15 6-6 6 6 6" />)}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ---------- small shared controls ---------- */
+const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') } } catch { return d } }
+function usePref(k, d) {
+  const [v, setV] = useState(() => load(k, d))
+  const set = (patch) => { const n = { ...v, ...patch }; setV(n); try { localStorage.setItem(k, JSON.stringify(n)) } catch {} }
+  return [v, set]
+}
+const Toggle = ({ on, set, label }) => (
+  <button onClick={() => set(!on)} aria-label={label} aria-pressed={on} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>
+)
+const Card = ({ title, desc, children }) => (
+  <section className="rounded-2xl border border-line bg-surface2/20">
+    {title && <div className="border-b border-line px-5 py-3"><b className="text-sm">{title}</b>{desc && <p className="text-[11px] text-muted">{desc}</p>}</div>}
+    <div className="divide-y divide-line/60">{children}</div>
+  </section>
+)
+const Row = ({ t, d, children }) => (
+  <div className="flex items-center gap-4 px-5 py-3"><div className="min-w-0 flex-1"><div className="text-sm">{t}</div>{d && <div className="text-[11px] text-muted">{d}</div>}</div>{children}</div>
+)
+const Seg = ({ value, set, opts }) => (
+  <div className="seg !h-9">{opts.map(([k, t]) => <button key={k} onClick={() => set(k)} className={`seg-item !px-3 text-xs ${value === k ? 'btn-on' : ''}`}>{t}</button>)}</div>
+)
+const Head = ({ t, d, children }) => (
+  <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-xs text-muted">{d}</p></div>{children}</div>
+)
+const Page = ({ children }) => <div className="h-full overflow-hidden"><div className="mx-0 flex h-full flex-col gap-3 px-6 py-5">{children}</div></div>
+
+function Notifications() {
+  const [n, set] = usePref('set-notif', { alert: true, sms: false, inbox: true, ipo: true, news: false, sound: true, quiet: false, from: '23', to: '07' })
+  const tg = (k) => <Toggle on={n[k]} set={(v) => { set({ [k]: v }); toast(v ? 'روشن شد' : 'خاموش شد', 'info') }} />
+  return (
+    <Page>
+      <Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />
+      <div className="grid grid-cols-2 gap-3">
+        <Card title="چه چیزهایی">
+          <Row t="هشدارهای قیمت و دیده‌بان" d="وقتی شرط هشدار برقرار شد">{tg('alert')}</Row>
+          <Row t="پاسخ پشتیبانی" d="پیام‌های شخصی صندوق پیام">{tg('inbox')}</Row>
+          <Row t="عرضه اولیه" d="آگهی عرضه‌های جدید">{tg('ipo')}</Row>
+          <Row t="اخبار مهم بازار" d="خلاصه روزانه و رویدادها">{tg('news')}</Row>
+        </Card>
+        <Card title="چگونه">
+          <Row t="پیامک هشدارها" d="فقط در اشتراک نقره‌ای و بالاتر">{tg('sms')}</Row>
+          <Row t="صدای اعلان" d="پخش صدا هنگام رسیدن هشدار">{tg('sound')}</Row>
+          <Row t="ساعت سکوت" d="در این بازه اعلانی ارسال نمی‌شود">{tg('quiet')}</Row>
+          <Row t="بازه سکوت" d={n.quiet ? 'فعال' : 'برای تنظیم، ساعت سکوت را روشن کنید'}>
+            <div className={`num flex items-center gap-1.5 text-xs ${n.quiet ? '' : 'pointer-events-none opacity-40'}`}>
+              از <select value={n.from} onChange={(e) => set({ from: e.target.value })} className="h-8 rounded-lg border border-line bg-surface px-1.5">{Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h).padStart(2, '0')}>{fa(h)}:۰۰</option>)}</select>
+              تا <select value={n.to} onChange={(e) => set({ to: e.target.value })} className="h-8 rounded-lg border border-line bg-surface px-1.5">{Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h).padStart(2, '0')}>{fa(h)}:۰۰</option>)}</select>
+            </div>
+          </Row>
+        </Card>
+      </div>
+    </Page>
+  )
+}
+
+function DataDisplay() {
+  const [d, set] = usePref('set-data', { unit: 'rial', vol: 'short', range: '1m', colors: 'gr', flash: true })
+  const up = d.colors === 'gr' ? 'text-up' : 'text-down', dn = d.colors === 'gr' ? 'text-down' : 'text-up'
+  return (
+    <Page>
+      <Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />
+      <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-3">
+        <Card>
+          <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Seg value={d.unit} set={(v) => set({ unit: v })} opts={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
+          <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Seg value={d.vol} set={(v) => set({ vol: v })} opts={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
+          <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Seg value={d.range} set={(v) => set({ range: v })} opts={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
+          <Row t="رنگ صعود و نزول" d="رنگ‌بندی مثبت و منفی"><Seg value={d.colors} set={(v) => set({ colors: v })} opts={[['gr', 'سبز / قرمز'], ['rg', 'قرمز / سبز']]} /></Row>
+          <Row t="چشمک تغییر قیمت" d="هایلایت کوتاه هنگام تغییر قیمت در دیده‌بان"><Toggle on={d.flash} set={(v) => set({ flash: v })} /></Row>
+        </Card>
+        <div className="self-start rounded-2xl border border-line bg-surface2/30 p-4">
+          <div className="mb-3 text-[11px] text-muted">نمونه</div>
+          {[['فولاد', 6420, 2.84, 142.6], ['خودرو', 2864, -3.12, 310.2]].map(([s, p, c, v]) => (
+            <div key={s} className="flex items-center justify-between border-b border-line/60 py-2 last:border-0">
+              <div><b className="text-sm">{s}</b><div className="num text-[11px] text-muted">{d.vol === 'short' ? fa(v, 1) + ' M' : fa(Math.round(v * 1e6))}</div></div>
+              <div className="text-left"><b className="num block text-sm">{fa(d.unit === 'rial' ? p : p / 10, d.unit === 'rial' ? 0 : 1)}</b><span dir="ltr" className={`num text-[11px] ${c > 0 ? up : dn}`}>{c > 0 ? '+' : ''}{fa(c, 2)}٪</span></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Page>
+  )
+}
+
+const field = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none transition-colors focus:border-brand'
+function Account() {
+  const [a, set] = usePref('set-account', { name: 'کاربر تحلیل‌گر', email: '' })
+  const [f, setF] = useState(a)
+  const okMail = !f.email || /^\S+@\S+\.\S+$/.test(f.email), dirty = f.name !== a.name || f.email !== a.email
+  return (
+    <Page>
+      <Head t="حساب کاربری" d="اطلاعاتی که در برنامه و فاکتورها نمایش داده می‌شود">
+        <button disabled={!dirty || !okMail || !f.name.trim()} onClick={() => { set(f); toast('اطلاعات حساب ذخیره شد') }} className="h-10 rounded-xl bg-brand px-5 text-sm font-bold text-white disabled:opacity-40">ذخیره تغییرات</button>
+      </Head>
+      <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-3">
+        <div className="space-y-4 rounded-2xl border border-line bg-surface2/20 p-5">
+          <label className="block"><span className="mb-1.5 block text-xs text-muted">نام و نام خانوادگی</span><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></label>
+          <label className="block"><span className="mb-1.5 block text-xs text-muted">شماره موبایل</span>
+            <div className="relative"><input value="۰۹۱۲ ••• ۴۵۶۷" readOnly dir="ltr" className={field + ' num text-left text-muted'} /><span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] text-up">تأیید شده</span></div>
+          </label>
+          <label className="block"><span className="mb-1.5 block text-xs text-muted">ایمیل (اختیاری)</span><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@example.com" dir="ltr" className={field + (okMail ? '' : ' !border-down')} />
+            {!okMail && <span className="mt-1 block text-[11px] text-down">ایمیل معتبر نیست</span>}</label>
+        </div>
+        <div className="self-start rounded-2xl border border-line bg-surface2/20 p-5 text-center">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-lg font-bold text-white">{f.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join(' ') || '؟'}</span>
+          <b className="mt-3 block">{f.name || 'بدون نام'}</b>
+          <span className="mt-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-400">اشتراک طلایی</span>
+        </div>
+      </div>
+    </Page>
+  )
+}
+
+function Security() {
+  const [s, set] = usePref('set-sec', { twofa: false })
+  const [devs, setDevs] = useState([['کروم · ویندوز', 'تهران · همین دستگاه', true], ['اپ اندروید', 'تهران · ۲ ساعت پیش'], ['سافاری · آیفون', 'اصفهان · ۳ روز پیش']])
+  return (
+    <Page>
+      <Head t="امنیت و دستگاه‌ها" d="از حساب خود محافظت کنید" />
+      <Card>
+        <Row t="ورود دومرحله‌ای" d="علاوه بر رمز یک‌بارمصرف، کد پیامکی هم خواسته می‌شود"><Toggle on={s.twofa} set={(v) => { set({ twofa: v }); toast(v ? 'ورود دومرحله‌ای فعال شد' : 'ورود دومرحله‌ای غیرفعال شد', v ? 'success' : 'info') }} /></Row>
+      </Card>
+      <Card title="دستگاه‌های فعال" desc="دستگاه‌هایی که الان وارد حساب شما هستند">
+        <AnimatePresence initial={false}>{devs.map(([t, d, me]) => (
+          <motion.div key={t} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="overflow-hidden">
+            <Row t={<span className="flex items-center gap-2">{t}{me && <span className="rounded-md bg-up/15 px-1.5 text-[10px] text-up">این دستگاه</span>}</span>} d={d}>
+              {!me && <button onClick={() => { setDevs((l) => l.filter((x) => x[0] !== t)); toast('از دستگاه خارج شد', 'info') }} className="h-8 rounded-lg border border-line px-3 text-xs text-muted hover:border-down/50 hover:text-down">خروج</button>}
+            </Row>
+          </motion.div>
+        ))}</AnimatePresence>
+      </Card>
+      {devs.length > 1 && <button onClick={() => { setDevs((l) => l.filter((x) => x[2])); toast('از همه دستگاه‌های دیگر خارج شدید', 'info') }} className="self-start text-xs text-down hover:underline">خروج از همه دستگاه‌های دیگر</button>}
+    </Page>
+  )
+}
+
+export default function Settings(props) {
+  const cur = useSec()
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div key={cur} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .15 }} className="h-full">
+        {cur === 'look' ? <Appearance {...props} /> : cur === 'notif' ? <Notifications /> : cur === 'data' ? <DataDisplay /> : cur === 'account' ? <Account /> : <Security />}
+      </motion.div>
+    </AnimatePresence>
   )
 }
