@@ -14,7 +14,7 @@ const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fil
 
 /* ================= Credit ================= */
 const AMOUNTS = [100000, 250000, 500000, 1000000]
-const TX = [
+export const TX = [
   { t: 'خرید فیلتر «ورود پول هوشمند»', a: -120000, d: '۱۴۰۵/۰۹/۰۲' },
   { t: 'افزایش اعتبار', a: 250000, d: '۱۴۰۵/۰۸/۲۸' },
   { t: 'درآمد فروش استراتژی', a: 45000, d: '۱۴۰۵/۰۸/۱۵' },
@@ -28,7 +28,7 @@ const TX = [
   { t: 'خرید فیلتر «حجم مشکوک»', a: -60000, d: '۱۴۰۵/۰۵/۲۸' },
   { t: 'درآمد فروش استراتژی', a: 45000, d: '۱۴۰۵/۰۵/۱۲' },
 ]
-const TxRow = ({ x }) => (
+export const TxRow = ({ x }) => (
   <div className="flex items-center gap-3 py-3">
     <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${x.a > 0 ? 'bg-up/10 text-up' : 'bg-down/10 text-down'}`}><Ico s={16} d={x.a > 0 ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />} /></span>
     <span className="min-w-0 flex-1"><b className="block truncate text-xs">{x.t}</b><span className="num text-[11px] text-muted">{x.d}</span></span>
@@ -45,7 +45,7 @@ export function Credit({ openSub }) {
   ]
   return (
     <div className="scroll-y h-full">
-      <div className="grid gap-5 p-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-5 p-6">
         <div className="space-y-5">
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-light to-brand-dark p-6 text-white shadow-glow">
             <div aria-hidden className="absolute -left-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
@@ -64,11 +64,6 @@ export function Credit({ openSub }) {
               </button>
             ))}</div>
           </div>
-        </div>
-        <div className="rounded-3xl border border-line bg-surface2/20 p-5">
-          <h3 className="mb-3 flex items-center justify-between font-bold">تراکنش‌های اخیر<span className="text-[11px] font-normal text-muted">{fa(5)} مورد آخر</span></h3>
-          <div className="divide-y divide-line/60">{TX.slice(0, 5).map((x, i) => <TxRow key={i} x={x} />)}</div>
-          {TX.length > 5 && <button onClick={() => setM('tx')} className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-line text-xs text-brand-light transition-colors hover:border-brand/40 hover:bg-brand/5">مشاهده همه تراکنش‌ها ({fa(TX.length)})<Ico s={14} d={<path d="m15 6-6 6 6 6" />} /></button>}
         </div>
       </div>
 
@@ -122,6 +117,7 @@ let ib = { list: MSGS, box: 'pub', sel: null, vote: {} }
 const subs = new Set()
 const setIb = (f) => { ib = { ...ib, ...(typeof f === 'function' ? f(ib) : f) }; subs.forEach((l) => l()) }
 export const useInbox = () => useSyncExternalStore((l) => (subs.add(l), () => subs.delete(l)), () => ib)
+export const selectInboxMsg = (id) => setIb((s) => ({ box: s.list.find((m) => m.id === id)?.box || s.box, sel: id }))
 export const inboxUnread = (st) => st.list.filter((m) => m.fresh).length
 
 /* right panel: tabs + message list */
@@ -245,7 +241,7 @@ export function Support({ done }) {
     <div className="scroll-y h-full">
       <div className="grid gap-6 p-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-4">
-          {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً احسان مرادی" className={field} />)}
+          {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً علی رضایی" className={field} />)}
           {F('phone', 'شماره تماس', <input value={f.phone} onBlur={() => setTouched({ ...touched, phone: 1 })} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" dir="ltr" className={field + ' num text-center'} />)}
           {F('msg', 'پیام', <>
             <textarea value={f.msg} onBlur={() => setTouched({ ...touched, msg: 1 })} onChange={(e) => setF({ ...f, msg: e.target.value.slice(0, 1000) })} rows={7} placeholder="سوال، انتقاد یا پیشنهادتان را بنویسید…" className={field + ' h-auto resize-none py-3 leading-7'} />

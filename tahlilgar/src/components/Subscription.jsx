@@ -5,7 +5,7 @@ import { Modal } from './SitePanel'
 import { toast } from './Toast'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
-const PLANS = [
+export const PLANS = [
   { k: 'bronze', t: 'برنزی', monthly: 140000, grad: 'from-[#8B5E4A] to-[#C08B6F]', ring: 'ring-[#C08B6F]/60',
     top: ['مشاهده الگوها، واگرایی‌ها، پولبک‌ها', 'شخصی‌سازی نقشه بازار', 'شخصی‌سازی هشدار پیام ناظر'],
     more: ['هشدارهای کلی نامحدود', 'دیده‌بان چندگانه'] },
@@ -18,7 +18,8 @@ const PLANS = [
   { k: 'option', t: 'آپشن', monthly: 390000, grad: 'from-[#2E62FF] to-[#5BC0F8]', ring: 'ring-[#5BC0F8]/60', separate: true,
     top: ['دسترسی کامل به بخش آپشن', 'نقشه بازار آپشن', 'استراتژی‌های اختیار معامله'], more: [] },
 ]
-const CURRENT = { k: 'gold', days: 6975, expires: '۱۴۲۴/۱۰/۲۲' }
+export const REF = 'AAIAWPJ8'
+export const CURRENT = { k: 'gold', days: 6975, expires: '۱۴۲۴/۱۰/۲۲' }
 const price = (pl, per) => { const [, , m, off] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
 const T = (n) => fa(n) + ' تومان'
 const Check = ({ c = 'text-up' }) => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -96,7 +97,6 @@ const EXTRAS = [
 
 function Extras({ k, close }) {
   const [v, setV] = useState('')
-  const REF = 'AAIAWPJ8'
   const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
   const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'
   const field = 'h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60'

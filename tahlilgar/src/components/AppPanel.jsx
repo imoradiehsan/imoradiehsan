@@ -9,6 +9,8 @@ import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
+import { CreditSide, SubSide, SupportSide } from './AccountSide'
+import { selectInboxMsg } from './Account'
 import { InboxList, useInbox, inboxUnread } from './Account'
 import { AlertsHome, AlertForm, AlertHistory, AlertHelp } from './Alerts'
 
@@ -19,6 +21,9 @@ const TABS = [
   { k: 'ind', t: 'صنایع', I: Chart },
   { k: 'inbox', t: 'صندوق پیام', I: Message },
 ]
+
+// app-panel views that accompany a site-panel page (not on the rail)
+const PAGE_TABS = { settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
@@ -34,7 +39,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const push = (page) => { setDir(1); setStack((st) => [...st, page]) }
   const back = () => { setDir(-1); setStack((st) => st.slice(0, -1)) }
   const goTab = (k) => { setDir(1); setStack([]); setTab(k) }
-  const root = tab === 'settings' ? 'تنظیمات' : TABS.find((x) => x.k === tab).t
+  const root = PAGE_TABS[tab] || TABS.find((x) => x.k === tab)?.t || ''
   const page = stack.at(-1)
   const crumbs = [root, ...stack.map((p) => p.title)]
   const pageKey = tab + '/' + stack.map((p) => p.title).join('/')
@@ -81,7 +86,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
+          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox' || tab === 'credit') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page ? (
@@ -94,6 +99,12 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <Watchlist sym={sym} setSym={setSym} initial="watch" />
             ) : tab === 'port' ? (
               <Watchlist sym={sym} setSym={setSym} initial="port" />
+            ) : tab === 'credit' ? (
+              <CreditSide />
+            ) : tab === 'sub' ? (
+              <SubSide />
+            ) : tab === 'support' ? (
+              <SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} />
             ) : tab === 'settings' ? (
               <SettingsNav openPage={() => openPage?.('settings')} />
             ) : tab === 'inbox' ? (

@@ -106,6 +106,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   })
   const [drawer, setDrawer] = useState(null)
   const [page, setPage] = useState(null)
+  // each account page drives a matching view in the app panel; leaving it returns the app panel to the watchlist
+  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support' }
+  useEffect(() => {
+    if (PAGE_APP[page]) { if (appTab !== PAGE_APP[page]) openApp(PAGE_APP[page]) }
+    else if (Object.values(PAGE_APP).includes(appTab)) openApp('watch')
+  }, [page])
   const [indBack, setIndBack] = useState(null)
   useEffect(() => { if (pageReq) { setIndView?.(null); setPage(pageReq.pg) } }, [pageReq])   // page to return to from an industry (e.g. the indices dashboard)
   const [fav, setFav] = useState(false)
@@ -185,7 +191,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-64 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               <div className="flex items-center gap-3 border-b border-line px-2 pb-3 pt-1">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م</span>
-                <span className="min-w-0"><b className="block text-sm">احسان مرادی</b><span className="text-[11px] text-muted">اشتراک طلایی · <span className="num">۶٬۹۷۵</span> روز</span></span>
+                <span className="min-w-0"><b className="block text-sm">علی رضایی</b><span className="text-[11px] text-muted">اشتراک طلایی · <span className="num">۶٬۹۷۵</span> روز</span></span>
               </div>
               <button onClick={() => { setMenu(null); setPage('inbox'); openApp('inbox') }} className="mt-2 flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">صندوق پیام<span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">۲</span></button>
               <button onClick={() => { setMenu(null); setPage('settings'); openApp('settings') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">تنظیمات</button>
