@@ -42,8 +42,8 @@ function PlanCard({ pl, per, onBuy, i }) {
   const [open, setOpen] = useState(false)
   const p = price(pl, per), cur = CURRENT.k === pl.k
   return (
-    <motion.div onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06 }}
-      className={`relative flex flex-col overflow-hidden rounded-3xl border bg-surface2/20 ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line'}`}>
+    <motion.div onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06, y: { type: 'spring', stiffness: 400, damping: 28 } }} whileHover={{ y: -6 }}
+      className={`relative flex flex-col overflow-hidden rounded-3xl border bg-surface2/20 transition-[box-shadow,border-color,background-color] duration-200 hover:bg-surface2/40 hover:shadow-[0_18px_40px_-12px_rgba(46,98,255,.45)] ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line hover:border-brand/60'}`}>
       {pl.popular && <span className="absolute left-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur">پرطرفدار</span>}
       <div className={`bg-gradient-to-l ${pl.grad} px-5 pb-4 pt-5 text-white`}>
         <div className="text-xs opacity-80">{pl.separate ? 'اشتراک جداگانه' : 'اشتراک'}</div>
