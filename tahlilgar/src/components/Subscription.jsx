@@ -143,7 +143,7 @@ function Extras({ k, close }) {
             <li key={t} className="flex items-center gap-3 text-xs"><span className="num grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-bold text-brand-light">{fa(i + 1)}</span>{t}</li>))}
         </ol>
         <details className="group rounded-xl border border-line px-3 py-2 text-xs">
-          <summary className="cursor-pointer list-none text-muted marker:hidden group-open:text-ink">نمونه محاسبه <span className="float-left transition-transform group-open:rotate-180">⌄</span></summary>
+          <summary className="flex cursor-pointer list-none items-center justify-between text-muted hover:text-ink group-open:text-ink [&::-webkit-details-marker]:hidden">نمونه محاسبه<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-brand-light transition-transform duration-200 group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg></summary>
           <p className="mt-2 leading-6 text-muted">دوستتان ۳ ماه نقره‌ای می‌خرد، پس شما ۹ روز نقره‌ای می‌گیرید. اگر اشتراک شما برنزی باشد، این مدت به ۱۸ روز برنزی تبدیل می‌شود.</p>
         </details></div>,
       act: <button onClick={() => { navigator.share ? navigator.share({ text: `با کد ${REF} در تحلیل‌گر بورس ۳۰٪ تخفیف بگیر` }).catch(() => {}) : copy() }} className={primary}>ارسال کد برای دوستان</button> },
