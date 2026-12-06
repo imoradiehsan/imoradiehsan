@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
@@ -24,11 +24,24 @@ const price = (pl, per) => { const [, , m, off] = PERIODS.find((p) => p[0] === p
 const T = (n) => fa(n) + ' تومان'
 const Check = ({ c = 'text-up' }) => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 
+/* plan under the pointer, shown in the app panel's «اشتراک من» view */
+let hov = null
+const hsubs = new Set()
+export const setHoverPlan = (k) => { if (hov !== k) { hov = k; hsubs.forEach((f) => f()) } }
+export const useHoverPlan = () => useSyncExternalStore((f) => (hsubs.add(f), () => hsubs.delete(f)), () => hov)
+// cumulative features: tiers inherit everything below them; separate plans stand alone
+export const planFeatures = (k) => {
+  const pl = PLANS.find((p) => p.k === k)
+  if (pl.separate) return [...pl.top, ...pl.more]
+  const tiers = PLANS.filter((p) => !p.separate)
+  return tiers.slice(0, tiers.findIndex((p) => p.k === k) + 1).flatMap((p) => [...p.top, ...p.more])
+}
+
 function PlanCard({ pl, per, onBuy, i }) {
   const [open, setOpen] = useState(false)
   const p = price(pl, per), cur = CURRENT.k === pl.k
   return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06 }}
+    <motion.div onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06 }}
       className={`relative flex flex-col overflow-hidden rounded-3xl border bg-surface2/20 ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line'}`}>
       {pl.popular && <span className="absolute left-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur">پرطرفدار</span>}
       <div className={`bg-gradient-to-l ${pl.grad} px-5 pb-4 pt-5 text-white`}>

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { TX, TxRow, useInbox } from './Account'
-import { PLANS, CURRENT, REF } from './Subscription'
+import { PLANS, CURRENT, REF, useHoverPlan, planFeatures } from './Subscription'
 import { toast } from './Toast'
 
 const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -40,23 +40,43 @@ export function CreditSide() {
 
 /* ---------- subscription: current plan, its features, referral ---------- */
 export function SubSide() {
-  const pl = PLANS.find((p) => p.k === CURRENT.k)
-  const feats = PLANS.filter((p) => !p.separate).slice(0, PLANS.findIndex((p) => p.k === CURRENT.k) + 1).flatMap((p) => [...p.top, ...p.more])
+  const hk = useHoverPlan(), k = hk || CURRENT.k, isCur = k === CURRENT.k
+  const pl = PLANS.find((p) => p.k === k)
+  const mine = planFeatures(CURRENT.k), feats = planFeatures(k)
+  const lost = isCur || pl.separate ? [] : mine.filter((f) => !feats.includes(f))
   const copy = async () => { try { await navigator.clipboard.writeText(REF); toast('کد معرف کپی شد') } catch { toast('کپی نشد', 'warn') } }
   return (
     <div className="scroll-y h-full space-y-4 p-3">
-      <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${pl.grad} p-4 text-white`}>
-        <div className="text-xs opacity-80">اشتراک فعلی</div>
-        <b className="text-xl">{pl.t}</b>
-        <div className="mt-3 flex items-end justify-between text-xs"><span className="opacity-85">انقضا <span className="num">{CURRENT.expires}</span></span><span><b className="num text-lg">{fa(CURRENT.days)}</b> روز</span></div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[92%] rounded-full bg-white" /></div>
-      </div>
-      <div>
-        <H extra={<span className="num font-normal">{fa(feats.length)} امکان</span>}>امکانات فعال شما</H>
-        <ul className="space-y-1">{feats.map((f) => (
-          <li key={f} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs"><span className="mt-0.5 text-up"><Ico s={14} d={<path d="m5 12 5 5L20 7" />} /></span>{f}</li>
-        ))}</ul>
-      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .14 }} className="space-y-4">
+          <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${pl.grad} p-4 text-white`}>
+            <div className="text-xs opacity-80">{isCur ? 'اشتراک فعلی شما' : pl.separate ? 'اشتراک جداگانه' : 'پیش‌نمایش پلن'}</div>
+            <b className="text-xl">{pl.t}</b>
+            {isCur ? <>
+              <div className="mt-3 flex items-end justify-between text-xs"><span className="opacity-85">انقضا <span className="num">{CURRENT.expires}</span></span><span><b className="num text-lg">{fa(CURRENT.days)}</b> روز</span></div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[92%] rounded-full bg-white" /></div>
+            </> : <div className="mt-2 text-xs opacity-85">مقایسه با اشتراک فعلی شما</div>}
+          </div>
+          <div>
+            <H extra={<span className="num font-normal">{fa(feats.length)} امکان</span>}>{isCur ? 'امکانات فعال شما' : `امکانات پلن ${pl.t}`}</H>
+            <ul className="space-y-1">{feats.map((f) => {
+              const added = !isCur && !mine.includes(f)
+              return (
+                <li key={f} className={`flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs ${added ? 'bg-brand/10' : ''}`}>
+                  <span className="mt-0.5 text-up"><Ico s={14} d={<path d="m5 12 5 5L20 7" />} /></span><span className="flex-1">{f}</span>
+                  {added && <span className="rounded-md bg-brand px-1.5 text-[10px] font-bold text-white">جدید</span>}
+                </li>
+              )
+            })}
+            {lost.map((f) => (
+              <li key={f} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs text-muted">
+                <span className="mt-0.5 text-down"><Ico s={14} d={<path d="M6 6l12 12M18 6 6 18" />} /></span><span className="flex-1 line-through">{f}</span>
+              </li>
+            ))}</ul>
+            {!hk && <p className="mt-2 px-2 text-[11px] text-muted">روی هر پلن نگه دارید تا امکاناتش را اینجا ببینید.</p>}
+          </div>
+        </motion.div>
+      </AnimatePresence>
       <div className="rounded-2xl border border-dashed border-brand/40 p-4">
         <b className="text-sm">دعوت دوستان</b>
         <p className="mt-1 text-[11px] leading-5 text-muted">هر دوستی که با کد شما اشتراک بخرد ۳۰٪ تخفیف می‌گیرد و شما اعتبار هدیه.</p>
