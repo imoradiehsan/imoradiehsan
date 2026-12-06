@@ -170,12 +170,24 @@ export default function MarketMap({ openSym }) {
         <button onClick={() => setSetOpen(!setOpen)} className={`btn !h-8 ${setOpen ? 'btn-on' : ''}`}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>تنظیمات
         </button>
-        <span className="text-muted">اندازه: {SIZE_OPTS.find((o) => o[0] === cfg.size)[1]} · رنگ: {COLOR_OPTS.find((o) => o[0] === cfg.color)[1]}{cfg.byInd ? ' · صنایع' : ''}</span>
+        {/* active settings as clear, clickable chips (each opens the settings drawer) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[['نقشه', cfg.byInd ? 'صنایع' : 'نمادها'], ['اندازه', SIZE_OPTS.find((o) => o[0] === cfg.size)[1]], ['رنگ', COLOR_OPTS.find((o) => o[0] === cfg.color)[1]]].map(([k, v]) => (
+            <button key={k} onClick={() => setSetOpen(true)} className="flex h-8 items-center gap-1.5 rounded-xl border border-line bg-surface2/40 px-2.5 hover:border-brand/40">
+              <span className="text-muted">{k}</span><b className="text-ink">{v}</b>
+            </button>
+          ))}
+        </div>
         <span className="flex-1" />
-        <span className="num text-up">{fa(up)} مثبت</span><span className="num text-down">{fa(all.length - up)} منفی</span>
-        <span className="flex items-center gap-1" dir="ltr">
-          {[-5, -2, 0, 2, 5].map((v) => <span key={v} className="num grid h-5 w-9 place-items-center rounded text-[9px] text-white" style={{ background: color(v) }}>{['<−۳٫۵', '−۱…−۳٫۵', '±۱', '۱…۳٫۵', '>۳٫۵'][[-5, -2, 0, 2, 5].indexOf(v)]}</span>)}
-        </span>
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface2/30 px-3 py-1.5">
+          <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-up" /><b className="num text-up">{fa(up)}</b><span className="text-muted">مثبت</span></span>
+          <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-down" /><b className="num text-down">{fa(all.length - up)}</b><span className="text-muted">منفی</span></span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="num text-up">+۳٫۵٪</span>
+          <span className="flex overflow-hidden rounded-md" dir="ltr">{[...BUCKETS].reverse().map(([, c, t]) => <span key={t} title={'تغییر ' + t} className="h-3.5 w-7" style={{ background: c }} />)}</span>
+          <span className="num text-down">−۳٫۵٪</span>
+        </div>
       </div>
       <div className="flex min-h-0 flex-1">
       <div ref={box} className="relative min-w-0 flex-1 overflow-hidden bg-bg" onMouseLeave={() => setHover(null)}>
