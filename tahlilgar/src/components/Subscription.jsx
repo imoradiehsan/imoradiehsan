@@ -110,29 +110,43 @@ const EXTRAS = [
 ]
 
 function Extras({ k, close }) {
-  const [v, setV] = useState('')
+  const [v, setV] = useState(''), [copied, setCopied] = useState(false)
   const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
   const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'
   const field = 'h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60'
-  const copy = async () => { try { await navigator.clipboard.writeText(REF); toast('کد معرف کپی شد') } catch { toast('کپی نشد؛ کد را دستی انتخاب کنید', 'warn') } }
+  const copy = async () => { try { await navigator.clipboard.writeText(REF); setCopied(true); setTimeout(() => setCopied(false), 1800); toast('کد معرف کپی شد') } catch { toast('کپی نشد؛ کد را دستی انتخاب کنید', 'warn') } }
   const nid = v.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '')
   const M = {
     warn: { t: 'تکمیل خرید قبلی', body: <div className="space-y-3 text-sm leading-7">
         <p>این گزینه فقط زمانی کاربرد دارد که مبلغ از حساب شما کسر شده ولی اشتراکتان هنوز فعال نشده است. آیا از کسر مبلغ از حسابتان اطمینان دارید؟</p>
         <p className="rounded-xl bg-surface2/50 p-3 text-xs text-muted">اگر پیام «خرید قبلی وجود ندارد» را دیدید، حداکثر تا ۷۲ ساعت دیگر مبلغ کسرشده به حسابتان بازگردانده می‌شود.</p></div>,
       act: <><button onClick={close} className={ghost}>خیر</button><button onClick={() => { close(); toast('در حال بررسی تراکنش… نتیجه را اعلان می‌کنیم', 'info') }} className={primary}>بله، بررسی کن</button></> },
-    gift: { t: 'اشتراک رایگان', body: <div className="space-y-4 text-sm leading-7">
-        <div className="rounded-2xl border border-brand/40 bg-brand/5 p-4">
-          <b className="block">کد معرف خود را برای دوستانتان بفرستید</b>
-          <p className="mt-1 text-muted">دوستانتان با این کد هنگام خرید <b className="text-ink">۳۰٪ تخفیف</b> می‌گیرند و شما به اندازه <b className="text-ink">۱۰٪ روزهای خریداری‌شده</b>، اشتراک رایگان دریافت می‌کنید. اگر سطح اشتراک شما با خرید دوستتان متفاوت باشد، روزها به نسبت اشتراک شما تبدیل می‌شود.</p>
-          <p className="mt-2 border-t border-brand/20 pt-2 text-xs text-muted">مثال: دوستتان ۳ ماه نقره‌ای می‌خرد ← شما ۹ روز نقره‌ای می‌گیرید؛ اگر برنزی دارید، به ۱۸ روز برنزی تبدیل و به اشتراکتان اضافه می‌شود.</p>
+    gift: { t: 'اشتراک رایگان با دعوت دوستان', body: <div className="space-y-4 text-sm">
+        <div className="grid grid-cols-2 gap-2">
+          {[['دوست شما', '۳۰٪', 'تخفیف در اولین خرید', 'text-up bg-up/10'], ['شما', '۱۰٪', 'روزهای خرید او، رایگان', 'text-brand-light bg-brand/10']].map(([w, n, d, c]) => (
+            <div key={w} className="rounded-2xl border border-line p-3 text-center">
+              <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${c}`}>{w}</span>
+              <b className="num mt-1.5 block text-2xl font-black">{n}</b>
+              <span className="text-[11px] text-muted">{d}</span>
+            </div>))}
         </div>
-        <button onClick={copy} className="group w-full rounded-2xl border-2 border-dashed border-line p-4 text-center transition-colors hover:border-brand/50">
-          <div className="text-[11px] text-down">تخفیف ۳۰٪ برای هر کاربر فقط یک بار قابل استفاده است</div>
-          <div className="mt-2 font-mono text-2xl font-black tracking-[.25em] text-ink" dir="ltr">{REF}</div>
-          <div className="mt-1 text-[11px] text-muted group-hover:text-brand-light">برای کپی کلیک کنید</div>
-        </button></div>,
-      act: <><button onClick={copy} className={ghost}>کپی کردن کد</button><button onClick={() => { navigator.share ? navigator.share({ text: `با کد ${REF} در تحلیل‌گر بورس ۳۰٪ تخفیف بگیر` }).catch(() => {}) : copy() }} className={primary}>ارسال کد</button></> },
+        <div className="rounded-2xl bg-surface2/40 p-3">
+          <span className="text-[11px] text-muted">کد معرف شما</span>
+          <div className="mt-1.5 flex items-center gap-2">
+            <b className="flex-1 rounded-xl border border-dashed border-brand/40 bg-surface py-2.5 text-center font-mono text-xl font-black tracking-[.3em]" dir="ltr">{REF}</b>
+            <button onClick={copy} className={`h-11 shrink-0 rounded-xl px-4 text-xs font-bold transition-colors ${copied ? 'bg-up/15 text-up' : 'border border-line hover:bg-surface2'}`}>{copied ? 'کپی شد ✓' : 'کپی'}</button>
+          </div>
+          <span className="mt-2 block text-[11px] text-muted">هر دوست فقط یک بار می‌تواند از این تخفیف استفاده کند.</span>
+        </div>
+        <ol className="space-y-2.5">
+          {['کد را برای دوستتان بفرستید', 'دوستتان هنگام خرید کد را وارد می‌کند', 'روزهای رایگان خودکار به اشتراک شما اضافه می‌شود'].map((t, i) => (
+            <li key={t} className="flex items-center gap-3 text-xs"><span className="num grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-bold text-brand-light">{fa(i + 1)}</span>{t}</li>))}
+        </ol>
+        <details className="group rounded-xl border border-line px-3 py-2 text-xs">
+          <summary className="cursor-pointer list-none text-muted marker:hidden group-open:text-ink">نمونه محاسبه <span className="float-left transition-transform group-open:rotate-180">⌄</span></summary>
+          <p className="mt-2 leading-6 text-muted">دوستتان ۳ ماه نقره‌ای می‌خرد، پس شما ۹ روز نقره‌ای می‌گیرید. اگر اشتراک شما برنزی باشد، این مدت به ۱۸ روز برنزی تبدیل می‌شود.</p>
+        </details></div>,
+      act: <button onClick={() => { navigator.share ? navigator.share({ text: `با کد ${REF} در تحلیل‌گر بورس ۳۰٪ تخفیف بگیر` }).catch(() => {}) : copy() }} className={primary}>ارسال کد برای دوستان</button> },
     code: { t: 'کد معرف یا تخفیف', body: <div className="space-y-2"><label className="text-sm text-muted">کد معرف یا تخفیف خود را وارد کنید</label>
         <input autoFocus value={v} onChange={(e) => setV(e.target.value.toUpperCase())} placeholder="مثلاً AAIAWPJ8" dir="ltr" className={field + ' text-center font-mono tracking-widest'} /></div>,
       act: <button disabled={v.trim().length < 4} onClick={() => { close(); toast('کد ثبت شد و در خرید بعدی اعمال می‌شود') }} className={primary}>ثبت</button> },
