@@ -1,6 +1,12 @@
 // داده‌های نمونه (واقعی‌نما) — بدون بک‌اند
+// display preferences shared app-wide (set from the settings page)
+export const prefs = { digits: 'fa' }
 export const fa = (n, d = 0) =>
-  Number(n).toLocaleString('fa-IR', { minimumFractionDigits: d, maximumFractionDigits: d })
+  Number(n).toLocaleString(prefs.digits === 'en' ? 'en-US' : 'fa-IR', { minimumFractionDigits: d, maximumFractionDigits: d })
+// convert the digits inside an already formatted string to the preferred script
+export const digits = (t) => (prefs.digits === 'en'
+  ? String(t).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  : String(t).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]))
 
 function rng(seed) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646

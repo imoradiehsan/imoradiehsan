@@ -1,4 +1,6 @@
 import { Toaster } from './components/Toast'
+import { prefs } from './data/market'
+import { SIZES } from './components/Settings'
 import { useEffect, useRef, useState } from 'react'
 import AppPanel from './components/AppPanel'
 import SitePanel from './components/SitePanel'
@@ -9,12 +11,23 @@ const load = () => { try { return +localStorage.getItem('rightW390') || DEFAULT 
 
 export default function App() {
   const [dark, setDark] = useState(true)
+  // display settings: text size, weight and digit script — applied on <html> and remembered
+  const [ui, setUi] = useState(() => { try { return { size: 'm', weight: 'm', digits: 'fa', ...JSON.parse(localStorage.getItem('ui') || '{}') } } catch { return { size: 'm', weight: 'm', digits: 'fa' } } })
+  prefs.digits = ui.digits
+  useEffect(() => {
+    const h = document.documentElement
+    h.style.fontSize = (SIZES.find((x) => x[0] === ui.size)?.[2] || 16) + 'px'
+    h.classList.toggle('heavy', ui.weight === 'b')
+    h.classList.toggle('en-digits', ui.digits === 'en')
+    try { localStorage.setItem('ui', JSON.stringify(ui)) } catch {}
+  }, [ui])
   const [sym, setSym] = useState(SYMBOLS[0])
   const [tab, setTab] = useState('watch')
   const [rightW, setRightW] = useState(load)
   const [drag, setDrag] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [alertIntro, setAlertIntro] = useState(false)   // alert tab with no alerts → site panel shows the intro
+  const [pageReq, setPageReq] = useState(null)   // app-panel buttons that open a site-panel page (e.g. rail settings)
   const [indView, setIndView] = useState(null)     // selected industry {name, mode}: list on the right, content on the left
   const [alertReq, setAlertReq] = useState(null)         // CTA on the intro asks the app panel to open the new-alert form
   const root = useRef(null)
@@ -54,7 +67,7 @@ export default function App() {
 
   return (
     <div ref={root} className="flex flex-col bg-bg lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
-      <AppPanel indView={indView} setIndView={setIndView} sym={sym} setSym={setSym} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
+      <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={setSym} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
 
       {/* Splitter: hover → blue, drag → resize, double-click → reset, arrows for keyboard */}
       <div
@@ -77,7 +90,7 @@ export default function App() {
         )}
       </div>
 
-      <SitePanel appTab={tab} indView={indView} setIndView={setIndView} openIndustry={(name, mode) => { setIndView({ name, mode }); setTab('ind'); setCollapsed(false) }} sym={sym} dark={dark} setDark={setDark} setSym={setSym} openApp={(t) => { setTab(t); setCollapsed(false) }} alertIntro={alertIntro} newAlert={(preset) => { setTab('alert'); setCollapsed(false); setAlertReq({ preset, n: Date.now() }) }} />
+      <SitePanel pageReq={pageReq} ui={ui} setUi={setUi} appTab={tab} indView={indView} setIndView={setIndView} openIndustry={(name, mode) => { setIndView({ name, mode }); setTab('ind'); setCollapsed(false) }} sym={sym} dark={dark} setDark={setDark} setSym={setSym} openApp={(t) => { setTab(t); setCollapsed(false) }} alertIntro={alertIntro} newAlert={(preset) => { setTab('alert'); setCollapsed(false); setAlertReq({ preset, n: Date.now() }) }} />
       <Toaster />
     </div>
   )

@@ -1,10 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TimeCircle } from 'react-iconly'
-import { fa } from '../data/market'
+import { fa, digits } from '../data/market'
 import { toast } from './Toast'
 
-const faD = (t) => String(t).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
+const faD = digits
 const UP = 'rgb(var(--up))', DN = 'rgb(var(--down))', BL = '#3C7CFF'
 
 // one deterministic trading session, 08:45 → 12:30, one point per minute

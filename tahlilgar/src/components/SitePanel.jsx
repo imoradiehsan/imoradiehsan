@@ -6,6 +6,7 @@ import MarketTrend from './MarketTrend'
 import IndicesDash from './IndicesDash'
 import Subscription from './Subscription'
 import { Credit, Inbox, Support } from './Account'
+import Settings from './Settings'
 import { IndustryView } from './Industry'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -93,12 +94,13 @@ function toSymbol(code) {
 
 const READY = new Set(['indices', 'map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend'])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
-export default function SitePanel({ appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
+export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
   const [drawer, setDrawer] = useState(null)
   const [page, setPage] = useState(null)
-  const [indBack, setIndBack] = useState(null)   // page to return to from an industry (e.g. the indices dashboard)
+  const [indBack, setIndBack] = useState(null)
+  useEffect(() => { if (pageReq) { setIndView?.(null); setPage(pageReq.pg) } }, [pageReq])   // page to return to from an industry (e.g. the indices dashboard)
   const [fav, setFav] = useState(false)
   const d = useMemo(() => symbolData(sym), [sym])
 
@@ -179,6 +181,7 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
                 <span className="min-w-0"><b className="block text-sm">احسان مرادی</b><span className="text-[11px] text-muted">اشتراک طلایی · <span className="num">۶٬۹۷۵</span> روز</span></span>
               </div>
               <button onClick={() => { setMenu(null); setPage('inbox') }} className="mt-2 flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">صندوق پیام<span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">۲</span></button>
+              <button onClick={() => { setMenu(null); setPage('settings') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">تنظیمات</button>
               <button onClick={() => { setMenu(null); setPage('support') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">پشتیبانی</button>
               <button onClick={() => { setMenu(null); setPage('credit') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">اعتبار<span className="num text-[11px] text-muted">۰ تومان</span></button>
               <button onClick={() => { setMenu(null); setPage('sub') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">خرید و تمدید اشتراک<span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">طلایی</span></button>
@@ -272,7 +275,9 @@ export default function SitePanel({ appTab, indView, setIndView, openIndustry, s
       )}</AnimatePresence>
       <AnimatePresence>{page && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {page === 'support'
+          {page === 'settings'
+            ? <><PageBar title="تنظیمات" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Settings ui={ui} setUi={setUi} dark={dark} setDark={setDark} /></div></>
+            : page === 'support'
             ? <><PageBar title="پشتیبانی" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Support done={() => setPage('inbox')} /></div></>
             : page === 'inbox'
             ? <><PageBar title="صندوق پیام" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Inbox openSupport={() => setPage('support')} /></div></>
