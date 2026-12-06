@@ -8,6 +8,7 @@ import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
+import { SettingsNav } from './Settings'
 import { InboxList, useInbox, inboxUnread } from './Account'
 import { AlertsHome, AlertForm, AlertHistory, AlertHelp } from './Alerts'
 
@@ -33,7 +34,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const push = (page) => { setDir(1); setStack((st) => [...st, page]) }
   const back = () => { setDir(-1); setStack((st) => st.slice(0, -1)) }
   const goTab = (k) => { setDir(1); setStack([]); setTab(k) }
-  const root = TABS.find((x) => x.k === tab).t
+  const root = tab === 'settings' ? 'تنظیمات' : TABS.find((x) => x.k === tab).t
   const page = stack.at(-1)
   const crumbs = [root, ...stack.map((p) => p.title)]
   const pageKey = tab + '/' + stack.map((p) => p.title).join('/')
@@ -51,7 +52,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
           </button>
         ))}
         <div className="flex-1" />
-        <button title="تنظیمات" onClick={() => openPage?.('settings')} className="grid h-11 w-11 place-items-center text-muted hover:text-ink"><Category set="light" size={22} primaryColor="currentColor" /></button>
+        <button title="تنظیمات" onClick={() => { goTab('settings'); setCollapsed(false); openPage?.('settings') }} className={`relative grid h-11 w-11 place-items-center rounded-xl ${tab === 'settings' && !collapsed ? 'bg-brand/15 text-brand-light' : 'text-muted hover:text-ink'}`}><Category set={tab === 'settings' ? 'bold' : 'light'} size={22} primaryColor="currentColor" /></button>
       </nav>
 
       <div data-content className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:w-[var(--right-w)] lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out">
@@ -93,6 +94,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <Watchlist sym={sym} setSym={setSym} initial="watch" />
             ) : tab === 'port' ? (
               <Watchlist sym={sym} setSym={setSym} initial="port" />
+            ) : tab === 'settings' ? (
+              <SettingsNav openPage={() => openPage?.('settings')} />
             ) : tab === 'inbox' ? (
               <InboxList openMsg={() => openPage?.('inbox')} openSupport={() => openPage?.('support')} />
             ) : tab === 'ind' ? (
