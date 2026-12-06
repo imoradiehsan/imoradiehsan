@@ -175,7 +175,7 @@ export function CompareTable() {
       <div className="mb-2 flex items-center justify-between gap-2 px-1"><b className="text-xs text-muted">مقایسه کامل اشتراک‌ها</b>
         <button onClick={() => setOpen(allOpen ? new Set() : new Set(COMPARE.map(([g]) => g)))} className="text-[11px] text-brand-light">{allOpen ? 'بستن همه' : 'باز کردن همه'}</button></div>
       <div className="overflow-clip rounded-2xl border border-line">
-        <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface`}>
+        <div className={`${cols} sticky -top-3 z-10 border-b border-line bg-surface shadow-[0_-12px_0_rgb(var(--surface))]`}>
           <span className="px-3 py-2 text-[11px] text-muted">امکان</span>
           {TIERS.map(([k, t]) => (
             <span key={k} className={`flex flex-col items-center gap-1 py-2 text-[11px] ${colCls(k)}`}>
