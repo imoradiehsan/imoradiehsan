@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, digits } from '../data/market'
 import { Modal } from './SitePanel'
@@ -117,73 +117,117 @@ const MSGS = [
 ]
 const linkify = (t) => t.split(/(https?:\/\/\S+)/g).map((p, i) => (/^https?:/.test(p) ? <a key={i} href={p} target="_blank" rel="noreferrer" className="break-all text-brand-light underline" dir="ltr">{p}</a> : p))
 
-export function Inbox({ openSupport }) {
-  const [box, setBox] = useState('pub'), [list, setList] = useState(MSGS), [sel, setSel] = useState(null), [del, setDel] = useState(null), [vote, setVote] = useState({})
+/* shared inbox store: list lives in the app panel (right), the open message in the site panel (left) */
+let ib = { list: MSGS, box: 'pub', sel: null, vote: {} }
+const subs = new Set()
+const setIb = (f) => { ib = { ...ib, ...(typeof f === 'function' ? f(ib) : f) }; subs.forEach((l) => l()) }
+export const useInbox = () => useSyncExternalStore((l) => (subs.add(l), () => subs.delete(l)), () => ib)
+export const inboxUnread = (st) => st.list.filter((m) => m.fresh).length
+
+const SupportCTA = ({ onClick, compact }) => (
+  <button onClick={onClick} className="group flex w-full items-center gap-3 rounded-2xl bg-gradient-to-l from-brand to-brand-dark p-3 text-right text-white shadow-glow transition-transform active:scale-[.98]">
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15"><Ico s={20} d={<path d="M4 5h16v11H8l-4 4V5ZM8 9h8M8 12h5" />} /></span>
+    <span className="min-w-0 flex-1"><b className="block text-sm">پیام به پشتیبانی</b>{!compact && <span className="text-[11px] opacity-80">معمولاً کمتر از ۲ ساعت پاسخ می‌دهیم</span>}</span>
+    <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition-transform group-hover:-translate-x-1"><Ico s={14} d={<path d="m15 6-6 6 6 6" />} /></span>
+  </button>
+)
+
+/* right panel: tabs + message list */
+export function InboxList({ openMsg, openSupport }) {
+  const st = useInbox(), { list, box, sel } = st
   const items = list.filter((m) => m.box === box), unread = (b) => list.filter((m) => m.box === b && m.fresh).length
-  const cur = list.find((m) => m.id === sel) || items[0]
-  const open = (m) => { setSel(m.id); if (m.fresh) setList((l) => l.map((x) => (x.id === m.id ? { ...x, fresh: false } : x))) }
+  const pick = (m) => { setIb((s) => ({ sel: m.id, list: s.list.map((x) => (x.id === m.id ? { ...x, fresh: false } : x)) })); openMsg() }
   return (
-    <div className="grid h-full grid-cols-[minmax(320px,420px)_1fr] overflow-hidden">
-      <div className="flex min-h-0 flex-col border-l border-line">
-        <div className="shrink-0 space-y-2 border-b border-line p-3">
-          {openSupport && <button onClick={openSupport} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand/50 text-sm text-brand-light hover:bg-brand/5"><Ico s={16} d={<path d="M12 5v14M5 12h14" />} />پیام جدید به پشتیبانی</button>}
-          <div className="seg !h-10 w-full">{[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
-            <button key={k} onClick={() => { setBox(k); setSel(null) }} className="seg-item flex-1 justify-center">
-              {box === k && <motion.span layoutId="ib-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
-              <span className={`relative flex items-center gap-1.5 ${box === k ? 'font-bold text-brand-light' : ''}`}>{t}{unread(k) > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">{fa(unread(k))}</span>}</span>
-            </button>
-          ))}</div>
-        </div>
-        <div className="scroll-y min-h-0 flex-1 p-2">
-          {items.map((m) => {
-            const on = cur?.id === m.id
-            return (
-              <button key={m.id} onClick={() => open(m)} className={`mb-1.5 block w-full rounded-2xl border p-3 text-right transition-colors ${on ? 'border-brand/50 bg-brand/10' : 'border-transparent hover:bg-surface2/50'}`}>
-                <div className="flex items-center gap-2">
-                  {m.fresh && <i className="h-2 w-2 shrink-0 rounded-full bg-brand-light" />}
-                  <b className={`min-w-0 flex-1 truncate text-sm ${m.fresh ? '' : 'font-medium'}`}>{m.cat}</b>
-                  <span className="num shrink-0 text-[11px] text-muted">{m.d}</span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted">{m.body}</p>
-              </button>
-            )
-          })}
-          {!items.length && <p className="py-12 text-center text-sm text-muted">پیامی ندارید</p>}
-        </div>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="shrink-0 space-y-3 border-b border-line p-3">
+        <SupportCTA onClick={openSupport} />
+        <div className="seg !h-10 w-full">{[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
+          <button key={k} onClick={() => setIb({ box: k })} className="seg-item flex-1 justify-center">
+            {box === k && <motion.span layoutId="ib-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative flex items-center gap-1.5 ${box === k ? 'font-bold text-brand-light' : ''}`}>{t}{unread(k) > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">{fa(unread(k))}</span>}</span>
+          </button>
+        ))}</div>
       </div>
-      <div className="min-h-0">
-        <AnimatePresence mode="wait">
-          {cur ? (
-            <motion.article key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .18 }} className="scroll-y flex h-full flex-col">
-              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-6 py-4">
-                <div><h2 className="text-lg font-extrabold">{cur.cat}</h2><div className="num mt-0.5 text-xs text-muted">{cur.d}{cur.by && <> · ارسال توسط <b className="text-ink">{cur.by}</b></>}</div></div>
-                {box === 'me' && <button onClick={() => setDel(cur.id)} title="حذف پیام" className="grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-down/10 hover:text-down"><Ico d={<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />} /></button>}
+      <div className="scroll-y min-h-0 flex-1 p-2">
+        {items.map((m) => {
+          const on = sel === m.id
+          return (
+            <button key={m.id} onClick={() => pick(m)} className={`relative mb-1 block w-full rounded-2xl p-3 text-right transition-colors ${on ? 'bg-brand/10 ring-1 ring-brand/40' : 'hover:bg-surface2/60'}`}>
+              <div className="flex items-center gap-2">
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[11px] font-bold ${m.box === 'me' && m.by ? 'bg-up/10 text-up' : 'bg-brand/10 text-brand-light'}`}>{m.box === 'me' && m.by ? <Ico s={16} d={<path d="M4 5h16v11H8l-4 4V5Z" />} /> : <Ico s={16} d={<path d="M4 10v4h3l5 4V6L7 10H4ZM16 9a4 4 0 0 1 0 6" />} />}</span>
+                <b className={`min-w-0 flex-1 truncate text-sm ${m.fresh ? '' : 'font-medium text-ink/90'}`}>{m.cat}</b>
+                {m.fresh && <i className="h-2 w-2 shrink-0 rounded-full bg-brand-light" />}
               </div>
-              <div className="flex-1 space-y-4 px-6 py-5 text-sm leading-8">
-                {cur.q && <div className="rounded-xl border-r-2 border-brand/60 bg-surface2/50 px-3 py-2 text-xs"><span className="text-muted">پیام شما:</span> {cur.q}</div>}
-                <p className="whitespace-pre-line">{linkify(cur.body)}</p>
+              <p className="mt-1.5 line-clamp-2 pr-10 text-xs leading-5 text-muted">{m.q ? `پرسش شما: ${m.q}` : m.body}</p>
+              <span className="num mt-1 block pr-10 text-[10px] text-muted/80">{m.d}</span>
+            </button>
+          )
+        })}
+        {!items.length && <p className="py-12 text-center text-sm text-muted">پیامی ندارید</p>}
+      </div>
+    </div>
+  )
+}
+
+/* left panel: the open message */
+export function InboxView({ openSupport }) {
+  const st = useInbox(), { list, sel, vote } = st
+  const [del, setDel] = useState(null)
+  const cur = list.find((m) => m.id === sel)
+  if (!cur) return (
+    <div className="grid h-full place-items-center p-6">
+      <div className="max-w-sm text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 text-brand-light"><Ico s={30} d={<path d="M3 7l9 6 9-6M4 5h16v14H4z" />} /></span>
+        <b className="mt-4 block">پیامی را از فهرست انتخاب کنید</b>
+        <p className="mt-1 text-xs leading-6 text-muted">پیام‌های عمومی و پاسخ‌های پشتیبانی در پنل سمت راست فهرست شده‌اند.</p>
+      </div>
+    </div>
+  )
+  const mine = vote[cur.id], up = (cur.up || 0) + (mine === 'up'), down = (cur.down || 0) + (mine === 'down'), tot = up + down
+  const setVote = (k) => { setIb((s) => ({ vote: { ...s.vote, [cur.id]: mine === k ? null : k } })); if (mine !== k) toast(k === 'up' ? 'خوشحالیم که مفید بود' : 'ممنون؛ بازخوردتان ثبت شد') }
+  return (
+    <>
+      <AnimatePresence mode="wait">
+        <motion.article key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .18 }} className="scroll-y h-full">
+          <div className="px-8 py-6">
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-extrabold">{cur.cat}</h2>
+                <div className="num mt-1 flex flex-wrap items-center gap-2 text-xs text-muted"><span>{cur.d}</span>{cur.by && <><i className="h-1 w-1 rounded-full bg-muted" /><span>ارسال توسط <b className="text-ink">{cur.by}</b></span></>}</div>
               </div>
-              {cur.by && (
-                <div className="flex shrink-0 items-center gap-2 border-t border-line px-6 py-3 text-xs text-muted">
-                  <span className="flex-1">{cur.box === 'me' ? 'این پاسخ مفید بود؟' : 'نظرتان درباره این پیام؟'}</span>
-                  {[['up', <path key="u" d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7" />], ['down', <path key="d" d="M17 14V3h4v11h-4Zm0 0-4 8a3 3 0 0 1-3-3v-4H4a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.4 3H17" />]].map(([k, d]) => {
-                    const mine = vote[cur.id] === k, n = (cur[k] || 0) + (mine ? 1 : 0)
+              {cur.box === 'me' && <button onClick={() => setDel(cur.id)} title="حذف پیام" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:border-down/40 hover:bg-down/10 hover:text-down"><Ico s={17} d={<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />} /></button>}
+            </div>
+            {cur.q && <div className="mt-5 rounded-2xl bg-surface2/50 p-4 text-sm"><span className="mb-1 block text-[11px] text-muted">پرسش شما</span>{cur.q}</div>}
+            <div className={`mt-5 whitespace-pre-line text-sm leading-8 ${cur.q ? 'rounded-2xl border border-up/25 bg-up/5 p-4' : ''}`}>{cur.q && <span className="mb-1 block text-[11px] text-up">پاسخ پشتیبانی</span>}{linkify(cur.body)}</div>
+
+            {cur.by && (
+              <div className="mt-6 rounded-2xl border border-line p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <b className="text-sm">{cur.q ? 'این پاسخ مشکل شما را حل کرد؟' : 'این پیام برایتان مفید بود؟'}</b>
+                  {tot > 0 && <span className="num text-[11px] text-muted">{fa(tot)} رأی</span>}
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {[['up', cur.q ? 'بله، حل شد' : 'مفید بود', up, 'up', <path key="u" d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7" />],
+                    ['down', cur.q ? 'نه، هنوز مشکل دارم' : 'مفید نبود', down, 'down', <path key="d" d="M17 14V3h4v11h-4Zm0 0-4 8a3 3 0 0 1-3-3v-4H4a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.4 3H17" />]].map(([k, label, n, tone, d]) => {
+                    const on = mine === k
                     return (
-                      <motion.button key={k} whileTap={{ scale: .85 }} onClick={() => { setVote({ ...vote, [cur.id]: mine ? null : k }); !mine && toast('ممنون از بازخوردتان') }}
-                        className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 transition-colors ${mine ? (k === 'up' ? 'border-up/60 bg-up/10 text-up' : 'border-down/60 bg-down/10 text-down') : 'border-line hover:border-brand/40'}`}>
-                        <Ico s={15} d={d} /><span className="num">{fa(n)}</span>
+                      <motion.button key={k} whileTap={{ scale: .96 }} onClick={() => setVote(k)}
+                        className={`relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-xl border text-sm transition-colors ${on ? (tone === 'up' ? 'border-up bg-up/15 font-bold text-up' : 'border-down bg-down/15 font-bold text-down') : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
+                        <Ico s={17} d={d} />{label}{n > 0 && <span className="num text-xs opacity-70">{fa(n)}</span>}
                       </motion.button>
                     )
                   })}
                 </div>
-              )}
-            </motion.article>
-          ) : <div className="grid h-full place-items-center text-sm text-muted">پیامی انتخاب نشده</div>}
-        </AnimatePresence>
-      </div>
+                {tot > 0 && <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-down/40"><motion.i animate={{ width: (up / tot) * 100 + '%' }} className="block h-full bg-up" /></div>}
+                {cur.q && mine === 'down' && <button onClick={openSupport} className="mt-3 w-full rounded-xl bg-brand/10 py-2.5 text-xs font-bold text-brand-light hover:bg-brand/15">ادامه گفت‌وگو با پشتیبانی</button>}
+              </div>
+            )}
+          </div>
+        </motion.article>
+      </AnimatePresence>
       <Dialog open={del != null} title="حذف پیام" text="آیا از حذف پیام مطمئن هستید؟" okText="حذف" danger
-        onOk={() => { setList((l) => l.filter((m) => m.id !== del)); setSel(null); setDel(null); toast('پیام حذف شد', 'info') }} onCancel={() => setDel(null)} />
-    </div>
+        onOk={() => { setIb((s) => ({ list: s.list.filter((m) => m.id !== del), sel: null })); setDel(null); toast('پیام حذف شد', 'info') }} onCancel={() => setDel(null)} />
+    </>
   )
 }
 

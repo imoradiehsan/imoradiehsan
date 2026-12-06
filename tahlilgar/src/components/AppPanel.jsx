@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LineChart, Line, YAxis, ResponsiveContainer } from 'recharts'
-import { Search, Notification, Category, Chart, Wallet, Plus, Delete, TimeCircle, InfoSquare } from 'react-iconly'
+import { Search, Notification, Category, Chart, Wallet, Message, Plus, Delete, TimeCircle, InfoSquare } from 'react-iconly'
 import { SYMBOLS, fa } from '../data/market'
 import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
+import { InboxList, useInbox, inboxUnread } from './Account'
 import { AlertsHome, AlertForm, AlertHistory, AlertHelp } from './Alerts'
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { k: 'port', t: 'پرتفوی', I: Wallet },
   { k: 'alert', t: 'هشدار', I: Notification },
   { k: 'ind', t: 'صنایع', I: Chart },
+  { k: 'inbox', t: 'صندوق پیام', I: Message },
 ]
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
@@ -23,6 +25,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const [dir, setDir] = useState(1)
   const [alerts, setAlerts] = useState([{ id: 1, s: 'خودرو', type: 'general', cond: 'از بین رفتن صف خرید' }, { id: 2, s: 'فولاد', type: 'value', metric: 'قیمت آخرین معامله', op: 'بزرگتر از', val: '۶۵۰۰' }])
   const [help, setHelp] = useState(false)
+  const unread = inboxUnread(useInbox())
   useEffect(() => { if (tab === 'ind' && !indView) setIndView({ name: 'فلزات اساسی', mode: 'list' }) }, [tab])
   useEffect(() => { setAlertIntro?.(tab === 'alert' && alerts.length === 0) }, [tab, alerts.length])
   useEffect(() => { if (alertReq) { setDir(1); setTimeout(() => setStack([{ k: 'newAlert', title: 'هشدار جدید', a: alertReq.preset }]), 0) } }, [alertReq])
@@ -42,6 +45,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         {TABS.map(({ k, t, I }) => (
           <button key={k} title={t} onClick={() => { const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false) } }} className="group relative grid h-11 w-11 place-items-center">
             {tab === k && !collapsed && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+            {k === 'inbox' && unread > 0 && <span className="num absolute right-1.5 top-1.5 z-10 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white ring-2 ring-surface">{fa(unread)}</span>}
             <span className={`relative ${tab === k && !collapsed ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}><I set={tab === k && !collapsed ? 'bold' : 'light'} size={22} primaryColor="currentColor" /></span>
             <span className="pointer-events-none absolute left-full z-20 ml-2 whitespace-nowrap rounded-lg bg-surface2 px-2 py-1 text-xs opacity-0 transition group-hover:opacity-100">{t}</span>
           </button>
@@ -76,7 +80,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
+          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page ? (
@@ -89,6 +93,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <Watchlist sym={sym} setSym={setSym} initial="watch" />
             ) : tab === 'port' ? (
               <Watchlist sym={sym} setSym={setSym} initial="port" />
+            ) : tab === 'inbox' ? (
+              <InboxList openMsg={() => openPage?.('inbox')} openSupport={() => openPage?.('support')} />
             ) : tab === 'ind' ? (
               <IndustryList active={indView} onPick={(name, mode) => setIndView({ name, mode })} />
             ) : (
