@@ -5,7 +5,7 @@ import MarketMap from './MarketMap'
 import MarketTrend from './MarketTrend'
 import IndicesDash from './IndicesDash'
 import Subscription from './Subscription'
-import { Credit, Inbox, Support } from './Account'
+import { Credit, InboxView, Support } from './Account'
 import Settings from './Settings'
 import { IndustryView } from './Industry'
 import CloseIcon from './CloseIcon'
@@ -187,7 +187,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا‌م</span>
                 <span className="min-w-0"><b className="block text-sm">احسان مرادی</b><span className="text-[11px] text-muted">اشتراک طلایی · <span className="num">۶٬۹۷۵</span> روز</span></span>
               </div>
-              <button onClick={() => { setMenu(null); setPage('inbox') }} className="mt-2 flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">صندوق پیام<span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">۲</span></button>
+              <button onClick={() => { setMenu(null); setPage('inbox'); openApp('inbox') }} className="mt-2 flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">صندوق پیام<span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] text-white">۲</span></button>
               <button onClick={() => { setMenu(null); setPage('settings') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">تنظیمات</button>
               <button onClick={() => { setMenu(null); setPage('support') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">پشتیبانی</button>
               <button onClick={() => { setMenu(null); setPage('credit') }} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm hover:bg-surface2">اعتبار<span className="num text-[11px] text-muted">۰ تومان</span></button>
@@ -287,7 +287,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             : page === 'support'
             ? <><PageBar title="پشتیبانی" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Support done={() => setPage('inbox')} /></div></>
             : page === 'inbox'
-            ? <><PageBar title="صندوق پیام" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Inbox openSupport={() => setPage('support')} /></div></>
+            ? <><PageBar title="صندوق پیام" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><InboxView openSupport={() => setPage('support')} /></div></>
             : page === 'credit'
             ? <><PageBar title="اعتبار" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Credit openSub={() => setPage('sub')} /></div></>
             : page === 'sub'
