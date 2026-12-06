@@ -94,6 +94,8 @@ function toSymbol(code) {
 
 const READY = new Set(['indices', 'map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend'])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
+// hover-intent timer for header menus (short delays avoid flicker while moving between items)
+let hoverT
 export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
@@ -153,7 +155,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         </label>
         <nav className="hidden items-center lg:flex">
           {MENUS.map(([t, items]) => (
-            <div key={t} className="relative">
+            <div key={t} className="relative"
+              onMouseEnter={() => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu(t), 90) }}
+              onMouseLeave={() => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu((m) => (m === t ? null : m)), 180) }}>
               <button onClick={() => setMenu(menu === t ? null : t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
                 {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
               </button>
