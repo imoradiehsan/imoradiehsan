@@ -229,35 +229,25 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <button className="hover:text-brand-light">بازار</button><span>/</span><button className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
             </div>
             <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
+              <div className="flex items-center gap-3">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{sym.s.slice(0, 2)}</span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-extrabold">{sym.n}</h1>
-                    <span className="rounded-lg border border-line px-2 py-0.5 text-[11px] text-muted"><b className="text-ink">{sym.s}</b> · {d.market}</span>
-                  </div>
-                  {/* price: the most important figure on the page, right under the name */}
-                  <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <motion.span key={sym.p} initial={{ backgroundColor: chg >= 0 ? 'rgba(34,197,94,.25)' : 'rgba(239,68,68,.25)' }} animate={{ backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 1 }}
-                      className={`num -mx-1 rounded-lg px-1 text-4xl font-black leading-tight ${chg >= 0 ? 'text-up' : 'text-down'}`}>{fa(sym.p)}</motion.span>
-                    <span className={`num flex items-center gap-1 text-base font-bold ${chg >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} ({fa(Math.abs(sym.c), 2)}٪)</span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted"><i className="h-2 w-2 animate-pulse rounded-full bg-up" />زنده · ۱۲:۲۹ · ۱۴۰۵/۰۷/۲۴</span>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-                    <span>دیروز <b className="num text-ink">{fa(d.prev)}</b></span>
-                    <span>اولین <b className="num text-ink">{fa(d.open)}</b></span>
-                    <span className="flex items-center gap-2">بازه روز
-                      <b className="num text-down">{fa(d.low)}</b>
-                      <span className="relative h-1.5 w-24 rounded-full bg-surface2"><i className="absolute top-1/2 h-3 w-1 -translate-y-1/2 rounded-full bg-ink" style={{ right: `${Math.min(100, Math.max(0, (sym.p - d.low) / Math.max(1, d.high - d.low) * 100))}%` }} /></span>
-                      <b className="num text-up">{fa(d.high)}</b></span>
+                  <h1 className="text-2xl font-extrabold">{sym.n}</h1>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span className={`num text-3xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`}>{fa(sym.p)}</span>
+                    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
-                <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-8 w-8 place-items-center rounded-lg border border-line ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={16} primaryColor="currentColor" /></motion.button>
-                <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-8 w-8 place-items-center rounded-lg border border-line text-muted hover:text-ink">{ico(Notification, 16)}</button>
-                <button title="یادداشت" className="grid h-8 w-8 place-items-center rounded-lg border border-line text-muted hover:text-ink">{ico(EditSquare, 16)}</button>
+              <div className="flex flex-col items-end gap-2">
+                <div className="flex items-center gap-1 text-xs text-muted">{ico(TimeCircle, 13)} ۱۲:۲۹ · ۱۴۰۵/۰۷/۲۴</div>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded-lg border border-line px-2.5 py-1 text-xs"><b>{sym.s}</b> · {d.market}</span>
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
+                  <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg border border-line ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
+                  <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg border border-line text-muted hover:text-ink">{ico(Notification, 15)}</button>
+                  <button title="یادداشت" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-muted hover:text-ink">{ico(EditSquare, 15)}</button>
+                </div>
               </div>
             </div>
           </motion.div>
