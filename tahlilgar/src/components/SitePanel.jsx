@@ -232,7 +232,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="flex items-center gap-3">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{sym.s.slice(0, 2)}</span>
                 <div>
-                  <h1 className="text-2xl font-extrabold">{sym.n}</h1>
+                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink">{sym.s}</b> · {d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">
                     <span className={`num text-3xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`}>{fa(sym.p)}</span>
                     <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
@@ -242,7 +242,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="flex flex-col items-end gap-2">
                 <div className="flex items-center gap-1 text-xs text-muted">{ico(TimeCircle, 13)} ۱۲:۲۹ · ۱۴۰۵/۰۷/۲۴</div>
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded-lg border border-line px-2.5 py-1 text-xs"><b>{sym.s}</b> · {d.market}</span>
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
                   <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg border border-line ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
                   <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg border border-line text-muted hover:text-ink">{ico(Notification, 15)}</button>
