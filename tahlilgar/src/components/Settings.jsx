@@ -215,7 +215,7 @@ function DataDisplay() {
           <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Seg value={d.unit} set={(v) => set({ unit: v })} opts={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
           <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Seg value={d.vol} set={(v) => set({ vol: v })} opts={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
           <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Seg value={d.range} set={(v) => set({ range: v })} opts={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
-          <Row t="رنگ صعود و نزول" d="رنگ‌بندی مثبت و منفی"><Seg value={d.colors} set={(v) => set({ colors: v })} opts={[['gr', 'سبز / قرمز'], ['rg', 'قرمز / سبز']]} /></Row>
+          <Row t="رنگ صعود و نزول" d="رنگ‌بندی مثبت و منفی"><Seg value={d.colors} set={(v) => { set({ colors: v }); document.documentElement.classList.toggle('pal-bo', v === 'bo') }} opts={[['gr', 'سبز / قرمز'], ['bo', 'آبی / نارنجی']]} /></Row>
           <Row t="چشمک تغییر قیمت" d="هایلایت کوتاه هنگام تغییر قیمت در دیده‌بان"><Toggle on={d.flash} set={(v) => set({ flash: v })} /></Row>
         </Card>
         <div className="self-start rounded-2xl border border-line bg-surface2/30 p-4">
