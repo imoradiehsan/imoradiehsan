@@ -68,7 +68,7 @@ const FONT = [['xl', 'خیلی بزرگ', 1.45], ['l', 'بزرگ', 1.2], ['m', '
 export const COLOR_OPTS = [['last', 'آخرین قیمت'], ['close', 'قیمت پایانی'], ['realPow', 'قدرت خریدار و فروشنده حقیقی'], ['legalPow', 'قدرت خریدار و فروشنده حقوقی'], ['press', 'فشار عرضه و تقاضا'], ['flow', 'تحرکات حقیقی و حقوقی']]
 export const SIZE_OPTS = [['val', 'ارزش معاملات'], ['cap', 'ارزش بازار'], ['vol', 'حجم معاملات'], ['sus', 'حجم مشکوک'], ['eq', 'یکسان']]
 const DEF = { color: 'last', size: 'val', inds: null, byInd: false, groups: GROUPS, font: 'm', allLabels: false }
-const loadCfg = () => { try { return { ...DEF, ...JSON.parse(localStorage.getItem('mmCfg') || '{}') } } catch { return DEF } }
+const loadCfg = () => { try { const c = { ...DEF, ...JSON.parse(localStorage.getItem('mmCfg') || '{}') }; if (!c.groups?.length) c.groups = GROUPS; if (c.inds && !c.inds.length) c.inds = null; return c } catch { return DEF } }
 
 // live settings side panel: every change applies to the map immediately and is remembered
 function SettingsPanel({ cfg, set, all, close }) {
@@ -191,6 +191,11 @@ export default function MarketMap({ openSym }) {
       </div>
       <div className="flex min-h-0 flex-1">
       <div ref={box} className="relative min-w-0 flex-1 overflow-hidden bg-bg" onMouseLeave={() => setHover(null)}>
+        {!all.length && <div className="absolute inset-0 grid place-items-center p-6 text-center">
+          <div><b className="block text-sm">با این تنظیمات نمادی برای نمایش نیست</b>
+            <span className="mt-1 block text-xs text-muted">صنعت یا گروهی انتخاب نشده یا فیلتر مثبت و منفی همه را حذف کرده است.</span>
+            <button onClick={() => { update(DEF); setMode('all') }} className="btn mt-4">بازگشت به تنظیمات پیش‌فرض</button></div>
+        </div>}
         {groups.map((g, gi) => (
           <div key={g.ind}>
             {!cfg.byInd && <div className="absolute overflow-hidden border border-bg" style={{ left: g.x, top: g.y, width: g.w, height: g.h }}>
