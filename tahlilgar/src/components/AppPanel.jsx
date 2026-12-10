@@ -85,8 +85,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
           <AlertHelp open={help} close={() => setHelp(false)} />
         </div>
 
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox' || tab === 'credit') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
+        <AnimatePresence initial={false} custom={dir}>
+          <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox' || tab === 'credit') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page ? (
