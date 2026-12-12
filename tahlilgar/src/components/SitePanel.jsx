@@ -8,6 +8,7 @@ import Subscription from './Subscription'
 import { Credit, InboxView, Support } from './Account'
 import Settings from './Settings'
 import { IndustryView } from './Industry'
+import { TOOLS, TOOL_KEYS, selectTool, ToolView } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -32,6 +33,7 @@ const MENUS = [
     ['watch', 'دیده‌بان', 'لیست نمادهای زیر نظر شما', Show],
     ['vport', 'پرتفوی مجازی', 'تمرین معامله بدون ریسک با پول مجازی', Graph],
   ]],
+  ['ابزارها', TOOLS.map((x) => ['t:' + x.k, x.t, x.d, Discovery])],
   ['بازارها', [
     ['bourse', 'بورس', 'بورس و فرابورس تهران', Chart],
     ['option', 'آپشن', 'قراردادهای اختیار معامله', Category],
@@ -92,7 +94,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-const READY = new Set(['indices', 'map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend'])   // header items that already have a real page
+const READY = new Set(['indices', 'map', 'alert', 'watch', 'vport', 'holders', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
 // hover-intent timer for header menus (short delays avoid flicker while moving between items)
 let hoverT
@@ -107,7 +109,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const [drawer, setDrawer] = useState(null)
   const [page, setPage] = useState(null)
   // each account page drives a matching view in the app panel; leaving it returns the app panel to the watchlist
-  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support' }
+  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools' }
   useEffect(() => {
     if (PAGE_APP[page]) { if (appTab !== PAGE_APP[page]) openApp(PAGE_APP[page]) }
     else if (Object.values(PAGE_APP).includes(appTab)) openApp('watch')
@@ -158,7 +160,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
-        <img src="./logo.png" alt="" className="h-8 w-8 rounded-lg" />
+        <button onClick={() => { setMenu(null); setPage(null); openApp?.('watch') }} title="صفحه اصلی" className="shrink-0 rounded-lg transition-transform hover:scale-105"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg" /></button>
         <span className="hidden whitespace-nowrap font-bold 2xl:block">تحلیل‌گر بورس</span>
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
         <label title="جست‌وجوی نماد" className="group flex h-9 w-9 shrink-0 cursor-text items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 2xl:w-56 2xl:px-3">
@@ -173,10 +175,10 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
               </button>
               <AnimatePresence>{menu === t && (
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className={`absolute right-0 top-11 z-50 grid gap-1 rounded-2xl border border-line bg-surface p-2 shadow-2xl ${items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
+                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className={`absolute right-0 top-11 z-50 grid gap-1 rounded-2xl border border-line bg-surface p-2 shadow-2xl ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
                   {items.map(([k, label, desc, I], n) => (
-                    <motion.button key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * .025 }} onClick={() => { setMenu(null); if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }}
-                      className={`group flex items-start gap-3 rounded-xl p-2.5 text-right transition-colors hover:bg-surface2 ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? '' : 'opacity-45 hover:opacity-80'}`}>
+                    <motion.button key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * .025 }} disabled={k.startsWith('t:') && !READY.has(k)} onClick={() => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }}
+                      className={`group flex items-start gap-3 rounded-xl p-2.5 text-right transition-colors hover:bg-surface2 ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? '' : k.startsWith('t:') ? 'cursor-not-allowed opacity-40' : 'opacity-45 hover:opacity-80'}`}>
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{ico(I, 18)}</span>
                       <span className="min-w-0"><b className="flex items-center gap-1.5 text-sm">{label}{!READY.has(k) && <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[9px] font-medium text-muted">به‌زودی</span>}</b><span className="mt-0.5 block text-[11px] leading-5 text-muted">{desc}</span></span>
                     </motion.button>
@@ -307,6 +309,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             ? <><PageBar title="اعتبار" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Credit openSub={() => setPage('sub')} /></div></>
             : page === 'sub'
             ? <><PageBar title="خرید اشتراک" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Subscription /></div></>
+            : page === 'tools'
+            ? <><PageBar title="ابزارها" group="ابزارها" close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
             : page === 'indices'
             ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'

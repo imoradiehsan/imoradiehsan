@@ -9,6 +9,7 @@ import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
+import { ToolsList } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
 import { selectInboxMsg } from './Account'
 import { InboxList, useInbox, inboxUnread } from './Account'
@@ -23,7 +24,7 @@ const TABS = [
 ]
 
 // app-panel views that accompany a site-panel page (not on the rail)
-const PAGE_TABS = { settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی' }
+const PAGE_TABS = { tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
@@ -105,6 +106,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <SubSide />
             ) : tab === 'support' ? (
               <SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} />
+            ) : tab === 'tools' ? (
+              <ToolsList open={() => openPage?.('tools')} />
             ) : tab === 'settings' ? (
               <SettingsNav openPage={() => openPage?.('settings')} />
             ) : tab === 'inbox' ? (
