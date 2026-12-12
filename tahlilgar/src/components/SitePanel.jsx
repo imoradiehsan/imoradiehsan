@@ -9,7 +9,7 @@ import Subscription from './Subscription'
 import { Credit, InboxView, Support } from './Account'
 import Settings from './Settings'
 import { IndustryView } from './Industry'
-import { TOOLS, TOOL_KEYS, selectTool, ToolView } from './Tools'
+import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -100,6 +100,7 @@ const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header 
 // hover-intent timer for header menus (short delays avoid flicker while moving between items)
 let hoverT
 export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
+  const toolSt = useTools()
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
   // hover-intent: open after a short pause, close shortly after the pointer leaves trigger+dropdown
@@ -311,7 +312,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             : page === 'sub'
             ? <><PageBar title="خرید اشتراک" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Subscription /></div></>
             : page === 'tools'
-            ? <><PageBar title="ابزارها" group="ابزارها" close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
+            ? <><PageBar title={TOOLS.find((x) => x.k === toolSt.tool)?.t || 'ابزارها'} group="ابزارها" close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
             : page === 'indices'
             ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'
