@@ -118,6 +118,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   }, [page])
   // and the reverse: switching the app panel to another tab closes the page that belonged to the old one
   useEffect(() => { if (PAGE_APP[page] && appTab !== PAGE_APP[page]) setPage(null) }, [appTab])
+  // no empty tools page: leaving the tool list (back in the right panel) closes it
+  useEffect(() => { if (page === 'tools' && !toolSt.tool) setPage(null) }, [page, toolSt.tool])
   const [indBack, setIndBack] = useState(null)
   useEffect(() => { if (pageReq) { setIndView?.(null); setPage(pageReq.pg) } }, [pageReq])   // page to return to from an industry (e.g. the indices dashboard)
   const [fav, setFav] = useState(false)
