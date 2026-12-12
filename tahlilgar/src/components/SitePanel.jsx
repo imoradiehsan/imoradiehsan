@@ -450,14 +450,14 @@ function Range({ sym, d }) {
     dHi > d.prev && [Math.max(dLo, d.prev), dHi, 'bg-up'],
   ].filter(Boolean)
   return (
-    <div className="flex min-h-[104px] items-stretch gap-4">
+    <div className="flex min-h-[92px] items-stretch gap-4">
       <div className="flex items-center gap-1.5" title="کندل امروز">
         <svg width="12" height="48" viewBox="0 0 12 48" className={doji ? 'text-up' : up ? 'text-up' : 'text-down'}>
           <line x1="6" x2="6" y1={cy(dHi)} y2={cy(dLo)} stroke="currentColor" strokeWidth="1.5" />
           {doji ? <line x1="1" x2="11" y1={cy(d.open)} y2={cy(d.open)} stroke="currentColor" strokeWidth="2" />
             : <rect x="1" width="10" y={Math.min(cy(d.open), cy(last))} height={Math.max(2, Math.abs(cy(d.open) - cy(last)))} fill="currentColor" rx="1" />}
         </svg>
-        <span className="text-[10px] leading-none text-muted [writing-mode:vertical-rl]">کندل {name}</span>
+        <span className="text-[10px] leading-none text-muted [writing-mode:vertical-rl]">{name}</span>
       </div>
       <div className="flex-1 pb-7" dir="ltr">
         <div className="num relative h-5 text-xs text-muted">
