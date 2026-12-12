@@ -110,6 +110,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   })
   const [drawer, setDrawer] = useState(null)
   const [page, setPage] = useState(null)
+  // a tool row that stands for a symbol opens the regular symbol page instead of the tool page
+  const symFromTool = page === 'tools' && toolSt.item?.mode === 'symbol'
+  useEffect(() => { if (symFromTool) setSym(toolSt.item.sym) }, [symFromTool, toolSt.item])
   // each account page drives a matching view in the app panel; leaving it returns the app panel to the watchlist
   const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools' }
   useEffect(() => {
@@ -301,7 +304,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <AlertIntro create={newAlert} />
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence>{page && (
+      <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {page === 'settings'
             ? <><PageBar title="تنظیمات" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Settings ui={ui} setUi={setUi} dark={dark} setDark={setDark} /></div></>
