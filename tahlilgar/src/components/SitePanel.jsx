@@ -441,7 +441,7 @@ function Range({ sym, d }) {
   const Marker = ({ v, top }) => (
     <motion.div initial={{ left: '50%', opacity: 0 }} animate={{ left: `${pos(v)}%`, opacity: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 16 }}
       style={{ x: pos(v) > 70 ? '-100%' : pos(v) < 30 ? '0%' : '-50%' }}
-      className={`num absolute flex items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
+      className={`num absolute flex items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
       <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fa(v)}</b><span className={`text-xs ${tone(v)}`}>({pct(v)})</span>
     </motion.div>
   )
@@ -450,22 +450,22 @@ function Range({ sym, d }) {
     dHi > d.prev && [Math.max(dLo, d.prev), dHi, 'bg-up'],
   ].filter(Boolean)
   return (
-    <div className="flex min-h-[132px] items-stretch gap-4">
+    <div className="flex min-h-[104px] items-stretch gap-4">
       <div className="flex items-center gap-1.5" title="کندل امروز">
         <svg width="12" height="48" viewBox="0 0 12 48" className={doji ? 'text-up' : up ? 'text-up' : 'text-down'}>
           <line x1="6" x2="6" y1={cy(dHi)} y2={cy(dLo)} stroke="currentColor" strokeWidth="1.5" />
           {doji ? <line x1="1" x2="11" y1={cy(d.open)} y2={cy(d.open)} stroke="currentColor" strokeWidth="2" />
             : <rect x="1" width="10" y={Math.min(cy(d.open), cy(last))} height={Math.max(2, Math.abs(cy(d.open) - cy(last)))} fill="currentColor" rx="1" />}
         </svg>
-        <span className="text-[11px] text-muted [writing-mode:vertical-rl]">کندل {name}</span>
+        <span className="text-[10px] leading-none text-muted [writing-mode:vertical-rl]">کندل {name}</span>
       </div>
-      <div className="flex-1 pb-9 pt-1" dir="ltr">
+      <div className="flex-1 pb-7" dir="ltr">
         <div className="num relative h-5 text-xs text-muted">
           <span className="absolute left-0">{fa(lo)}</span>
           <span className="absolute -translate-x-1/2" style={{ left: `${pos(d.prev)}%` }}>{fa(d.prev)}</span>
           <span className="absolute right-0">{fa(hi)}</span>
         </div>
-        <div className="relative mx-1.5 mt-8 h-1.5 rounded-full bg-muted/30">
+        <div className="relative mx-1.5 mt-7 h-1.5 rounded-full bg-muted/30">
           <i className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted/60" style={{ left: `${pos(d.prev)}%` }} />
           {segs.map(([a, b, c]) => (
             <motion.div key={c} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .5 }} style={{ left: `${pos(a)}%`, width: `${pos(b) - pos(a)}%`, originX: c === 'bg-up' ? 0 : 1 }} className={`absolute inset-y-0 ${c}`} />
@@ -477,7 +477,7 @@ function Range({ sym, d }) {
         </div>
       </div>
       <div className="flex items-center gap-1.5" title="حجم معاملات نسبت به حجم مبنا">
-        <span className="num text-[11px] text-muted [writing-mode:vertical-rl]">{fa(base)}٪ حجم مبنا</span>
+        <span className="num text-[10px] leading-none text-muted [writing-mode:vertical-rl]">{fa(base)}٪ حجم مبنا</span>
         <span className="relative h-full w-1.5 overflow-hidden rounded-full bg-surface2 ring-1 ring-line">
           <motion.span initial={{ height: 0 }} animate={{ height: `${base}%` }} transition={{ duration: .8 }} className="absolute inset-x-0 bottom-0 rounded-full bg-brand" />
         </span>
