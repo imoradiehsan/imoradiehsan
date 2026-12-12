@@ -1,4 +1,5 @@
 // دیده‌بان و پرتفوی: جدول، حالت تابلو، جابجایی ردیف‌ها، چند دیده‌بان، افزودن نماد، تنظیمات
+import Tooltip from './Tooltip'
 import { toast } from './Toast'
 import CloseIcon from './CloseIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -100,12 +101,7 @@ function PortRow({ x, reorder, onPick, cols, sym, amtCell }) {
 
 // small styled tooltip under icon buttons (replaces the native title bubble)
 export function Tip({ text, children }) {
-  return (
-    <span className="group/tip relative inline-flex">
-      {children}
-      <span role="tooltip" className="pointer-events-none absolute left-0 top-full z-40 mt-1.5 whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-[11px] font-medium text-surface opacity-0 shadow-lg transition-opacity delay-150 group-hover/tip:opacity-100">{text}</span>
-    </span>
-  )
+  return <span className="relative inline-flex">{children}<Tooltip title={text} side="bottom" delay={150} /></span>
 }
 
 /* ---------------- one table row (with drag handle in reorder mode) ---------------- */

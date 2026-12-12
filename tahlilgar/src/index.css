@@ -70,3 +70,7 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 .btn-flow:hover { animation: btn-flow 3.2s ease-in-out infinite alternate; }
 @keyframes btn-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .btn-flow:hover { animation: none; background-position: 50% 50%; } }
+
+/* shared tooltip entrance */
+@keyframes tip-pop { from { transform: scale(.96) } to { transform: none } }
+.tip-pop { animation: tip-pop .14s ease-out; transition: opacity .14s }

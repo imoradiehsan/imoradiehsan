@@ -1,4 +1,5 @@
 // چارت مبتنی بر Lightweight Charts (کتابخانه متن‌باز TradingView، Apache-2.0)
+import Tooltip from './Tooltip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createChart, CrosshairMode, LineStyle } from 'lightweight-charts'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -284,9 +285,9 @@ export default function TVChart({ sym, dark, technical = false }) {
         {/* Drawing tools rail */}
         <div className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-r border-line/70 py-2">
           {TOOLS.map((x) => (
-            <button key={x.k} title={x.t} onClick={() => { setTool(x.k); setPending(null) }} className={`group relative grid h-9 w-9 place-items-center rounded-lg transition-colors ${tool === x.k ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
+            <button key={x.k} onClick={() => { setTool(x.k); setPending(null) }} className={`group relative grid h-9 w-9 place-items-center rounded-lg transition-colors ${tool === x.k ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
               <Icon>{x.i}</Icon>
-              <span className="pointer-events-none absolute left-full z-30 ml-2 whitespace-nowrap rounded-md bg-surface2 px-2 py-1 text-xs text-ink opacity-0 shadow-lg transition group-hover:opacity-100">{x.t}</span>
+              <Tooltip title={x.t} side="right" />
             </button>
           ))}
           <i className="my-1 h-px w-6 bg-line" />
