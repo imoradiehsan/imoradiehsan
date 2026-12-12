@@ -60,8 +60,11 @@ function squarify(items, x, y, w, h) {
 }
 function worst(row, side) { const s = row.reduce((a, b) => a + b.a, 0), mx = Math.max(...row.map((d) => d.a)), mn = Math.min(...row.map((d) => d.a)); return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn)) }
 
-const BUCKETS = [[3.5, '#15A04A', 'بیشتر از ۳٫۵٪'], [1, '#1F7A4C', 'بین ۱٪ و ۳٫۵٪'], [-1, '#3A4256', 'بین −۱٪ و ۱٪'], [-3.5, '#7A2E46', 'بین −۱٪ و −۳٫۵٪'], [-Infinity, '#C8233F', 'کمتر از −۳٫۵٪']]
-const color = (c) => BUCKETS.find(([t]) => c >= t)[1]
+const BUCKETS_GR = [[3.5, '#15A04A', 'بیشتر از ۳٫۵٪'], [1, '#1F7A4C', 'بین ۱٪ و ۳٫۵٪'], [-1, '#3A4256', 'بین −۱٪ و ۱٪'], [-3.5, '#7A2E46', 'بین −۱٪ و −۳٫۵٪'], [-Infinity, '#C8233F', 'کمتر از −۳٫۵٪']]
+// blue/orange palette (settings › data display) for color-blind friendly maps
+const BUCKETS_BO = BUCKETS_GR.map(([t, , l], i) => [t, ['#2F7BEA', '#285A9E', '#3A4256', '#9A5A26', '#E07A1F'][i], l])
+const buckets = () => (document.documentElement.classList.contains('pal-bo') ? BUCKETS_BO : BUCKETS_GR)
+const color = (c) => buckets().find(([t]) => c >= t)[1]
 const GROUPS = ['بورس', 'فرابورس', 'فرابورس پایه', 'حق تقدم']
 const FONT = [['xl', 'خیلی بزرگ', 1.45], ['l', 'بزرگ', 1.2], ['m', 'متوسط', 1], ['s', 'کوچک', .82], ['xs', 'خیلی کوچک', .68]]
 
@@ -107,7 +110,7 @@ function SettingsPanel({ cfg, set, all, close }) {
               <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 ${cfg.color === k ? 'border-brand' : 'border-line'}`}>{cfg.color === k && <i className="h-1.5 w-1.5 rounded-full bg-brand" />}</span>{t}
             </button>
           ))}</div>
-          <div className="mt-3 flex overflow-hidden rounded-lg" dir="ltr">{[...BUCKETS].reverse().map(([, c, t]) => <span key={t} title={t} className="h-2 flex-1" style={{ background: c }} />)}</div>
+          <div className="mt-3 flex overflow-hidden rounded-lg" dir="ltr">{[...buckets()].reverse().map(([, c, t]) => <span key={t} title={t} className="h-2 flex-1" style={{ background: c }} />)}</div>
           <div className="mt-1 flex justify-between text-[10px] text-muted" dir="ltr"><span>−۳٫۵٪</span><span>۰</span><span>+۳٫۵٪</span></div>
         </>)}
         {sec('اندازه بر اساس', <div className="flex flex-wrap gap-1.5">{SIZE_OPTS.map(([k, t]) => chip(cfg.size === k, t, () => set({ size: k }), k))}</div>)}
@@ -185,7 +188,7 @@ export default function MarketMap({ openSym }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="num text-up">+۳٫۵٪</span>
-          <span className="flex overflow-hidden rounded-md" dir="ltr">{[...BUCKETS].reverse().map(([, c, t]) => <span key={t} title={'تغییر ' + t} className="h-3.5 w-7" style={{ background: c }} />)}</span>
+          <span className="flex overflow-hidden rounded-md" dir="ltr">{[...buckets()].reverse().map(([, c, t]) => <span key={t} title={'تغییر ' + t} className="h-3.5 w-7" style={{ background: c }} />)}</span>
           <span className="num text-down">−۳٫۵٪</span>
         </div>
       </div>
