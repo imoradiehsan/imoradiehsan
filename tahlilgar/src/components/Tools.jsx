@@ -361,6 +361,7 @@ export function ToolView() {
       {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
+          {item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
             className="rounded-2xl border border-line bg-surface2/20 p-5">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -377,9 +378,8 @@ export function ToolView() {
             )}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
-            {item.mode === 'pattern' ? <PatternChart base={item.base} kind={item.kind} seed={item.seed} h="h-[380px]" ticks={12} />
-              : <><div className="mb-2 text-xs font-bold text-muted">{LABEL[item.mode]}</div><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} /></>}
-          </motion.div>
+            <div className="mb-2 text-xs font-bold text-muted">{LABEL[item.mode]}</div><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} />
+          </motion.div>}
         </AnimatePresence>
       )}
     </div>
@@ -560,22 +560,27 @@ function QTomorrow() {
   )
 }
 
+// right: pattern types · left: every symbol that formed the chosen pattern
 function Patterns() {
-  const [p, setP] = useState('pennant')
-  const items = useMemo(() => PAT_SYMS[p].map(([s, n, b], i) => ({ key: p + s, s, name: n, base: b, mode: 'pattern', kind: p, seed: i * 7 + p.length, date: '۱۴۰۵/۰۹/۱۸',
-    info: [['نوع الگو', PATTERNS.find((x) => x[0] === p)[1]]] })), [p])
+  const items = useMemo(() => PATTERNS.map(([k, t]) => ({ key: 'pt' + k, kind: k, t, mode: 'patterns', n: PAT_SYMS[k].length })), [])
+  return <List items={items} render={(x) => (
+    <div className="flex items-center justify-between gap-2">
+      <b className="text-sm">{x.t}</b>
+      <span className="num rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-bold text-brand-light">{fa(x.n)}</span>
+    </div>
+  )} />
+}
+
+function PatternGrid({ kind, t }) {
   return (
     <>
-      <div className="mb-3 flex items-center gap-2">
-        <span className="shrink-0 text-xs text-muted">نوع الگو:</span>
-        <select value={p} onChange={(e) => setP(e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60">
-          {PATTERNS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-        </select>
-      </div>
-      <List items={items} render={(x) => (<>
-        <div className="mb-1 text-xs"><b className="text-brand-light">{x.s}</b> <span className="text-[11px] text-muted">({x.name})</span></div>
-        <PatternChart base={x.base} kind={x.kind} seed={x.seed} h="h-28" ticks={9} />
-      </>)} />
+      <div className="mb-3 flex items-center justify-between"><b>{t}</b><span className="num text-xs text-muted">۱۴۰۵/۰۹/۱۸</span></div>
+      <div className="grid gap-3 xl:grid-cols-2">{PAT_SYMS[kind].map(([s, n, b], i) => (
+        <div key={s} className="rounded-2xl border border-line bg-surface2/20 p-4">
+          <div className="mb-2 text-xs"><b className="text-brand-light">{s}</b> <span className="text-[11px] text-muted">({n})</span></div>
+          <PatternChart base={b} kind={kind} seed={i * 7 + kind.length} h="h-56" ticks={11} />
+        </div>
+      ))}</div>
     </>
   )
 }
