@@ -380,12 +380,14 @@ export function ToolView() {
 }
 
 /* ---------- tool lists (right panel) ---------- */
+// right: card with the current vs next-day bar · left: the symbol page, as if the symbol was clicked
 function PriceDiff({ rows }) {
-  const items = useMemo(() => rows.map(([s, m, now, next, t]) => ({ key: 'pd' + s, s, m, base: now, mode: 'plain', date: `${t} · ۱۴۰۵/۰۹/۲۱`,
-    info: [['قیمت در حال معامله', fa(now)], ['قیمت روز بعد', fa(next)], ['اختلاف', <Pc v={(now / next - 1) * 100} />]], bar: <DiffBar now={now} next={next} />, now, next, t })), [rows])
+  const items = useMemo(() => rows.map(([s, m, now, next, t]) => ({ key: 'pd' + s, s, m, mode: 'symbol', now, next, t,
+    sym: { s, n: s, p: now, c: +((now / next - 1) * 100).toFixed(2), ind: MK[m], pe: +(4 + (s.length * 37 % 90) / 10).toFixed(1), mc: `${fa(5 + (s.charCodeAt(0) * 13) % 180)} همت` } })), [rows])
   return <List items={items} render={(x) => (<>
-    <Head s={x.s} m={x.m} t={x.t} />
-    <div className="mt-2 flex justify-between text-xs text-muted"><span>در حال معامله: <b className="num text-sm text-ink">{fa(x.now)}</b></span><span>روز بعد: <b className="num text-sm text-ink">{fa(x.next)}</b></span></div>
+    <Head s={x.s} m={x.m} t={`${x.t} · ۱۴۰۵/۰۹/۲۱`} />
+    <div className="mt-2 flex justify-between text-xs text-muted"><span>قیمت در حال معامله: <b className="num text-sm text-ink">{fa(x.now)}</b></span><span>قیمت روز بعد: <b className="num text-sm text-ink">{fa(x.next)}</b></span></div>
+    <DiffBar now={x.now} next={x.next} />
   </>)} />
 }
 
