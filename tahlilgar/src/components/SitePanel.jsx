@@ -1,3 +1,4 @@
+import Tooltip from './Tooltip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from './Toast'
 import { AlertIntro } from './Alerts'
@@ -436,14 +437,8 @@ function candleName(o, h, l, c) {
   return c >= o ? 'صعودی' : 'نزولی'
 }
 
-// hover card for the day-range card: title, value and change vs yesterday
-const RTip = ({ t, v, pct, tone, up, at = 50 }) => (
-  <span className={`pointer-events-none absolute z-30 ${at > 70 ? 'right-0' : at < 30 ? 'left-0' : 'left-1/2 -translate-x-1/2'} whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-1.5 text-center opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 ${up ? 'bottom-full mb-2' : 'top-full mt-2'}`} dir="rtl">
-    <i className={`absolute h-2.5 w-2.5 rotate-45 border-line bg-surface ${up ? '-bottom-[6px] border-b border-r' : '-top-[6px] border-l border-t'} ${at > 70 ? 'right-3' : at < 30 ? 'left-3' : 'left-1/2 -ml-[5px]'}`} />
-    <span className="block text-[11px] text-muted">{t}</span>
-    <span className="num flex items-center justify-center gap-2 text-sm font-bold text-ink"><span>{fa(v)}</span>{pct && <span className={`text-xs ${tone}`} dir="ltr">{pct}</span>}</span>
-  </span>
-)
+// day-range hover card: shared app tooltip with title, value and change vs yesterday
+const RTip = ({ t, v, pct, tone, up }) => <Tooltip title={t} value={fa(v)} pct={pct} tone={tone} side={up ? 'top' : 'bottom'} />
 
 function Range({ sym, d }) {
   // axis = allowed daily band; the coloured part is today's traded range
@@ -461,7 +456,7 @@ function Range({ sym, d }) {
   const Dot = ({ v, hollow, t }) => (
     <span className="group absolute top-1/2 z-10 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-default place-items-center" style={{ left: `${pos(v)}%` }}>
       <span className={`h-3 w-3 rounded-full transition-transform group-hover:scale-125 ${hollow ? 'border-2 border-ink bg-surface' : v >= d.prev ? 'bg-up' : 'bg-down'}`} />
-      <RTip t={t} v={v} pct={pct(v)} tone={tone(v)} at={pos(v)} />
+      <RTip t={t} v={v} pct={pct(v)} tone={tone(v)} />
     </span>
   )
   const Marker = ({ v, top }) => (
@@ -469,7 +464,7 @@ function Range({ sym, d }) {
       style={{ x: pos(v) > 70 ? '-100%' : pos(v) < 30 ? '0%' : '-50%' }}
       className={`group num absolute z-20 flex cursor-default items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
       <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fa(v)}</b><span className={`text-xs ${tone(v)}`}>({pct(v)})</span>
-      <RTip t={top ? 'آخرین قیمت معامله‌شده' : 'قیمت پایانی'} v={v} pct={pct(v)} tone={tone(v)} up={top} at={pos(v) > 70 ? 100 : pos(v) < 30 ? 0 : 50} />
+      <RTip t={top ? 'آخرین قیمت معامله‌شده' : 'قیمت پایانی'} v={v} pct={pct(v)} tone={tone(v)} up={top} />
     </motion.div>
   )
   const segs = [
@@ -488,9 +483,9 @@ function Range({ sym, d }) {
       </div>
       <div className="flex-1 pb-7" dir="ltr">
         <div className="num relative h-5 text-xs text-muted">
-          <span className="group absolute left-0 cursor-default hover:text-ink">{fa(lo)}<RTip t="کمترین قیمت مجاز امروز" v={lo} at={0} /></span>
+          <span className="group absolute left-0 cursor-default hover:text-ink">{fa(lo)}<RTip t="کمترین قیمت مجاز امروز" v={lo} /></span>
           <span className="group absolute -translate-x-1/2 cursor-default hover:text-ink" style={{ left: `${pos(d.prev)}%` }}>{fa(d.prev)}<RTip t="قیمت دیروز" v={d.prev} /></span>
-          <span className="group absolute right-0 cursor-default hover:text-ink">{fa(hi)}<RTip t="بیشترین قیمت مجاز امروز" v={hi} at={100} /></span>
+          <span className="group absolute right-0 cursor-default hover:text-ink">{fa(hi)}<RTip t="بیشترین قیمت مجاز امروز" v={hi} /></span>
         </div>
         <div className="relative mx-1.5 mt-7 h-1.5 rounded-full bg-muted/30">
           <i className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted/60" style={{ left: `${pos(d.prev)}%` }} />
@@ -513,30 +508,11 @@ function Range({ sym, d }) {
   )
 }
 
-// Hover / focus tooltip with a short explanation of each metric
+// metric label with a short explanation on hover / focus
 function Tip({ label, tip }) {
-  const [open, setOpen] = useState(false)
-  const [align, setAlign] = useState('center')
-  // keep the bubble inside the scrolling panel: flip its anchor near either edge
-  const show = (e) => {
-    const r = e.currentTarget.getBoundingClientRect(), box = e.currentTarget.closest('.scroll-y')?.getBoundingClientRect() || { left: 0, right: innerWidth }
-    const mid = (r.left + r.right) / 2
-    setAlign(mid + 112 > box.right ? 'right' : mid - 112 < box.left ? 'left' : 'center'); setOpen(true)
-  }
-  const pos = { center: 'left-1/2 -translate-x-1/2', right: 'right-0', left: 'left-0' }[align]
-  const arrow = { center: 'left-1/2 -translate-x-1/2', right: 'right-4', left: 'left-4' }[align]
   return (
-    <span className="relative inline-flex" onMouseEnter={show} onMouseLeave={() => setOpen(false)} onFocus={show} onBlur={() => setOpen(false)}>
-      <span tabIndex={0} className="cursor-help border-b border-dotted border-muted/60 text-xs text-muted outline-none">{label}</span>
-      <span className={`pointer-events-none absolute bottom-full z-40 mb-2 w-52 ${pos}`}>
-        <AnimatePresence>{open && (
-          <motion.span role="tooltip" initial={{ opacity: 0, y: 4, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: 4, scale: .96 }} transition={{ duration: .14 }}
-            className="relative block rounded-xl border border-line bg-surface2 px-3 py-2 text-right text-xs font-normal leading-6 text-ink shadow-2xl">
-            <b className="mb-0.5 block text-brand-light">{label}</b>{tip}
-            <i className={`absolute top-full -mt-1 h-2 w-2 rotate-45 border-b border-r border-line bg-surface2 ${arrow}`} />
-          </motion.span>
-        )}</AnimatePresence>
-      </span>
+    <span tabIndex={0} className="cursor-help border-b border-dotted border-muted/60 text-xs text-muted outline-none">
+      {label}<Tooltip title={label} text={tip} />
     </span>
   )
 }

@@ -1,3 +1,4 @@
+import Tooltip from './Tooltip'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createChart } from 'lightweight-charts'
@@ -178,20 +179,14 @@ function BarRow({ label, v, max }) {
 }
 // Info icon: hover or click opens an explanation of the three return types
 function ReturnsInfo() {
-  const [open, setOpen] = useState(false)
   return (
-    <span className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button aria-label="توضیح انواع بازده" onClick={() => setOpen(!open)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
-        className={`grid h-5 w-5 place-items-center rounded-full border text-[11px] transition-colors ${open ? 'border-brand bg-brand text-white' : 'border-muted text-muted hover:border-brand hover:text-brand-light'}`}>?</button>
-      <AnimatePresence>{open && (
-        <motion.div role="tooltip" initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6, scale: .97 }} transition={{ duration: .15 }}
-          className="pointer-events-none absolute right-0 top-full z-40 mt-2 w-80 space-y-2 rounded-2xl border border-line bg-surface2 p-4 text-right text-xs font-normal leading-6 text-ink shadow-2xl">
-          <p><b className="text-brand-light">بازده تقویمی:</b> تغییر نسبت به روزهای تقویمی. مثلاً بازده ۱ ماهه تقویمی تغییر قیمت نسبت به همین روز در ماه قبل است.</p>
-          <p><b className="text-brand-light">بازده معاملاتی:</b> تغییر نسبت به روزهای معاملاتی (روزهایی که بازار باز است). مثلاً بازده ۱ ماهه معاملاتی تغییر نسبت به ۳۰ کندل قبل است.</p>
-          <p><b className="text-brand-light">بازده ابتدای دوره:</b> تغییر نسبت به ابتدای همان دوره. مثلاً بازده ۱ ماهه ابتدای دوره تغییر نسبت به روز اول ماه جاری است.</p>
-        </motion.div>
-      )}</AnimatePresence>
-    </span>
+    <button aria-label="توضیح انواع بازده" className="grid h-5 w-5 place-items-center rounded-full border border-muted text-[11px] text-muted transition-colors hover:border-brand hover:text-brand-light">?
+      <Tooltip title="انواع بازده" side="bottom" wide>
+        <p><b className="text-brand-light">بازده تقویمی:</b> تغییر نسبت به روزهای تقویمی. مثلاً بازده ۱ ماهه تقویمی تغییر قیمت نسبت به همین روز در ماه قبل است.</p>
+        <p className="mt-1.5"><b className="text-brand-light">بازده معاملاتی:</b> تغییر نسبت به روزهای معاملاتی (روزهایی که بازار باز است). مثلاً بازده ۱ ماهه معاملاتی تغییر نسبت به ۳۰ کندل قبل است.</p>
+        <p className="mt-1.5"><b className="text-brand-light">بازده ابتدای دوره:</b> تغییر نسبت به ابتدای همان دوره. مثلاً بازده ۱ ماهه ابتدای دوره تغییر نسبت به روز اول ماه جاری است.</p>
+      </Tooltip>
+    </button>
   )
 }
 
