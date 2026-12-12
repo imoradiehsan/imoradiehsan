@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import Tooltip2 from './Tooltip'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa } from '../data/market'
@@ -188,41 +189,81 @@ export function ToolsList({ open }) {
 /* ---------- charts ---------- */
 const RANGES = [['1m', '۱ ماه', 22], ['2m', '۲ ماه', 44], ['3m', '۳ ماه', 66], ['6m', '۶ ماه', 130], ['9m', '۹ ماه', 190], ['1y', '۱ سال', 250], ['2y', '۲ سال', 500]]
 const LABEL = { pull: 'مقاومت شکسته‌شده', sr: 'خطوط حمایت و مقاومت', grow: 'خط حمایت', plain: 'نمودار قیمت' }
+// candle drawn on a [low, high] range bar: wick over the full range, body between open and close
+const Candle = ({ x, y, width, height, payload: d }) => {
+  if (!d || height == null) return null
+  const py = (v) => y + ((d.h - v) / ((d.h - d.l) || 1)) * height, up = d.c >= d.o, col = up ? 'rgb(var(--up))' : 'rgb(var(--down))'
+  const t = py(Math.max(d.o, d.c)), bh = Math.max(1, py(Math.min(d.o, d.c)) - t), w = Math.max(1, width * .7)
+  return <g><line x1={x + width / 2} x2={x + width / 2} y1={y} y2={y + height} stroke={col} /><rect x={x + (width - w) / 2} y={t} width={w} height={bh} fill={col} /></g>
+}
+const Pill = ({ opts, v, set }) => (
+  <div className="flex h-8 overflow-hidden rounded-lg border border-line text-xs">{opts.map(([k, t]) => (
+    <button key={k} onClick={() => set(k)} className={`px-3 transition-colors ${v === k ? 'bg-surface2 font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t}</button>
+  ))}</div>
+)
+const IconBtn = ({ label, on, onClick, children }) => (
+  <button onClick={onClick} aria-label={label} className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors ${on ? 'border-brand/60 bg-brand/15 text-brand-light' : 'border-line text-muted hover:text-ink'}`}>
+    {children}<Tooltip2 title={label} />
+  </button>
+)
+
 function ToolChart({ s, base, mode, initRange = '6m' }) {
-  const [r, setR] = useState(initRange)
+  const [r, setR] = useState(initRange), [type, setType] = useState('line'), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [saved, setSaved] = useState(false)
+  const box = useRef(null)
   const n = RANGES.find((x) => x[0] === r)[2]
   const data = useMemo(() => {
     const R = rnd(s.length * 97 + n); let v = base * 0.7
-    return Array.from({ length: n }, (_, i) => { v *= 1 + (R() - .46) * .035; return { i, v: Math.round(v), vol: Math.round(R() * 100), up: R() > .45 } })
-  }, [s, n, base])
-  const vs = data.map((d) => d.v), lo = Math.min(...vs), hi = Math.max(...vs)
+    // unadjusted prices sit higher before a capital raise in the first part of the range
+    const k = (i) => (adj === 'raw' && i < n * .4 ? 1.6 : 1)
+    return Array.from({ length: n }, (_, i) => {
+      const o = v; v *= 1 + (R() - .46) * .035
+      const c = v, h = Math.max(o, c) * (1 + R() * .012), l = Math.min(o, c) * (1 - R() * .012), f = k(i)
+      return { i, v: Math.round(c * f), o: o * f, c: c * f, h: h * f, l: l * f, vol: Math.round(R() * 100), up: c >= o }
+    })
+  }, [s, n, base, adj])
+  const vs = data.flatMap((d) => (type === 'candle' ? [d.h, d.l] : [d.v])), lo = Math.min(...vs), hi = Math.max(...vs)
   // pullback: broken resistance through two peaks; sr: resistance through peaks + support through troughs
   const shown = useMemo(() => {
-    if (data.length < 4 || (mode !== 'pull' && mode !== 'sr') || (mode === 'sr' && data.length < 40)) return null
+    if (adj === 'raw' || data.length < 4 || (mode !== 'pull' && mode !== 'sr') || (mode === 'sr' && data.length < 40)) return null
     const h = Math.floor(data.length / 2), A = data.slice(0, h), B = mode === 'pull' ? data.slice(h, -5) : data.slice(h)
     const mx = (a) => a.reduce((m, d) => (d.v > m.v ? d : m)), mn = (a) => a.reduce((m, d) => (d.v < m.v ? d : m))
     const fit = (a, b) => (i) => a.v + ((b.v - a.v) * (i - a.i)) / ((b.i - a.i) || 1)
     const pa = mx(A), r = fit(pa, mx(B)), u = fit(mn(A), mn(B))
     return data.map((d) => ({ ...d, res: mode === 'pull' && d.i < pa.i ? null : r(d.i), sup: mode === 'sr' ? u(d.i) : null }))
-  }, [data, mode])
+  }, [data, mode, adj])
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())
   return (
-    <div>
-      <div className="h-[380px]" dir="ltr">
+    <div ref={box} className="bg-surface [&:fullscreen]:p-6">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Pill opts={[['line', 'خطی'], ['candle', 'شمعی']]} v={type} set={setType} />
+        <button onClick={() => setLog(!log)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${log ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">log</button>
+        <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />
+        <span className="flex-1" />
+        <IconBtn label={saved ? 'افزوده شد به دیده‌بان' : 'افزودن به دیده‌بان'} on={saved} onClick={() => setSaved(!saved)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
+        </IconBtn>
+        <IconBtn label="تمام‌صفحه" onClick={full}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" /></svg>
+        </IconBtn>
+      </div>
+      <div className="h-[380px] [:fullscreen_&]:h-[calc(100vh-140px)]" dir="ltr">
         <ResponsiveContainer>
           <ComposedChart data={shown || data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="rgb(var(--line))" strokeDasharray="3 4" />
             <XAxis dataKey="i" hide />
-            <YAxis yAxisId="p" orientation="right" domain={[lo * .97, hi * 1.02]} width={64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
+            <YAxis yAxisId="p" orientation="right" scale={log ? 'log' : 'linear'} domain={[lo * .97, hi * 1.02]} allowDataOverflow width={64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
             <YAxis yAxisId="v" hide domain={[0, 400]} />
-            <Tooltip contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }} formatter={(v, k) => [fa(Math.round(v)), k === 'v' ? 'قیمت' : k === 'vol' ? 'حجم' : k === 'sup' ? 'حمایت' : 'مقاومت']} labelFormatter={() => ''} />
+            <Tooltip contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }} formatter={(v, k) => [Array.isArray(v) ? `${fa(Math.round(v[0]))} - ${fa(Math.round(v[1]))}` : fa(Math.round(v)), k === 'v' ? 'قیمت' : k === 'vol' ? 'حجم' : k === 'sup' ? 'حمایت' : k === 'res' ? 'مقاومت' : 'کمترین - بیشترین']} labelFormatter={() => ''} />
             <Bar yAxisId="v" dataKey="vol" isAnimationActive={false}>{data.map((d) => <Cell key={d.i} fill={d.up ? 'rgb(var(--up))' : 'rgb(var(--down))'} fillOpacity=".5" />)}</Bar>
-            <Line yAxisId="p" dataKey="v" stroke="#2E62FF" strokeWidth={2} dot={false} isAnimationActive={false} />
+            {type === 'line' ? <Line yAxisId="p" dataKey="v" stroke="#2E62FF" strokeWidth={2} dot={false} isAnimationActive={false} />
+              : <Bar yAxisId="p" dataKey={(d) => [d.l, d.h]} shape={<Candle />} isAnimationActive={false} />}
             {shown && <Line yAxisId="p" dataKey="res" stroke="rgb(var(--down))" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
             {shown && mode === 'sr' && <Line yAxisId="p" dataKey="sup" stroke="rgb(var(--up))" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      {(mode === 'grow' || (mode === 'sr' && !shown)) && <p className="mt-2 text-center text-xs text-down">خط حمایت و مقاومت در بازه انتخابی وجود ندارد!</p>}
+      {adj === 'raw' && (mode === 'pull' || mode === 'sr') ? <p className="mt-2 text-center text-xs text-muted">خطوط {mode === 'pull' ? 'مقاومت' : 'حمایت و مقاومت'} روی نمودار تعدیل‌شده نمایش داده می‌شوند</p>
+        : (mode === 'grow' || (mode === 'sr' && !shown)) && <p className="mt-2 text-center text-xs text-down">خط حمایت و مقاومت در بازه انتخابی وجود ندارد!</p>}
       <div className="seg mt-3 !h-9 w-full">{RANGES.map(([k, t]) => (
         <button key={k} onClick={() => setR(k)} className="seg-item flex-1 justify-center">
           {r === k && <motion.span layoutId="tc-r" className="absolute inset-0 rounded-[10px] bg-brand" />}
