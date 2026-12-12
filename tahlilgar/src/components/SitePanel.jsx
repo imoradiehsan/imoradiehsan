@@ -415,44 +415,71 @@ function OrderBook({ d, prev, rows, cum }) {
   )
 }
 
+// candle name for today's open/high/low/close
+function candleName(o, h, l, c) {
+  const r = h - l || 1, body = Math.abs(c - o), upper = h - Math.max(o, c), lower = Math.min(o, c) - l
+  if (body / r < .1) return upper / r < .15 ? 'دوجی سنجاقک' : lower / r < .15 ? 'دوجی سنگ قبر' : 'دوجی'
+  if (body / r > .85) return c >= o ? 'ماروبوزو صعودی' : 'ماروبوزو نزولی'
+  if (lower / r > .55 && upper / r < .15) return c >= o ? 'چکش' : 'مرد آویزان'
+  return c >= o ? 'صعودی' : 'نزولی'
+}
+
 function Range({ sym, d }) {
-  const lo = d.low, hi = d.high, span = hi - lo || 1
-  const pos = (v) => ((v - lo) / span) * 100           // 0 = left (کمترین) … 100 = right (بیشترین)
-  const close = Math.round(sym.p * 0.998)
-  const pct = (v) => (v >= d.prev ? '+' : '−') + fa(Math.abs((v - d.prev) / d.prev * 100), 2) + '٪'
-  const upCandle = sym.p >= d.open
-  const basePct = 50
+  // axis = allowed daily band; the coloured part is today's traded range
+  const lo = d.limLo, hi = d.limHi, span = hi - lo || 1
+  const pos = (v) => Math.min(100, Math.max(0, ((v - lo) / span) * 100))
+  const close = Math.round(sym.p * 0.998), last = sym.p
+  const dLo = Math.min(d.low, last, close), dHi = Math.max(d.high, last, close)
+  const pct = (v) => (v >= d.prev ? '' : '−') + fa(Math.abs((v - d.prev) / d.prev * 100), 2) + '٪'
+  const tone = (v) => (v >= d.prev ? 'text-up' : 'text-down')
+  const base = 30 + ((sym.s.charCodeAt(0) * 7 + sym.p) % 71)          // volume vs base volume, sample data
+  const name = candleName(d.open, dHi, dLo, last), up = last >= d.open
+  // mini candle scaled to the day range
+  const cy = (v) => 4 + (1 - (v - dLo) / ((dHi - dLo) || 1)) * 40
+  const doji = name.startsWith('دوجی')
+  const Dot = ({ v, hollow }) => <span className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${hollow ? 'border-2 border-ink bg-surface' : v >= d.prev ? 'bg-up' : 'bg-down'}`} style={{ left: `${pos(v)}%` }} />
   const Marker = ({ v, top }) => (
     <motion.div initial={{ left: '50%', opacity: 0 }} animate={{ left: `${pos(v)}%`, opacity: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 16 }}
-      className={`num absolute -translate-x-1/2 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`} style={{ left: `${pos(v)}%` }}>
-      <span className="text-xs text-up">({pct(v)})</span> <b>{fa(v)}</b> <span className="text-[10px]">{top ? '▼' : '▲'}</span>
+      style={{ x: pos(v) > 70 ? '-100%' : pos(v) < 30 ? '0%' : '-50%' }}
+      className={`num absolute flex items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
+      <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fa(v)}</b><span className={`text-xs ${tone(v)}`}>({pct(v)})</span>
     </motion.div>
   )
+  const segs = [
+    dLo < d.prev && [dLo, Math.min(dHi, d.prev), 'bg-down'],
+    dHi > d.prev && [Math.max(dLo, d.prev), dHi, 'bg-up'],
+  ].filter(Boolean)
   return (
-    <div className="flex items-stretch gap-4">
-      <div className="flex items-center gap-1.5" title="جهت کندل امروز">
-        <span className={`h-full w-1.5 rounded-full ${upCandle ? 'bg-up' : 'bg-down'}`} />
-        <span className="text-[11px] text-muted [writing-mode:vertical-rl]">{upCandle ? 'کندل صعودی' : 'کندل نزولی'}</span>
+    <div className="flex min-h-[132px] items-stretch gap-4">
+      <div className="flex items-center gap-1.5" title="کندل امروز">
+        <svg width="12" height="48" viewBox="0 0 12 48" className={doji ? 'text-up' : up ? 'text-up' : 'text-down'}>
+          <line x1="6" x2="6" y1={cy(dHi)} y2={cy(dLo)} stroke="currentColor" strokeWidth="1.5" />
+          {doji ? <line x1="1" x2="11" y1={cy(d.open)} y2={cy(d.open)} stroke="currentColor" strokeWidth="2" />
+            : <rect x="1" width="10" y={Math.min(cy(d.open), cy(last))} height={Math.max(2, Math.abs(cy(d.open) - cy(last)))} fill="currentColor" rx="1" />}
+        </svg>
+        <span className="text-[11px] text-muted [writing-mode:vertical-rl]">کندل {name}</span>
       </div>
-      <div className="flex-1 pb-8 pt-2" dir="ltr">
+      <div className="flex-1 pb-9 pt-1" dir="ltr">
         <div className="num relative h-5 text-xs text-muted">
           <span className="absolute left-0">{fa(lo)}</span>
           <span className="absolute -translate-x-1/2" style={{ left: `${pos(d.prev)}%` }}>{fa(d.prev)}</span>
           <span className="absolute right-0">{fa(hi)}</span>
         </div>
-        <div className="relative mx-1.5 mt-7 h-1.5">
-          <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .6 }} style={{ width: `${pos(d.prev)}%`, originX: 1 }} className="absolute inset-y-0 left-0 rounded-l-full bg-down" />
-          <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .6 }} style={{ left: `${pos(d.prev)}%`, originX: 0 }} className="absolute inset-y-0 right-0 rounded-r-full bg-up" />
-          <span className="absolute -left-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-down" />
-          <span className="absolute -right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-up" />
-          {Marker({ v: sym.p, top: true })}
+        <div className="relative mx-1.5 mt-8 h-1.5 rounded-full bg-muted/30">
+          <i className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted/60" style={{ left: `${pos(d.prev)}%` }} />
+          {segs.map(([a, b, c]) => (
+            <motion.div key={c} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .5 }} style={{ left: `${pos(a)}%`, width: `${pos(b) - pos(a)}%`, originX: c === 'bg-up' ? 0 : 1 }} className={`absolute inset-y-0 ${c}`} />
+          ))}
+          <Dot v={dLo} hollow={dLo === d.prev} />
+          <Dot v={dHi} hollow={dHi === d.prev} />
+          {Marker({ v: last, top: true })}
           {Marker({ v: close })}
         </div>
       </div>
       <div className="flex items-center gap-1.5" title="حجم معاملات نسبت به حجم مبنا">
-        <span className="num text-[11px] text-muted [writing-mode:vertical-rl]">{fa(basePct)}٪ حجم مبنا</span>
+        <span className="num text-[11px] text-muted [writing-mode:vertical-rl]">{fa(base)}٪ حجم مبنا</span>
         <span className="relative h-full w-1.5 overflow-hidden rounded-full bg-surface2 ring-1 ring-line">
-          <motion.span initial={{ height: 0 }} animate={{ height: `${basePct}%` }} transition={{ duration: .8 }} className="absolute inset-x-0 bottom-0 rounded-full bg-brand" />
+          <motion.span initial={{ height: 0 }} animate={{ height: `${base}%` }} transition={{ duration: .8 }} className="absolute inset-x-0 bottom-0 rounded-full bg-brand" />
         </span>
       </div>
     </div>
