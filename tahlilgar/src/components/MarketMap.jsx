@@ -119,12 +119,18 @@ function SettingsPanel({ cfg, set, all, close }) {
           <div className="flex flex-wrap gap-1.5">{all.filter((x) => x.includes(q)).map((x) => chip(inds.includes(x), x, () => togInd(x)))}</div>
         </>, <span className="flex gap-2 text-[11px]"><button onClick={() => set({ inds: null })} className="text-brand-light">همه</button><button onClick={() => set({ inds: [] })} className="text-muted hover:text-ink">هیچ</button></span>)}
         {sec('گروه‌ها', <div className="flex flex-wrap gap-1.5">{GROUPS.map((g) => chip(cfg.groups.includes(g), g, () => set({ groups: cfg.groups.includes(g) ? cfg.groups.filter((x) => x !== g) : [...cfg.groups, g] })))}</div>)}
-        {sec('اندازه متن', <div className="seg !h-9 w-full">{FONT.map(([k, t, z]) => (
-          <button key={k} title={t} onClick={() => set({ font: k })} className="seg-item flex-1 justify-center">
-            {cfg.font === k && <motion.span layoutId="mm-font" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative font-bold ${cfg.font === k ? 'text-brand-light' : ''}`} style={{ fontSize: 10 * z }}>الف</span>
-          </button>
-        ))}</div>)}
+        {sec('اندازه متن', (() => {
+          const asc = [...FONT].reverse(), i = Math.max(0, asc.findIndex((f) => f[0] === cfg.font))
+          return <div>
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-bold text-muted">الف</span>
+              <input type="range" min={0} max={asc.length - 1} step={1} value={i} onChange={(e) => set({ font: asc[+e.target.value][0] })} aria-label="اندازه متن نقشه"
+                className="range flex-1" style={{ '--p': `${(i / (asc.length - 1)) * 100}%` }} />
+              <span className="text-base font-bold text-muted">الف</span>
+            </div>
+            <div className="mt-1.5 text-center text-[11px] text-brand-light">{asc[i][1]}</div>
+          </div>
+        })())}
         <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-4 text-xs">
           <span>نام و درصد همه نمادها، حتی خانه‌های ریز</span>
           <button onClick={() => set({ allLabels: !cfg.allLabels })} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${cfg.allLabels ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>
