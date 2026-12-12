@@ -10,7 +10,7 @@ import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
-import { ToolsList } from './Tools'
+import { ToolsList, TOOLS, useTools } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
 import { selectInboxMsg } from './Account'
 import { InboxList, useInbox, inboxUnread } from './Account'
@@ -41,10 +41,11 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const push = (page) => { setDir(1); setStack((st) => [...st, page]) }
   const back = () => { setDir(-1); setStack((st) => st.slice(0, -1)) }
   const goTab = (k) => { setDir(1); setStack([]); setTab(k) }
-  const root = PAGE_TABS[tab] || TABS.find((x) => x.k === tab)?.t || ''
+  const { tool } = useTools()
+  const root = (tab === 'tools' && TOOLS.find((x) => x.k === tool)?.t) || PAGE_TABS[tab] || TABS.find((x) => x.k === tab)?.t || ''
   const page = stack.at(-1)
   const crumbs = [root, ...stack.map((p) => p.title)]
-  const pageKey = tab + '/' + stack.map((p) => p.title).join('/')
+  const pageKey = tab + (tab === 'tools' ? ':' + tool : '') + '/' + stack.map((p) => p.title).join('/')
   const nav = { push, back, setSym, sym }
   return (
     <aside className="flex w-full bg-surface lg:h-full lg:w-auto lg:shrink-0">
