@@ -64,11 +64,11 @@ export default function IndicesDash({ setSym, openIndustry }) {
             <motion.button key={k} onClick={() => setSel(k)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }}
               className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border p-4 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/30'}`}>
               {on && <motion.span layoutId="mt-card" className="absolute inset-y-0 right-0 w-1 bg-brand-light" />}
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs text-muted">{INDEX[k].name}</span>
-                <span className={`num shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${u ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`} dir="ltr">{u ? '▲ +' : '▼ −'}{fa(Math.abs(s.pct), 2)}٪</span>
+              <span className="truncate text-xs text-muted">{INDEX[k].name}</span>
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <span className="num text-xl font-black">{fa(s.last)}</span>
+                <span className={`num shrink-0 text-xs font-bold ${u ? 'text-up' : 'text-down'}`} dir="ltr">{u ? '+' : '−'}{fa(Math.abs(s.pct), 2)}٪</span>
               </div>
-              <div className="num mt-1 text-xl font-black">{fa(s.last)}</div>
               <div className="-mx-4 -mb-4 mt-2 min-h-0 flex-1"><Spark d={s.d} up={u} className="h-full w-full" /></div>
             </motion.button>
           )
@@ -123,24 +123,24 @@ export default function IndicesDash({ setSym, openIndustry }) {
         {isEq && range === 'd' && (
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">{DEMAND.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{t}</span>)}</div>
         )}
+        {/* key market stats under the chart */}
+        <div className="-mx-4 -mb-4 mt-3 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-px overflow-hidden rounded-b-2xl border-t border-line bg-surface">
+          {[['ارزش معاملات', big(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', big(base.vol)]].map(([k, v]) => (
+            <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-[11px] text-muted">{k}</span><b className="num mt-0.5 block whitespace-nowrap text-sm">{v}</b></div>
+          ))}
+          {[['مثبت / منفی', base.pos, base.neg], ['صف خرید / صف فروش', base.qb, base.qs]].map(([k, a, b]) => (
+            <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-[11px] text-muted">{k}</span>
+              <div className="mt-1 flex items-center gap-2"><b className="num whitespace-nowrap text-sm"><span className="text-up">{fa(a)}</span> <span className="text-muted">/</span> <span className="text-down">{fa(b)}</span></b>
+                <span className="flex h-1 min-w-6 flex-1 overflow-hidden rounded-full bg-down" dir="ltr"><i className="h-full bg-up" style={{ width: `${a / (a + b) * 100}%` }} /></span></div>
+            </div>
+          ))}
+        </div>
       </section>
 
     </div>
 
       {/* below: market summary and industries money flow side by side */}
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <Card title={isEq ? 'خلاصه بازار بورس' : 'خلاصه بازار'}>
-          <div className="mb-1.5 flex justify-between text-[11px]"><span className="text-up">مثبت <b className="num">{fa(base.pos)}</b></span><span className="text-down">منفی <b className="num">{fa(base.neg)}</b></span></div>
-          <div className="flex h-2 overflow-hidden rounded-full bg-down/70"><motion.div key={sel} initial={{ width: 0 }} animate={{ width: `${breadth}%` }} transition={{ duration: .8 }} className="h-full bg-up" /></div>
-          <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-            <div className="rounded-lg bg-up/10 px-2 py-1.5 text-center"><span className="text-muted">صف خرید</span> <b className="num text-up">{fa(base.qb)}</b></div>
-            <div className="rounded-lg bg-down/10 px-2 py-1.5 text-center"><span className="text-muted">صف فروش</span> <b className="num text-down">{fa(base.qs)}</b></div>
-          </div>
-          <div className="mt-2 divide-y divide-line/60">
-            <Row k="تعداد معاملات" v={fa(base.n)} /><Row k="حجم معاملات" v={big(base.vol)} /><Row k="ارزش معاملات" v={big(base.val)} />
-            <Row k="فقط صندوق‌ها" v={big(base.fund)} /><Row k="سهام + صندوق" v={big(base.all)} />
-          </div>
-        </Card>
+      <div className="mt-3">
 
         <Card title="جریان پول حقیقی صنایع" aside={
           <div className="seg !h-7">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
