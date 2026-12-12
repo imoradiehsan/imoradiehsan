@@ -85,7 +85,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
           <AlertHelp open={help} close={() => setHelp(false)} />
         </div>
 
-        <AnimatePresence initial={false} custom={dir}>
+        <>
           <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox' || tab === 'credit') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
@@ -115,7 +115,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               tab === 'alert' && <AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} />
             )}
           </motion.div>
-        </AnimatePresence>
+        </>
       </div>
     </aside>
   )
