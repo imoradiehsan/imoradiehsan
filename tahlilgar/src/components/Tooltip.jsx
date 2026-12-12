@@ -74,3 +74,21 @@ export default function Tooltip({ title, value, pct, tone = '', text, children, 
     </>
   )
 }
+
+// Chart hover card in the same design as <Tooltip/>: recharts passes active/payload/label,
+// `rows(datum, label)` returns [[name, value, colour?]]; colour shows as a small series dot.
+export function ChartTip({ active, payload, label, title, rows }) {
+  if (!active || !payload?.length) return null
+  const d = payload[0].payload, list = rows(d, label).filter((r) => r && r[1] != null)
+  return (
+    <div dir="rtl" className="min-w-[150px] rounded-xl border border-line bg-surface2 px-3 py-2 text-right shadow-2xl">
+      {title && <span className="mb-1 block text-[11px] text-muted">{title(d, label)}</span>}
+      {list.map(([k, v, c]) => (
+        <div key={k} className="flex items-center justify-between gap-4 py-0.5 text-xs">
+          <span className="flex items-center gap-1.5 text-muted">{c && <i className="h-2 w-2 rounded-full" style={{ background: c }} />}{k}</span>
+          <b className="num text-ink">{v}</b>
+        </div>
+      ))}
+    </div>
+  )
+}

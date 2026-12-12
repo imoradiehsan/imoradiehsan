@@ -1,3 +1,4 @@
+import { ChartTip } from './Tooltip'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
@@ -112,7 +113,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
                   <XAxis dataKey="t" minTickGap={40} padding={{ left: 12 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={faDigits} tickLine={false} axisLine={false} />
                   <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={84} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
                   <ReferenceLine y={first} stroke="rgb(var(--muted))" strokeDasharray="4 4" strokeOpacity=".5" />
-                  <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }} formatter={(v) => [fa(v), 'شاخص']} labelFormatter={faDigits} />
+                  <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d, l) => faDigits(l)} rows={(d) => [['شاخص', fa(d.v), col]]} />} />
                   <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#mt-g)" activeDot={{ r: 4 }} animationDuration={700}
                     dot={isEq && range === 'd' ? ({ cx, cy, index }) => { const c = demandOf(data, index); return <circle key={index} cx={cx} cy={cy} r={3} fill={DEMAND[c][0]} stroke="rgb(var(--surface))" strokeWidth={1} /> } : false} />
                 </AreaChart>
