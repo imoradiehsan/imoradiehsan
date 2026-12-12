@@ -424,6 +424,14 @@ function candleName(o, h, l, c) {
   return c >= o ? 'صعودی' : 'نزولی'
 }
 
+// hover card for the day-range card: title, value and change vs yesterday
+const RTip = ({ t, v, pct, tone, up, at = 50 }) => (
+  <span className={`pointer-events-none absolute z-30 ${at > 70 ? 'right-0' : at < 30 ? 'left-0' : 'left-1/2 -translate-x-1/2'} whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-1.5 text-center opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 ${up ? 'bottom-full mb-2' : 'top-full mt-2'}`} dir="rtl">
+    <span className="block text-[11px] text-muted">{t}</span>
+    <span className="num flex items-center justify-center gap-2 text-sm font-bold text-ink"><span>{fa(v)}</span>{pct && <span className={`text-xs ${tone}`} dir="ltr">{pct}</span>}</span>
+  </span>
+)
+
 function Range({ sym, d }) {
   // axis = allowed daily band; the coloured part is today's traded range
   const lo = d.limLo, hi = d.limHi, span = hi - lo || 1
@@ -437,12 +445,18 @@ function Range({ sym, d }) {
   // mini candle scaled to the day range
   const cy = (v) => 4 + (1 - (v - dLo) / ((dHi - dLo) || 1)) * 40
   const doji = name.startsWith('دوجی')
-  const Dot = ({ v, hollow }) => <span className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${hollow ? 'border-2 border-ink bg-surface' : v >= d.prev ? 'bg-up' : 'bg-down'}`} style={{ left: `${pos(v)}%` }} />
+  const Dot = ({ v, hollow, t }) => (
+    <span className="group absolute top-1/2 z-10 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-default place-items-center" style={{ left: `${pos(v)}%` }}>
+      <span className={`h-3 w-3 rounded-full transition-transform group-hover:scale-125 ${hollow ? 'border-2 border-ink bg-surface' : v >= d.prev ? 'bg-up' : 'bg-down'}`} />
+      <RTip t={t} v={v} pct={pct(v)} tone={tone(v)} at={pos(v)} />
+    </span>
+  )
   const Marker = ({ v, top }) => (
     <motion.div initial={{ left: '50%', opacity: 0 }} animate={{ left: `${pos(v)}%`, opacity: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 16 }}
       style={{ x: pos(v) > 70 ? '-100%' : pos(v) < 30 ? '0%' : '-50%' }}
-      className={`num absolute flex items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
+      className={`group num absolute z-20 flex cursor-default items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
       <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fa(v)}</b><span className={`text-xs ${tone(v)}`}>({pct(v)})</span>
+      <RTip t={top ? 'آخرین قیمت معامله‌شده' : 'قیمت پایانی'} v={v} pct={pct(v)} tone={tone(v)} up={top} at={pos(v) > 70 ? 100 : pos(v) < 30 ? 0 : 50} />
     </motion.div>
   )
   const segs = [
@@ -461,17 +475,17 @@ function Range({ sym, d }) {
       </div>
       <div className="flex-1 pb-7" dir="ltr">
         <div className="num relative h-5 text-xs text-muted">
-          <span className="absolute left-0">{fa(lo)}</span>
-          <span className="absolute -translate-x-1/2" style={{ left: `${pos(d.prev)}%` }}>{fa(d.prev)}</span>
-          <span className="absolute right-0">{fa(hi)}</span>
+          <span className="group absolute left-0 cursor-default hover:text-ink">{fa(lo)}<RTip t="کمترین قیمت مجاز امروز" v={lo} at={0} /></span>
+          <span className="group absolute -translate-x-1/2 cursor-default hover:text-ink" style={{ left: `${pos(d.prev)}%` }}>{fa(d.prev)}<RTip t="قیمت دیروز" v={d.prev} /></span>
+          <span className="group absolute right-0 cursor-default hover:text-ink">{fa(hi)}<RTip t="بیشترین قیمت مجاز امروز" v={hi} at={100} /></span>
         </div>
         <div className="relative mx-1.5 mt-7 h-1.5 rounded-full bg-muted/30">
           <i className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted/60" style={{ left: `${pos(d.prev)}%` }} />
           {segs.map(([a, b, c]) => (
             <motion.div key={c} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .5 }} style={{ left: `${pos(a)}%`, width: `${pos(b) - pos(a)}%`, originX: c === 'bg-up' ? 0 : 1 }} className={`absolute inset-y-0 ${c}`} />
           ))}
-          <Dot v={dLo} hollow={dLo === d.prev} />
-          <Dot v={dHi} hollow={dHi === d.prev} />
+          <Dot v={dLo} hollow={dLo === d.prev} t="کمترین قیمت معامله‌شده امروز" />
+          <Dot v={dHi} hollow={dHi === d.prev} t="بالاترین قیمت معامله‌شده امروز" />
           {Marker({ v: last, top: true })}
           {Marker({ v: close })}
         </div>
