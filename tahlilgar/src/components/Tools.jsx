@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2 from './Tooltip'
+import { Modal } from './SitePanel'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa } from '../data/market'
@@ -31,11 +32,12 @@ export const TOOLS = [
 export const TOOL_KEYS = new Set(TOOLS.filter((x) => x.on).map((x) => x.k))
 
 // shared state: chosen tool (right panel list) and chosen row (left panel detail)
-let st = { tool: null, item: null }
+let st = { tool: null, item: null, ind: 'macd' }
 const subs = new Set()
 const set = (v) => { st = { ...st, ...v }; subs.forEach((f) => f()) }
 export const selectTool = (tool) => set({ tool, item: null })
 const pick = (item) => set({ item })
+const setInd = (ind) => set({ ind })
 export const useTools = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
 const Sym = ({ s, m }) => <span><b className="text-brand-light">{s}</b> <span className="text-[11px] text-muted">({m})</span></span>
@@ -47,6 +49,19 @@ const Seg = ({ opts, v, set, id }) => (
     </button>
   ))}</div>
 )
+const Tabs = ({ opts, v, set, id }) => (
+  <div className="-mx-3 -mt-3 mb-3 grid border-b border-line" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>{opts.map(([k, t]) => (
+    <button key={k} onClick={() => set(k)} className={`relative py-2.5 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+      {t}{v === k && <motion.span layoutId={id} className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-brand-light" />}
+    </button>
+  ))}</div>
+)
+const IndChips = () => {
+  const { ind } = useTools()
+  return <div className="mb-4 flex flex-wrap gap-1.5">{IND.map(([k, t]) => (
+    <button key={k} onClick={() => setInd(k)} className={`rounded-lg border px-3 py-1 text-xs transition-colors ${ind === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">{t}</button>
+  ))}</div>
+}
 const Empty = ({ t = 'اخیراً نمادی ثبت نشده است!' }) => <div className="grid h-48 place-items-center text-sm text-muted">{t}</div>
 const MK = ['بورس', 'فرابورس', 'فرابورس پایه']
 
@@ -208,7 +223,7 @@ const IconBtn = ({ label, on, onClick, children }) => (
 )
 
 function ToolChart({ s, base, mode, initRange = '6m' }) {
-  const [r, setR] = useState(initRange), [type, setType] = useState('line'), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [saved, setSaved] = useState(false)
+  const [r, setR] = useState(initRange), [type, setType] = useState('line'), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
   const box = useRef(null)
   const n = RANGES.find((x) => x[0] === r)[2]
   const data = useMemo(() => {
@@ -239,7 +254,7 @@ function ToolChart({ s, base, mode, initRange = '6m' }) {
         <button onClick={() => setLog(!log)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${log ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">log</button>
         <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />
         <span className="flex-1" />
-        <IconBtn label={saved ? 'افزوده شد به دیده‌بان' : 'افزودن به دیده‌بان'} on={saved} onClick={() => setSaved(!saved)}>
+        <IconBtn label="انتشار تحلیل جدید" onClick={() => { setText(''); setPost('edit') }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
         </IconBtn>
         <IconBtn label="تمام‌صفحه" onClick={full}>
@@ -270,6 +285,32 @@ function ToolChart({ s, base, mode, initRange = '6m' }) {
           <span className={`relative ${r === k ? 'font-bold text-white' : ''}`}>{t}</span>
         </button>
       ))}</div>
+      <Modal open={!!post} onClose={() => setPost(null)} title="انتشار تحلیل جدید"
+        actions={post === 'sent' ? null : <>
+          <button disabled={!text.trim()} onClick={() => setPost('sent')} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white transition-opacity disabled:opacity-40">ارسال</button>
+          <button onClick={() => setPost(null)} className="h-11 flex-1 rounded-xl border border-line bg-surface2/50 font-bold hover:border-brand/40">انصراف</button>
+        </>}>
+        {post === 'sent' ? (
+          <div className="py-6 text-center">
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-up/15 text-up"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="m5 12 5 5 9-10" /></svg></div>
+            <b>تحلیل ارسال شد</b>
+            <p className="mt-1 text-xs text-muted">پس از تایید ناظر نمایش داده می‌شود.</p>
+          </div>
+        ) : (<>
+          <p className="mb-3 text-center text-xs text-muted">تحلیل‌های ارسالی پس از تایید توسط ناظر، نمایش داده می‌شوند.</p>
+          <div className="rounded-2xl border border-line bg-surface2/30 p-3 focus-within:border-brand/60">
+            <div className="mx-auto mb-2 h-16 w-24 overflow-hidden rounded-lg border border-line bg-surface" dir="ltr">
+              <ResponsiveContainer><ComposedChart data={shown || data} margin={{ top: 4, right: 4, left: 4, bottom: 4 }}>
+                <YAxis hide domain={[lo * .97, hi * 1.02]} /><XAxis dataKey="i" hide />
+                <Line dataKey="v" stroke="#2E62FF" strokeWidth={1} dot={false} isAnimationActive={false} />
+                {shown && <Line dataKey="res" stroke="rgb(var(--down))" strokeWidth={1} dot={false} isAnimationActive={false} />}
+                {shown && mode === 'sr' && <Line dataKey="sup" stroke="rgb(var(--up))" strokeWidth={1} dot={false} isAnimationActive={false} />}
+              </ComposedChart></ResponsiveContainer>
+            </div>
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} autoFocus placeholder="متن تحلیل را وارد کنید..." className="w-full resize-none bg-transparent text-sm leading-7 outline-none placeholder:text-muted" />
+          </div>
+        </>)}
+      </Modal>
     </div>
   )
 }
@@ -311,6 +352,7 @@ export function ToolView() {
     <div className="scroll-y h-full p-5">
       <div className="mb-1 flex items-center gap-2"><h2 className="text-lg font-extrabold">{T.t}</h2></div>
       <p className="mb-4 text-xs text-muted">{T.d}</p>
+      {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
@@ -363,16 +405,13 @@ function Pullback() {
 }
 
 function Diverge() {
-  const [ind, setInd] = useState('macd'), [side, setSide] = useState(0)
+  const { ind } = useTools(), [side, setSide] = useState(0)
   const [pos, neg] = DIV[ind], I = IND.find((x) => x[0] === ind)[1]
   const items = useMemo(() => (side === 0 ? pos : neg).map(([s, m, hidden], i) => ({ key: ind + side + s, s, m, base: 3000 + i * 1700, mode: 'plain', date: '۱۴۰۵/۰۹/۱۸', hidden,
     info: [['اندیکاتور', I], ['نوع', `واگرایی ${hidden ? 'مخفی ' : ''}${side === 0 ? 'مثبت' : 'منفی'}`]] })), [ind, side])
   return (
     <>
-      <Seg id="dv-s" v={side} set={setSide} opts={[[0, `واگرایی مثبت (${fa(pos.length)})`], [1, `واگرایی منفی (${fa(neg.length)})`]]} />
-      <div className="my-3 flex flex-wrap gap-1.5">{IND.map(([k, t]) => (
-        <button key={k} onClick={() => setInd(k)} className={`rounded-lg border px-3 py-1 text-xs transition-colors ${ind === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">{t}</button>
-      ))}</div>
+      <Tabs id="dv-s" v={side} set={setSide} opts={[[0, `واگرایی مثبت (${fa(pos.length)})`], [1, `واگرایی منفی (${fa(neg.length)})`]]} />
       <List items={items} render={(x) => (<>
         <SymM s={x.s} m={x.m} />
         <p className="mt-2 text-xs text-muted"><span dir="ltr">{I}</span>: مشاهده <b className="text-ink">واگرایی {x.hidden ? 'مخفی ' : ''}</b><b className={side === 0 ? 'text-up' : 'text-down'}>{side === 0 ? 'مثبت' : 'منفی'}</b> در تاریخ <span className="num text-ink">۱۴۰۵/۰۹/۱۸</span></p>
