@@ -148,7 +148,6 @@ export function ToolsList({ open }) {
         <button key={x.k} disabled={!x.on} onClick={() => { selectTool(x.k); open?.() }} title={x.on ? '' : 'به‌زودی'}
           className={`block w-full rounded-2xl border p-3 text-right transition-colors ${!x.on ? 'cursor-not-allowed border-line opacity-40' : 'border-line bg-surface2/25 hover:border-brand/40'}`}>
           <div className="flex items-center gap-2">
-            <i className={`h-4 w-1 shrink-0 rounded-full ${x.c}`} />
             <b className="flex-1 truncate text-sm">{x.t}</b>
             {!x.on ? <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">به‌زودی</span>
               : x.n != null && <span className="num rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-bold text-brand-light">{fa(x.n)}</span>}
@@ -164,7 +163,7 @@ export function ToolsList({ open }) {
         <button onClick={() => selectTool(null)} aria-label="بازگشت به ابزارها" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="m9 6 6 6-6 6" /></svg>
         </button>
-        <i className={`h-4 w-1 rounded-full ${T.c}`} /><b className="flex-1 truncate text-sm">{T.t}</b>
+        <b className="flex-1 truncate text-sm">{T.t}</b>
         {T.n != null && <span className="num rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-bold text-brand-light">{fa(T.n)}</span>}
       </div>
       <div className="scroll-y min-h-0 flex-1 p-3">
@@ -269,7 +268,7 @@ export function ToolView() {
   if (!T) return <div className="grid h-full place-items-center text-sm text-muted">یک ابزار را از پنل راست انتخاب کنید</div>
   return (
     <div className="scroll-y h-full p-5">
-      <div className="mb-1 flex items-center gap-2"><i className={`h-5 w-1 rounded-full ${T.c}`} /><h2 className="text-lg font-extrabold">{T.t}</h2></div>
+      <div className="mb-1 flex items-center gap-2"><h2 className="text-lg font-extrabold">{T.t}</h2></div>
       <p className="mb-4 text-xs text-muted">{T.d}</p>
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
@@ -458,7 +457,7 @@ function Filters() {
       <h3 className="mb-2 text-sm font-bold">{g}</h3>
       <div className="grid grid-cols-2 gap-2">{x.map(([t, up]) => (
         <button key={t} onClick={() => setF(t)} className="flex items-center gap-2 rounded-xl border border-line bg-surface2/25 px-2.5 py-2.5 text-right text-xs leading-5 transition-colors hover:border-brand/50 hover:bg-brand/10">
-          <i className={`h-4 w-0.5 shrink-0 rounded-full ${up ? 'bg-up' : 'bg-down'}`} /><span className="flex-1">{t}</span>
+          <span className="flex-1">{t}</span>
         </button>
       ))}</div>
     </section>
