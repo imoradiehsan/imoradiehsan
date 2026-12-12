@@ -240,7 +240,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 </div>
               </div>
               <div className="flex flex-col items-end justify-between py-1.5">
-                <div className="flex h-8 items-center gap-1 text-xs text-muted">{ico(TimeCircle, 13)} ۱۲:۲۹ · ۱۴۰۵/۰۷/۲۴</div>
+                <div className="flex h-8 items-center gap-1 text-xs text-muted">{ico(TimeCircle, 13)} <Clock /> · ۱۴۰۵/۰۷/۲۴</div>
                 <div className="flex items-center gap-1.5">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
                   <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg border border-line ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
@@ -413,6 +413,14 @@ function OrderBook({ d, prev, rows, cum }) {
       </div>
     </div>
   )
+}
+
+// live market clock with seconds; own component so only it re-renders each tick
+function Clock() {
+  const [t, setT] = useState(() => 12 * 3600 + 29 * 60)
+  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(id) }, [])
+  const p2 = (n) => String(n).padStart(2, '0').replace(/\d/g, (x) => '۰۱۲۳۴۵۶۷۸۹'[x])
+  return <span className="num tabular-nums" dir="ltr">{p2(Math.floor(t / 3600) % 24)}:{p2(Math.floor(t / 60) % 60)}:{p2(t % 60)}</span>
 }
 
 // candle name for today's open/high/low/close
