@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import Tooltip2 from './Tooltip'
+import Tooltip2, { ChartTip } from './Tooltip'
 import { Modal } from './SitePanel'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -268,7 +268,13 @@ function ToolChart({ s, base, mode, initRange = '6m' }) {
             <XAxis dataKey="i" hide />
             <YAxis yAxisId="p" orientation="right" scale={log ? 'log' : 'linear'} domain={[lo * .97, hi * 1.02]} allowDataOverflow width={64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
             <YAxis yAxisId="v" hide domain={[0, 400]} />
-            <Tooltip contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }} formatter={(v, k) => [Array.isArray(v) ? `${fa(Math.round(v[0]))} - ${fa(Math.round(v[1]))}` : fa(Math.round(v)), k === 'v' ? 'قیمت' : k === 'vol' ? 'حجم' : k === 'sup' ? 'حمایت' : k === 'res' ? 'مقاومت' : 'کمترین - بیشترین']} labelFormatter={() => ''} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip rows={(d) => [
+              type === 'candle' ? ['آخرین', fa(Math.round(d.c)), '#2E62FF'] : ['قیمت', fa(d.v), '#2E62FF'],
+              type === 'candle' && ['کمترین - بیشترین', `${fa(Math.round(d.l))} - ${fa(Math.round(d.h))}`],
+              d.res != null && ['مقاومت', fa(Math.round(d.res)), 'rgb(var(--down))'],
+              d.sup != null && ['حمایت', fa(Math.round(d.sup)), 'rgb(var(--up))'],
+              ['حجم', fa(d.vol)],
+            ]} />} />
             <Bar yAxisId="v" dataKey="vol" isAnimationActive={false}>{data.map((d) => <Cell key={d.i} fill={d.up ? 'rgb(var(--up))' : 'rgb(var(--down))'} fillOpacity=".5" />)}</Bar>
             {type === 'line' ? <Line yAxisId="p" dataKey="v" stroke="#2E62FF" strokeWidth={2} dot={false} isAnimationActive={false} />
               : <Bar yAxisId="p" dataKey={(d) => [d.l, d.h]} shape={<Candle />} isAnimationActive={false} />}
@@ -395,7 +401,7 @@ function Pullback() {
   const items = useMemo(() => (mode === 'now' ? PULL : PULL_OLD).map(([s, m, p]) => ({ key: mode + s, s, m, base: p, mode: 'pull', date: mode === 'now' ? '۱۴۰۵/۰۹/۱۸' : '۱۴۰۵/۰۹/۱۷', info: [['قیمت', fa(p)], ['بازه پولبک', '۶ ماه']] })), [mode])
   return (
     <>
-      <div className="mb-3"><Seg id="pb-m" v={mode} set={setMode} opts={[['now', 'پولبک‌های فعلی'], ['old', 'پولبک‌های گذشته']]} /></div>
+      <Tabs id="pb-m" v={mode} set={setMode} opts={[['now', 'پولبک‌های فعلی'], ['old', 'پولبک‌های گذشته']]} />
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
         <div className="mt-2 text-xs text-muted">{mode === 'old' && <>قیمت: <b className="num ml-3 text-sm text-ink">{fa(x.base)}</b></>}بازه پولبک: <b className="text-sm text-ink">۶ ماه</b></div>
@@ -425,7 +431,7 @@ function Growth() {
   const items = useMemo(() => GROW[t].map(([s, m, r]) => ({ key: t + s, s, m, base: 76000, mode: 'grow', range: '1m', date: '۱۴۰۵/۰۹/۱۸', r, info: [['بازه حمایت استفاده‌شده', r]] })), [t])
   return (
     <>
-      <div className="mb-3"><Seg id="gr-t" v={t} set={setT} opts={[['hammer', `چکش (${fa(GROW.hammer.length)})`], ['maru', `ماروبوزو (${fa(GROW.maru.length)})`], ['div', `واگرایی (${fa(GROW.div.length)})`]]} /></div>
+      <Tabs id="gr-t" v={t} set={setT} opts={[['hammer', `چکش (${fa(GROW.hammer.length)})`], ['maru', `ماروبوزو (${fa(GROW.maru.length)})`], ['div', `واگرایی (${fa(GROW.div.length)})`]]} />
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
         <div className="mt-2 text-xs text-muted">بازه حمایت استفاده‌شده: <b className="text-sm text-ink">{x.r}</b></div>
@@ -464,8 +470,8 @@ function SupRes() {
     info: [[side === 'sup' ? 'قیمت حمایت' : 'قیمت مقاومت', <span className={side === 'sup' ? 'text-up' : 'text-down'}>{fa(p)}</span>]] })), [side])
   return (
     <>
-      <Seg id="sr-s" v={side} set={setSide} opts={[['sup', 'حمایت (۱۳۹)'], ['res', 'مقاومت (۳۴۹)']]} />
-      <div className="my-3"><Seg id="sr-r" v={r} set={setR} opts={SR_RANGES} /></div>
+      <Tabs id="sr-s" v={side} set={setSide} opts={[['sup', 'حمایت (۱۳۹)'], ['res', 'مقاومت (۳۴۹)']]} />
+      <div className="mb-3"><Seg id="sr-r" v={r} set={setR} opts={SR_RANGES} /></div>
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
         <div className="mt-2 text-xs text-muted">قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num text-sm ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></div>
@@ -548,7 +554,7 @@ function QTomorrow() {
   const [side, setSide] = useState('buy')
   return (
     <>
-      <Seg id="qt-s" v={side} set={setSide} opts={[['buy', 'صف خرید (۰)'], ['sell', 'صف فروش (۰)']]} />
+      <Tabs id="qt-s" v={side} set={setSide} opts={[['buy', 'صف خرید (۰)'], ['sell', 'صف فروش (۰)']]} />
       <List items={[]} />
     </>
   )

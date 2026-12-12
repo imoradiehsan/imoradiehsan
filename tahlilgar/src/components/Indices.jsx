@@ -1,3 +1,4 @@
+import { ChartTip } from './Tooltip'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
@@ -44,8 +45,7 @@ function IndexChart({ data, up, eq }) {
           <XAxis dataKey="t" interval={9} padding={{ left: 14 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickLine={false} axisLine={false} />
           <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={74} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
           <ReferenceLine y={data[0].v} stroke="rgb(var(--muted))" strokeDasharray="4 4" strokeOpacity=".5" />
-          <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }}
-            labelStyle={{ color: 'rgb(var(--muted))' }} formatter={(v) => [fa(v), 'شاخص']} labelFormatter={(l) => fa(l)} />
+          <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d, l) => fa(l)} rows={(d) => [['شاخص', fa(d.v), col]]} />} />
           <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#ix-g)" dot={eq ? { r: 2, fill: '#F5B800', stroke: 'none' } : false} activeDot={{ r: 4 }} isAnimationActive animationDuration={900} />
         </AreaChart>
       </ResponsiveContainer>
