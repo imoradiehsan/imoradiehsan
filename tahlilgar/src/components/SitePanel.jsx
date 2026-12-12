@@ -427,6 +427,7 @@ function candleName(o, h, l, c) {
 // hover card for the day-range card: title, value and change vs yesterday
 const RTip = ({ t, v, pct, tone, up, at = 50 }) => (
   <span className={`pointer-events-none absolute z-30 ${at > 70 ? 'right-0' : at < 30 ? 'left-0' : 'left-1/2 -translate-x-1/2'} whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-1.5 text-center opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 ${up ? 'bottom-full mb-2' : 'top-full mt-2'}`} dir="rtl">
+    <i className={`absolute h-2.5 w-2.5 rotate-45 border-line bg-surface ${up ? '-bottom-[6px] border-b border-r' : '-top-[6px] border-l border-t'} ${at > 70 ? 'right-3' : at < 30 ? 'left-3' : 'left-1/2 -ml-[5px]'}`} />
     <span className="block text-[11px] text-muted">{t}</span>
     <span className="num flex items-center justify-center gap-2 text-sm font-bold text-ink"><span>{fa(v)}</span>{pct && <span className={`text-xs ${tone}`} dir="ltr">{pct}</span>}</span>
   </span>
