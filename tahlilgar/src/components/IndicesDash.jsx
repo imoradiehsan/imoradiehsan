@@ -56,7 +56,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
   return (
     <div className="scroll-y h-full overflow-x-hidden p-4">
     {/* top: three index cards stacked on the start side, the main chart filling the rest */}
-    <div className="grid h-[clamp(420px,calc(100vh-190px),620px)] grid-cols-[minmax(220px,280px)_minmax(0,1fr)] gap-3">
+    <div className="grid grid-cols-[minmax(220px,280px)_minmax(0,1fr)] gap-3">
       <div className="grid min-h-0 grid-rows-3 gap-3">
         {KEYS.map((k, i) => {
           const s = stats[k], on = sel === k, u = s.chg >= 0
@@ -64,12 +64,12 @@ export default function IndicesDash({ setSym, openIndustry }) {
             <motion.button key={k} onClick={() => setSel(k)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }}
               className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border p-4 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/30'}`}>
               {on && <motion.span layoutId="mt-card" className="absolute inset-y-0 right-0 w-1 bg-brand-light" />}
-              <span className="truncate text-xs text-muted">{INDEX[k].name}</span>
+              <span className="truncate text-sm text-muted">{INDEX[k].name}</span>
               <div className="mt-2 flex items-baseline justify-between gap-2">
                 <span className="num text-xl font-black">{fa(s.last)}</span>
-                <span className={`num shrink-0 text-xs font-bold ${u ? 'text-up' : 'text-down'}`} dir="ltr">{u ? '+' : '−'}{fa(Math.abs(s.pct), 2)}٪</span>
+                <span className={`num shrink-0 text-sm font-bold ${u ? 'text-up' : 'text-down'}`} dir="ltr">{u ? '+' : '−'}{fa(Math.abs(s.pct), 2)}٪</span>
               </div>
-              <div className="-mx-4 -mb-4 mt-2 min-h-0 flex-1"><Spark d={s.d} up={u} className="h-full w-full" /></div>
+              <div className="relative -mx-4 -mb-4 mt-2 min-h-[36px] flex-1"><Spark d={s.d} up={u} className="absolute inset-0 h-full w-full" /></div>
             </motion.button>
           )
         })}
@@ -79,7 +79,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
       <section className="flex min-h-0 min-w-0 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2"><b>{INDEX[sel].name}</b><span className="flex items-center gap-1.5 text-[11px] text-muted"><i className="h-1.5 w-1.5 rounded-full bg-down" />بازار بسته · ۱۷:۵۹</span></div>
+            <div className="flex items-center gap-2"><b>{INDEX[sel].name}</b><span className="flex items-center gap-1.5 text-xs text-muted"><i className="h-1.5 w-1.5 rounded-full bg-down" />بازار بسته · ۱۷:۵۹</span></div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="num text-2xl font-black">{fa(last)}</span>
               <span className={`num text-sm font-bold ${up ? 'text-up' : 'text-down'}`} dir="ltr">{up ? '▲ +' : '▼ −'}{fa(Math.abs(last - first))} ({fa(Math.abs((last - first) / first * 100), 2)}٪)</span>
@@ -102,15 +102,15 @@ export default function IndicesDash({ setSym, openIndustry }) {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></svg>
           </button>
         )}
-        <div className="min-h-0 flex-1 pt-3" dir="ltr">
+        <div className="h-[260px] pt-3" dir="ltr">
           <AnimatePresence mode="wait">
             <motion.div key={sel + range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="h-full">
               <ResponsiveContainer>
                 <AreaChart data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
                   <defs><linearGradient id="mt-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".35" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
                   <CartesianGrid stroke="rgb(var(--line))" strokeDasharray="3 4" vertical={false} />
-                  <XAxis dataKey="t" minTickGap={40} padding={{ left: 12 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickFormatter={faDigits} tickLine={false} axisLine={false} />
-                  <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={74} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="t" minTickGap={40} padding={{ left: 12 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={faDigits} tickLine={false} axisLine={false} />
+                  <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={84} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
                   <ReferenceLine y={first} stroke="rgb(var(--muted))" strokeDasharray="4 4" strokeOpacity=".5" />
                   <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} contentStyle={{ background: 'rgb(var(--surface2))', border: '1px solid rgb(var(--line))', borderRadius: 12, fontSize: 12 }} formatter={(v) => [fa(v), 'شاخص']} labelFormatter={faDigits} />
                   <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#mt-g)" activeDot={{ r: 4 }} animationDuration={700}
@@ -126,11 +126,11 @@ export default function IndicesDash({ setSym, openIndustry }) {
         {/* key market stats under the chart */}
         <div className="-mx-4 -mb-4 mt-3 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-px overflow-hidden rounded-b-2xl border-t border-line bg-surface">
           {[['ارزش معاملات', big(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', big(base.vol)]].map(([k, v]) => (
-            <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-[11px] text-muted">{k}</span><b className="num mt-0.5 block whitespace-nowrap text-sm">{v}</b></div>
+            <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-xs text-muted">{k}</span><b className="num mt-1 block whitespace-nowrap text-base">{v}</b></div>
           ))}
           {[['مثبت / منفی', base.pos, base.neg], ['صف خرید / صف فروش', base.qb, base.qs]].map(([k, a, b]) => (
-            <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-[11px] text-muted">{k}</span>
-              <div className="mt-1 flex items-center gap-2"><b className="num whitespace-nowrap text-sm"><span className="text-up">{fa(a)}</span> <span className="text-muted">/</span> <span className="text-down">{fa(b)}</span></b>
+            <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-xs text-muted">{k}</span>
+              <div className="mt-1 flex items-center gap-2"><b className="num whitespace-nowrap text-base"><span className="text-up">{fa(a)}</span> <span className="text-muted">/</span> <span className="text-down">{fa(b)}</span></b>
                 <span className="flex h-1 min-w-6 flex-1 overflow-hidden rounded-full bg-down" dir="ltr"><i className="h-full bg-up" style={{ width: `${a / (a + b) * 100}%` }} /></span></div>
             </div>
           ))}
