@@ -26,10 +26,11 @@ function rangeSeries(k, r) {
 }
 const stat = (k) => { const d = series(INDEX[k].base, INDEX[k].gap, INDEX[k].seed); const last = d.at(-1).v, chg = last - d[0].v; return { d, last, chg, pct: chg / d[0].v * 100 } }
 
-function Spark({ d, up }) {
+function Spark({ d, up, className = 'h-8 w-full' }) {
   const vs = d.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs)
   const pts = d.map((p, i) => `${(i / (d.length - 1)) * 100},${28 - ((p.v - lo) / (hi - lo || 1)) * 26}`).join(' ')
-  return <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-full"><polyline points={pts} fill="none" stroke={up ? 'rgb(var(--up))' : 'rgb(var(--down))'} strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>
+  const c = up ? 'rgb(var(--up))' : 'rgb(var(--down))'
+  return <svg viewBox="0 0 100 30" preserveAspectRatio="none" className={className}><polygon points={`0,30 ${pts} 100,30`} fill={c} fillOpacity=".12" /><polyline points={pts} fill="none" stroke={c} strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>
 }
 
 export default function IndicesDash({ setSym, openIndustry }) {
@@ -53,28 +54,29 @@ export default function IndicesDash({ setSym, openIndustry }) {
   const Row = ({ k, v, cls = '' }) => <div className="flex items-center justify-between py-1 text-xs"><span className="text-muted">{k}</span><b className={`num ${cls}`}>{v}</b></div>
 
   return (
-    <div className="grid h-full grid-cols-[1fr_320px] grid-rows-[auto_1fr] gap-3 overflow-hidden p-4">
-      {/* row 1 · index cards (span both columns) */}
-      <div className="col-span-2 grid grid-cols-3 gap-3">
+    <div className="scroll-y h-full overflow-x-hidden p-4">
+    {/* top: three index cards stacked on the start side, the main chart filling the rest */}
+    <div className="grid h-[clamp(420px,calc(100vh-190px),620px)] grid-cols-[minmax(220px,280px)_minmax(0,1fr)] gap-3">
+      <div className="grid min-h-0 grid-rows-3 gap-3">
         {KEYS.map((k, i) => {
           const s = stats[k], on = sel === k, u = s.chg >= 0
           return (
             <motion.button key={k} onClick={() => setSel(k)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }}
-              className={`relative flex items-center gap-4 overflow-hidden rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/30'}`}>
-              {on && <motion.span layoutId="mt-card" className="absolute inset-x-0 top-0 h-0.5 bg-brand-light" />}
-              <div className="min-w-0 shrink-0">
-                <div className="text-xs text-muted">{INDEX[k].name}</div>
-                <div className="num mt-1 text-xl font-black">{fa(s.last)}</div>
-                <span className={`num mt-1 inline-block rounded-md px-1.5 py-0.5 text-[11px] font-bold ${u ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`} dir="ltr">{u ? '▲ +' : '▼ −'}{fa(Math.abs(s.pct), 2)}٪</span>
+              className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border p-4 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/30'}`}>
+              {on && <motion.span layoutId="mt-card" className="absolute inset-y-0 right-0 w-1 bg-brand-light" />}
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-xs text-muted">{INDEX[k].name}</span>
+                <span className={`num shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${u ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`} dir="ltr">{u ? '▲ +' : '▼ −'}{fa(Math.abs(s.pct), 2)}٪</span>
               </div>
-              <div className="min-w-0 flex-1 self-end"><Spark d={s.d} up={u} /></div>
+              <div className="num mt-1 text-xl font-black">{fa(s.last)}</div>
+              <div className="-mx-4 -mb-4 mt-2 min-h-0 flex-1"><Spark d={s.d} up={u} className="h-full w-full" /></div>
             </motion.button>
           )
         })}
       </div>
 
       {/* row 2 · main chart */}
-      <section className="flex min-h-0 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
+      <section className="flex min-h-0 min-w-0 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2"><b>{INDEX[sel].name}</b><span className="flex items-center gap-1.5 text-[11px] text-muted"><i className="h-1.5 w-1.5 rounded-full bg-down" />بازار بسته · ۱۷:۵۹</span></div>
@@ -83,7 +85,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
               <span className={`num text-sm font-bold ${up ? 'text-up' : 'text-down'}`} dir="ltr">{up ? '▲ +' : '▼ −'}{fa(Math.abs(last - first))} ({fa(Math.abs((last - first) / first * 100), 2)}٪)</span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="seg !h-8">{RANGES.map(([k, t]) => (
               <button key={k} onClick={() => setRange(k)} className="seg-item !px-3">
                 {range === k && <motion.span layoutId="mt-range" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
@@ -123,8 +125,10 @@ export default function IndicesDash({ setSym, openIndustry }) {
         )}
       </section>
 
-      {/* row 2 · side column: market summary + industries preview */}
-      <div className="flex min-h-0 flex-col gap-3">
+    </div>
+
+      {/* below: market summary and industries money flow side by side */}
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <Card title={isEq ? 'خلاصه بازار بورس' : 'خلاصه بازار'}>
           <div className="mb-1.5 flex justify-between text-[11px]"><span className="text-up">مثبت <b className="num">{fa(base.pos)}</b></span><span className="text-down">منفی <b className="num">{fa(base.neg)}</b></span></div>
           <div className="flex h-2 overflow-hidden rounded-full bg-down/70"><motion.div key={sel} initial={{ width: 0 }} animate={{ width: `${breadth}%` }} transition={{ duration: .8 }} className="h-full bg-up" /></div>
@@ -138,7 +142,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
           </div>
         </Card>
 
-        <Card className="flex-1" title="جریان پول حقیقی صنایع" aside={
+        <Card title="جریان پول حقیقی صنایع" aside={
           <div className="seg !h-7">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
             <button key={k} onClick={() => setFlow(k)} className="seg-item !px-2.5">
               {flow === k && <motion.span layoutId="mt-flow" className={`absolute inset-0 rounded-[10px] ring-1 ${k === 'in' ? 'bg-up/15 ring-up/50' : 'bg-down/15 ring-down/50'}`} />}
