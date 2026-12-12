@@ -234,8 +234,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <div>
                   <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink">{sym.s}</b> · {d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className={`num text-3xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`}>{fa(sym.p)}</span>
-                    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
+                    <span className={`num text-xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`}>{fa(sym.p)}</span>
+                    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
                   </div>
                 </div>
               </div>
