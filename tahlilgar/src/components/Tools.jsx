@@ -789,7 +789,7 @@ function Agm() {
     <>
       <div className="mb-3 flex items-center gap-2">
         {find ? <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا دستور جلسه..." className="h-9 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60" />
-          : <span className="flex-1 text-xs text-muted">{fa(items.length)} مجمع پیش رو</span>}
+          : <span className="flex-1" />}
         <button onClick={() => { setFind(!find); setQ('') }} aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:text-ink">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{find ? <path d="M6 6l12 12M18 6 6 18" /> : <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>}</svg>
         </button>
@@ -801,10 +801,10 @@ function Agm() {
             <span className="num text-xs text-muted">{x.dt}</span>
           </div>
           <div className="mt-2 text-sm font-bold leading-6">{x.ag}</div>
-          <div className="num mt-2 flex items-center gap-3 text-[11px] text-muted">
-            <span className="rounded-md bg-surface2/60 px-2 py-0.5">{x.type}</span>
-            <span>P/E <b className="text-ink" dir="ltr">{n(x.pe)}</b></span>
-            <span>EPS <b className={+x.eps < 0 ? 'text-down' : 'text-ink'} dir="ltr">{n(x.eps)}</b></span>
+          <div className="num mt-3 grid grid-cols-[1.4fr_1fr_1fr] divide-x divide-x-reverse divide-line/60 rounded-xl bg-surface2/40 py-2 text-center">
+            {[['نوع مجمع', x.type, 'text-ink'], ['P/E', n(x.pe), 'text-ink'], ['EPS', n(x.eps), +x.eps < 0 ? 'text-down' : 'text-ink']].map(([k, v, c]) => (
+              <div key={k} className="min-w-0 px-2"><div className="text-[10px] text-muted">{k}</div><div className={`mt-0.5 truncate text-xs font-bold ${c}`} dir={k === 'نوع مجمع' ? undefined : 'ltr'}>{v}</div></div>
+            ))}
           </div>
         </div>
       )} />
