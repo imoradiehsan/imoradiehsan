@@ -133,7 +133,7 @@ function SettingsPanel({ cfg, set, all, close }) {
         })())}
         <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-4 text-xs">
           <span>نام و درصد همه نمادها، حتی خانه‌های ریز</span>
-          <button onClick={() => set({ allLabels: !cfg.allLabels })} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${cfg.allLabels ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>
+          <button onClick={() => set({ allLabels: !cfg.allLabels })} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${cfg.allLabels ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span className="h-5 w-5 rounded-full bg-white shadow" /></button>
         </label>
       </div>
       <div className="flex shrink-0 items-center justify-between border-t border-line px-4 py-3 text-[11px] text-muted">

@@ -586,7 +586,7 @@ function News({ d }) {
       </div>
       <AnimatePresence initial={false}>
         {list.map((n, i) => (
-          <motion.article key={n.t} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} transition={{ delay: i * .04 }}
+          <motion.article key={n.t} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} transition={{ delay: i * .04 }}
             onClick={() => setOpen(open === i ? null : i)} className="cursor-pointer rounded-2xl border border-line bg-surface2/25 p-4 transition-colors hover:border-brand/40">
             <h4 className="font-bold">{n.t}</h4>
             <p className={`mt-2 text-sm leading-7 text-muted ${open === i ? '' : 'line-clamp-2'}`}>{n.b}</p>
@@ -745,7 +745,7 @@ function Peers({ sym, openSym }) {
           <tbody>
             <AnimatePresence initial={false}>
               {list.map((x, i) => (
-                <motion.tr key={x.s} onClick={() => openSym(x.s)} layout transition={{ type: 'spring', stiffness: 400, damping: 36 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                <motion.tr key={x.s} onClick={() => openSym(x.s)} transition={{ type: 'spring', stiffness: 400, damping: 36 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   className="cursor-pointer border-b border-line/50 text-center transition-colors hover:bg-surface2/40">
                   <td className="px-3 py-2.5 text-right"><div className="flex items-center gap-2"><i className={`h-2.5 w-2.5 rounded-sm ${x.chg >= 0 ? 'bg-up' : 'bg-down'}`} /><div><b className="text-sm">{x.s}</b><div className="text-[10px] text-muted">({x.mkt})</div></div></div></td>
                   <td>{two(<b>{fa(x.p)}</b>, pct(x.chg))}</td>
@@ -1371,7 +1371,7 @@ function TradeHistory({ sym }) {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {list.map((r) => (
-          <motion.div layout key={r.t} transition={{ type: 'spring', stiffness: 500, damping: 40 }} className={`${cols} border-b border-line/50 py-2.5 even:bg-surface2/30`}>
+          <motion.div key={r.t} transition={{ type: 'spring', stiffness: 500, damping: 40 }} className={`${cols} border-b border-line/50 py-2.5 even:bg-surface2/30`}>
             <span className="text-muted">{new Date(r.t * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })}</span>
             <span dir="ltr">{fa(r.v)}</span>
             <span className="flex items-center justify-center gap-1.5">{fa(Math.round(r.last))}{pct(r.lastP)}</span>

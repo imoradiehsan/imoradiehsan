@@ -139,7 +139,7 @@ export function IndustryView({ view, setView, pick, dark }) {
               </div>
               <div className="scroll-y min-h-0 flex-1">
                 {sorted.map((x, i) => (
-                  <motion.button key={x.s} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * .02 }}
+                  <motion.button key={x.s} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * .02 }}
                     onClick={() => (x.real ? pick(x.real) : toast(`صفحه نماد ${x.s} در داده نمونه نیست`, 'info'))}
                     className="grid w-full grid-cols-[1fr_140px_140px_90px] items-center gap-2 border-b border-line/60 px-5 py-2.5 text-right text-sm transition-colors hover:bg-surface2/50">
                     <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lc >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>

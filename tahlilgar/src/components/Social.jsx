@@ -63,7 +63,7 @@ function Post({ p, me, onMenu, toggle }) {
   const [open, setOpen] = useState(false)
   const long = p.t.length > 140 || p.t.split('\n').length > 4
   return (
-    <motion.article layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 p-4">
+    <motion.article initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 p-4">
       <div className="flex items-start gap-3">
         <Avatar name={p.u} />
         <div className="min-w-0 flex-1">

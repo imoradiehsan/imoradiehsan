@@ -55,7 +55,7 @@ function Toggle({ on, set, label }) {
   return (
     <button onClick={() => set(!on)} className="flex items-center gap-2 text-xs text-muted" role="switch" aria-checked={on}>
       {label}
-      <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-4 w-4 rounded-full bg-white shadow" /></span>
+      <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span className="h-4 w-4 rounded-full bg-white shadow" /></span>
     </button>
   )
 }
@@ -129,7 +129,7 @@ function Board({ r, fav, toggleFav, onPick, active }) {
   const { d } = r, span = d.limHi - d.limLo, pos = (v) => Math.min(100, Math.max(0, (v - d.limLo) / span * 100))
   const b = d.book[0], mx = Math.max(b.bq, b.aq)
   return (
-    <motion.div layout onClick={() => onPick(r)} className={`cursor-pointer overflow-hidden rounded-2xl border bg-surface2/25 text-xs transition-colors hover:border-brand/40 ${active ? 'border-brand/50' : 'border-line'}`}>
+    <motion.div onClick={() => onPick(r)} className={`cursor-pointer overflow-hidden rounded-2xl border bg-surface2/25 text-xs transition-colors hover:border-brand/40 ${active ? 'border-brand/50' : 'border-line'}`}>
       <div className="flex items-center gap-2 px-3 pt-3">
         <span className="flex w-16 shrink-0 items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${r.c >= 0 ? 'bg-up' : 'bg-down'}`} /><b className="truncate text-sm">{r.s}</b></span>
         <div className="min-w-0 flex-1">
