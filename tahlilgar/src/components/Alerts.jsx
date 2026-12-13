@@ -16,7 +16,7 @@ export const describe = (a) => (a.type === 'general' ? a.cond : `${a.metric} ${a
 function Switch({ on, set, label, msg }) {
   return (
     <button onClick={() => { set(!on); msg && toast(`${msg} ${on ? 'غیرفعال' : 'فعال'} شد`, on ? 'info' : 'ok') }} className="flex items-center gap-2 text-xs text-muted">
-      <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-4 w-4 rounded-full bg-white shadow" /></span>{label}
+      <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span className="h-4 w-4 rounded-full bg-white shadow" /></span>{label}
     </button>
   )
 }
@@ -38,7 +38,7 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
           <AnimatePresence initial={false}>{list.map((a, i) => {
             const n = SYMBOLS.find((x) => x.s === a.s)?.n
             return (
-              <motion.div key={a.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: -30 }} onClick={() => pick(a.s)}
+              <motion.div key={a.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: -30 }} onClick={() => pick(a.s)}
                 className={`relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border p-3 pr-4 transition-colors ${sym?.s === a.s ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/30 hover:border-brand/40'}`}>
                 <i title={a.type === 'general' ? 'کلی' : 'مقادیر'} className={`absolute inset-y-3 right-0 w-1 rounded-l-full ${a.type === 'general' ? 'bg-up' : 'bg-brand-light'}`} />
                 <div className="min-w-0 flex-1">
@@ -169,7 +169,7 @@ export function AlertHelp({ open, close }) {
         {step('۲', sent, 'ارسال هشدار آزمایشی', 'مطمئن شوید اعلان روی گوشی می‌رسد',
           <button onClick={() => { setSent(true); toast('هشدار آزمایشی ارسال شد', 'ok') }} className="btn shrink-0">{sent ? 'ارسال دوباره' : 'ارسال'}</button>)}
         {step('۳', svc, 'سرویس هشدار دائمی', 'اختیاری؛ فقط اگر باز هم هشدار نرسید',
-          <button onClick={() => { setSvc(!svc); toast(`سرویس هشدار ${svc ? 'غیرفعال' : 'فعال'} شد`, svc ? 'info' : 'ok') }} aria-label="اجرای سرویس هشدار" className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${svc ? 'justify-end bg-up' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>)}
+          <button onClick={() => { setSvc(!svc); toast(`سرویس هشدار ${svc ? 'غیرفعال' : 'فعال'} شد`, svc ? 'info' : 'ok') }} aria-label="اجرای سرویس هشدار" className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${svc ? 'justify-end bg-up' : 'justify-start bg-line'}`}><motion.span className="h-5 w-5 rounded-full bg-white shadow" /></button>)}
       </div>
       <button onClick={() => setMore(!more)} className="mt-4 flex items-center gap-1 text-xs text-brand-light">
         جزئیات بیشتر

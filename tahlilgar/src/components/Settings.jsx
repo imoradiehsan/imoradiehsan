@@ -156,7 +156,7 @@ function usePref(k, d) {
   return [v, set]
 }
 const Toggle = ({ on, set, label }) => (
-  <button onClick={() => set(!on)} aria-label={label} aria-pressed={on} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white shadow" /></button>
+  <button onClick={() => set(!on)} aria-label={label} aria-pressed={on} className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span className="h-5 w-5 rounded-full bg-white shadow" /></button>
 )
 const Card = ({ title, desc, children }) => (
   <section className="rounded-2xl border border-line bg-surface2/20">

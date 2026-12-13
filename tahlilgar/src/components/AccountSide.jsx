@@ -31,7 +31,7 @@ export function CreditSide() {
       </div>
       <div className="scroll-y min-h-0 flex-1 px-4">
         <AnimatePresence initial={false}>{list.map((x) => (
-          <motion.div key={x.t + x.d} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="border-b border-line/60 last:border-0"><TxRow x={x} /></motion.div>
+          <motion.div key={x.t + x.d} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="border-b border-line/60 last:border-0"><TxRow x={x} /></motion.div>
         ))}</AnimatePresence>
       </div>
     </div>
@@ -44,7 +44,7 @@ export function SubSide() {
   const pl = PLANS.find((p) => p.k === k)
   return (
     <div className="scroll-y h-full space-y-4 p-3">
-      <motion.div layout className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${pl.grad} p-4 text-white transition-colors`}>
+      <motion.div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${pl.grad} p-4 text-white transition-colors`}>
         <div className="flex items-center justify-between">
           <div><div className="text-[11px] opacity-80">{isCur ? 'اشتراک فعلی شما' : pl.separate ? 'اشتراک جداگانه' : 'در حال مقایسه'}</div><b className="text-lg">{pl.t}</b></div>
           {isCur && <div className="text-left text-xs"><b className="num block text-lg">{fa(CURRENT.days)}</b>روز باقی‌مانده</div>}

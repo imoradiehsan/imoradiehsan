@@ -63,7 +63,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         <button title="تنظیمات" onClick={() => { goTab('settings'); setCollapsed(false); openPage?.('settings') }} className={`relative grid h-11 w-11 place-items-center rounded-xl ${tab === 'settings' && !collapsed ? 'bg-brand/15 text-brand-light' : 'text-muted hover:text-ink'}`}><Category set={tab === 'settings' ? 'bold' : 'light'} size={22} primaryColor="currentColor" /></button>
       </nav>
 
-      <div data-content className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:w-[var(--right-w)] lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out">
+      <div data-content className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:w-[var(--right-w)] lg:flex-none lg:overflow-hidden">
         {/* App bar — phone style: back button, current page title, breadcrumb */}
         <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-2">
           <AnimatePresence initial={false}>
