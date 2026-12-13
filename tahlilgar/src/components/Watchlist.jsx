@@ -93,7 +93,6 @@ function PortRow({ x, reorder, onPick, cols, sym, amtCell }) {
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(x.price)}</span><Pct v={x.c} className="text-[10px]" /></span>
       {amtCell(x.plAmt, x.pl, x.pl >= 0)}
       {amtCell(x.val, x.w, null)}
-      {!reorder && <span className="text-muted">{I.chev}</span>}
     </div>
   )
   return reorder ? <Reorder.Item value={x.s} dragListener={false} dragControls={controls} className="bg-surface" whileDrag={{ scale: 1.02, zIndex: 5, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)' }}>{body}</Reorder.Item> : body
@@ -181,7 +180,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
   const total = rows.reduce((a, x) => a + x.val, 0)
   const dayAmt = rows.reduce((a, x) => a + x.dayAmt, 0), allAmt = rows.reduce((a, x) => a + x.plAmt, 0), cost = rows.reduce((a, x) => a + x.q * x.avg, 0)
   const [amt, pct] = period === 'day' ? [dayAmt, dayAmt / (total - dayAmt) * 100] : [allAmt, allAmt / cost * 100]
-  const cols = reorder ? 'grid-cols-[1fr_92px_64px_56px]' : 'grid-cols-[1fr_92px_64px_60px_14px]'
+  const cols = reorder ? 'grid-cols-[1fr_92px_64px_56px]' : 'grid-cols-[1fr_92px_64px_60px]'
   const amtCell = (a, p, up) => unit === 'amt'
     ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(Math.abs(a))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
@@ -206,7 +205,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
       </AnimatePresence>
       <div className={`sticky top-0 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[11px] text-muted ${cols}`}>
         <SortHead label="نماد" k="s" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} align="start" /><SortHead label="آخرین قیمت" k="p" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
-        <SortHead label="سود / زیان" k="pl" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><SortHead label="٪ از پرتفوی" k="w" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />{!reorder && <span />}
+        <SortHead label="سود / زیان" k="pl" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><SortHead label="٪ از پرتفوی" k="w" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
       </div>
       {reorder
         ? <Reorder.Group axis="y" values={items} onReorder={setItems} className="select-none">{items.map((s) => { const x = rows.find((r) => r.s === s); return x && <PortRow key={s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} /> })}</Reorder.Group>
