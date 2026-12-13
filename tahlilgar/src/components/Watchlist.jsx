@@ -165,6 +165,8 @@ const HOLD = { 'فولاد': [42000, 5810], 'شستا': [120000, 1295], 'خود�
 const FEE = 0.00575
 function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
   const [period, setPeriod] = useState('day')     // day | total
+  const [hold, setHold] = useState(false), [sum, setSum] = useState(false)
+  useEffect(() => { if (hold) return; const t = setInterval(() => setPeriod((x) => (x === 'day' ? 'total' : 'day')), 4000); return () => clearInterval(t) }, [hold, period])
   const [unit, setUnit] = useState('pct')         // pct | amt
   const rows = useMemo(() => {
     const r = items.map((s) => SYMBOLS.find((x) => x.s === s)).filter(Boolean).map((x) => {
@@ -186,6 +188,12 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
   return (
     <>
+      <Modal open={sum} title="خلاصه پرتفوی" onClose={() => setSum(false)} closeText="بستن">
+        {((t, a, p) => <div className="flex items-center justify-between border-b border-line/60 py-3"><span className="text-sm text-muted">{t} ({a >= 0 ? 'سود' : 'زیان'})</span><span className={`num text-left ${a >= 0 ? 'text-up' : 'text-down'}`} dir="ltr"><b className="block text-[15px]">{a >= 0 ? '▲' : '▼'} {fa(Math.round(Math.abs(a)))}</b><span className="text-[11px]">({sgn(p)})</span></span></div>)('بازده روز', dayAmt, dayAmt / (total - dayAmt) * 100)}
+        {((t, a, p) => <div className="flex items-center justify-between border-b border-line/60 py-3"><span className="text-sm text-muted">{t} ({a >= 0 ? 'سود' : 'زیان'})</span><span className={`num text-left ${a >= 0 ? 'text-up' : 'text-down'}`} dir="ltr"><b className="block text-[15px]">{a >= 0 ? '▲' : '▼'} {fa(Math.round(Math.abs(a)))}</b><span className="text-[11px]">({sgn(p)})</span></span></div>)('بازده کلی', allAmt, allAmt / cost * 100)}
+        <div className="flex items-center justify-between border-b border-line/60 py-3"><span className="text-sm text-muted">ارزش فعلی پرتفوی</span><b className="num text-[15px]">{fa(Math.round(total))}</b></div>
+        <div className="flex items-center justify-between py-3"><span className="text-sm text-muted">تاریخ تشکیل پرتفوی</span><b className="num text-[15px]">۱۴۰۰/۰۵/۲۹</b></div>
+      </Modal>
       <AnimatePresence mode="wait" initial={false}>
       {reorder ? (
         <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
@@ -194,10 +202,13 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
         </motion.div>
       ) : (
       <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num flex h-12 shrink-0 items-center gap-1 border-b border-line px-3 text-xs text-muted">
-        <Tip text={period === 'day' ? 'نمایش بازده کلی' : 'نمایش بازده روز'}><button onClick={() => setPeriod(period === 'day' ? 'total' : 'day')} aria-label="تغییر بازه بازده" className="flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-surface2">
-          {period === 'day' ? 'بازده روز' : 'بازده کلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b><span className="text-muted">{I.chev}</span>
-        </button></Tip>
-        <span className="flex-1" />
+        <button onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onClick={() => setSum(true)} aria-label="خلاصه بازده پرتفوی" className="relative h-8 min-w-0 flex-1 overflow-hidden rounded-lg px-1.5 text-right hover:bg-surface2">
+          <AnimatePresence initial={false}>
+            <motion.span key={period} initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1 whitespace-nowrap px-1.5">
+              {period === 'day' ? 'بازده روز' : 'بازده کلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b>
+            </motion.span>
+          </AnimatePresence>
+        </button>
         <Tip text={unit === 'pct' ? 'نمایش مبلغ' : 'نمایش درصد'}><button onClick={() => setUnit(unit === 'pct' ? 'amt' : 'pct')} aria-label={unit === 'pct' ? 'نمایش مبلغ' : 'نمایش درصد'} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${unit === 'amt' ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{I.swap}</button></Tip>
         {settings.toolbar}
       </motion.div>
