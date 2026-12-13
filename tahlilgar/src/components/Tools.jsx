@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
 import { Modal } from './SitePanel'
-import { COIN_ICONS, FLAGS } from '../data/icons'
+import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa } from '../data/market'
@@ -711,15 +711,21 @@ const GOODS = {
   oil: [['نفت برنت', 86.244, -5, -5.78, '۱۳:۳۲:۵۵'], ['نفت سبک', 77.309, -4, -5.49, '۱۳:۳۲:۵۲'], ['گاز طبیعی', 3.773, -0.017, -0.45, '۱۳:۳۲:۳۹'], ['اتانول', 2.175, 0, 0, '۰۱:۲۸:۰۹', '۱۴۰۵/۰۸/۱۲']],
 }
 const GOODS_T = [['cur', 'ارز'], ['coin', 'سکه'], ['gold', 'طلا'], ['metal', 'فلزات'], ['oil', 'نفت']]
+const goodsSvg = (n) => GOODS_ICONS[n] || (GOODS_FLAG[n] ? FLAGS[GOODS_FLAG[n]] : n === 'تتر' ? COIN_ICONS.USDT : null)
+function GoodsIcon({ n, size = 32 }) {
+  const svg = goodsSvg(n)
+  return svg ? <img src={svgUri(svg)} alt="" width={size} height={size} className="shrink-0 rounded-full" /> : <span className="h-8 w-8 shrink-0 rounded-full bg-surface2" />
+}
 function Commodities() {
   const [t, setT] = useState('cur')
   const label = GOODS_T.find((x) => x[0] === t)[1]
-  const items = useMemo(() => GOODS[t].map(([n, p, c, pc, tm, dt]) => ({ key: 'g' + n, s: n, name: n, p, c, pc, d: dec(p), cd: dec(c), mode: 'symbol', time: tm, date: dt || '۱۴۰۵/۰۹/۲۲', sym: cs(n, n, p, c, pc, label) })), [t, label])
+  const items = useMemo(() => GOODS[t].map(([n, p, c, pc, tm, dt]) => ({ key: 'g' + n, s: n, name: n, p, c, pc, d: dec(p), cd: dec(c), mode: 'symbol', time: tm, date: dt || '۱۴۰۵/۰۹/۲۲', sym: cs(n, n, p, c, pc, label, goodsSvg(n) && svgUri(goodsSvg(n))) })), [t, label])
   return (
     <>
       <Tabs id="gd-t" v={t} set={setT} opts={GOODS_T} />
       <List items={items} render={(x) => (
         <div className="flex items-center gap-3">
+          <GoodsIcon n={x.name} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time} · {x.date}</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
