@@ -83,14 +83,14 @@ export function SymTile({ s, size = 56 }) {
 }
 const MENUS = [
   ['امکانات', [
-    ['map', 'نقشه بازار', 'نمای رنگی همه نمادها بر اساس تغییر قیمت', Category],
-    ['indices', 'شاخص‌ها', 'شاخص کل، فرابورس، هم‌وزن و صنایع', Chart],
-    ['alert', 'هشدار', 'اطلاع از رسیدن قیمت و اندیکاتورها به هدف', Notification],
-    ['filter', 'فیلتر', 'پیدا کردن نمادها با شرط‌های دلخواه', Discovery],
-    ['strategy', 'استراتژی', 'استراتژی‌های آماده و شخصی معاملاتی', Activity],
-    ['holders', 'سهامدار عمده', 'سهامداران عمده و معاملات‌شان در هر نماد', Work],
-    ['watch', 'دیده‌بان', 'لیست نمادهای زیر نظر شما', Show],
-    ['vport', 'پرتفوی مجازی', 'تمرین معامله بدون ریسک با پول مجازی', Graph],
+    ['map', 'نقشه بازار', 'نمای رنگی تغییر قیمت نمادها', Category],
+    ['indices', 'شاخص‌ها', 'شاخص کل، هم‌وزن و صنایع', Chart],
+    ['alert', 'هشدار', 'اطلاع از رسیدن قیمت به هدف', Notification],
+    ['filter', 'فیلتر', 'یافتن نماد با شرط دلخواه', Discovery],
+    ['strategy', 'استراتژی', 'استراتژی‌های آماده و شخصی', Activity],
+    ['holders', 'سهامدار عمده', 'معاملات سهامداران عمده', Work],
+    ['watch', 'دیده‌بان', 'نمادهای زیر نظر شما', Show],
+    ['vport', 'پرتفوی مجازی', 'تمرین معامله بدون ریسک', Graph],
   ]],
   ['ابزارها', TOOLS.map((x) => ['t:' + x.k, x.t, x.d, Discovery])],
   ['بازارها', [
@@ -98,17 +98,17 @@ const MENUS = [
     ['option', 'آپشن', 'قراردادهای اختیار معامله', Category],
     ['crypto', 'ارز دیجیتال', 'بیت‌کوین، اتریوم و رمزارزها', Activity],
     ['forex', 'جفت ارزها', 'بازار فارکس و نرخ ارزها', TwoUsers],
-    ['global', 'بازار جهانی', 'شاخص‌ها، کالاها و سهام جهانی', Discovery],
+    ['global', 'بازار جهانی', 'شاخص، کالا و سهام جهانی', Discovery],
   ]],
   ['دسترسی سریع', [
-    ['trend', 'روند بازار', 'شاخص کل، ورود و خروج پول', Graph],
+    ['trend', 'روند بازار', 'شاخص کل و جریان پول', Graph],
     ['optmap', 'نقشه بازار آپشن', 'نمای رنگی قراردادهای اختیار', Category],
     ['latest', 'آخرین تحلیل‌ها', 'تازه‌ترین تحلیل‌های کاربران', Paper],
     ['support', 'پشتیبانی', 'گفت‌وگو با تیم پشتیبانی', Chat],
   ]],
   ['سایر', [
     ['news', 'اخبار', 'اخبار و اطلاعیه‌های بازار', Paper],
-    ['social', 'شبکه اجتماعی', 'دیدگاه‌ها و استوری‌های فعالان بازار', Chat],
+    ['social', 'شبکه اجتماعی', 'دیدگاه و استوری فعالان بازار', Chat],
     ['learn', 'آموزش', 'مقاله‌ها و دوره‌های آموزشی', InfoCircle],
     ['about', 'درباره ما', 'آشنایی با تحلیل‌گر بورس', People],
     ['rules', 'قوانین و مقررات', 'شرایط استفاده و حریم خصوصی', EditSquare],
@@ -247,10 +247,10 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <AnimatePresence>{menu === t && (
                 <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} ref={(el) => { if (!el) return; el.style.right = '0px'; const box = el.closest('section')?.getBoundingClientRect() || { left: 0, right: innerWidth }; if (el.offsetWidth > 700 && box.right - box.left < 860) { el.style.width = '560px'; el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))' } const r = el.getBoundingClientRect(); const lack = box.left + 12 - r.left; if (lack > 0) el.style.right = -Math.min(lack, Math.max(0, box.right - 12 - r.right)) + 'px' }} className={`absolute right-0 top-11 z-50 grid max-h-[calc(100vh-130px)] max-w-[calc(100vw-24px)] overflow-y-auto gap-1 rounded-2xl border border-line bg-surface p-2 shadow-2xl ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
                   {items.map(([k, label, desc, I], n) => (
-                    <motion.button key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * .025 }} disabled={k.startsWith('t:') && !READY.has(k)} onClick={() => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }}
-                      className={`group flex items-start gap-3 rounded-xl p-2.5 text-right transition-colors hover:bg-surface2 ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? '' : k.startsWith('t:') ? 'cursor-not-allowed opacity-40' : 'opacity-45 hover:opacity-80'}`}>
+                    <motion.button key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: READY.has(k) ? 1 : .3, y: 0 }} transition={{ delay: n * .025 }} disabled={!READY.has(k)} onClick={() => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }}
+                      className={`group flex items-start gap-3 rounded-xl p-2.5 text-right transition-colors ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? 'hover:bg-surface2' : 'pointer-events-none cursor-default'}`}>
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco(k, 18)}</span>
-                      <span className="min-w-0"><b className="flex items-center gap-1.5 text-sm">{label}{!READY.has(k) && <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[9px] font-medium text-muted">به‌زودی</span>}</b><span className="mt-0.5 block text-[11px] leading-5 text-muted">{desc}</span></span>
+                      <span className="min-w-0"><b className="flex items-center gap-1.5 text-sm">{label}{!READY.has(k) && <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[9px] font-medium text-muted">به‌زودی</span>}</b><span className="mt-0.5 block truncate text-[11px] leading-5 text-muted">{desc}</span></span>
                     </motion.button>
                   ))}
                 </motion.div>
