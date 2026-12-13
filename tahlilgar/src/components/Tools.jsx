@@ -373,7 +373,8 @@ export function ToolView() {
       {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
-          {item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
+          {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
+          item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
             className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-5">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -828,38 +829,43 @@ const FUNDS = {
   'جسورانه': { sum: ['۲,۰۰۰', '۴۸۴ M', '۰'], rows: [['ارغوان', 300000, -50, 600000, 0, 0, 0, 0, 0], ['استارز', 95499, 0, 95499, 0, 0, 0, 0, 0], ['افق نگر', 200000, 0, 200000, 0, 0, 0, 0, 0], ['آتی۱', 1980000, 0, 1980000, 0, 0, 0, 0, 0], ['آرمانی', 2483333, 0, 2483333, 0, 0, 0, 0, 0], ['آشناتک', 1213500, 0, 1213500, 0, 0, 0, 0, 0], ['بامداد', 242000, 10, 242000, 10, 0, 0, 21, 21], ['پارتین', 1720000, 0, 1720000, 0, 0, 0, 0, 0], ['پویا', 653121, 0, 653121, 0, 0, 0, 0, 0], ['پیشرفت', 629200, 0, 629200, 0, 0, 0, 0, 0], ['پیشگام', 1600000, 0, 1600000, 0, 0, 0, 0, 2.01], ['تدبیریکم', 326700, 8.88, 300063, 0, 0, 0, 0, 0]] },
   'سایر': { sum: ['۱۵٫۸۵ M', '۱۷۷ B', '۱۳۵ B'], rows: [['اکسیر', 966000, 0, 966000, 0, 0, 0, 0, 3.32], ['ثروت', 2036408, 0, 2036408, 0, 0, 0, 0, 124.21], ['دیوان', 600000, 0, 600000, 0, 1.3e6, -54.4, 0, 0], ['راهکار', 894689, 10, 894689, 10, 0, 0, 10, 122.38], ['سیمکس', 10000, 0, 10000, 0, 0, 0, 0, 0], ['کمان', 902000, 10, 901384, 9.92, 1.1e6, -18.1, 48.6, 64], ['نوآور', 810000, 0, 810000, 0, 0, 0, 0, -7.93]] },
 }
-const FUND_SORT = [['name', 'نماد'], ['chg', 'بیشترین تغییر'], ['m1', 'بازده ۱ ماهه'], ['y1', 'بازده ۱ ساله'], ['bub', 'حباب']]
+const FUND_ITEMS = FUND_T.map((k) => ({ key: 'fc' + k, t: k, mode: 'funds' }))
 function Funds() {
-  const [t, setT] = useState('سهامی'), [sort, setSort] = useState('name')
-  const F = FUNDS[t]
-  const items = useMemo(() => (F?.rows || []).map(([s, last, lp, close, cp, nav, bub, m1, y1]) => ({ key: 'fd' + s, s, base: last, mode: 'plain', last, lp, close, cp, nav, bub, m1, y1, name: 'صندوق ' + t,
-    info: [['آخرین', <>{fa(last)} <Pc v={lp} /></>], ['پایانی', <>{fa(close)} <Pc v={cp} /></>], ['NAV ابطال', nav ? big(nav) : '۰'], ['حباب', nav ? <Pc v={bub} /> : '-'], ['بازده ۱ ماهه', <Pc v={m1} />], ['بازده ۱ ساله', <Pc v={y1} />]] }))
-    .sort((a, b) => sort === 'name' ? a.s.localeCompare(b.s, 'fa') : sort === 'chg' ? b.lp - a.lp : sort === 'm1' ? b.m1 - a.m1 : sort === 'y1' ? b.y1 - a.y1 : b.bub - a.bub), [F, t, sort])
+  const { item } = useTools()
+  useAuto(FUND_ITEMS)
   return (
-    <>
-      <div className="mb-3 grid grid-cols-5 gap-px overflow-hidden rounded-xl border border-line bg-line">{FUND_T.map((k) => (
-        <button key={k} onClick={() => setT(k)} className={`h-8 truncate px-1 text-[11px] transition-colors ${t === k ? 'bg-brand font-bold text-white' : 'bg-surface hover:bg-surface2 ' + (FUNDS[k] ? 'text-ink' : 'text-muted')}`}>{k}</button>
-      ))}</div>
-      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
-        <span>ترتیب بر حسب</span>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="ترتیب" className="h-8 rounded-lg border border-line bg-surface2/40 px-2 text-xs text-ink outline-none">
-          {FUND_SORT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        </select>
+    <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">{FUND_ITEMS.map((x) => (
+      <button key={x.key} onClick={() => pick(x)} className={`h-11 px-1 text-xs transition-colors last:col-span-3 ${item?.key === x.key ? 'bg-brand font-bold text-white' : 'bg-surface hover:bg-surface2 ' + (FUNDS[x.t] ? 'text-ink' : 'text-muted')}`}>{x.t}</button>
+    ))}</div>
+  )
+}
+const FUND_COLS = [['نماد', 0], ['آخرین', 1], ['پایانی', 3], ['NAV ابطال / حباب', 6], ['بازده ۱ ماهه / ۱ ساله', 7]]
+function FundsTable({ t }) {
+  const [sort, setSort] = useState({ k: 0, d: 1 }), F = FUNDS[t]
+  const rows = useMemo(() => (F ? [...F.rows].sort((a, b) => (sort.k === 0 ? a[0].localeCompare(b[0], 'fa') : a[sort.k] - b[sort.k]) * sort.d) : []), [F, sort])
+  if (!F) return <Empty t="داده نمونه برای این دسته اضافه نشده است" />
+  return (
+    <div className="overflow-hidden rounded-2xl border border-line">
+      <div className="num grid grid-cols-3 divide-x divide-x-reverse divide-line/60 border-b border-line bg-surface2/40 py-2.5 text-center">
+        {[['حجم معاملات', F.sum[0]], ['ارزش معاملات', F.sum[1]], ['ورود پول', F.sum[2]]].map(([k, v]) => <div key={k}><span className="text-xs text-muted">{k}: </span><b className="text-sm" dir="ltr">{v}</b></div>)}
       </div>
-      {F && <div className="num mb-3 grid grid-cols-3 divide-x divide-x-reverse divide-line/60 rounded-xl bg-surface2/40 py-2 text-center">
-        {[['حجم معاملات', F.sum[0]], ['ارزش معاملات', F.sum[1]], ['ورود پول', F.sum[2]]].map(([k, v]) => <div key={k} className="px-1"><div className="text-[10px] text-muted">{k}</div><div className="mt-0.5 text-xs font-bold" dir="ltr">{v}</div></div>)}
-      </div>}
-      {F ? <List items={items} render={(x) => (
-        <>
-          <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light">{x.s}</b><span className="text-[11px] text-muted">حباب: {x.nav ? <Pc v={x.bub} /> : '-'}</span></div>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-muted">
-            <span>آخرین<b className="num mt-0.5 block text-sm text-ink">{fa(x.last)}</b><Pc v={x.lp} /></span>
-            <span>پایانی<b className="num mt-0.5 block text-sm text-ink">{fa(x.close)}</b><Pc v={x.cp} /></span>
-            <span>بازده ۱ ماهه / ۱ ساله<b className="num mt-0.5 block text-xs text-ink"><Pc v={x.m1} /></b><Pc v={x.y1} /></span>
-          </div>
-        </>
-      )} /> : <Empty t="داده نمونه برای این دسته اضافه نشده است" />}
-    </>
+      <table className="w-full text-sm">
+        <thead className="bg-surface2/30 text-xs text-muted"><tr>{FUND_COLS.map(([h, k]) => (
+          <th key={h} onClick={() => setSort((x) => ({ k, d: x.k === k ? -x.d : 1 }))} className="cursor-pointer select-none px-3 py-2.5 text-right font-medium hover:text-ink">
+            {h} <span className={sort.k === k ? 'text-brand-light' : 'opacity-40'}>{sort.k === k && sort.d < 0 ? '▼' : '▲'}</span>
+          </th>
+        ))}</tr></thead>
+        <tbody>{rows.map(([s, last, lp, close, cp, nav, bub, m1, y1]) => (
+          <tr key={s} className="num border-t border-line/60 hover:bg-surface2/30">
+            <td className="px-3 py-2.5 font-bold">{s}</td>
+            <td className="px-3 py-2.5">{fa(last)}<div className="text-xs"><Pc v={lp} /></div></td>
+            <td className="px-3 py-2.5">{fa(close)}<div className="text-xs"><Pc v={cp} /></div></td>
+            <td className="px-3 py-2.5">{nav ? big(nav) : '۰'}{nav ? <div className="text-xs"><Pc v={bub} /></div> : null}</td>
+            <td className="px-3 py-2.5"><Pc v={m1} /><div className="text-xs"><Pc v={y1} /></div></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
   )
 }
 
