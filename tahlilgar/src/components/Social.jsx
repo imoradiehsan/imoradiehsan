@@ -200,12 +200,14 @@ export default function Opinions({ sym }) {
   const ME = 'احسان_مرادی'
   const [tab, setTab] = useState('latest')
   // keep the latest/featured/analysis tabs floating right under the symbol's sticky tab bar
-  const tabsRef = useRef(null), [barH, setBarH] = useState(0), [stuck, setStuck] = useState(false)
+  const tabsRef = useRef(null), [barH, setBarH] = useState(0), [stuck, setStuck] = useState(false), [fabHidden, setFabHidden] = useState(false)
   useEffect(() => {
     const sc = tabsRef.current?.closest('.scroll-y'); if (!sc) return
-    // pinned pill when the tabs have scrolled away
+    let last = sc.scrollTop
+    // pinned pill when the tabs have scrolled away; compose button hides while scrolling down and returns on scroll up
     const on = () => {
       setStuck(tabsRef.current.getBoundingClientRect().bottom <= sc.getBoundingClientRect().top + barH + 1)
+      const y = sc.scrollTop; if (Math.abs(y - last) > 6) { setFabHidden(y > last && y > 80); last = y }
     }
     on(); sc.addEventListener('scroll', on, { passive: true }); return () => sc.removeEventListener('scroll', on)
   }, [barH])
@@ -257,12 +259,6 @@ export default function Opinions({ sym }) {
           </button>
         ))}
       </div>
-      <button onClick={() => { setDraft({ t: '', kind: tab === 'analysis' ? 'تحلیل' : 'نظر' }); setSheet('write') }} aria-label="نوشتن نظر"
-        className="mx-5 mt-4 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-2xl border border-line bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:border-brand/50">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-light to-brand-dark text-white">{Ico.pen}</span>
-        <span className="flex-1 text-sm text-muted">{tab === 'analysis' ? `تحلیلت درباره ${sym.s} را بنویس…` : `نظرت درباره ${sym.s} چیه؟`}</span>
-        <span className="rounded-lg bg-brand/15 px-3 py-1.5 text-xs font-bold text-brand-light">{tab === 'analysis' ? 'نوشتن تحلیل' : 'نوشتن نظر'}</span>
-      </button>
       {/* once those tabs have scrolled away, a blurred pill slides down from the top and stays */}
       <div style={{ top: barH }} className="pointer-events-none sticky z-10 h-0">
         <AnimatePresence>{stuck && (
@@ -282,6 +278,13 @@ export default function Opinions({ sym }) {
         <AnimatePresence initial={false}>{list.map((p) => <Post key={p.id} p={p} me={ME} toggle={toggle} onMenu={(p, rect) => setMenu({ p, rect })} />)}</AnimatePresence>
         {!list.length && <p className="py-12 text-center text-sm text-muted">هنوز موردی ثبت نشده است.</p>}
       </div>
+      {/* compose */}
+      <div className="pointer-events-none sticky bottom-0 z-20 h-0">
+        <motion.button animate={{ y: fabHidden ? 120 : 0, opacity: fabHidden ? 0 : 1 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }} whileHover={{ scale: 1.06 }} whileTap={{ scale: .92 }}
+          onClick={() => { setDraft({ t: '', kind: tab === 'analysis' ? 'تحلیل' : 'نظر' }); setSheet('write') }} aria-label="نوشتن نظر"
+          className="pointer-events-auto absolute bottom-5 left-5 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-glow">{Ico.pen}</motion.button>
+      </div>
+
       {/* post menu */}
       <AnimatePresence>{menu && (
         <div className="fixed inset-0 z-[65]" onClick={() => setMenu(null)}>
