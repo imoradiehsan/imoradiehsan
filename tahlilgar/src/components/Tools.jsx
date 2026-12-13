@@ -841,9 +841,9 @@ function Funds() {
   return <List items={FUND_ITEMS} render={(x) => (
     <>
       <div className="flex items-center justify-between gap-2"><b className="text-sm">صندوق‌های {x.t}</b>{x.n ? <span className="num text-[11px] text-muted">{fa(x.n)} صندوق</span> : null}</div>
-      <div className="num mt-2.5 grid grid-cols-3 gap-2 text-[11px] text-muted">
+      <div className="num mt-3 grid grid-cols-3 divide-x divide-x-reverse divide-line/60 rounded-xl bg-surface2/40 py-2 text-center text-[10px] text-muted">
         {[['حجم معاملات', x.sum[0]], ['ارزش معاملات', x.sum[1]], ['ورود پول', x.sum[2]]].map(([k, v], i) => (
-          <span key={k}>{i === 2 && v.startsWith('−') ? 'خروج پول' : k}<b className={`mt-0.5 block text-sm ${i === 2 ? (v.startsWith('−') ? 'text-down' : v === '۰' ? 'text-ink' : 'text-up') : 'text-ink'}`} dir="ltr" style={{ textAlign: 'right' }}>{v.replace('−', '')}</b></span>
+          <span key={k} className="min-w-0 px-1">{i === 2 && v.startsWith('−') ? 'خروج پول' : k}<b className={`mt-0.5 block text-xs ${i === 2 ? (v.startsWith('−') ? 'text-down' : v === '۰' ? 'text-ink' : 'text-up') : 'text-ink'}`} dir="ltr">{v.replace('−', '')}</b></span>
         ))}
       </div>
     </>
