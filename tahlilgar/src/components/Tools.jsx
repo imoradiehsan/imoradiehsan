@@ -40,6 +40,8 @@ const set = (v) => { st = { ...st, ...v }; subs.forEach((f) => f()) }
 export const selectTool = (tool) => set({ tool, item: null })
 const pick = (item) => set({ item })
 const setInd = (ind) => set({ ind })
+// a small node a tool can show at the end of the app bar (e.g. forex market status)
+export const setToolBar = (bar) => set({ bar })
 export const useTools = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
 // card title: the symbol is the strongest text on every tool card; market and details stay small
@@ -958,25 +960,21 @@ function FundsTable({ t, sum }) {
 
 function Crypto() {
   const [t, setT] = useState('crypto'), [hours, setHours] = useState(false)
+  // forex: market status lives in the app bar as a compact chip that opens the hours table
+  useEffect(() => {
+    setToolBar(t === 'forex' ? (
+      <button onClick={() => setHours(true)} title="ساعات بازار فارکس" className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-down/30 bg-down/10 px-3 text-xs text-down transition-colors hover:bg-down/20">
+        <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />بسته<span className="text-muted">· بازگشایی</span><b className="num">دوشنبه ۰۰:۳۰</b>
+      </button>
+    ) : null)
+    return () => setToolBar(null)
+  }, [t])
   const items = useMemo(() => (t === 'crypto'
     ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'symbol', sym: cs(s, n, p, c, pc, 'کریپتو', COIN_ICONS[s] && svgUri(COIN_ICONS[s])), time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
     : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'symbol', sym: cs(s, `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, 'فارکس'), time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
   return (
     <>
       <Tabs id="cf-t" v={t} set={setT} opts={[['crypto', 'کریپتو'], ['forex', 'فارکس']]} />
-      {t === 'forex' && (
-        <button onClick={() => setHours(true)} className="group mb-3 flex w-full items-center gap-3 rounded-2xl border border-down/30 bg-down/10 px-3.5 py-3 text-right transition-colors hover:border-down/50">
-          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-down/15 text-down">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-            <i className="absolute -left-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <b className="block text-sm text-down">بازار فارکس بسته است</b>
-            <span className="text-xs text-muted">بازگشایی: <b className="num text-ink">دوشنبه ۰۰:۳۰</b> با جلسه سیدنی</span>
-          </span>
-          <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted group-hover:text-ink">ساعات بازار<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 6-6 6 6 6" /></svg></span>
-        </button>
-      )}
       <List items={items} render={(x) => (
         <div className="flex items-center gap-3">
           {x.fx ? <PairIcon s={x.s} /> : <CoinIcon s={x.s} />}

@@ -41,7 +41,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const push = (page) => { setDir(1); setStack((st) => [...st, page]) }
   const back = () => { setDir(-1); setStack((st) => st.slice(0, -1)) }
   const goTab = (k) => { setDir(1); setStack([]); setTab(k) }
-  const { tool } = useTools()
+  const { tool, bar } = useTools()
   const root = (tab === 'tools' && TOOLS.find((x) => x.k === tool)?.t) || PAGE_TABS[tab] || TABS.find((x) => x.k === tab)?.t || ''
   const page = stack.at(-1)
   const crumbs = [root, ...stack.map((p) => p.title)]
@@ -81,6 +81,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               </motion.div>
             </AnimatePresence>
           </div>
+          {!page && tab === 'tools' && bar}
           {!page && tab === 'alert' && <>
             <button onClick={() => push({ k: 'alertHistory', title: 'سابقه هشدارها' })} title="سابقه هشدارها" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><TimeCircle set="light" size={20} primaryColor="currentColor" /></button>
             <button onClick={() => setHelp(true)} title="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>
