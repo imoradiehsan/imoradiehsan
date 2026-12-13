@@ -235,6 +235,10 @@ const IconBtn = ({ label, on, onClick, children }) => (
   </button>
 )
 
+// Jalali yy/mm/dd for `back` days before today, for chart hover cards
+const jfmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })
+const tipDate = (back) => jfmt.format(new Date(Date.now() - back * 864e5))
+
 function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, fill }) {
   const [r, setR] = useState(initRange), [type, setType] = useState(initType), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
   const box = useRef(null)
@@ -286,12 +290,10 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
             <XAxis dataKey="i" hide />
             <YAxis yAxisId="p" orientation="right" scale={log ? 'log' : 'linear'} domain={[lo * .97, hi * 1.02]} allowDataOverflow width={dp > 2 ? 84 : 64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={nf} tickLine={false} axisLine={false} />
             <YAxis yAxisId="v" hide domain={[0, 400]} />
-            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip rows={(d) => [
+            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => tipDate(n - 1 - d.i)} rows={(d) => [
               type === 'candle' ? ['آخرین', nf(d.c), '#2E62FF'] : ['قیمت', nf(d.v), '#2E62FF'],
               type === 'candle' && ['کمترین - بیشترین', `${nf(d.l)} - ${nf(d.h)}`],
-              d.res != null && ['مقاومت', nf(d.res), 'rgb(var(--down))'],
-              d.sup != null && ['حمایت', nf(d.sup), 'rgb(var(--up))'],
-              ['حجم', fa(d.vol)],
+              ['حجم', fa(d.vol * 96731 + (d.i * 7919) % 99991)],
             ]} />} />
             <Bar yAxisId="v" dataKey="vol" isAnimationActive={false}>{data.map((d) => <Cell key={d.i} fill={d.up ? 'rgb(var(--up))' : 'rgb(var(--down))'} fillOpacity=".5" />)}</Bar>
             {type === 'line' ? <Line yAxisId="p" dataKey="v" stroke="#2E62FF" strokeWidth={2} dot={false} isAnimationActive={false} />
