@@ -234,7 +234,7 @@ const IconBtn = ({ label, on, onClick, children }) => (
   </button>
 )
 
-function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj }) {
+function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, fill }) {
   const [r, setR] = useState(initRange), [type, setType] = useState(initType), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
   const box = useRef(null)
   const n = RANGES.find((x) => x[0] === r)[2]
@@ -262,12 +262,15 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj }
   }, [data, mode, adj])
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())
   return (
-    <div ref={box} className="bg-surface [&:fullscreen]:p-6">
+    <div ref={box} className={`bg-surface [&:fullscreen]:p-6 ${fill ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Pill opts={[['line', 'خطی'], ['candle', 'شمعی']]} v={type} set={setType} />
         <button onClick={() => setLog(!log)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${log ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">log</button>
         {!noAdj && <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />}
         <span className="flex-1" />
+        <div className="flex items-center rounded-lg border border-line p-0.5">{RANGES.map(([k, t]) => (
+          <button key={k} onClick={() => setR(k)} className={`h-7 whitespace-nowrap rounded-md px-2 text-xs transition-colors ${r === k ? 'bg-brand font-bold text-white' : 'text-muted hover:text-ink'}`}>{t}</button>
+        ))}</div>
         <IconBtn label="انتشار تحلیل جدید" onClick={() => { setText(''); setPost('edit') }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
         </IconBtn>
@@ -275,7 +278,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj }
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" /></svg>
         </IconBtn>
       </div>
-      <div className="h-[380px] [:fullscreen_&]:h-[calc(100vh-140px)]" dir="ltr">
+      <div className={`${fill ? 'min-h-[200px] flex-1' : 'h-[380px]'} [:fullscreen_&]:h-[calc(100vh-140px)]`} dir="ltr">
         <ResponsiveContainer>
           <ComposedChart data={shown || data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="rgb(var(--line))" strokeDasharray="3 4" />
@@ -299,12 +302,6 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj }
       </div>
       {adj === 'raw' && (mode === 'pull' || mode === 'sr') ? <p className="mt-2 text-center text-xs text-muted">خطوط {mode === 'pull' ? 'مقاومت' : 'حمایت و مقاومت'} روی نمودار تعدیل‌شده نمایش داده می‌شوند</p>
         : (mode === 'grow' || (mode === 'sr' && !shown)) && <p className="mt-2 text-center text-xs text-down">خط حمایت و مقاومت در بازه انتخابی وجود ندارد!</p>}
-      <div className="seg mt-3 !h-9 w-full">{RANGES.map(([k, t]) => (
-        <button key={k} onClick={() => setR(k)} className="seg-item flex-1 justify-center">
-          {r === k && <motion.span layoutId="tc-r" className="absolute inset-0 rounded-[10px] bg-brand" />}
-          <span className={`relative ${r === k ? 'font-bold text-white' : ''}`}>{t}</span>
-        </button>
-      ))}</div>
       <Modal open={!!post} onClose={() => setPost(null)} title="انتشار تحلیل جدید"
         actions={post === 'sent' ? null : <>
           <button disabled={!text.trim()} onClick={() => setPost('sent')} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white transition-opacity disabled:opacity-40">ارسال</button>
@@ -369,7 +366,7 @@ export function ToolView() {
   const { tool, item } = useTools(), T = TOOLS.find((x) => x.k === tool)
   if (!T) return <div className="grid h-full place-items-center text-sm text-muted">یک ابزار را از پنل راست انتخاب کنید</div>
   return (
-    <div className="scroll-y h-full p-5">
+    <div className="scroll-y flex h-full flex-col p-5">
       <div className="mb-1 flex items-center gap-2"><h2 className="text-lg font-extrabold">{T.t}</h2></div>
       <p className="mb-4 text-xs text-muted">{T.d}</p>
       {tool === 'diverge' && <IndChips />}
@@ -377,7 +374,7 @@ export function ToolView() {
         <AnimatePresence mode="wait" initial={false}>
           {item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
-            className="rounded-2xl border border-line bg-surface2/20 p-5">
+            className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-5">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="text-xl font-extrabold text-brand-light">{item.s}{item.m != null && item.m >= 0 && <span className="mr-2 text-xs font-normal text-muted">({MK[item.m]})</span>}</div>
@@ -392,7 +389,7 @@ export function ToolView() {
             )}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
-            <div className="mb-2 text-xs font-bold text-muted">{LABEL[item.mode]}</div><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} />
+            <div className="mb-2 text-xs font-bold text-muted">{LABEL[item.mode]}</div><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill />
           </motion.div>}
         </AnimatePresence>
       )}
