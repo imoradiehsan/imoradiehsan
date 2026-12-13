@@ -403,11 +403,11 @@ function Overview({ sym, d, open, dark }) {
     <>
       <Card className="!p-0 overflow-hidden">
         <div className="grid grid-cols-2 divide-line sm:grid-cols-3 xl:grid-cols-5 xl:divide-x xl:divide-x-reverse">
-          {d.stats.map(([k, v]) => <div key={k} className="border-b border-line/60 p-4 text-center"><div className="text-xs text-muted">{k}</div><div className="num mt-1.5 text-lg font-extrabold">{v}</div></div>)}
+          {d.stats.map(([k, v]) => <div key={k} className="border-b border-line/60 px-3 py-2.5 text-center"><div className="text-[11px] text-muted">{k}</div><div className="num mt-0.5 text-[15px] font-extrabold">{v}</div></div>)}
         </div>
-        <div className="grid grid-cols-2 gap-2 p-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 p-2.5 md:grid-cols-4">
           {LINKS.map(([k, t, I]) => (
-            <motion.button key={k} whileHover={{ y: -2 }} whileTap={{ scale: .96 }} onClick={() => open(k)} className="flex items-center justify-center gap-2 rounded-xl bg-surface2/60 py-3 text-sm font-semibold text-brand-light transition-colors hover:bg-brand/15">
+            <motion.button key={k} whileHover={{ y: -2 }} whileTap={{ scale: .96 }} onClick={() => open(k)} className="flex items-center justify-center gap-2 rounded-lg bg-surface2/60 py-2 text-xs font-semibold text-brand-light transition-colors hover:bg-brand/15">
               {ico(I)}{t}
             </motion.button>
           ))}
