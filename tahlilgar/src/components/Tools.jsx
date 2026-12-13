@@ -432,7 +432,7 @@ function Diverge() {
     info: [['اندیکاتور', I], ['نوع', `واگرایی ${hidden ? 'مخفی ' : ''}${side === 0 ? 'مثبت' : 'منفی'}`]] })), [ind, side])
   return (
     <>
-      <Tabs id="dv-s" v={side} set={setSide} opts={[[0, `واگرایی مثبت (${fa(pos.length)})`], [1, `واگرایی منفی (${fa(neg.length)})`]]} />
+      <Tabs id="dv-s" v={side} set={setSide} opts={[[0, `واگرایی مثبت`], [1, `واگرایی منفی`]]} />
       <List items={items} render={(x) => (<>
         <SymM s={x.s} m={x.m} />
         <p className="mt-2 text-xs text-muted"><span dir="ltr">{I}</span>: مشاهده <b className="text-ink">واگرایی {x.hidden ? 'مخفی ' : ''}</b><b className={side === 0 ? 'text-up' : 'text-down'}>{side === 0 ? 'مثبت' : 'منفی'}</b> در تاریخ <span className="num text-ink">۱۴۰۵/۰۹/۱۸</span></p>
@@ -446,7 +446,7 @@ function Growth() {
   const items = useMemo(() => GROW[t].map(([s, m, r]) => ({ key: t + s, s, m, base: 76000, mode: 'grow', range: '1m', date: '۱۴۰۵/۰۹/۱۸', r, info: [['بازه حمایت استفاده‌شده', r]] })), [t])
   return (
     <>
-      <Tabs id="gr-t" v={t} set={setT} opts={[['hammer', `چکش (${fa(GROW.hammer.length)})`], ['maru', `ماروبوزو (${fa(GROW.maru.length)})`], ['div', `واگرایی (${fa(GROW.div.length)})`]]} />
+      <Tabs id="gr-t" v={t} set={setT} opts={[['hammer', `چکش`], ['maru', `ماروبوزو`], ['div', `واگرایی`]]} />
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
         <div className="mt-2 text-xs text-muted">بازه حمایت استفاده‌شده: <b className="text-sm text-ink">{x.r}</b></div>
@@ -572,7 +572,7 @@ function QTomorrow() {
     info: [['آخرین', <>{fa(last)} <Pc v={lp} /></>], ['پایانی', <>{fa(close)} <Pc v={cp} /></>], ['صف احتمالی', side === 'buy' ? <span className="text-up">خرید</span> : <span className="text-down">فروش</span>]] })), [side])
   return (
     <>
-      <Tabs id="qt-s" v={side} set={setSide} opts={[['buy', `صف خرید (${fa(QTOM.buy.length)})`], ['sell', `صف فروش (${fa(QTOM.sell.length)})`]]} />
+      <Tabs id="qt-s" v={side} set={setSide} opts={[['buy', `صف خرید`], ['sell', `صف فروش`]]} />
       <List items={items} render={(x) => (
         <>
           <Head s={x.s} m={x.m} t={x.date} />
