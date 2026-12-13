@@ -829,15 +829,19 @@ const FUNDS = {
   'جسورانه': { sum: ['۲,۰۰۰', '۴۸۴ M', '۰'], rows: [['ارغوان', 300000, -50, 600000, 0, 0, 0, 0, 0], ['استارز', 95499, 0, 95499, 0, 0, 0, 0, 0], ['افق نگر', 200000, 0, 200000, 0, 0, 0, 0, 0], ['آتی۱', 1980000, 0, 1980000, 0, 0, 0, 0, 0], ['آرمانی', 2483333, 0, 2483333, 0, 0, 0, 0, 0], ['آشناتک', 1213500, 0, 1213500, 0, 0, 0, 0, 0], ['بامداد', 242000, 10, 242000, 10, 0, 0, 21, 21], ['پارتین', 1720000, 0, 1720000, 0, 0, 0, 0, 0], ['پویا', 653121, 0, 653121, 0, 0, 0, 0, 0], ['پیشرفت', 629200, 0, 629200, 0, 0, 0, 0, 0], ['پیشگام', 1600000, 0, 1600000, 0, 0, 0, 0, 2.01], ['تدبیریکم', 326700, 8.88, 300063, 0, 0, 0, 0, 0]] },
   'سایر': { sum: ['۱۵٫۸۵ M', '۱۷۷ B', '۱۳۵ B'], rows: [['اکسیر', 966000, 0, 966000, 0, 0, 0, 0, 3.32], ['ثروت', 2036408, 0, 2036408, 0, 0, 0, 0, 124.21], ['دیوان', 600000, 0, 600000, 0, 1.3e6, -54.4, 0, 0], ['راهکار', 894689, 10, 894689, 10, 0, 0, 10, 122.38], ['سیمکس', 10000, 0, 10000, 0, 0, 0, 0, 0], ['کمان', 902000, 10, 901384, 9.92, 1.1e6, -18.1, 48.6, 64], ['نوآور', 810000, 0, 810000, 0, 0, 0, 0, -7.93]] },
 }
-const FUND_ITEMS = FUND_T.map((k) => ({ key: 'fc' + k, t: k, mode: 'funds' }))
+const fundSum = (k, i) => FUNDS[k]?.sum || [`${fa(3 + (i * 37) % 90, 1)} M`, `${fa(40 + (i * 613) % 4000)} B`, `${(i * 7) % 3 ? '' : '−'}${fa(5 + (i * 149) % 900)} B`]
+const FUND_ITEMS = FUND_T.map((k, i) => ({ key: 'fc' + k, t: k, mode: 'funds', sum: fundSum(k, i), n: FUNDS[k]?.rows.length }))
 function Funds() {
-  const { item } = useTools()
-  useAuto(FUND_ITEMS)
-  return (
-    <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">{FUND_ITEMS.map((x) => (
-      <button key={x.key} onClick={() => pick(x)} className={`h-11 px-1 text-xs transition-colors last:col-span-3 ${item?.key === x.key ? 'bg-brand font-bold text-white' : 'bg-surface hover:bg-surface2 ' + (FUNDS[x.t] ? 'text-ink' : 'text-muted')}`}>{x.t}</button>
-    ))}</div>
-  )
+  return <List items={FUND_ITEMS} render={(x) => (
+    <>
+      <div className="flex items-center justify-between gap-2"><b className="text-sm">صندوق‌های {x.t}</b>{x.n ? <span className="num text-[11px] text-muted">{fa(x.n)} صندوق</span> : null}</div>
+      <div className="num mt-2.5 grid grid-cols-3 gap-2 text-[11px] text-muted">
+        {[['حجم معاملات', x.sum[0]], ['ارزش معاملات', x.sum[1]], ['ورود پول', x.sum[2]]].map(([k, v], i) => (
+          <span key={k}>{k}<b className={`mt-0.5 block text-sm ${i === 2 ? (v.startsWith('−') ? 'text-down' : 'text-up') : 'text-ink'}`} dir="ltr" style={{ textAlign: 'right' }}>{v}</b></span>
+        ))}
+      </div>
+    </>
+  )} />
 }
 const FUND_COLS = [['نماد', 0], ['آخرین', 1], ['پایانی', 3], ['NAV ابطال / حباب', 6], ['بازده ۱ ماهه / ۱ ساله', 7]]
 function FundsTable({ t }) {
@@ -846,9 +850,6 @@ function FundsTable({ t }) {
   if (!F) return <Empty t="داده نمونه برای این دسته اضافه نشده است" />
   return (
     <div className="overflow-hidden rounded-2xl border border-line">
-      <div className="num grid grid-cols-3 divide-x divide-x-reverse divide-line/60 border-b border-line bg-surface2/40 py-2.5 text-center">
-        {[['حجم معاملات', F.sum[0]], ['ارزش معاملات', F.sum[1]], ['ورود پول', F.sum[2]]].map(([k, v]) => <div key={k}><span className="text-xs text-muted">{k}: </span><b className="text-sm" dir="ltr">{v}</b></div>)}
-      </div>
       <table className="w-full text-sm">
         <thead className="bg-surface2/30 text-xs text-muted"><tr>{FUND_COLS.map(([h, k]) => (
           <th key={h} onClick={() => setSort((x) => ({ k, d: x.k === k ? -x.d : 1 }))} className="cursor-pointer select-none px-3 py-2.5 text-right font-medium hover:text-ink">
