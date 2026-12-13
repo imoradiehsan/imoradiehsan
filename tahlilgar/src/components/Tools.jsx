@@ -24,7 +24,7 @@ export const TOOLS = [
   { k: 'rights', t: 'حق تقدم', d: 'نمادهایی که پذیره‌نویسی حق تقدم عرضه کرده‌اند', c: 'bg-brand', n: 7, on: true },
   { k: 'funds', t: 'صندوق‌های قابل معامله', d: 'صندوق‌های سهامی، مختلط، درآمد ثابت و طلا', c: 'bg-brand' },
   { k: 'agm', t: 'مجمع', d: 'نمادهایی که به‌زودی مجمع سالیانه یا افزایش سرمایه دارند', c: 'bg-brand', n: 45 },
-  { k: 'fx', t: 'ارز، سکه، طلا، فلزات', d: 'تاریخچه قیمت ارز، سکه، طلا و فلزات اساسی', c: 'bg-brand' },
+  { k: 'fx', t: 'ارز، سکه، طلا، فلزات', d: 'تاریخچه قیمت ارز، سکه، طلا و فلزات اساسی', c: 'bg-brand', on: true },
   { k: 'news', t: 'اخبار', d: 'آخرین اخبار بورسی از چندین منبع معتبر', c: 'bg-brand' },
   { k: 'holders', t: 'سهامداران عمده', d: 'نمادهایی که تغییر در سهامداران عمده داشته‌اند', c: 'bg-down', n: 2697, on: true },
   { k: 'crypto', t: 'کریپتو و فارکس', d: 'قیمت زنده و نمودار ارزهای دیجیتال و فارکس', c: 'bg-amber-400', on: true },
@@ -53,7 +53,7 @@ const Seg = ({ opts, v, set, id }) => (
 const Tabs = ({ opts, v, set, id }) => (
   <div className="-mx-3 -mt-3 mb-3 grid border-b border-line" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>{opts.map(([k, t]) => (
     <button key={k} onClick={() => set(k)} className={`relative py-2.5 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
-      {t}{v === k && <motion.span layoutId={id} className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-brand-light" />}
+      {t}{v === k && <motion.span layoutId={id} className={`absolute ${opts.length > 3 ? "inset-x-3" : "inset-x-8"} -bottom-px h-0.5 rounded-full bg-brand-light`} />}
     </button>
   ))}</div>
 )
@@ -205,6 +205,7 @@ export function ToolsList({ open }) {
           : tool === 'rights' ? <Rights />
           : tool === 'holders' ? <Holders />
           : tool === 'crypto' ? <Crypto />
+          : tool === 'fx' ? <Commodities />
           : <Capital />}
       </div>
     </div>
@@ -702,6 +703,34 @@ const Chg = ({ c, p, d }) => (
 )
 
 const cs = (s, n, p, c, pc, mk, img) => ({ s, n, p, c: pc, chg: c, dp: dec(p), cdp: dec(c), ind: mk, mk, img, tabs: ['نظرات و تحلیل‌ها', 'تکنیکال'] })
+const GOODS = {
+  cur: [['دلار', 2895000, 25600, 0.89, '۱۳:۳۲:۵۸'], ['تتر', 2580970, 0, 0, '۱۰:۵۲:۴۸', '۱۴۰۵/۰۷/۲۱'], ['یورو', 3178100, 45200, 1.44, '۱۳:۳۲:۵۵'], ['پوند', 3801800, 54200, 1.45, '۱۳:۳۲:۵۶'], ['درهم', 802150, 11430, 1.45, '۱۳:۳۲:۵۶'], ['یوان', 440400, 6200, 1.43, '۱۳:۲۷:۳۴'], ['لیر', 57400, 800, 1.41, '۱۳:۳۲:۳۲']],
+  coin: [['سکه امامی', 2599600128, 27900160, 1.08, '۱۳:۳۲:۵۷'], ['سکه بهار آزادی', 2529700096, 5950208, 0.24, '۱۳:۳۲:۵۸'], ['نیم سکه', 1364899968, 4999936, 0.37, '۱۲:۴۴:۱۷'], ['ربع سکه', 744400000, 17200000, 2.37, '۱۳:۲۹:۲۷']],
+  gold: [['طلای ۲۴ عیار', 344976992, 3637984, 1.07, '۱۳:۳۲:۵۰'], ['طلای ۱۸ عیار', 258735008, 2728000, 1.07, '۱۳:۳۲:۵۰'], ['انس طلا', 3729.88, 47, 1.27, '۱۳:۳۲:۴۲']],
+  metal: [['نقره', 43.817, 0.711, 1.65, '۱۳:۳۲:۴۸'], ['آلومینیوم', 2738.6, -9, -0.33, '۱۳:۳۳:۰۱'], ['مس', 11984.1, -252, -2.06, '۱۳:۳۲:۵۸'], ['روی', 3485.19, 64, 1.88, '۱۳:۳۲:۳۶']],
+  oil: [['نفت برنت', 86.244, -5, -5.78, '۱۳:۳۲:۵۵'], ['نفت سبک', 77.309, -4, -5.49, '۱۳:۳۲:۵۲'], ['گاز طبیعی', 3.773, -0.017, -0.45, '۱۳:۳۲:۳۹'], ['اتانول', 2.175, 0, 0, '۰۱:۲۸:۰۹', '۱۴۰۵/۰۸/۱۲']],
+}
+const GOODS_T = [['cur', 'ارز'], ['coin', 'سکه'], ['gold', 'طلا'], ['metal', 'فلزات'], ['oil', 'نفت']]
+function Commodities() {
+  const [t, setT] = useState('cur')
+  const label = GOODS_T.find((x) => x[0] === t)[1]
+  const items = useMemo(() => GOODS[t].map(([n, p, c, pc, tm, dt]) => ({ key: 'g' + n, s: n, name: n, p, c, pc, d: dec(p), cd: dec(c), mode: 'symbol', time: tm, date: dt || '۱۴۰۵/۰۹/۲۲', sym: cs(n, n, p, c, pc, label) })), [t, label])
+  return (
+    <>
+      <Tabs id="gd-t" v={t} set={setT} opts={GOODS_T} />
+      <List items={items} render={(x) => (
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time} · {x.date}</span></div>
+            <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
+          </div>
+          <CardActs it={x} />
+        </div>
+      )} />
+    </>
+  )
+}
+
 function Crypto() {
   const [t, setT] = useState('crypto'), [hours, setHours] = useState(false)
   const items = useMemo(() => (t === 'crypto'
