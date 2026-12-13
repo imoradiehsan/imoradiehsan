@@ -906,9 +906,16 @@ function Crypto() {
     <>
       <Tabs id="cf-t" v={t} set={setT} opts={[['crypto', 'کریپتو'], ['forex', 'فارکس']]} />
       {t === 'forex' && (
-        <button onClick={() => setHours(true)} className="mx-auto mb-3 flex items-center gap-1.5 text-xs text-down hover:underline">
-          بازار بسته (تا دوشنبه ۰۰:۳۰)
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-muted"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
+        <button onClick={() => setHours(true)} className="group mb-3 flex w-full items-center gap-3 rounded-2xl border border-down/30 bg-down/10 px-3.5 py-3 text-right transition-colors hover:border-down/50">
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-down/15 text-down">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <i className="absolute -left-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm text-down">بازار فارکس بسته است</b>
+            <span className="text-xs text-muted">بازگشایی: <b className="num text-ink">دوشنبه ۰۰:۳۰</b> با جلسه سیدنی</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted group-hover:text-ink">ساعات بازار<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 6-6 6 6 6" /></svg></span>
         </button>
       )}
       <List items={items} render={(x) => (

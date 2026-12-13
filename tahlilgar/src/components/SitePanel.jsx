@@ -165,22 +165,25 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   }, [isChart])
   const chg = sym.chg != null ? sym.chg : sym.p - d.prev
 
+  const hdrRef = useRef(null), [hw, setHw] = useState(1400)
+  useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
+  const wideH = hw >= 1260, midH = hw >= 980, tightH = hw < 860
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
+      <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage(null); openApp?.('watch') }} title="صفحه اصلی" className="shrink-0 rounded-lg transition-transform hover:scale-105"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg" /></button>
-        <span className="hidden whitespace-nowrap font-bold 2xl:block">تحلیل‌گر بورس</span>
+        {wideH && <span className="whitespace-nowrap font-bold">تحلیل‌گر بورس</span>}
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
-        <label title="جست‌وجوی نماد" className="group flex h-9 w-9 shrink-0 cursor-text items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 2xl:w-56 2xl:px-3">
+        <label title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-text items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 ${midH ? '!w-56 !px-3' : ''}`}>
           <span className="shrink-0 text-muted">{ico(Search, 16)}</span>
-          <input placeholder="جست‌وجوی نماد" className="w-0 min-w-0 flex-1 bg-transparent opacity-0 outline-none transition-opacity duration-300 placeholder:text-muted 2xl:opacity-100 2xl:delay-200" />
-          <kbd className="shrink-0 text-[10px] text-muted opacity-0 transition-opacity duration-300 2xl:opacity-100 2xl:delay-200" dir="ltr">Ctrl K</kbd>
+          <input placeholder="جست‌وجوی نماد" className={`w-0 min-w-0 flex-1 bg-transparent opacity-0 outline-none transition-opacity duration-300 placeholder:text-muted ${midH ? 'opacity-100 delay-200' : ''}`} />
+          {wideH && <kbd className="shrink-0 text-[10px] text-muted" dir="ltr">Ctrl K</kbd>}
         </label>
         <nav className="hidden items-center lg:flex">
           {MENUS.map(([t, items]) => (
             <div key={t} className="relative" {...hover(t)}>
-              <button onClick={() => setMenu(t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
+              <button onClick={() => setMenu(t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg py-2 text-sm transition-colors ${tightH ? 'px-1.5' : 'px-2.5'} ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
                 {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
               </button>
               <AnimatePresence>{menu === t && (
@@ -229,7 +232,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </motion.div>
           )}</AnimatePresence>
         </div>
-        <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className="btn-flow whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold text-white shadow-glow">ارتقای اشتراک</motion.button>
+        <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow whitespace-nowrap rounded-xl py-2 font-bold text-white shadow-glow ${tightH ? 'px-3 text-xs' : 'px-4 text-sm'}`}>{tightH ? 'ارتقا' : 'ارتقای اشتراک'}</motion.button>
       </header>
 
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
