@@ -757,8 +757,8 @@ const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
 // a logo drawn only in white (HBAR) gets a dark disc instead
 const whiteOnly = (svg) => { const f = [...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1].toLowerCase()).filter((c) => c !== 'none'); return f.length > 0 && f.every((c) => c === '#fff' || c === '#ffffff' || c === 'white') }
 const Disc = ({ svg, size }) => (
-  <span className={`grid shrink-0 place-items-center rounded-full ring-1 ring-black/10 ${whiteOnly(svg) ? 'bg-[#222]' : 'bg-white'}`} style={{ width: size, height: size }}>
-    <img src={svgUri(svg)} alt="" width={size * .78} height={size * .78} className="rounded-full" />
+  <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-line ${whiteOnly(svg) ? 'bg-[#222]' : 'bg-white'}`} style={{ width: size, height: size }}>
+    <img src={svgUri(svg)} alt="" width={size} height={size} className="h-full w-full rounded-full object-cover" />
   </span>
 )
 function CoinIcon({ s, size = 32 }) {
