@@ -680,7 +680,6 @@ const CRYPTO = [['BTC', 'Bitcoin', 48231.45, 606, 1.27], ['ETH', 'Ethereum', 148
 const FOREX = [['EURUSD', 1.07836, 0.002, 0.18], ['GBPUSD', 1.29186, 0.0007, 0.06], ['USDJPY', 161.384, -0.259, -0.16], ['USDCHF', 0.86272, -0.003, -0.3], ['USDCAD', 1.43826, -0.002, -0.12], ['AUDUSD', 0.65245, 0.002, 0.31], ['NZDUSD', 0.53832, 0.003, 0.52]]
 const CUR_FLAG = { EUR: 'EU', USD: 'US', GBP: 'GB', JPY: 'JP', CHF: 'CH', CAD: 'CA', AUD: 'AU', NZD: 'NZ' }
 const FX_HOURS = [['سیدنی', 'دوشنبه ۰۰:۳۰', 'دوشنبه ۰۹:۳۰'], ['توکیو', 'دوشنبه ۰۲:۳۰', 'دوشنبه ۱۱:۳۰'], ['لندن', 'دوشنبه ۱۰:۳۰', 'دوشنبه ۱۹:۳۰'], ['نیویورک', 'دوشنبه ۱۵:۳۰', 'سه‌شنبه ۰۰:۳۰']]
-const REPLY = 'M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z'
 const dec = (v) => { const t = String(v); return t.includes('e') ? 8 : (t.split('.')[1] || '').length }
 const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
 function CoinIcon({ s, size = 32 }) {
@@ -725,7 +724,6 @@ function Commodities() {
             <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time} · {x.date}</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
           </div>
-          <CardActs it={x} />
         </div>
       )} />
     </>
@@ -829,7 +827,6 @@ function Crypto() {
             <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light" dir="ltr">{x.s}</b><span className="num text-[11px] text-muted">{x.time} · ۱۴۰۵/۰۹/۲۲</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
           </div>
-          <CardActs it={x} />
         </div>
       )} />
       <Modal open={hours} onClose={() => setHours(false)} title="ساعات بازار فارکس">
@@ -844,18 +841,4 @@ function Crypto() {
   )
 }
 
-const CANDLE_I = 'M6 3v3M6 15v3M4 6h4v9H4zM12 6v3M12 17v3M10 9h4v8h-4zM18 4v4M18 14v4M16 8h4v6h-4zM3 21h18'
-function CardActs({ it }) {
-  const { item } = useTools(), on = item?.key === it.key, v = on ? (item.view || 'chart') : null
-  const b = (view, d, tip) => (
-    <span role="button" tabIndex={0} aria-label={tip}
-      onClick={(e) => { e.stopPropagation(); pick({ ...it, view }) }}
-      onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); pick({ ...it, view }) } }}
-      className={`relative grid h-8 w-8 place-items-center rounded-lg transition-colors ${v === view ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-      <Tooltip2 text={tip} side="top" />
-    </span>
-  )
-  return <div className="flex shrink-0 items-center gap-0.5 border-r border-line/60 pr-2">{b('chart', CANDLE_I, 'نمودار تکنیکال')}{b('comments', REPLY, 'نظرات کاربران')}</div>
-}
 
