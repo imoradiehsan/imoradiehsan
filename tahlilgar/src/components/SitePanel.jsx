@@ -23,6 +23,64 @@ import { Change } from './Count'
 import { fa, SYMBOLS } from '../data/market'
 import { symbolData } from '../data/symbol'
 
+// one line icon per header menu item (keyed by item id)
+const MENU_PATHS = {
+  'map': 'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z',
+  'indices': 'M3 3v18h18M7 15l4-4 3 3 5-6',
+  'alert': 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
+  'filter': 'M3 4h18l-7 8v6l-4 2v-8z',
+  'strategy': 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11a1 1 0 1 0 1 1M21 3l-9 9M16 3h5v5',
+  'holders': 'M12 3v9h9M21 12a9 9 0 1 1-9-9',
+  'watch': 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+  'vport': 'M3 7a2 2 0 0 1 2-2h14v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2M17 14.5h.01',
+  'bourse': 'M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10h20L12 3z',
+  'option': 'M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5',
+  'crypto': 'M9 6h5a3 3 0 0 1 0 6H9zM9 12h6a3 3 0 0 1 0 6H9zM9 4v16M11 4v2M11 18v2M14 4v2M14 18v2',
+  'forex': 'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
+  'global': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
+  'trend': 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  'optmap': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  'latest': 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5',
+  'support': 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19a4 4 0 0 1-4 2h-1',
+  'news': 'M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3',
+  'social': 'M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12',
+  'learn': 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6',
+  'about': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8h.01',
+  'rules': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  't:sr': 'M3 6h18M3 18h18M4 14l4-4 4 3 4-5 4 3',
+  't:pullback': 'M3 9h18M4 18l5-7 3 3 3-6 3 5 2-2',
+  't:patterns': 'M3 18 12 5l9 13zM7 12h10',
+  't:diverge': 'M3 6l8 5 10-4M3 18l8-5 10 4',
+  't:growth': 'M12 21V11M12 11C12 7 9 4 4 4c0 4 3 7 8 7M12 13c0-3 3-6 8-6 0 4-3 6-8 6',
+  't:filters': 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',
+  't:pdiffUp': 'M12 19V5M5 12l7-7 7 7M4 21h16',
+  't:pdiffDn': 'M12 5v14M5 12l7 7 7-7M4 3h16',
+  't:vol': 'M4 20v-8M9 20V8M14 20v-6M19 20V4M3 20h18',
+  't:qbuy': 'M4 7h16M4 12h10M4 17h5M17 14l3 3-3 3',
+  't:qsell': 'M4 7h5M4 12h10M4 17h16M17 4l3 3-3 3',
+  't:qtom': 'M8 3v3M16 3v3M3 9h18M5 5h14a2 2 0 0 1 2 2v4M3 7v12a2 2 0 0 0 2 2h6M17 21a4 4 0 1 0 0-8 4 4 0 0 0 0 8M17 15.5V17l1 1',
+  't:holders': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4-6.3',
+  't:capital': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v8M8 12h8',
+  't:rights': 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM10 6v12',
+  't:agm': 'M3 4h18M5 4v10h14V4M12 14v4M8 21l4-3 4 3',
+  't:funds': 'M4 7h16v13H4zM9 7V4h6v3M4 12h16',
+  't:fx': 'M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4',
+  't:crypto': 'M9 6h5a3 3 0 0 1 0 6H9zM9 12h6a3 3 0 0 1 0 6H9zM9 4v16M11 4v2M11 18v2M14 4v2M14 18v2',
+  't:option': 'M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5',
+  't:news': 'M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3',
+}
+const menuIco = (k, s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={MENU_PATHS[k] || MENU_PATHS.about} /></svg>
+// symbol avatar: a gradient tile whose hue comes from the symbol, with its first two letters
+export function SymTile({ s, size = 56 }) {
+  const h = [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
+  return (
+    <span className="relative grid shrink-0 place-items-center overflow-hidden rounded-2xl font-extrabold text-white shadow-lg ring-1 ring-white/10"
+      style={{ width: size, height: size, fontSize: size * .34, background: `linear-gradient(135deg, hsl(${h} 70% 58%), hsl(${(h + 40) % 360} 65% 42%))` }}>
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-white/15" />
+      <span className="relative drop-shadow-sm">{s.slice(0, 2)}</span>
+    </span>
+  )
+}
 const MENUS = [
   ['امکانات', [
     ['map', 'نقشه بازار', 'نمای رنگی همه نمادها بر اساس تغییر قیمت', Category],
@@ -191,7 +249,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   {items.map(([k, label, desc, I], n) => (
                     <motion.button key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * .025 }} disabled={k.startsWith('t:') && !READY.has(k)} onClick={() => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }}
                       className={`group flex items-start gap-3 rounded-xl p-2.5 text-right transition-colors hover:bg-surface2 ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? '' : k.startsWith('t:') ? 'cursor-not-allowed opacity-40' : 'opacity-45 hover:opacity-80'}`}>
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{ico(I, 18)}</span>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco(k, 18)}</span>
                       <span className="min-w-0"><b className="flex items-center gap-1.5 text-sm">{label}{!READY.has(k) && <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[9px] font-medium text-muted">به‌زودی</span>}</b><span className="mt-0.5 block text-[11px] leading-5 text-muted">{desc}</span></span>
                     </motion.button>
                   ))}
@@ -244,7 +302,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{sym.img ? <img src={sym.img} alt="" className="h-10 w-10" /> : sym.s.slice(0, 2)}</span>
+                {sym.img ? <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-10 w-10" /></span> : <SymTile s={sym.s} />}
                 <div>
                   <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink" dir="ltr">{sym.s}</b> · {sym.mk || d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">

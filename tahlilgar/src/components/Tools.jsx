@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
-import { Modal } from './SitePanel'
+import { Modal, SymTile } from './SitePanel'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -407,7 +407,7 @@ export function ToolView() {
             {/* header like the symbol page: tile, name and market; date on the far side */}
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{item.s.slice(0, 2)}</span>
+                <SymTile s={item.s} />
                 <div>
                   <div className="flex items-center gap-2"><h2 className="text-2xl font-extrabold">{item.s}</h2>
                     {item.m != null && item.m >= 0 && <span className="rounded-md bg-surface2 px-2 py-0.5 text-[11px] text-muted">{MK[item.m]}</span>}</div>
