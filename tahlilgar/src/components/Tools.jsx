@@ -830,23 +830,19 @@ const FUNDS = {
 }
 const FUND_SORT = [['name', 'نماد'], ['chg', 'بیشترین تغییر'], ['m1', 'بازده ۱ ماهه'], ['y1', 'بازده ۱ ساله'], ['bub', 'حباب']]
 function Funds() {
-  const [t, setT] = useState('سهامی'), [sort, setSort] = useState('name'), [open, setOpen] = useState(false)
+  const [t, setT] = useState('سهامی'), [sort, setSort] = useState('name')
   const F = FUNDS[t]
   const items = useMemo(() => (F?.rows || []).map(([s, last, lp, close, cp, nav, bub, m1, y1]) => ({ key: 'fd' + s, s, base: last, mode: 'plain', last, lp, close, cp, nav, bub, m1, y1, name: 'صندوق ' + t,
     info: [['آخرین', <>{fa(last)} <Pc v={lp} /></>], ['پایانی', <>{fa(close)} <Pc v={cp} /></>], ['NAV ابطال', nav ? big(nav) : '۰'], ['حباب', nav ? <Pc v={bub} /> : '-'], ['بازده ۱ ماهه', <Pc v={m1} />], ['بازده ۱ ساله', <Pc v={y1} />]] }))
     .sort((a, b) => sort === 'name' ? a.s.localeCompare(b.s, 'fa') : sort === 'chg' ? b.lp - a.lp : sort === 'm1' ? b.m1 - a.m1 : sort === 'y1' ? b.y1 - a.y1 : b.bub - a.bub), [F, t, sort])
   return (
     <>
-      <div className="mb-3 flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <button onClick={() => setOpen(!open)} className="flex h-9 w-full items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50">
-            <span>دسته: <b>{t}</b></span><span className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
-          </button>
-          {open && <div className="absolute inset-x-0 top-10 z-30 grid grid-cols-3 gap-1 rounded-xl border border-line bg-surface p-1.5 shadow-2xl">{FUND_T.map((k) => (
-            <button key={k} onClick={() => { setT(k); setOpen(false) }} className={`h-8 rounded-lg text-xs transition-colors ${t === k ? 'bg-brand font-bold text-white' : FUNDS[k] ? 'text-ink hover:bg-surface2' : 'text-muted hover:bg-surface2'}`}>{k}</button>
-          ))}</div>}
-        </div>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="ترتیب" className="h-9 rounded-xl border border-line bg-surface2/40 px-2 text-xs outline-none">
+      <div className="mb-3 grid grid-cols-5 gap-px overflow-hidden rounded-xl border border-line bg-line">{FUND_T.map((k) => (
+        <button key={k} onClick={() => setT(k)} className={`h-8 truncate px-1 text-[11px] transition-colors ${t === k ? 'bg-brand font-bold text-white' : 'bg-surface hover:bg-surface2 ' + (FUNDS[k] ? 'text-ink' : 'text-muted')}`}>{k}</button>
+      ))}</div>
+      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
+        <span>ترتیب بر حسب</span>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="ترتیب" className="h-8 rounded-lg border border-line bg-surface2/40 px-2 text-xs text-ink outline-none">
           {FUND_SORT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
       </div>
