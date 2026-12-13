@@ -222,6 +222,38 @@ export function ToolsList({ open }) {
 
 /* ---------- charts ---------- */
 // compact range picker: one button showing the current range, the list opens below it
+function FilterMenu({ f, set }) {
+  const [open, setOpen] = useState(false), ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const off = (e) => !ref.current?.contains(e.target) && setOpen(false)
+    document.addEventListener('pointerdown', off); return () => document.removeEventListener('pointerdown', off)
+  }, [open])
+  const grp = FILTERS.find(([, x]) => x.some(([t]) => t === f))?.[0]
+  return (
+    <div ref={ref} className="relative min-w-0 flex-1">
+      <button onClick={() => setOpen(!open)} className={`flex h-10 w-full items-center gap-2 rounded-xl border bg-surface2/40 px-3 text-sm transition-colors ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
+        <span className="min-w-0 flex-1 truncate text-right"><span className="text-xs text-muted">{grp} · </span><b>{f}</b></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open && (
+        <div className="scroll-y absolute inset-x-0 top-11 z-30 max-h-[60vh] rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
+          {FILTERS.map(([g, x]) => (
+            <div key={g}>
+              <div className="px-3 pb-1 pt-2 text-[11px] font-bold text-muted">{g}</div>
+              {x.map(([t]) => (
+                <button key={t} onClick={() => { set(t); setOpen(false) }} className={`flex w-full items-center justify-between px-3 py-1.5 text-xs transition-colors hover:bg-surface ${f === t ? 'font-bold text-brand-light' : 'text-ink'}`}>
+                  {t}{f === t && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function RangeMenu({ v, set }) {
   const [open, setOpen] = useState(false), ref = useRef(null)
   useEffect(() => {
@@ -576,13 +608,8 @@ function Filters() {
     <>
       <div className="mb-3 flex items-center gap-2">
         <button onClick={() => setF(null)} title="همه فیلترها" aria-label="همه فیلترها" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted transition-colors hover:border-brand/50 hover:text-ink"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 6 6 6-6 6" /></svg></button>
-        <label className="relative flex h-10 min-w-0 flex-1 cursor-pointer items-center rounded-xl border border-line bg-surface2/40 pr-3 pl-8 transition-colors hover:border-brand/50">
-          <span className="min-w-0 truncate text-sm"><span className="text-xs text-muted">{FILTERS.find(([, x]) => x.some(([t]) => t === f))?.[0]} · </span><b>{f}</b></span>
-          <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
-          <select value={f} onChange={(e) => setF(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
-            {FILTERS.map(([g, x]) => <optgroup key={g} label={g}>{x.map(([t]) => <option key={t} value={t}>{t}</option>)}</optgroup>)}
-          </select>
-        </label>
+        <FilterMenu f={f} set={setF} />
+
       </div>
       <FilterRows f={f} />
     </>
