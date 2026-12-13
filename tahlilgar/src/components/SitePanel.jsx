@@ -948,6 +948,45 @@ function DepthChart({ sym }) {
         <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-up" />تقاضای تجمعی</span>
         <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-down" />عرضه تجمعی</span>
       </div>
+      <DepthSummary bids={bids} asks={asks} cb={cb} ca={ca} />
+    </div>
+  )
+}
+
+// numbers under the depth chart: buy/sell balance, best prices and spread, and the biggest order walls
+function DepthSummary({ bids, asks, cb, ca }) {
+  const bp = cb / (cb + ca) * 100, spread = asks[0].p - bids[0].p
+  const walls = (rows) => [...rows].sort((a, b) => b.q - a.q).slice(0, 3)
+  const vf = (v) => fa(v / 1e6, 2) + ' M'
+  const Stat = ({ t, v, c = '' }) => <div className="rounded-xl bg-surface2/40 px-3 py-2.5"><div className="text-[11px] text-muted">{t}</div><b className={`num mt-0.5 block text-sm ${c}`}>{v}</b></div>
+  return (
+    <div className="mt-5 space-y-4" dir="rtl">
+      <div>
+        <div className="mb-1.5 flex justify-between text-xs"><span className="text-up">تقاضا {fa(bp, 1)}٪</span><span className="text-muted">توازن عرضه و تقاضا</span><span className="text-down">عرضه {fa(100 - bp, 1)}٪</span></div>
+        <div className="flex h-2 overflow-hidden rounded-full bg-surface2"><i className="bg-up" style={{ width: bp + '%' }} /><i className="flex-1 bg-down" /></div>
+        <div className="num mt-1.5 flex justify-between text-[11px] text-muted"><span>{vf(cb)}</span><span>{vf(ca)}</span></div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Stat t="بهترین تقاضا" v={fa(bids[0].p)} c="text-up" />
+        <Stat t="بهترین عرضه" v={fa(asks[0].p)} c="text-down" />
+        <Stat t="اسپرد" v={`${fa(spread)} (${fa(spread / bids[0].p * 100, 2)}٪)`} />
+      </div>
+      <div>
+        <div className="mb-2 text-xs font-bold">بزرگ‌ترین سفارش‌ها</div>
+        <div className="grid grid-cols-2 gap-2">
+          {[[bids, 'تقاضا', 'text-up', 'bg-up'], [asks, 'عرضه', 'text-down', 'bg-down']].map(([rows, t, c, bg]) => (
+            <div key={t} className="overflow-hidden rounded-xl border border-line">
+              <div className={`border-b border-line px-3 py-1.5 text-[11px] font-bold ${c}`}>{t}</div>
+              {walls(rows).map((r) => (
+                <div key={r.p} className="num relative flex justify-between px-3 py-1.5 text-xs">
+                  <i className={`absolute inset-y-0 right-0 opacity-10 ${bg}`} style={{ width: r.q / walls(rows)[0].q * 100 + '%' }} />
+                  <span className="relative">{fa(r.p)}</span><span className="relative text-muted">{vf(r.q)}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
