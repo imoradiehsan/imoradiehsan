@@ -828,7 +828,7 @@ function Peers({ sym, openSym }) {
 }
 
 /* ---------- Modal (bottom sheet on phones, centered dialog on desktop) ---------- */
-export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false }) {
+export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false, side = false }) {
   useScrollLock(open)
   useEffect(() => {
     if (!open) return
@@ -838,16 +838,18 @@ export function Modal({ open, title, onClose, children, closeText = 'بستن', 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/55 backdrop-blur-sm" />
-          <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title} initial={{ y: 60, opacity: 0, scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', y: 60, opacity: 0, scale: .97 }} transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-            className={`relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
-            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />
-            <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
+        <div className={`fixed inset-0 z-[60] flex ${side ? 'justify-end' : 'items-end justify-center sm:items-center'}`}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onClose} className={`absolute inset-0 backdrop-blur-sm ${side ? 'bg-black/40' : 'bg-black/55'}`} />
+          <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title}
+            {...(side ? { initial: { x: '-100%' }, animate: { x: 0 }, exit: { pointerEvents: 'none', x: '-100%' }, transition: { type: 'spring', stiffness: 320, damping: 34 } }
+              : { initial: { y: 60, opacity: 0, scale: .97 }, animate: { y: 0, opacity: 1, scale: 1 }, exit: { pointerEvents: 'none', y: 60, opacity: 0, scale: .97 }, transition: { type: 'spring', stiffness: 360, damping: 32 } })}
+            className={side ? 'relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
+            {!side && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />}
+            <div className={`flex items-center gap-3 border-b border-line px-5 ${side ? 'h-14' : 'py-3.5'}`}>
               <h3 className="flex-1 font-bold">{title}</h3>
               <button onClick={onClose} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-lg text-muted hover:bg-surface2 hover:text-ink"><CloseIcon /></button>
             </div>
-            <div className={`min-h-0 px-5 py-4 ${visible ? '' : 'scroll-y'}`}>{children}</div>
+            <div className={`min-h-0 px-5 py-4 ${side ? 'flex-1 ' : ''}${visible ? '' : 'scroll-y'}`}>{children}</div>
             <div className="flex items-center gap-2 border-t border-line px-5 py-3.5">
               {actions || <motion.button whileTap={{ scale: .97 }} onClick={onClose} className={`h-11 flex-1 rounded-xl font-bold transition-colors ${primary ? 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow' : 'border border-line bg-surface2/50 hover:border-brand/40'}`}>{closeText}</motion.button>}
             </div>
@@ -904,15 +906,17 @@ function DepthChart({ sym }) {
   let cb = 0, ca = 0
   const B = bids.map((b) => ({ p: b.p, v: (cb += b.q) })), A = asks.map((a) => ({ p: a.p, v: (ca += a.q) }))
   const W = 520, H = 300, pl = 44, pr = 44, pt = 16, pb = 44
-  const lo = B.at(-1).p, hi = A.at(-1).p, vmax = Math.max(cb, ca) * 1.08
+  // round y steps (1, 2, 2.5 or 5 × 10ⁿ) so the axis reads 2M, 4M, 6M… instead of uneven values
+  const raw = Math.max(cb, ca) / 5, mag = 10 ** Math.floor(Math.log10(raw)), ystep = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((v) => v >= raw)
+  const lo = B.at(-1).p, hi = A.at(-1).p, vmax = Math.ceil(Math.max(cb, ca) * 1.04 / ystep) * ystep
   const x = (p) => pl + (p - lo) / (hi - lo) * (W - pl - pr), y = (v) => pt + (1 - v / vmax) * (H - pt - pb)
   const mid = (bids[0].p + asks[0].p) / 2
   // step paths: bids accumulate leftwards from best bid, asks rightwards from best ask
   const step = (pts) => pts.map((q, i) => (i ? `L${x(q.p)},${y(pts[i - 1].v)} L${x(q.p)},${y(q.v)}` : `M${x(q.p)},${y(0)} L${x(q.p)},${y(q.v)}`)).join(' ')
   const bPath = step(B), aPath = step(A)
-  const yt = Array.from({ length: 6 }, (_, i) => vmax / 6 * (i + 1) * .95)
+  const yt = Array.from({ length: Math.round(vmax / ystep) }, (_, i) => ystep * (i + 1))
   const xt = Array.from({ length: 7 }, (_, i) => lo + (hi - lo) * i / 6)
-  const vfmt = (v) => fa(v / 1e6, 1) + ' M'
+  const vfmt = (v) => fa(+(v / 1e6).toFixed(2)) + ' M'
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
     const price = lo + (px - pl) / (W - pl - pr) * (hi - lo)
