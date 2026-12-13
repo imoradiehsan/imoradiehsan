@@ -417,15 +417,6 @@ export function ToolView() {
               {item.date && <span className="num mt-1 flex items-center gap-1.5 text-xs text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{item.date}</span>}
             </div>
             {tool === 'diverge' && <IndChips />}
-            {item.info?.length > 0 && (
-              <div className="mb-4 grid overflow-hidden rounded-2xl border border-line bg-surface2/20" style={{ gridTemplateColumns: `repeat(${item.info.length}, minmax(0, 1fr))` }}>
-                {item.info.map(([l, v], i) => (
-                  <div key={l} className={`px-3 py-3 text-center ${i ? 'border-r border-line' : ''}`}>
-                    <div className="text-xs text-muted">{l}</div><div className="num mt-1.5 text-base font-extrabold text-ink">{v}</div>
-                  </div>
-                ))}
-              </div>
-            )}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
             <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-4"><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill /></div>
