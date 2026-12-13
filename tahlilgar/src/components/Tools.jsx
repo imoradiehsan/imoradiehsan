@@ -402,26 +402,32 @@ export function ToolView() {
         <>
           {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
           item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
-          <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}
-            className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
-            {/* one compact row: symbol on the right, key numbers inline, date at the end */}
-            <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <div className="flex items-baseline gap-2">
-                <span className="text-lg font-extrabold text-brand-light">{item.s}</span>
-                {item.m != null && item.m >= 0 && <span className="text-[11px] text-muted">{MK[item.m]}</span>}
-                {item.name && <span className="text-[11px] text-muted">· {item.name}</span>}
-              </div>
-              {item.info?.map(([l, v]) => (
-                <div key={l} className="flex items-baseline gap-1.5 border-r border-line pr-5 text-xs">
-                  <span className="text-muted">{l}</span><b className="num text-sm text-ink">{v}</b>
+          <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-[460px] flex-1 flex-col">
+            {/* header like the symbol page: tile, name and market; date on the far side */}
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{item.s.slice(0, 2)}</span>
+                <div>
+                  <div className="flex items-center gap-2"><h2 className="text-2xl font-extrabold">{item.s}</h2>
+                    {item.m != null && item.m >= 0 && <span className="rounded-md bg-surface2 px-2 py-0.5 text-[11px] text-muted">{MK[item.m]}</span>}</div>
+                  {item.name && <div className="mt-1 text-xs text-muted">{item.name}</div>}
                 </div>
-              ))}
-              {item.date && <span className="num mr-auto text-[11px] text-muted">{item.date}</span>}
+              </div>
+              {item.date && <span className="num mt-1 flex items-center gap-1.5 text-xs text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{item.date}</span>}
             </div>
             {tool === 'diverge' && <IndChips />}
+            {item.info?.length > 0 && (
+              <div className="mb-4 grid overflow-hidden rounded-2xl border border-line bg-surface2/20" style={{ gridTemplateColumns: `repeat(${item.info.length}, minmax(0, 1fr))` }}>
+                {item.info.map(([l, v], i) => (
+                  <div key={l} className={`px-3 py-3 text-center ${i ? 'border-r border-line' : ''}`}>
+                    <div className="text-xs text-muted">{l}</div><div className="num mt-1.5 text-base font-extrabold text-ink">{v}</div>
+                  </div>
+                ))}
+              </div>
+            )}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
-            <ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill />
+            <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-4"><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill /></div>
           </motion.div>}
         </>
       )}
