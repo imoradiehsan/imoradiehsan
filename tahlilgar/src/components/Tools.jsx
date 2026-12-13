@@ -698,26 +698,38 @@ function Holders() {
       info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{big(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{big(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{big(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
   return (
     <>
+      {/* toolbar: search with icon + help, then sort as underline tabs (no native select) */}
       <div className="mb-2 flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا سهامدار عمده..." className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60" />
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
+        </label>
         <button onClick={() => setHelp(true)} aria-label="راهنما" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:text-ink">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
         </button>
       </div>
-      <div className="mb-3 flex items-center gap-2">
-        <span className="shrink-0 text-xs text-muted">ترتیب بر حسب:</span>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60">
-          <option value="pct">درصد معامله</option><option value="value">ارزش معامله</option><option value="name">نام سهم</option>
-        </select>
+      <div className="mb-3 flex items-center gap-1 text-xs">
+        <span className="ml-1 text-muted">ترتیب:</span>
+        {[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']].map(([k, t]) => (
+          <button key={k} onClick={() => setSort(k)} className={`h-7 rounded-lg px-2.5 transition-colors ${sort === k ? 'bg-brand/15 font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t}</button>
+        ))}
       </div>
       {items.length ? <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <p className="mt-1.5 truncate text-xs text-muted">سهامدار: <b className="text-ink">{x.h}</b></p>
-        <div className="mt-2 grid grid-cols-2 gap-y-1.5 text-xs text-muted">
-          <span>ارزش معامله: <b className="num text-ink">{big(x.val)}</b></span>
-          <span className="text-left">حجم قدیم: <b className="num text-ink">{big(x.oldV)}</b> <span className="num">({fa(x.oldP, 3)}٪)</span></span>
-          <span>حجم معامله: <b className={`num ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{big(x.vol)}</b> <Pc v={x.vp} /></span>
-          <span className="text-left">حجم جدید: <b className="num text-ink">{big(x.newV)}</b> <span className="num">({fa(x.newP, 3)}٪)</span></span>
+        <p className="mt-1 truncate text-xs text-muted">{x.h}</p>
+        {/* the change itself is the headline: buy/sell tag + volume, then holding before → after */}
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5">
+            <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${x.vol >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{x.vol >= 0 ? 'خرید' : 'فروش'}</span>
+            <b className={`num text-sm ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(x.vol))}</b>
+            <span className="num text-[11px] text-muted">· ارزش {big(x.val)}</span>
+          </span>
+          <span className="num flex items-center gap-1 text-xs" dir="ltr">
+            <span className="text-muted">{fa(x.oldP, 2)}٪</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-muted"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <b className="text-ink">{fa(x.newP, 2)}٪</b>
+          </span>
         </div>
       </>)} /> : <Empty t="نتیجه‌ای پیدا نشد" />}
       <Modal open={help} onClose={() => setHelp(false)} title="راهنما" closeText="متوجه شدم">
