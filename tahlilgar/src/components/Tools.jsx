@@ -41,7 +41,8 @@ const pick = (item) => set({ item })
 const setInd = (ind) => set({ ind })
 export const useTools = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
-const Sym = ({ s, m }) => <span><b className="text-brand-light">{s}</b> <span className="text-[11px] text-muted">({m})</span></span>
+// card title: the symbol is the strongest text on every tool card; market and details stay small
+const Sym = ({ s, m }) => <span className="inline-flex items-baseline gap-1.5"><b className="text-[15px] font-extrabold text-brand-light">{s}</b><span className="text-[11px] text-muted">{m}</span></span>
 const Seg = ({ opts, v, set, id }) => (
   <div className="seg !h-9 w-full">{opts.map(([k, t]) => (
     <button key={k} onClick={() => set(k)} className="seg-item flex-1 justify-center">
@@ -155,7 +156,7 @@ function DiffBar({ now, next }) {
 
 /* ---------- list plumbing ---------- */
 const pctS = (v) => `${v > 0 ? '+' : ''}${fa(v, 2)}٪`
-const SymM = ({ s, m }) => (m < 0 || m == null ? <b className="text-brand-light">{s}</b> : <Sym s={s} m={MK[m]} />)
+const SymM = ({ s, m }) => (m < 0 || m == null ? <b className="text-[15px] font-extrabold text-brand-light">{s}</b> : <Sym s={s} m={MK[m]} />)
 const Pc = ({ v }) => <span className={`num ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">({pctS(v)})</span>
 
 // keep a row selected: the first one when the tool opens or the current row leaves the list
@@ -423,7 +424,7 @@ function Pullback() {
       <Tabs id="pb-m" v={mode} set={setMode} opts={[['now', 'پولبک‌های فعلی'], ['old', 'پولبک‌های گذشته']]} />
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <div className="mt-2 text-xs text-muted">{mode === 'old' && <>قیمت: <b className="num ml-3 text-sm text-ink">{fa(x.base)}</b></>}بازه پولبک: <b className="text-sm text-ink">۶ ماه</b></div>
+        <div className="mt-2 text-xs text-muted">{mode === 'old' && <>قیمت: <b className="num ml-3 font-semibold text-ink">{fa(x.base)}</b></>}بازه پولبک: <b className="font-semibold text-ink">۶ ماه</b></div>
       </>)} />
     </>
   )
@@ -453,7 +454,7 @@ function Growth() {
       <Tabs id="gr-t" v={t} set={setT} opts={[['hammer', `چکش`], ['maru', `ماروبوزو`], ['div', `واگرایی`]]} />
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <div className="mt-2 text-xs text-muted">بازه حمایت استفاده‌شده: <b className="text-sm text-ink">{x.r}</b></div>
+        <div className="mt-2 text-xs text-muted">بازه حمایت استفاده‌شده: <b className="font-semibold text-ink">{x.r}</b></div>
       </>)} />
     </>
   )
@@ -493,7 +494,7 @@ function SupRes() {
       <div className="mb-3"><Seg id="sr-r" v={r} set={setR} opts={SR_RANGES} /></div>
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <div className="mt-2 text-xs text-muted">قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num text-sm ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></div>
+        <div className="mt-2 text-xs text-muted">قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num font-semibold ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></div>
       </>)} />
     </>
   )
