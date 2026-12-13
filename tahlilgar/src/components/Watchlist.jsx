@@ -164,9 +164,9 @@ function Board({ r, fav, toggleFav, onPick, active }) {
 const HOLD = { 'فولاد': [42000, 5810], 'شستا': [120000, 1295], 'خودرو': [60000, 3050], 'فارس': [8000, 10600], 'فملی': [15000, 6600], 'کگل': [20000, 4800], 'وبملت': [50000, 3400], 'شپنا': [6000, 8100], 'خساپا': [30000, 2500], 'رمپنا': [9000, 5900] }
 const FEE = 0.00575
 function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
-  const [period, setPeriod] = useState('day')     // day | total
+  const [period, setPeriod] = useState('day')     // day | total | value
   const [hold, setHold] = useState(false), [sum, setSum] = useState(false)
-  useEffect(() => { if (hold) return; const t = setInterval(() => setPeriod((x) => (x === 'day' ? 'total' : 'day')), 4000); return () => clearInterval(t) }, [hold, period])
+  useEffect(() => { if (hold) return; const t = setInterval(() => setPeriod((x) => ({ day: 'total', total: 'value', value: 'day' })[x]), 4000); return () => clearInterval(t) }, [hold, period])
   const [unit, setUnit] = useState('pct')         // pct | amt
   const rows = useMemo(() => {
     const r = items.map((s) => SYMBOLS.find((x) => x.s === s)).filter(Boolean).map((x) => {
@@ -181,7 +181,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
   const [sorted, st, toggle] = useSort(rows, { s: (x) => x.s, p: (x) => x.c, pl: (x) => x.pl, w: (x) => x.w })
   const total = rows.reduce((a, x) => a + x.val, 0)
   const dayAmt = rows.reduce((a, x) => a + x.dayAmt, 0), allAmt = rows.reduce((a, x) => a + x.plAmt, 0), cost = rows.reduce((a, x) => a + x.q * x.avg, 0)
-  const [amt, pct] = period === 'day' ? [dayAmt, dayAmt / (total - dayAmt) * 100] : [allAmt, allAmt / cost * 100]
+  const [amt, pct] = period === 'total' ? [allAmt, allAmt / cost * 100] : [dayAmt, dayAmt / (total - dayAmt) * 100]
   const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)]'
   const amtCell = (a, p, up) => unit === 'amt'
     ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(Math.abs(a))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
@@ -204,8 +204,8 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
       <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num flex h-12 shrink-0 items-center gap-1 border-b border-line px-3 text-xs text-muted">
         <button onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onClick={() => setSum(true)} aria-label="خلاصه بازده پرتفوی" className="relative h-8 min-w-0 flex-1 overflow-hidden rounded-lg px-1.5 text-right hover:bg-surface2">
           <AnimatePresence initial={false}>
-            <motion.span key={period} initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1 whitespace-nowrap px-1.5">
-              {period === 'day' ? 'بازده روز' : 'بازده کلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b>
+            <motion.span key={period} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1 whitespace-nowrap px-1.5">
+              {period === 'value' ? <>ارزش روز: <b className="text-ink" dir="ltr">{big(total)}</b></> : <>{period === 'day' ? 'بازده روز' : 'بازده فعلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b></>}
             </motion.span>
           </AnimatePresence>
         </button>
