@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
 import { Modal } from './SitePanel'
-import { useSort, SortHead } from './sort'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -374,7 +373,7 @@ export function ToolView() {
       {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
-          {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-0 flex-1 flex-col"><FundsTable t={item.t} /></motion.div> :
+          {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
           item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
             className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-5">
@@ -871,29 +870,29 @@ function Funds() {
     </>
   )} />
 }
+const FUND_COLS = [['نماد', 0], ['آخرین', 1], ['پایانی', 3], ['NAV ابطال / حباب', 6], ['بازده ۱ ماهه / ۱ ساله', 7]]
 function FundsTable({ t }) {
-  const F = FUNDS[t]
-  const rows = useMemo(() => (F?.rows || []).map(([s, last, lp, close, cp, nav, bub, m1, y1]) => ({ s, last, lp, close, cp, nav, bub, m1, y1 })), [F])
-  const [list, st, toggle] = useSort(rows, { s: (r) => r.s, last: (r) => r.last, close: (r) => r.close, nav: (r) => r.bub, ret: (r) => r.m1 })
+  const [sort, setSort] = useState({ k: 0, d: 1 }), F = FUNDS[t]
+  const rows = useMemo(() => (F ? [...F.rows].sort((a, b) => (sort.k === 0 ? a[0].localeCompare(b[0], 'fa') : a[sort.k] - b[sort.k]) * sort.d) : []), [F, sort])
   if (!F) return <Empty t="داده نمونه برای این دسته اضافه نشده است" />
-  const pct = (v) => <span className={`text-[10px] ${v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-muted'}`} dir="ltr">({v > 0 ? '+' : v < 0 ? '−' : ''}{fa(Math.abs(v), 2)}٪)</span>
-  const cols = 'grid grid-cols-[1.1fr_1.3fr_1.3fr_1.3fr_1.2fr] items-center text-center'
   return (
-    <div className="num flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line text-xs">
-      <div className={`${cols} shrink-0 border-b border-line bg-surface2 py-2.5 text-muted`}>
-        {[['s', 'نماد'], ['last', 'آخرین'], ['close', 'پایانی'], ['nav', 'NAV ابطال / حباب'], ['ret', 'بازده ۱ ماهه / ۱ ساله']].map(([k, l]) => <SortHead key={k} label={l} k={k} s={st} toggle={toggle} />)}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {list.map((r) => (
-          <div key={r.s} className={`${cols} border-b border-line/50 py-2.5 even:bg-surface2/30`}>
-            <b className="text-sm">{r.s}</b>
-            <span className="flex items-center justify-center gap-1.5">{fa(r.last)}{pct(r.lp)}</span>
-            <span className="flex items-center justify-center gap-1.5"><b>{fa(r.close)}</b>{pct(r.cp)}</span>
-            <span className="flex items-center justify-center gap-1.5">{r.nav ? <>{big(r.nav)}{pct(r.bub)}</> : <span className="text-muted">—</span>}</span>
-            <span className="flex flex-col items-center gap-0.5">{pct(r.m1)}{pct(r.y1)}</span>
-          </div>
-        ))}
-      </div>
+    <div className="overflow-hidden rounded-2xl border border-line">
+      <table className="w-full text-sm">
+        <thead className="bg-surface2/30 text-xs text-muted"><tr>{FUND_COLS.map(([h, k]) => (
+          <th key={h} onClick={() => setSort((x) => ({ k, d: x.k === k ? -x.d : 1 }))} className="cursor-pointer select-none px-3 py-2.5 text-right font-medium hover:text-ink">
+            {h} <span className={sort.k === k ? 'text-brand-light' : 'opacity-40'}>{sort.k === k && sort.d < 0 ? '▼' : '▲'}</span>
+          </th>
+        ))}</tr></thead>
+        <tbody>{rows.map(([s, last, lp, close, cp, nav, bub, m1, y1]) => (
+          <tr key={s} className="num border-t border-line/60 hover:bg-surface2/30">
+            <td className="px-3 py-2.5 font-bold">{s}</td>
+            <td className="px-3 py-2.5">{fa(last)}<div className="text-xs"><Pc v={lp} /></div></td>
+            <td className="px-3 py-2.5">{fa(close)}<div className="text-xs"><Pc v={cp} /></div></td>
+            <td className="px-3 py-2.5">{nav ? big(nav) : '۰'}{nav ? <div className="text-xs"><Pc v={bub} /></div> : null}</td>
+            <td className="px-3 py-2.5"><Pc v={m1} /><div className="text-xs"><Pc v={y1} /></div></td>
+          </tr>
+        ))}</tbody>
+      </table>
     </div>
   )
 }
