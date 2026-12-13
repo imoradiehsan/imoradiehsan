@@ -64,7 +64,7 @@ function Menu({ label, open, setOpen, children, w = 'w-52' }) {
   )
 }
 
-export default function TVChart({ sym, dark, technical = false }) {
+export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
   const wrap = useRef(null), host = useRef(null), chart = useRef(null), main = useRef(null), extra = useRef([]), hlines = useRef([])
   const [interval, setInterval_] = useState('1D')
   const [type, setType] = useState('candle')
@@ -94,7 +94,7 @@ export default function TVChart({ sym, dark, technical = false }) {
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: .08, bottom: .22 } },
       timeScale: { borderVisible: false, rightOffset: 6, barSpacing: 8, timeVisible: true },
-      localization: { priceFormatter: (p) => fa(p), timeFormatter: (t) => faDate(t, true) },
+      localization: { priceFormatter: (p) => fa(p, dp), timeFormatter: (t) => faDate(t, true) },
     })
     chart.current = c
     setReady(true)
@@ -134,6 +134,7 @@ export default function TVChart({ sym, dark, technical = false }) {
     if (type === 'area') s = c.addAreaSeries({ lineColor: '#3C7CFF', topColor: 'rgba(60,124,255,.45)', bottomColor: 'rgba(32,71,255,0)', lineWidth: 2 })
     if (type === 'baseline') s = c.addBaselineSeries({ baseValue: { type: 'price', price: bars[0].close }, topLineColor: up, bottomLineColor: down, topFillColor1: cssa('up', .3), bottomFillColor2: cssa('down', .3) })
     s.setData(['candle', 'hollow', 'bar'].includes(type) ? ohlc : line)
+    if (dp) s.applyOptions({ priceFormat: { type: 'price', precision: dp, minMove: 10 ** -dp } })
     main.current = s
     const add = (x) => { extra.current.push(x); return x }
     if (inds.includes('vol')) {
@@ -261,8 +262,8 @@ export default function TVChart({ sym, dark, technical = false }) {
             <div className="pointer-events-none absolute left-3 top-2 z-10 space-y-0.5 text-[11px]" dir="ltr">
               <div className="flex flex-wrap items-center gap-x-2">
                 <b className="text-ink">{sym.s} · {INTERVALS.find((x) => x.k === interval).t}</b>
-                {[['O', legend.open], ['H', legend.high], ['L', legend.low], ['C', legend.close]].map(([k, v]) => <span key={k} className="text-muted">{k}<b className={`num ml-0.5 ${legendCol}`}>{fa(v)}</b></span>)}
-                <b className={`num ${legendCol}`}>{chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} ({chg >= 0 ? '+' : '−'}{fa(Math.abs(chg / legend.prev * 100), 2)}٪)</b>
+                {[['O', legend.open], ['H', legend.high], ['L', legend.low], ['C', legend.close]].map(([k, v]) => <span key={k} className="text-muted">{k}<b className={`num ml-0.5 ${legendCol}`}>{fa(v, dp)}</b></span>)}
+                <b className={`num ${legendCol}`}>{chg >= 0 ? '+' : '−'}{fa(Math.abs(chg), dp)} ({chg >= 0 ? '+' : '−'}{fa(Math.abs(chg / legend.prev * 100), 2)}٪)</b>
               </div>
               {INDICATORS.filter((x) => inds.includes(x.k)).map((x) => <div key={x.k} className="text-muted"><i className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ background: x.c || '#94a3b8' }} />{x.d}</div>)}
             </div>
