@@ -25,7 +25,7 @@ export const TOOLS = [
   { k: 'agm', t: 'مجمع', d: 'نمادهایی که به‌زودی مجمع سالیانه یا افزایش سرمایه دارند', c: 'bg-brand', n: 45 },
   { k: 'fx', t: 'ارز، سکه، طلا، فلزات', d: 'تاریخچه قیمت ارز، سکه، طلا و فلزات اساسی', c: 'bg-brand' },
   { k: 'news', t: 'اخبار', d: 'آخرین اخبار بورسی از چندین منبع معتبر', c: 'bg-brand' },
-  { k: 'holders', t: 'سهامداران عمده', d: 'نمادهایی که تغییر در سهامداران عمده داشته‌اند', c: 'bg-down', n: 2697 },
+  { k: 'holders', t: 'سهامداران عمده', d: 'نمادهایی که تغییر در سهامداران عمده داشته‌اند', c: 'bg-down', n: 2697, on: true },
   { k: 'crypto', t: 'کریپتو و فارکس', d: 'قیمت زنده و نمودار ارزهای دیجیتال و فارکس', c: 'bg-amber-400' },
   { k: 'option', t: 'آپشن', d: 'زنجیره و نقشه بازار آپشن همراه دستیار هوشمند', c: 'bg-violet-500' },
 ]
@@ -111,6 +111,20 @@ const PAT_SYMS = {
   rwedge: [['های وب', 'داده گسترعصرنوین-های وب', 520], ['شگامرن', 'مجتمع پترو صنعت گامرون', 28500], ['پلاست', 'کارخانجات تولیدی پلاستیران', 2600]],
   tri: [['سخاش', 'سیمان خاش', 15000], ['کمنگنز', 'معادن منگنزایران', 13500], ['شراز', 'پالایش نفت شیراز', 105000]],
 }
+const HOLD = [
+  ['ابتکار', 1, 'شخص حقیقی', 21.2e9, -500000, -0.25, 3.0e6, 1.524, 2.5e6, 1.274],
+  ['اپرداز', 1, 'صندوق س.ا.بازارگردانی تاک ترنج BFM', 14.4e9, 1.8e6, 0.081, 125.3e6, 5.568, 127.1e6, 5.649],
+  ['اتکاسا', 1, 'صندوق سرمایه گذاری ا.ب.معاملات سرآمد BFM', 17.3e9, -2.5e6, -0.05, 79.8e6, 1.596, 77.3e6, 1.546],
+  ['اتکام', 0, 'صندوق سرمایه گذاری ا.ب.اکسیرسودا BFM', 5.2e9, -1.8e6, -0.009, 282.2e6, 1.411, 280.4e6, 1.402],
+  ['اتکای', 1, 'شرکت آینده سازان دانش گسترتوسن-سهامی خاص', 494.6e9, 113.7e6, 0.422, 877.2e6, 3.248, 990.9e6, 3.67],
+  ['البرز', 0, 'شرکت سرمایه گذاری صندوق بازنشستگی', 38.1e9, 6.4e6, 0.12, 410.5e6, 7.84, 416.9e6, 7.96],
+  ['بترانس', 0, 'صندوق سرمایه گذاری بخشی صنایع مفید', 9.7e9, -3.1e6, -0.07, 142.0e6, 3.12, 138.9e6, 3.05],
+]
+const HOLD_HELP = [
+  ['سهامدار عمده کیست؟', 'هر نهاد یا شخصی که دارای بیش از یک درصد سهام شرکتی باشد، سهامدار عمده نامیده می‌شود. سهامداران عمده می‌توانند شامل اشخاص حقیقی و حقوقی باشند.'],
+  ['این بخش شامل چه اطلاعات و امکاناتی می‌باشد؟', 'در این صفحه آخرین تغییرات سهامداران عمده نمادها به همراه دارایی فعلی و قبلی آن‌ها قابل مشاهده می‌باشد. در صورتی که سهامدار اقدام به خرید سهام شرکت مورد نظر نماید حجم معامله با رنگ سبز و در صورت فروش با رنگ قرمز نمایش داده می‌شود.\n\nنکته: به روز رسانی این اطلاعات پس از اتمام بازار و اعلام آن از طرف سازمان بورس، حدوداً ساعت ۷ صبح صورت می‌گیرد.'],
+  ['تغییر سهامدار عمده چه زمانی اتفاق می‌افتد؟', 'یکی از موارد مهمی که ممکن است با آن رو به رو شوید و برای شما سوال پیش آید این است که بین حجم معاملات صفحه نماد با حجم معاملات سهامدار عمده در یک روز معاملاتی مشخص تفاوت وجود داشته باشد. علت این است که تغییر دارایی سهامداران عمده فقط ناشی از معاملات نیست و سایر نقل و انتقالات را نیز در بر دارد. درواقع تغییر سهام لزوماً از طریق معاملات آنلاین نیست و می‌تواند به صورت بلوکی نیز باشد، حتی زمانی که نماد بسته است می‌تواند تغییر سهام رخ دهد.'],
+]
 const RIGHTS = [['تپسیح', 1, 5750, 6070, null], ['تجلیح', 1, 2635, 3940, 305], ['راپاح', 2, 3940, 4790, null], ['ساپاح', 1, 3810, 5560, 750], ['شبندرح', 0, 1000, 13400, 11400], ['فروسح', 0, 1412, 1870, null], ['کنورح', 0, 6410, 7960, 550]]
 
 /* highlight «افزایش سرمایه» inside an announcement title */
@@ -188,6 +202,7 @@ export function ToolsList({ open }) {
           : tool === 'qtom' ? <QTomorrow />
           : tool === 'patterns' ? <Patterns />
           : tool === 'rights' ? <Rights />
+          : tool === 'holders' ? <Holders />
           : <Capital />}
       </div>
     </div>
@@ -606,5 +621,50 @@ function Rights() {
         ))}</tbody>
       </table>
     </div>
+  )
+}
+
+const big = (v) => { const a = Math.abs(v); return a >= 1e9 ? `${fa(v / 1e9, 1)} B` : a >= 1e6 ? `${fa(v / 1e6, 1)} M` : fa(v) }
+function Holders() {
+  const [sort, setSort] = useState('name'), [q, setQ] = useState(''), [help, setHelp] = useState(false), [open, setOpen] = useState(0)
+  const items = useMemo(() => HOLD.filter(([s, , h]) => !q.trim() || s.includes(q.trim()) || h.includes(q.trim()))
+    .sort((a, b) => (sort === 'name' ? a[0].localeCompare(b[0], 'fa') : sort === 'value' ? b[3] - a[3] : Math.abs(b[5]) - Math.abs(a[5])))
+    .map(([s, m, h, val, vol, vp, oldV, oldP, newV, newP], i) => ({ key: 'ho' + s, s, m, h, val, vol, vp, oldV, oldP, newV, newP, base: 1500 + i * 2700, mode: 'plain', date: '۱۴۰۵/۰۹/۲۱',
+      info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{big(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{big(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{big(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
+  return (
+    <>
+      <div className="mb-2 flex gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا سهامدار عمده..." className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60" />
+        <button onClick={() => setHelp(true)} aria-label="راهنما" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
+        </button>
+      </div>
+      <div className="mb-3 flex items-center gap-2">
+        <span className="shrink-0 text-xs text-muted">ترتیب بر حسب:</span>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60">
+          <option value="pct">درصد معامله</option><option value="value">ارزش معامله</option><option value="name">نام سهم</option>
+        </select>
+      </div>
+      {items.length ? <List items={items} render={(x) => (<>
+        <Head s={x.s} m={x.m} t={x.date} />
+        <p className="mt-1.5 truncate text-xs text-muted">سهامدار: <b className="text-ink">{x.h}</b></p>
+        <div className="mt-2 grid grid-cols-2 gap-y-1.5 text-xs text-muted">
+          <span>ارزش معامله: <b className="num text-ink">{big(x.val)}</b></span>
+          <span className="text-left">حجم قدیم: <b className="num text-ink">{big(x.oldV)}</b> <span className="num">({fa(x.oldP, 3)}٪)</span></span>
+          <span>حجم معامله: <b className={`num ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{big(x.vol)}</b> <Pc v={x.vp} /></span>
+          <span className="text-left">حجم جدید: <b className="num text-ink">{big(x.newV)}</b> <span className="num">({fa(x.newP, 3)}٪)</span></span>
+        </div>
+      </>)} /> : <Empty t="نتیجه‌ای پیدا نشد" />}
+      <Modal open={help} onClose={() => setHelp(false)} title="راهنما" closeText="متوجه شدم">
+        <div className="space-y-2">{HOLD_HELP.map(([t, b], i) => (
+          <div key={t} className="rounded-xl border border-line">
+            <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-right text-sm font-bold">
+              {t}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-muted transition-transform ${open === i ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            {open === i && <p className="whitespace-pre-line px-4 pb-3 text-xs leading-6 text-muted">{b}</p>}
+          </div>
+        ))}</div>
+      </Modal>
+    </>
   )
 }
