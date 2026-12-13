@@ -5,6 +5,7 @@ import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa } from '../data/market'
+import { useSort, SortHead } from './sort'
 
 /* «ابزارها»: market screens. Tools with a spec have a page; the rest are disabled until specified. */
 export const TOOLS = [
@@ -400,7 +401,7 @@ export function ToolView() {
     <div className="scroll-y flex h-full flex-col p-4">
       {!item ? <>{tool === 'diverge' && <IndChips />}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /></> : (
         <>
-          {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
+          {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-0 flex-1 flex-col"><FundsTable t={item.t} sum={item.sum} /></motion.div> :
           item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-[460px] flex-1 flex-col">
             {/* header like the symbol page: tile, name and market; date on the far side */}
@@ -914,29 +915,40 @@ function Funds() {
     </>
   )} />
 }
-const FUND_COLS = [['نماد', 0], ['آخرین', 1], ['پایانی', 3], ['NAV ابطال / حباب', 6], ['بازده ۱ ماهه / ۱ ساله', 7]]
-function FundsTable({ t }) {
-  const [sort, setSort] = useState({ k: 0, d: 1 }), F = FUNDS[t]
-  const rows = useMemo(() => (F ? [...F.rows].sort((a, b) => (sort.k === 0 ? a[0].localeCompare(b[0], 'fa') : a[sort.k] - b[sort.k]) * sort.d) : []), [F, sort])
-  if (!F) return <Empty t="داده نمونه برای این دسته اضافه نشده است" />
+// left panel for a fund category, in the industry page's look: title + summary line, then a
+// full-width sortable list (sticky head, row per fund, value with its percent beside it)
+const fpc = (v) => <span className={`text-[11px] ${v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-muted'}`} dir="ltr">({v < 0 ? '−' : ''}{fa(Math.abs(v), 2)}٪)</span>
+const FUND_GRID = 'grid-cols-[1fr_130px_130px_130px_120px]'
+function FundsTable({ t, sum }) {
+  const F = FUNDS[t]
+  const rows = useMemo(() => (F ? F.rows.map(([s, last, lp, close, cp, nav, bub, m1, y1]) => ({ s, last, lp, close, cp, nav, bub, m1, y1 })) : []), [F])
+  const [sorted, st, toggle] = useSort(rows, { s: (x) => x.s, last: (x) => x.last, close: (x) => x.close, bub: (x) => x.bub, m1: (x) => x.m1 })
+  const up = rows.filter((x) => x.lp >= 0).length, out = String(sum?.[2] || '').startsWith('−')
   return (
-    <div className="overflow-hidden rounded-2xl border border-line">
-      <table className="w-full text-sm">
-        <thead className="bg-surface2/30 text-xs text-muted"><tr>{FUND_COLS.map(([h, k]) => (
-          <th key={h} onClick={() => setSort((x) => ({ k, d: x.k === k ? -x.d : 1 }))} className="cursor-pointer select-none px-3 py-2.5 text-right font-medium hover:text-ink">
-            {h} <span className={sort.k === k ? 'text-brand-light' : 'opacity-40'}>{sort.k === k && sort.d < 0 ? '▼' : '▲'}</span>
-          </th>
-        ))}</tr></thead>
-        <tbody>{rows.map(([s, last, lp, close, cp, nav, bub, m1, y1]) => (
-          <tr key={s} className="num border-t border-line/60 hover:bg-surface2/30">
-            <td className="px-3 py-2.5 font-bold">{s}</td>
-            <td className="px-3 py-2.5">{fa(last)}<div className="text-xs"><Pc v={lp} /></div></td>
-            <td className="px-3 py-2.5">{fa(close)}<div className="text-xs"><Pc v={cp} /></div></td>
-            <td className="px-3 py-2.5">{nav ? big(nav) : '۰'}{nav ? <div className="text-xs"><Pc v={bub} /></div> : null}</td>
-            <td className="px-3 py-2.5"><Pc v={m1} /><div className="text-xs"><Pc v={y1} /></div></td>
-          </tr>
-        ))}</tbody>
-      </table>
+    <div className="-m-4 flex h-[calc(100%+2rem)] min-h-0 flex-col">
+      <div className="shrink-0 px-5 py-4">
+        <h2 className="text-lg font-extrabold">صندوق‌های {t}</h2>
+        {sum && <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+          <span>{out ? 'خروج' : 'ورود'} پول <b className={`num ${out ? 'text-down' : 'text-up'}`}>{String(sum[2]).replace('−', '')}</b></span>
+          <span>حجم <b className="num text-ink">{sum[0]}</b></span><span>ارزش <b className="num text-ink">{sum[1]}</b></span>
+          {F && <span><b className="num text-ink">{fa(rows.length)}</b> صندوق · <b className="num text-up">{fa(up)}</b> مثبت · <b className="num text-down">{fa(rows.length - up)}</b> منفی</span>}
+        </div>}
+      </div>
+      {!F ? <Empty t="داده نمونه برای این دسته اضافه نشده است" /> : <>
+        <div className={`grid shrink-0 ${FUND_GRID} gap-2 border-y border-line bg-surface2 px-5 py-2 text-[11px] text-muted`}>
+          <SortHead label="نماد" k="s" s={st} toggle={toggle} align="start" /><SortHead label="آخرین قیمت" k="last" s={st} toggle={toggle} /><SortHead label="قیمت پایانی" k="close" s={st} toggle={toggle} />
+          <SortHead label="NAV ابطال / حباب" k="bub" s={st} toggle={toggle} /><SortHead label="بازده ۱ ماهه / ۱ ساله" k="m1" s={st} toggle={toggle} />
+        </div>
+        <div className="scroll-y min-h-0 flex-1">{sorted.map((x) => (
+          <div key={x.s} className={`grid ${FUND_GRID} items-center gap-2 border-b border-line/60 px-5 py-2.5 text-sm transition-colors hover:bg-surface2/50`}>
+            <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lp >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>
+            <span className="num text-center"><b className="text-xs">{fa(x.last)}</b> {fpc(x.lp)}</span>
+            <span className="num text-center"><b className="text-xs">{fa(x.close)}</b> {fpc(x.cp)}</span>
+            <span className="num text-center">{x.nav ? <><b className="text-xs">{big(x.nav)}</b> {fpc(x.bub)}</> : <span className="text-muted">-</span>}</span>
+            <span className="num text-center">{fpc(x.m1)} {fpc(x.y1)}</span>
+          </div>
+        ))}</div>
+      </>}
     </div>
   )
 }
