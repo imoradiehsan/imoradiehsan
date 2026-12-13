@@ -381,8 +381,8 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
           </div>
         ) : (<>
           <p className="mb-3 text-center text-xs text-muted">تحلیل‌های ارسالی پس از تایید توسط ناظر، نمایش داده می‌شوند.</p>
-          <div className="rounded-2xl border border-line bg-surface2/30 p-3 focus-within:border-brand/60">
-            <div className="mx-auto mb-2 h-16 w-24 overflow-hidden rounded-lg border border-line bg-surface" dir="ltr">
+          <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-surface2/30 p-3 focus-within:border-brand/60">
+            <div className="mb-3 h-44 w-full shrink-0 overflow-hidden rounded-xl border border-line bg-surface" dir="ltr">
               <ResponsiveContainer><ComposedChart data={shown || data} margin={{ top: 4, right: 4, left: 4, bottom: 4 }}>
                 <YAxis hide domain={[lo * .97, hi * 1.02]} /><XAxis dataKey="i" hide />
                 <Line dataKey="v" stroke="#2E62FF" strokeWidth={1} dot={false} isAnimationActive={false} />
@@ -390,8 +390,9 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
                 {shown && mode === 'sr' && <Line dataKey="sup" stroke="rgb(var(--up))" strokeWidth={1} dot={false} isAnimationActive={false} />}
               </ComposedChart></ResponsiveContainer>
             </div>
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} autoFocus placeholder="متن تحلیل را وارد کنید..." className="w-full resize-none bg-transparent text-sm leading-7 outline-none placeholder:text-muted" />
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={1000} autoFocus placeholder="متن تحلیل را وارد کنید..." className="min-h-[120px] w-full flex-1 resize-none bg-transparent text-sm leading-7 outline-none placeholder:text-muted" />
           </div>
+          <div className="mt-3 flex shrink-0 justify-between text-[11px] text-muted"><span>حمایت، مقاومت، هدف و حد ضرر را مشخص کنید.</span><span className="num">{fa(text.length)} / ۱۰۰۰</span></div>
         </>)}
       </Modal>
     </div>
