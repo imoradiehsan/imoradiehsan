@@ -963,9 +963,7 @@ function Crypto() {
   // forex: market status lives in the app bar as a compact chip that opens the hours table
   useEffect(() => {
     setToolBar(t === 'forex' ? (
-      <button onClick={() => setHours(true)} title="ساعات بازار فارکس" className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-down/30 bg-down/10 px-3 text-xs text-down transition-colors hover:bg-down/20">
-        <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />بسته<span className="text-muted">· بازگشایی</span><b className="num">دوشنبه ۰۰:۳۰</b>
-      </button>
+      <button onClick={() => setHours(true)} title="ساعات بازار فارکس" className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-down/30 bg-down/10 px-2.5 text-xs text-down transition-colors hover:border-down/60 hover:bg-down/20"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />بسته<svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 6-6 6 6 6" /></svg></button>
     ) : null)
     return () => setToolBar(null)
   }, [t])
