@@ -1392,7 +1392,7 @@ const MENU_ITEMS = Object.fromEntries(MENUS.flatMap(([g, items]) => items.map(([
 function PageBar({ title, close, group, children }) {
   // breadcrumb (same style as the symbol page) instead of an app bar
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-5">
+    <div className="flex h-12 shrink-0 items-center gap-2 px-5">
       <nav className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted">
         <button onClick={close} className="hover:text-brand-light">بازار</button>
         {group && <><span>/</span><span>{group}</span></>}
