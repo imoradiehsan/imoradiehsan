@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
 import { Modal } from './SitePanel'
+import { COIN_ICONS, FLAGS } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa } from '../data/market'
@@ -26,7 +27,7 @@ export const TOOLS = [
   { k: 'fx', t: 'ارز، سکه، طلا، فلزات', d: 'تاریخچه قیمت ارز، سکه، طلا و فلزات اساسی', c: 'bg-brand' },
   { k: 'news', t: 'اخبار', d: 'آخرین اخبار بورسی از چندین منبع معتبر', c: 'bg-brand' },
   { k: 'holders', t: 'سهامداران عمده', d: 'نمادهایی که تغییر در سهامداران عمده داشته‌اند', c: 'bg-down', n: 2697, on: true },
-  { k: 'crypto', t: 'کریپتو و فارکس', d: 'قیمت زنده و نمودار ارزهای دیجیتال و فارکس', c: 'bg-amber-400' },
+  { k: 'crypto', t: 'کریپتو و فارکس', d: 'قیمت زنده و نمودار ارزهای دیجیتال و فارکس', c: 'bg-amber-400', on: true },
   { k: 'option', t: 'آپشن', d: 'زنجیره و نقشه بازار آپشن همراه دستیار هوشمند', c: 'bg-violet-500' },
 ]
 export const TOOL_KEYS = new Set(TOOLS.filter((x) => x.on).map((x) => x.k))
@@ -203,6 +204,7 @@ export function ToolsList({ open }) {
           : tool === 'patterns' ? <Patterns />
           : tool === 'rights' ? <Rights />
           : tool === 'holders' ? <Holders />
+          : tool === 'crypto' ? <Crypto />
           : <Capital />}
       </div>
     </div>
@@ -230,8 +232,8 @@ const IconBtn = ({ label, on, onClick, children }) => (
   </button>
 )
 
-function ToolChart({ s, base, mode, initRange = '6m' }) {
-  const [r, setR] = useState(initRange), [type, setType] = useState('line'), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
+function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj }) {
+  const [r, setR] = useState(initRange), [type, setType] = useState(initType), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
   const box = useRef(null)
   const n = RANGES.find((x) => x[0] === r)[2]
   const data = useMemo(() => {
@@ -241,10 +243,12 @@ function ToolChart({ s, base, mode, initRange = '6m' }) {
     return Array.from({ length: n }, (_, i) => {
       const o = v; v *= 1 + (R() - .46) * .035
       const c = v, h = Math.max(o, c) * (1 + R() * .012), l = Math.min(o, c) * (1 - R() * .012), f = k(i)
-      return { i, v: Math.round(c * f), o: o * f, c: c * f, h: h * f, l: l * f, vol: Math.round(R() * 100), up: c >= o }
+      return { i, v: base < 1000 ? c * f : Math.round(c * f), o: o * f, c: c * f, h: h * f, l: l * f, vol: Math.round(R() * 100), up: c >= o }
     })
   }, [s, n, base, adj])
   const vs = data.flatMap((d) => (type === 'candle' ? [d.h, d.l] : [d.v])), lo = Math.min(...vs), hi = Math.max(...vs)
+  // decimals for small prices (crypto / forex); share prices stay whole
+  const dp = hi < .001 ? 8 : hi < 1 ? 5 : hi < 10 ? 4 : hi < 1000 ? 2 : 0, nf = (v) => fa(dp ? v : Math.round(v), dp)
   // pullback: broken resistance through two peaks; sr: resistance through peaks + support through troughs
   const shown = useMemo(() => {
     if (adj === 'raw' || data.length < 4 || (mode !== 'pull' && mode !== 'sr') || (mode === 'sr' && data.length < 40)) return null
@@ -260,7 +264,7 @@ function ToolChart({ s, base, mode, initRange = '6m' }) {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Pill opts={[['line', 'خطی'], ['candle', 'شمعی']]} v={type} set={setType} />
         <button onClick={() => setLog(!log)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${log ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">log</button>
-        <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />
+        {!noAdj && <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />}
         <span className="flex-1" />
         <IconBtn label="انتشار تحلیل جدید" onClick={() => { setText(''); setPost('edit') }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
@@ -274,13 +278,13 @@ function ToolChart({ s, base, mode, initRange = '6m' }) {
           <ComposedChart data={shown || data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="rgb(var(--line))" strokeDasharray="3 4" />
             <XAxis dataKey="i" hide />
-            <YAxis yAxisId="p" orientation="right" scale={log ? 'log' : 'linear'} domain={[lo * .97, hi * 1.02]} allowDataOverflow width={64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
+            <YAxis yAxisId="p" orientation="right" scale={log ? 'log' : 'linear'} domain={[lo * .97, hi * 1.02]} allowDataOverflow width={dp > 2 ? 84 : 64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={nf} tickLine={false} axisLine={false} />
             <YAxis yAxisId="v" hide domain={[0, 400]} />
             <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip rows={(d) => [
-              type === 'candle' ? ['آخرین', fa(Math.round(d.c)), '#2E62FF'] : ['قیمت', fa(d.v), '#2E62FF'],
-              type === 'candle' && ['کمترین - بیشترین', `${fa(Math.round(d.l))} - ${fa(Math.round(d.h))}`],
-              d.res != null && ['مقاومت', fa(Math.round(d.res)), 'rgb(var(--down))'],
-              d.sup != null && ['حمایت', fa(Math.round(d.sup)), 'rgb(var(--up))'],
+              type === 'candle' ? ['آخرین', nf(d.c), '#2E62FF'] : ['قیمت', nf(d.v), '#2E62FF'],
+              type === 'candle' && ['کمترین - بیشترین', `${nf(d.l)} - ${nf(d.h)}`],
+              d.res != null && ['مقاومت', nf(d.res), 'rgb(var(--down))'],
+              d.sup != null && ['حمایت', nf(d.sup), 'rgb(var(--up))'],
               ['حجم', fa(d.vol)],
             ]} />} />
             <Bar yAxisId="v" dataKey="vol" isAnimationActive={false}>{data.map((d) => <Cell key={d.i} fill={d.up ? 'rgb(var(--up))' : 'rgb(var(--down))'} fillOpacity=".5" />)}</Bar>
@@ -369,7 +373,8 @@ export function ToolView() {
       {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
-          {item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
+          {item.mode === 'crypto' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><CryptoDetail it={item} /></motion.div> :
+          item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
             className="rounded-2xl border border-line bg-surface2/20 p-5">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -666,5 +671,122 @@ function Holders() {
         ))}</div>
       </Modal>
     </>
+  )
+}
+
+/* ---------- کریپتو و فارکس ---------- */
+const CRYPTO = [['BTC', 'Bitcoin', 48231.45, 606, 1.27], ['ETH', 'Ethereum', 1485.74, 27, 1.88], ['XRP', 'XRP', 0.7868, 0.009, 1.18], ['SOL', 'Solana', 57.91, 0.8, 1.4], ['BNB', 'BNB', 453.17, 3, 0.75], ['DOGE', 'Dogecoin', 0.04877, 0.001, 2.5], ['ADA', 'Cardano', 0.1249, 0.001, 1.13], ['TRX', 'TRON', 0.2755, 0.003, 0.99], ['AVAX', 'Avalanche', 5.843, 0.124, 2.17], ['LINK', 'Chainlink', 7.236, 0.108, 1.52], ['SHIB', 'Shiba Inu', 0.00000326, 0.00000004, 1.24], ['TON', 'Toncoin', 1.6, 0, 0], ['SUI', 'Sui', 0.5874, 0.009, 1.52], ['DOT', 'Polkadot', 0.557, 0.018, 3.34], ['XLM', 'Stellar', 0.1259, 0.003, 2.27], ['HBAR', 'Hedera', 0.04795, 0.001, 2.26], ['BCH', 'Bitcoin Cash', 187.4, 2, 0.81], ['UNI', 'Uniswap', 3.985, 0.198, 5.23], ['PEPE', 'Pepe', 0.00000362, 0.00000009, 2.55], ['LTC', 'Litecoin', 40.55, 0.71, 1.78], ['NEAR', 'NEAR', 2.51, 0.035, 1.41], ['APT', 'Aptos', 0.3409, 0.004, 1.22], ['ICP', 'Internet Computer', 1.521, 0.027, 1.81], ['AAVE', 'Aave', 90.72, 2, 1.81], ['POL', 'Polygon', 0.06287, 0.0009, 1.44], ['ETC', 'Ethereum Classic', 4.85, 0.21, 4.53], ['RENDER', 'Render', 1.067, 0.014, 1.33], ['VET', 'VeChain', 0.004002, 0.00008, 2.04], ['FET', 'Fetch.ai', 0.0856, 0.0005, 0.59], ['TAO', 'Bittensor', 150.3, 3, 1.69], ['ARB', 'Arbitrum', 0.0997, 0.002, 2.15], ['FIL', 'Filecoin', 0.4019, 0.01, 2.58], ['OM', 'MANTRA', 0.0622, 0, 0], ['ATOM', 'Cosmos', 0.998, 0.001, 0.1], ['ALGO', 'Algorand', 0.0924, -0.0003, -0.32], ['STX', 'Stacks', 0.2022, 0.005, 2.28], ['IMX', 'Immutable', 0.0702, 0.0005, 0.72], ['OP', 'Optimism', 0.0623, 0.001, 1.96], ['FLOKI', 'Floki', 0.00001418, 0.00000007, 0.5], ['SAND', 'The Sandbox', 0.02812, 0.0005, 1.74], ['GALA', 'Gala', 0.001141, 0.00003, 2.52], ['EOS', 'EOS', 0.7799, 0, 0], ['NEO', 'Neo', 1.369, 0.023, 1.71], ['MANA', 'Decentraland', 0.05, 0.0004, 0.81]]
+const FOREX = [['EURUSD', 1.07836, 0.002, 0.18], ['GBPUSD', 1.29186, 0.0007, 0.06], ['USDJPY', 161.384, -0.259, -0.16], ['USDCHF', 0.86272, -0.003, -0.3], ['USDCAD', 1.43826, -0.002, -0.12], ['AUDUSD', 0.65245, 0.002, 0.31], ['NZDUSD', 0.53832, 0.003, 0.52]]
+const CUR_FLAG = { EUR: 'EU', USD: 'US', GBP: 'GB', JPY: 'JP', CHF: 'CH', CAD: 'CA', AUD: 'AU', NZD: 'NZ' }
+const FX_HOURS = [['سیدنی', 'دوشنبه ۰۰:۳۰', 'دوشنبه ۰۹:۳۰'], ['توکیو', 'دوشنبه ۰۲:۳۰', 'دوشنبه ۱۱:۳۰'], ['لندن', 'دوشنبه ۱۰:۳۰', 'دوشنبه ۱۹:۳۰'], ['نیویورک', 'دوشنبه ۱۵:۳۰', 'سه‌شنبه ۰۰:۳۰']]
+const COMMENTS = [['هاریکا', '۲ ساعت پیش', 'احتمالا بیاد زیر ۴۰', 4, 0, 0, 0], ['abad5245', '۱۳ ساعت پیش', 'بیت کوین به لحاظ زمانی بین پانزدهم تا بیست و پنج اردیبهشت روندش صعودی میشه، تایم فریم دوهفتگی', 32, 0, 1, 0], ['torchi', '۲ روز پیش', 'لازم میدونم یادآوری کنم ارزهای دیجیتال شاید در ظاهر به گزارش های تورم و نرخ بهره آمریکا ربط داره ولی هیچ وقت یادتون نره بالا و پایین شدن اصلی قیمت به مردم ایران ربط داره.', 181, 4, 8, 3], ['Adx', '۲ روز پیش', 'برگشت و اتمام اصلاح هر بازاری نشانه های داره که فعلا هیچ نشانه ای از پایان اصلاح کریپتو مشاهده نمیشه، برای پولتون ارزش قایل باشید', 188, 2, 0, 1]]
+const EYE = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'
+const LIKE = 'M7 11v9H4v-9h3zm0 0 4-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7'
+const DISLIKE = 'M17 13V4h3v9h-3zm0 0-4 8a2 2 0 0 1-2-2v-4H6a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 7.2 4H17'
+const REPLY = 'M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z'
+const dec = (v) => { const t = String(v); return t.includes('e') ? 8 : (t.split('.')[1] || '').length }
+const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
+function CoinIcon({ s, size = 32 }) {
+  const svg = COIN_ICONS[s]
+  return svg ? <img src={svgUri(svg)} alt="" width={size} height={size} className="shrink-0 rounded-full" />
+    : <span className="grid shrink-0 place-items-center rounded-full bg-surface2 text-[10px] font-bold text-muted" style={{ width: size, height: size }}>{s.slice(0, 3)}</span>
+}
+function PairIcon({ s, size = 32 }) {
+  const a = FLAGS[CUR_FLAG[s.slice(0, 3)]], b = FLAGS[CUR_FLAG[s.slice(3)]], k = size * .7
+  return (
+    <span className="relative shrink-0" style={{ width: size, height: size }}>
+      <img src={svgUri(a)} alt="" width={k} height={k} className="absolute right-0 top-0 rounded-full ring-2 ring-surface" />
+      <img src={svgUri(b)} alt="" width={k} height={k} className="absolute bottom-0 left-0 rounded-full ring-2 ring-surface" />
+    </span>
+  )
+}
+const Chg = ({ c, p, d }) => (
+  <span className={`num flex items-center gap-1 text-xs ${c > 0 ? 'text-up' : c < 0 ? 'text-down' : 'text-muted'}`} dir="ltr">
+    {c !== 0 && <span className="text-[9px]">{c > 0 ? '▲' : '▼'}</span>}{fa(c, d)} ({pctS(p)})
+  </span>
+)
+
+function Crypto() {
+  const [t, setT] = useState('crypto'), [hours, setHours] = useState(false)
+  const items = useMemo(() => (t === 'crypto'
+    ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'crypto', time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
+    : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'crypto', time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
+  return (
+    <>
+      <Tabs id="cf-t" v={t} set={setT} opts={[['crypto', 'کریپتو'], ['forex', 'فارکس']]} />
+      {t === 'forex' && (
+        <button onClick={() => setHours(true)} className="mx-auto mb-3 flex items-center gap-1.5 text-xs text-down hover:underline">
+          بازار بسته (تا دوشنبه ۰۰:۳۰)
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-muted"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
+        </button>
+      )}
+      <List items={items} render={(x) => (
+        <div className="flex items-center gap-3">
+          {x.fx ? <PairIcon s={x.s} /> : <CoinIcon s={x.s} />}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light" dir="ltr">{x.s}</b><span className="num text-[11px] text-muted">{x.time} · ۱۴۰۵/۰۹/۲۲</span></div>
+            <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
+          </div>
+        </div>
+      )} />
+      <Modal open={hours} onClose={() => setHours(false)} title="ساعات بازار فارکس">
+        <table className="w-full overflow-hidden rounded-xl text-sm">
+          <thead className="bg-surface2/60 text-xs text-muted"><tr>{['شهر', 'شروع', 'پایان', 'وضعیت'].map((h) => <th key={h} className="px-3 py-2.5 text-right font-medium">{h}</th>)}</tr></thead>
+          <tbody>{FX_HOURS.map(([c, a, b]) => (
+            <tr key={c} className="border-t border-line/60"><td className="px-3 py-2.5">{c}</td><td className="num px-3 py-2.5">{a}</td><td className="num px-3 py-2.5">{b}</td><td className="px-3 py-2.5 text-down">بسته</td></tr>
+          ))}</tbody>
+        </table>
+      </Modal>
+    </>
+  )
+}
+
+function CryptoDetail({ it }) {
+  const [tab, setTab] = useState('chart'), [ct, setCt] = useState('last'), [follow, setFollow] = useState({})
+  const list = ct === 'last' ? COMMENTS : ct === 'top' ? [...COMMENTS].sort((a, b) => b[3] - a[3]) : COMMENTS.filter((c) => c[2].length > 80)
+  return (
+    <div className="rounded-2xl border border-line bg-surface2/20 p-5">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        {it.fx ? <PairIcon s={it.s} size={44} /> : <CoinIcon s={it.s} size={44} />}
+        <div className="min-w-0 flex-1">
+          <div className="text-xl font-extrabold" dir="ltr" style={{ textAlign: 'right' }}>{it.s}</div>
+          <div className="mt-0.5 text-xs text-muted" dir="ltr" style={{ textAlign: 'right' }}>{it.name}</div>
+        </div>
+        <div className="text-left">
+          <div className="num text-2xl font-extrabold" dir="ltr">{fa(it.p, it.d)}</div>
+          <div className="mt-1 flex justify-end"><Chg c={it.c} p={it.pc} d={it.cd} /></div>
+        </div>
+      </div>
+      <div className="-mx-5 mb-4 grid grid-cols-2 border-b border-line">
+        {[['chart', 'نمودار'], ['comments', `نظرات ${it.s}`]].map(([k, t]) => (
+          <button key={k} onClick={() => setTab(k)} className={`relative py-2.5 text-sm ${tab === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+            {t}{tab === k && <motion.span layoutId="cd-tab" className="absolute inset-x-12 -bottom-px h-0.5 rounded-full bg-brand-light" />}
+          </button>
+        ))}
+      </div>
+      {tab === 'chart' ? <ToolChart key={it.key} s={it.s} base={it.p} mode="plain" initType="candle" noAdj />
+        : (
+          <>
+            <div className="mb-3 flex gap-1.5">{[['last', 'آخرین نظرات'], ['top', 'نظرات برگزیده'], ['analysis', 'تحلیل']].map(([k, t]) => (
+              <button key={k} onClick={() => setCt(k)} className={`rounded-lg border px-3 py-1 text-xs transition-colors ${ct === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>
+            ))}</div>
+            <div className="space-y-2">{list.map(([n, t, body, views, up, dn, rep]) => (
+              <div key={n} className="rounded-2xl border border-line bg-surface p-4">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-surface2 text-sm font-bold text-muted">{n.slice(0, 1).toUpperCase()}</span>
+                  <div className="min-w-0 flex-1"><b className="text-sm">{n}</b><div className="text-[11px] text-muted">{t}</div></div>
+                  <button onClick={() => setFollow((f) => ({ ...f, [n]: !f[n] }))} className={`h-8 rounded-lg border px-4 text-xs transition-colors ${follow[n] ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line hover:border-brand/50'}`}>{follow[n] ? 'دنبال شده' : 'دنبال'}</button>
+                </div>
+                <p className="mt-3 text-sm leading-7">{body}</p>
+                <div className="num mt-3 flex items-center gap-4 text-xs text-muted">
+                  {[[EYE, views], [LIKE, up], [DISLIKE, dn], [REPLY, rep]].map(([d, v], i) => (
+                    <span key={i} className="flex items-center gap-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{fa(v)}</span>
+                  ))}
+                </div>
+              </div>
+            ))}{!list.length && <Empty t="نظری ثبت نشده است" />}</div>
+          </>
+        )}
+    </div>
   )
 }
