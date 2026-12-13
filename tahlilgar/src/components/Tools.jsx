@@ -22,7 +22,7 @@ export const TOOLS = [
   { k: 'qtom', t: 'صف‌های فردا', d: 'نمادهایی که احتمالاً فردا صف خرید یا فروش می‌شوند', c: 'bg-brand', n: 0, on: true },
   { k: 'patterns', t: 'الگوها', d: 'نمادهایی که الگوهایی مانند پرچم، کنج و مثلث داده‌اند', c: 'bg-amber-400', n: 118, on: true },
   { k: 'rights', t: 'حق تقدم', d: 'نمادهایی که پذیره‌نویسی حق تقدم عرضه کرده‌اند', c: 'bg-brand', n: 7, on: true },
-  { k: 'funds', t: 'صندوق‌های قابل معامله', d: 'صندوق‌های سهامی، مختلط، درآمد ثابت و طلا', c: 'bg-brand' },
+  { k: 'funds', t: 'صندوق‌های قابل معامله', d: 'صندوق‌های سهامی، مختلط، درآمد ثابت و طلا', c: 'bg-brand', on: true },
   { k: 'agm', t: 'مجمع', d: 'نمادهایی که به‌زودی مجمع سالیانه یا افزایش سرمایه دارند', c: 'bg-brand', n: 45, on: true },
   { k: 'fx', t: 'ارز، سکه، طلا، فلزات', d: 'تاریخچه قیمت ارز، سکه، طلا و فلزات اساسی', c: 'bg-brand', on: true },
   { k: 'news', t: 'اخبار', d: 'آخرین اخبار بورسی از چندین منبع معتبر', c: 'bg-brand' },
@@ -207,6 +207,7 @@ export function ToolsList({ open }) {
           : tool === 'crypto' ? <Crypto />
           : tool === 'fx' ? <Commodities />
           : tool === 'agm' ? <Agm />
+          : tool === 'funds' ? <Funds />
           : <Capital />}
       </div>
     </div>
@@ -816,6 +817,52 @@ function Agm() {
           </div>
         </div>
       )} />
+    </>
+  )
+}
+
+const FUND_T = ['سهامی', 'اهرمی', 'فراصندوق', 'مختلط', 'درآمد ثابت', 'طلا', 'نقره', 'فلزات', 'سیمان', 'املاک', 'پتروشیمی', 'نفت', 'نیروگاه', 'خودرو', 'حمل و نقل', 'بانک', 'بیمه', 'دارو', 'غذایی', 'کشاورزی', 'شاخصی', 'هم‌وزن', 'ارزی', 'جسورانه', 'سایر']
+// name, last, last%, close, close%, nav, bubble%, 1m%, 1y%
+const FUNDS = {
+  'سهامی': { sum: ['۶۸۹٫۸۷ M', '۴۲,۲۷۵ B', '۹,۹۹۰ B'], rows: [['ابتکار', 42799, .71, 42515, .04, 42069, 1.7, 36.13, 239.67], ['ارزش', 77999, 2.04, 77475, 1.35, 77402, .8, 23.75, 164.31], ['اطلس', 239115, 3, 238599, 2.78, 233728, 2.3, 26.25, 195.11], ['اعتبارسهام', 192400, 2.55, 192498, 2.61, 192696, -.2, 26.91, 220.83], ['افق ملت', 942000, 2.36, 937967, 1.92, 931732, 1.1, 21.86, 186.71], ['اکستریم', 19409, 2.37, 19376, 2.19, 19421, -.1, 28.96, 94.09], ['اکسیژن', 58400, 1.6, 58396, 1.6, 58238, .3, 25.59, 149.57], ['الماس', 69907, 1.36, 69416, .65, 69900, 0, 21.79, 172.58], ['امتیاز', 33644, 3, 33583, 2.81, 33085, 1.7, 39.09, 236.44], ['انار', 47123, .18, 47122, .18, 47044, .2, 6.98, 58.02], ['انرژیک', 13310, .6, 13230, 0, 10118, 31.5, 33.1, 33.1], ['انرژینو', 13310, 1.68, 13090, 0, 10142, 31.2, 33.1, 33.1]] },
+  'جسورانه': { sum: ['۲,۰۰۰', '۴۸۴ M', '۰'], rows: [['ارغوان', 300000, -50, 600000, 0, 0, 0, 0, 0], ['استارز', 95499, 0, 95499, 0, 0, 0, 0, 0], ['افق نگر', 200000, 0, 200000, 0, 0, 0, 0, 0], ['آتی۱', 1980000, 0, 1980000, 0, 0, 0, 0, 0], ['آرمانی', 2483333, 0, 2483333, 0, 0, 0, 0, 0], ['آشناتک', 1213500, 0, 1213500, 0, 0, 0, 0, 0], ['بامداد', 242000, 10, 242000, 10, 0, 0, 21, 21], ['پارتین', 1720000, 0, 1720000, 0, 0, 0, 0, 0], ['پویا', 653121, 0, 653121, 0, 0, 0, 0, 0], ['پیشرفت', 629200, 0, 629200, 0, 0, 0, 0, 0], ['پیشگام', 1600000, 0, 1600000, 0, 0, 0, 0, 2.01], ['تدبیریکم', 326700, 8.88, 300063, 0, 0, 0, 0, 0]] },
+  'سایر': { sum: ['۱۵٫۸۵ M', '۱۷۷ B', '۱۳۵ B'], rows: [['اکسیر', 966000, 0, 966000, 0, 0, 0, 0, 3.32], ['ثروت', 2036408, 0, 2036408, 0, 0, 0, 0, 124.21], ['دیوان', 600000, 0, 600000, 0, 1.3e6, -54.4, 0, 0], ['راهکار', 894689, 10, 894689, 10, 0, 0, 10, 122.38], ['سیمکس', 10000, 0, 10000, 0, 0, 0, 0, 0], ['کمان', 902000, 10, 901384, 9.92, 1.1e6, -18.1, 48.6, 64], ['نوآور', 810000, 0, 810000, 0, 0, 0, 0, -7.93]] },
+}
+const FUND_SORT = [['name', 'نماد'], ['chg', 'بیشترین تغییر'], ['m1', 'بازده ۱ ماهه'], ['y1', 'بازده ۱ ساله'], ['bub', 'حباب']]
+function Funds() {
+  const [t, setT] = useState('سهامی'), [sort, setSort] = useState('name'), [open, setOpen] = useState(false)
+  const F = FUNDS[t]
+  const items = useMemo(() => (F?.rows || []).map(([s, last, lp, close, cp, nav, bub, m1, y1]) => ({ key: 'fd' + s, s, base: last, mode: 'plain', last, lp, close, cp, nav, bub, m1, y1, name: 'صندوق ' + t,
+    info: [['آخرین', <>{fa(last)} <Pc v={lp} /></>], ['پایانی', <>{fa(close)} <Pc v={cp} /></>], ['NAV ابطال', nav ? big(nav) : '۰'], ['حباب', nav ? <Pc v={bub} /> : '-'], ['بازده ۱ ماهه', <Pc v={m1} />], ['بازده ۱ ساله', <Pc v={y1} />]] }))
+    .sort((a, b) => sort === 'name' ? a.s.localeCompare(b.s, 'fa') : sort === 'chg' ? b.lp - a.lp : sort === 'm1' ? b.m1 - a.m1 : sort === 'y1' ? b.y1 - a.y1 : b.bub - a.bub), [F, t, sort])
+  return (
+    <>
+      <div className="mb-3 flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <button onClick={() => setOpen(!open)} className="flex h-9 w-full items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50">
+            <span>دسته: <b>{t}</b></span><span className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+          </button>
+          {open && <div className="absolute inset-x-0 top-10 z-30 grid grid-cols-3 gap-1 rounded-xl border border-line bg-surface p-1.5 shadow-2xl">{FUND_T.map((k) => (
+            <button key={k} onClick={() => { setT(k); setOpen(false) }} className={`h-8 rounded-lg text-xs transition-colors ${t === k ? 'bg-brand font-bold text-white' : FUNDS[k] ? 'text-ink hover:bg-surface2' : 'text-muted hover:bg-surface2'}`}>{k}</button>
+          ))}</div>}
+        </div>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="ترتیب" className="h-9 rounded-xl border border-line bg-surface2/40 px-2 text-xs outline-none">
+          {FUND_SORT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      </div>
+      {F && <div className="num mb-3 grid grid-cols-3 divide-x divide-x-reverse divide-line/60 rounded-xl bg-surface2/40 py-2 text-center">
+        {[['حجم معاملات', F.sum[0]], ['ارزش معاملات', F.sum[1]], ['ورود پول', F.sum[2]]].map(([k, v]) => <div key={k} className="px-1"><div className="text-[10px] text-muted">{k}</div><div className="mt-0.5 text-xs font-bold" dir="ltr">{v}</div></div>)}
+      </div>}
+      {F ? <List items={items} render={(x) => (
+        <>
+          <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light">{x.s}</b><span className="text-[11px] text-muted">حباب: {x.nav ? <Pc v={x.bub} /> : '-'}</span></div>
+          <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-muted">
+            <span>آخرین<b className="num mt-0.5 block text-sm text-ink">{fa(x.last)}</b><Pc v={x.lp} /></span>
+            <span>پایانی<b className="num mt-0.5 block text-sm text-ink">{fa(x.close)}</b><Pc v={x.cp} /></span>
+            <span>بازده ۱ ماهه / ۱ ساله<b className="num mt-0.5 block text-xs text-ink"><Pc v={x.m1} /></b><Pc v={x.y1} /></span>
+          </div>
+        </>
+      )} /> : <Empty t="داده نمونه برای این دسته اضافه نشده است" />}
     </>
   )
 }
