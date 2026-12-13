@@ -398,11 +398,11 @@ export function ToolView() {
   if (!T) return <div className="grid h-full place-items-center text-sm text-muted">یک ابزار را از پنل راست انتخاب کنید</div>
   return (
     <div className="scroll-y flex h-full flex-col p-4">
-      {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
-        <AnimatePresence mode="wait" initial={false}>
+      {!item ? <>{tool === 'diverge' && <IndChips />}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /></> : (
+        <>
           {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
-          item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
-          <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
+          item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
+          <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}
             className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
             {/* one compact row: symbol on the right, key numbers inline, date at the end */}
             <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -423,7 +423,7 @@ export function ToolView() {
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
             <ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill />
           </motion.div>}
-        </AnimatePresence>
+        </>
       )}
     </div>
   )
