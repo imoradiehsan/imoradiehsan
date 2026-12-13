@@ -60,7 +60,7 @@ const Tabs = ({ opts, v, set, id }) => (
 )
 const IndChips = () => {
   const { ind } = useTools()
-  return <div className="-mx-4 -mt-4 mb-4 flex border-b border-line px-2" dir="ltr">{IND.map(([k, t]) => (
+  return <div className="-mx-4 mb-4 flex border-b border-line px-2" dir="ltr">{IND.map(([k, t]) => (
     <button key={k} onClick={() => setInd(k)} className={`relative flex-1 py-3 text-sm transition-colors ${ind === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
       {t}{ind === k && <motion.span layoutId="ind-tab" className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-light" />}
     </button>
@@ -297,7 +297,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
   }, [data, mode, adj])
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())
   return (
-    <div ref={box} className={`bg-surface [&:fullscreen]:p-6 ${fill ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
+    <div ref={box} className={`[&:fullscreen]:bg-surface [&:fullscreen]:p-6 ${fill ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <RangeMenu v={r} set={setR} />
         <Pill opts={[['line', 'خطی'], ['candle', 'شمعی']]} v={type} set={setType} />
@@ -398,7 +398,6 @@ export function ToolView() {
   if (!T) return <div className="grid h-full place-items-center text-sm text-muted">یک ابزار را از پنل راست انتخاب کنید</div>
   return (
     <div className="scroll-y flex h-full flex-col p-4">
-      {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
           {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
@@ -419,6 +418,7 @@ export function ToolView() {
               ))}
               {item.date && <span className="num mr-auto text-[11px] text-muted">{item.date}</span>}
             </div>
+            {tool === 'diverge' && <IndChips />}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
             <ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill />
