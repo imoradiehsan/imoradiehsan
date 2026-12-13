@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
 import { Modal } from './SitePanel'
+import TVChart from './TVChart'
 import { COIN_ICONS, FLAGS } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -785,7 +786,7 @@ function CryptoDetail({ it }) {
           </button>
         ))}
       </div>
-      {tab === 'chart' ? <ToolChart key={it.key} s={it.s} base={it.p} mode="plain" initType="candle" noAdj />
+      {tab === 'chart' ? <div data-chart className="h-[560px] overflow-hidden rounded-2xl border border-line"><TVChart key={it.key} sym={{ s: it.s, p: it.p, n: it.name }} dark={document.documentElement.classList.contains("dark")} technical dp={Math.min(8, Math.max(2, it.d))} /></div>
         : (
           <>
             <div className="mb-3 rounded-2xl border border-line bg-surface p-4">
