@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
 import { Modal } from './SitePanel'
-import TVChart from './TVChart'
 import { COIN_ICONS, FLAGS } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -374,8 +373,7 @@ export function ToolView() {
       {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
-          {item.mode === 'crypto' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><CryptoDetail it={item} /></motion.div> :
-          item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
+          {item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
             className="rounded-2xl border border-line bg-surface2/20 p-5">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -680,10 +678,6 @@ const CRYPTO = [['BTC', 'Bitcoin', 48231.45, 606, 1.27], ['ETH', 'Ethereum', 148
 const FOREX = [['EURUSD', 1.07836, 0.002, 0.18], ['GBPUSD', 1.29186, 0.0007, 0.06], ['USDJPY', 161.384, -0.259, -0.16], ['USDCHF', 0.86272, -0.003, -0.3], ['USDCAD', 1.43826, -0.002, -0.12], ['AUDUSD', 0.65245, 0.002, 0.31], ['NZDUSD', 0.53832, 0.003, 0.52]]
 const CUR_FLAG = { EUR: 'EU', USD: 'US', GBP: 'GB', JPY: 'JP', CHF: 'CH', CAD: 'CA', AUD: 'AU', NZD: 'NZ' }
 const FX_HOURS = [['سیدنی', 'دوشنبه ۰۰:۳۰', 'دوشنبه ۰۹:۳۰'], ['توکیو', 'دوشنبه ۰۲:۳۰', 'دوشنبه ۱۱:۳۰'], ['لندن', 'دوشنبه ۱۰:۳۰', 'دوشنبه ۱۹:۳۰'], ['نیویورک', 'دوشنبه ۱۵:۳۰', 'سه‌شنبه ۰۰:۳۰']]
-const COMMENTS = [['هاریکا', '۲ ساعت پیش', 'احتمالا بیاد زیر ۴۰', 4, 0, 0, 0], ['abad5245', '۱۳ ساعت پیش', 'بیت کوین به لحاظ زمانی بین پانزدهم تا بیست و پنج اردیبهشت روندش صعودی میشه، تایم فریم دوهفتگی', 32, 0, 1, 0], ['torchi', '۲ روز پیش', 'لازم میدونم یادآوری کنم ارزهای دیجیتال شاید در ظاهر به گزارش های تورم و نرخ بهره آمریکا ربط داره ولی هیچ وقت یادتون نره بالا و پایین شدن اصلی قیمت به مردم ایران ربط داره.', 181, 4, 8, 3], ['Adx', '۲ روز پیش', 'برگشت و اتمام اصلاح هر بازاری نشانه های داره که فعلا هیچ نشانه ای از پایان اصلاح کریپتو مشاهده نمیشه، برای پولتون ارزش قایل باشید', 188, 2, 0, 1]]
-const EYE = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'
-const LIKE = 'M7 11v9H4v-9h3zm0 0 4-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7'
-const DISLIKE = 'M17 13V4h3v9h-3zm0 0-4 8a2 2 0 0 1-2-2v-4H6a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 7.2 4H17'
 const REPLY = 'M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z'
 const dec = (v) => { const t = String(v); return t.includes('e') ? 8 : (t.split('.')[1] || '').length }
 const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
@@ -707,11 +701,12 @@ const Chg = ({ c, p, d }) => (
   </span>
 )
 
+const cs = (s, n, p, c, pc, mk, img) => ({ s, n, p, c: pc, chg: c, dp: dec(p), cdp: dec(c), ind: mk, mk, img, tabs: ['نظرات و تحلیل‌ها', 'تکنیکال'] })
 function Crypto() {
   const [t, setT] = useState('crypto'), [hours, setHours] = useState(false)
   const items = useMemo(() => (t === 'crypto'
-    ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'crypto', time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
-    : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'crypto', time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
+    ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'symbol', sym: cs(s, n, p, c, pc, 'کریپتو', COIN_ICONS[s] && svgUri(COIN_ICONS[s])), time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
+    : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'symbol', sym: cs(s, `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, 'فارکس'), time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
   return (
     <>
       <Tabs id="cf-t" v={t} set={setT} opts={[['crypto', 'کریپتو'], ['forex', 'فارکس']]} />
@@ -758,70 +753,3 @@ function CardActs({ it }) {
   return <div className="flex shrink-0 items-center gap-0.5 border-r border-line/60 pr-2">{b('chart', CANDLE_I, 'نمودار تکنیکال')}{b('comments', REPLY, 'نظرات کاربران')}</div>
 }
 
-function CryptoDetail({ it }) {
-  const [tab, setTab] = useState(it.view || 'chart'), [ct, setCt] = useState('last'), [follow, setFollow] = useState({})
-  const [mine, setMine] = useState([]), [txt, setTxt] = useState(''), [side, setSide] = useState(null)
-  useEffect(() => { setTab(it.view || 'chart') }, [it])
-  useEffect(() => { setMine([]); setTxt(''); setSide(null) }, [it.key])
-  const bull = 40 + ([...it.s].reduce((a, c) => a + c.charCodeAt(0), 0) % 45)
-  const all = [...mine, ...COMMENTS]
-  const list = ct === 'last' ? all : ct === 'top' ? [...all].sort((a, b) => b[3] - a[3]) : all.filter((c) => c[2].length > 80)
-  return (
-    <div className="rounded-2xl border border-line bg-surface2/20 p-5">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        {it.fx ? <PairIcon s={it.s} size={44} /> : <CoinIcon s={it.s} size={44} />}
-        <div className="min-w-0 flex-1">
-          <div className="text-xl font-extrabold" dir="ltr" style={{ textAlign: 'right' }}>{it.s}</div>
-          <div className="mt-0.5 text-xs text-muted" dir="ltr" style={{ textAlign: 'right' }}>{it.name}</div>
-        </div>
-        <div className="text-left">
-          <div className="num text-2xl font-extrabold" dir="ltr">{fa(it.p, it.d)}</div>
-          <div className="mt-1 flex justify-end"><Chg c={it.c} p={it.pc} d={it.cd} /></div>
-        </div>
-      </div>
-      <div className="-mx-5 mb-4 grid grid-cols-2 border-b border-line">
-        {[['chart', 'نمودار'], ['comments', `نظرات ${it.s}`]].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} className={`relative py-2.5 text-sm ${tab === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
-            {t}{tab === k && <motion.span layoutId="cd-tab" className="absolute inset-x-12 -bottom-px h-0.5 rounded-full bg-brand-light" />}
-          </button>
-        ))}
-      </div>
-      {tab === 'chart' ? <div data-chart className="h-[560px] overflow-hidden rounded-2xl border border-line"><TVChart key={it.key} sym={{ s: it.s, p: it.p, n: it.name }} dark={document.documentElement.classList.contains("dark")} technical dp={Math.min(8, Math.max(2, it.d))} /></div>
-        : (
-          <>
-            <div className="mb-3 rounded-2xl border border-line bg-surface p-4">
-              <div className="mb-2 flex items-center justify-between text-xs"><span className="text-muted">نظر کاربران درباره <b dir="ltr" className="text-ink">{it.s}</b></span><span className="num text-muted">{fa(1240 + bull * 13)} رأی</span></div>
-              <div className="flex h-2 overflow-hidden rounded-full"><div className="bg-up" style={{ width: bull + '%' }} /><div className="flex-1 bg-down" /></div>
-              <div className="num mt-1.5 flex justify-between text-xs font-bold"><span className="text-up">{fa(bull)}٪ صعودی</span><span className="text-down">{fa(100 - bull)}٪ نزولی</span></div>
-              <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={2} placeholder={`نظرت درباره ${it.s} چیه؟`} className="mt-4 w-full resize-none rounded-xl border border-line bg-surface2/40 px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-brand/60" />
-              <div className="mt-2 flex items-center gap-2">
-                {[['up', 'صعودی', 'border-up bg-up/15 text-up'], ['down', 'نزولی', 'border-down bg-down/15 text-down']].map(([k, t, c]) => (
-                  <button key={k} onClick={() => setSide(side === k ? null : k)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${side === k ? c + ' font-bold' : 'border-line text-muted hover:text-ink'}`}>{k === 'up' ? '▲' : '▼'} {t}</button>
-                ))}
-                <button disabled={!txt.trim()} onClick={() => { setMine((m) => [['شما', 'همین الان', (side ? (side === 'up' ? '▲ صعودی · ' : '▼ نزولی · ') : '') + txt.trim(), 0, 0, 0, 0], ...m]); setTxt(''); setSide(null); setCt('last') }}
-                  className="mr-auto h-8 rounded-lg bg-brand px-5 text-xs font-bold text-white transition-opacity disabled:opacity-40">ارسال نظر</button>
-              </div>
-            </div>
-            <div className="mb-3 flex gap-1.5">{[['last', 'آخرین نظرات'], ['top', 'نظرات برگزیده'], ['analysis', 'تحلیل']].map(([k, t]) => (
-              <button key={k} onClick={() => setCt(k)} className={`rounded-lg border px-3 py-1 text-xs transition-colors ${ct === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>
-            ))}</div>
-            <div className="space-y-2">{list.map(([n, t, body, views, up, dn, rep]) => (
-              <div key={n + t + body} className="rounded-2xl border border-line bg-surface p-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-surface2 text-sm font-bold text-muted">{n.slice(0, 1).toUpperCase()}</span>
-                  <div className="min-w-0 flex-1"><b className="text-sm">{n}</b><div className="text-[11px] text-muted">{t}</div></div>
-                  {n !== 'شما' && <button onClick={() => setFollow((f) => ({ ...f, [n]: !f[n] }))} className={`h-8 rounded-lg border px-4 text-xs transition-colors ${follow[n] ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line hover:border-brand/50'}`}>{follow[n] ? 'دنبال شده' : 'دنبال'}</button>}
-                </div>
-                <p className="mt-3 text-sm leading-7">{body}</p>
-                <div className="num mt-3 flex items-center gap-4 text-xs text-muted">
-                  {[[EYE, views], [LIKE, up], [DISLIKE, dn], [REPLY, rep]].map(([d, v], i) => (
-                    <span key={i} className="flex items-center gap-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{fa(v)}</span>
-                  ))}
-                </div>
-              </div>
-            ))}{!list.length && <Empty t="نظری ثبت نشده است" />}</div>
-          </>
-        )}
-    </div>
-  )
-}
