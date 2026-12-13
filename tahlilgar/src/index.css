@@ -33,9 +33,15 @@ body { @apply bg-bg text-ink transition-colors duration-500; }
          transition-all hover:text-brand-light hover:border-brand/50 active:scale-90;
 }
 .num { font-feature-settings: "ss02", "tnum"; }
-::-webkit-scrollbar { width: 6px; height: 6px }
+/* vertical native scrollbars are hidden everywhere; src/overlayScroll.js draws one thin
+   thumb over the content instead, so nothing shifts or loses width */
+::-webkit-scrollbar { width: 0; height: 6px }
 ::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 9px }
-.scroll-y { overflow-y: auto; scrollbar-gutter: stable; }
+.scroll-y { overflow-y: auto; }
+#ovs { position: fixed; z-index: 9999; width: 6px; border-radius: 9px; background: rgb(var(--muted) / .28);
+  opacity: 0; pointer-events: none; transition: opacity .25s, background-color .15s, width .15s; touch-action: none; }
+#ovs.on { opacity: 1; pointer-events: auto; }
+#ovs.hot { background: rgb(var(--muted) / .7); }
 @media (min-width: 1024px) { html, body, #root { height: 100%; overflow: hidden } }
 [data-drag] [data-content] { transition: none !important; }
 
