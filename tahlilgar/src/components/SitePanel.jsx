@@ -113,6 +113,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   // a tool row that stands for a symbol opens the regular symbol page instead of the tool page
   const symFromTool = page === 'tools' && toolSt.item?.mode === 'symbol'
   useEffect(() => { if (symFromTool) setSym(toolSt.item.sym) }, [symFromTool, toolSt.item])
+  const onlyTabs = symFromTool ? toolSt.item.sym.tabs : null
+  useEffect(() => { if (onlyTabs) setTab(toolSt.item.view === 'comments' ? 'نظرات و تحلیل‌ها' : 'تکنیکال') }, [onlyTabs, toolSt.item])
   // each account page drives a matching view in the app panel; leaving it returns the app panel to the watchlist
   const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools' }
   useEffect(() => {
@@ -161,7 +163,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     sc.addEventListener('scroll', onScroll, { passive: true })
     return () => { sc.removeEventListener('wheel', onWheel, { capture: true }); sc.removeEventListener('scroll', onScroll) }
   }, [isChart])
-  const chg = sym.p - d.prev
+  const chg = sym.chg != null ? sym.chg : sym.p - d.prev
 
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
@@ -239,12 +241,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{sym.s.slice(0, 2)}</span>
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-brand-dark shadow">{sym.img ? <img src={sym.img} alt="" className="h-10 w-10" /> : sym.s.slice(0, 2)}</span>
                 <div>
-                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink">{sym.s}</b> · {d.market}</span></div>
+                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink" dir="ltr">{sym.s}</b> · {sym.mk || d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className={`num text-xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`}>{fa(sym.p)}</span>
-                    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg))} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
+                    <span className={`num text-xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{fa(sym.p, sym.dp || 0)}</span>
+                    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg), sym.cdp || 0)} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
                   </div>
                 </div>
               </div>
@@ -263,7 +265,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 
         {/* Symbol tabs */}
         <div ref={tabsBar} data-symtabs className="sticky top-0 z-20 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface/95 px-5 backdrop-blur">
-          {TABS.map((t) => (
+          {(onlyTabs || TABS).map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`relative whitespace-nowrap px-3 py-3 text-sm transition-colors ${tab === t ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
               {t}{tab === t && <motion.span layoutId="sym-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand-light" />}
             </button>
@@ -277,7 +279,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             {tab === 'اخبار و اطلاعیه‌ها' && <News d={d} />}
             {tab === 'حمایت/مقاومت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><SRChart sym={sym} dark={dark} /></div>}
             {tab === 'نظرات و تحلیل‌ها' && <Opinions key={sym.s} sym={sym} />}
-            {tab === 'تکنیکال' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} technical /></div>}
+            {tab === 'تکنیکال' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} technical dp={sym.dp || 0} /></div>}
           </motion.div>
         </AnimatePresence>
       </div>
