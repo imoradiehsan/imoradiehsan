@@ -126,7 +126,7 @@ const HOLD_HELP = [
   ['این بخش شامل چه اطلاعات و امکاناتی می‌باشد؟', 'در این صفحه آخرین تغییرات سهامداران عمده نمادها به همراه دارایی فعلی و قبلی آن‌ها قابل مشاهده می‌باشد. در صورتی که سهامدار اقدام به خرید سهام شرکت مورد نظر نماید حجم معامله با رنگ سبز و در صورت فروش با رنگ قرمز نمایش داده می‌شود.\n\nنکته: به روز رسانی این اطلاعات پس از اتمام بازار و اعلام آن از طرف سازمان بورس، حدوداً ساعت ۷ صبح صورت می‌گیرد.'],
   ['تغییر سهامدار عمده چه زمانی اتفاق می‌افتد؟', 'یکی از موارد مهمی که ممکن است با آن رو به رو شوید و برای شما سوال پیش آید این است که بین حجم معاملات صفحه نماد با حجم معاملات سهامدار عمده در یک روز معاملاتی مشخص تفاوت وجود داشته باشد. علت این است که تغییر دارایی سهامداران عمده فقط ناشی از معاملات نیست و سایر نقل و انتقالات را نیز در بر دارد. درواقع تغییر سهام لزوماً از طریق معاملات آنلاین نیست و می‌تواند به صورت بلوکی نیز باشد، حتی زمانی که نماد بسته است می‌تواند تغییر سهام رخ دهد.'],
 ]
-const RIGHTS = [['تپسیح', 1, 5750, 6070, null], ['تجلیح', 1, 2635, 3940, 305], ['راپاح', 2, 3940, 4790, null], ['ساپاح', 1, 3810, 5560, 750], ['شبندرح', 0, 1000, 13400, 11400], ['فروسح', 0, 1412, 1870, null], ['کنورح', 0, 6410, 7960, 550]]
+const RIGHTS = [['بزندگیح', 2, 1537, 6370, 3833, 151.08, 0], ['تپسیح', 1, 5800, 6140, null, null, 1], ['تجلیح', 1, 2714, 4050, 336, 9.05, 1], ['راپاح', 2, 4050, 4830, null, null, 0], ['ساپاح', 1, 3910, 5620, 710, 14.46, 1], ['شبندرح', 0, 1000, 13710, 11710, 585.5, 0], ['فروسح', 0, 1000, 1926, null, null, 0], ['کنورح', 0, 6600, 8190, 590, 7.76, 1]]
 
 /* highlight «افزایش سرمایه» inside an announcement title */
 const Hi = ({ t }) => { const i = t.indexOf('افزایش سرمایه'); return i < 0 ? t : <>{t.slice(0, i)}<b>افزایش سرمایه</b>{t.slice(i + 13)}</> }
@@ -601,10 +601,10 @@ function PatternGrid({ kind, t }) {
 function Rights() {
   const [sort, setSort] = useState({ k: 0, d: 1 })
   const { item } = useTools()
-  const cols = [['نماد', 0], ['حق تقدم', 2], ['سهم', 3], ['حاشیه سود', 4]]
+  const cols = [['نماد', 0], ['قیمت حق تقدم', 2], ['قیمت سهم', 3], ['حاشیه سود', 5]]
   const rows = useMemo(() => [...RIGHTS].sort((a, b) => { const x = a[sort.k] ?? -1, y = b[sort.k] ?? -1; return (x > y ? 1 : x < y ? -1 : 0) * sort.d })
-    .map(([s, m, rp, sp, mg]) => ({ key: 'rt' + s, s, m, base: rp, mode: 'plain', rp, sp, mg,
-      info: [['قیمت حق تقدم', fa(rp)], ['قیمت سهم', fa(sp)], ['حاشیه سود', mg == null ? '-' : <>{fa(mg)} <span className="text-xs text-up">({fa(mg / (sp - mg) * 100, 2)}٪)</span></>], ['بازار', MK[m]]] })), [sort])
+    .map(([s, m, rp, sp, mg, mp, up]) => ({ key: 'rt' + s, s, m, base: rp, mode: 'plain', rp, sp, mg, mp, up,
+      info: [['قیمت حق تقدم', fa(rp)], ['قیمت سهم', fa(sp)], ['حاشیه سود', mg == null ? '-' : <>{fa(mg)} <span className="text-xs text-up">({fa(mp, 2)}٪)</span></>], ['بازار', MK[m]]] })), [sort])
   useAuto(rows)
   return (
     <div className="overflow-hidden rounded-2xl border border-line">
@@ -616,10 +616,10 @@ function Rights() {
         ))}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.key} onClick={() => pick(r)} className={`cursor-pointer border-t border-line/60 ${item?.key === r.key ? 'bg-brand/10' : 'hover:bg-surface2/30'}`}>
-            <td className="px-2 py-2.5"><span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${r.mg != null || r.rp < r.sp ? 'bg-up' : 'bg-down'}`} />{r.s}</span></td>
+            <td className="px-2 py-2.5"><span className="flex items-center gap-1.5"><i className={`h-2 w-2 shrink-0 rounded-sm ${r.up ? 'bg-up' : 'bg-down'}`} /><span><b className="block font-bold">{r.s}</b><span className="text-[10px] text-muted">{MK[r.m]}</span></span></span></td>
             <td className="num px-2 py-2.5">{fa(r.rp)}</td>
             <td className="num px-2 py-2.5">{fa(r.sp)}</td>
-            <td className="num px-2 py-2.5">{r.mg == null ? '-' : <>{fa(r.mg)} <span className="text-[10px] text-up">({fa(r.mg / (r.sp - r.mg) * 100, 1)}٪)</span></>}</td>
+            <td className="num px-2 py-2.5">{r.mg == null ? '-' : <>{fa(r.mg)} <span className="block text-[10px] text-up">({fa(r.mp, 2)}٪)</span></>}</td>
           </tr>
         ))}</tbody>
       </table>
