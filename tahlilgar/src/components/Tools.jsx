@@ -368,7 +368,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
       </div>
       {adj === 'raw' && (mode === 'pull' || mode === 'sr') ? <p className="mt-2 text-center text-xs text-muted">خطوط {mode === 'pull' ? 'مقاومت' : 'حمایت و مقاومت'} روی نمودار تعدیل‌شده نمایش داده می‌شوند</p>
         : (mode === 'grow' || (mode === 'sr' && !shown)) && <p className="mt-2 text-center text-xs text-down">خط حمایت و مقاومت در بازه انتخابی وجود ندارد!</p>}
-      <Modal open={!!post} onClose={() => setPost(null)} title="انتشار تحلیل جدید"
+      <Modal side open={!!post} onClose={() => setPost(null)} title="انتشار تحلیل جدید"
         actions={post === 'sent' ? null : <>
           <button disabled={!text.trim()} onClick={() => setPost('sent')} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white transition-opacity disabled:opacity-40">ارسال</button>
           <button onClick={() => setPost(null)} className="h-11 flex-1 rounded-xl border border-line bg-surface2/50 font-bold hover:border-brand/40">انصراف</button>

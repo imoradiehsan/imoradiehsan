@@ -166,7 +166,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         </Card>
       </div>
 
-      <Modal open={help} onClose={() => setHelp(false)} title="نمایش روند تقاضای خرید و فروش"
+      <Modal side open={help} onClose={() => setHelp(false)} title="نمایش روند تقاضای خرید و فروش"
         actions={<button onClick={() => setHelp(false)} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white">فهمیدم</button>}>
         <p className="mb-4 text-sm leading-7 text-muted">در نمودار شاخص کل هم‌وزن می‌توانید تغییر روند تقاضای خرید و فروش را هم ببینید. این روند با دایره‌های رنگی روی نمودار رسم می‌شود:</p>
         <div className="space-y-2.5">{DEMAND.map(([c, t]) => <div key={t} className="flex items-center gap-3 text-sm"><i className="h-4 w-4 rounded-full ring-2 ring-surface" style={{ background: c }} />{t}</div>)}</div>

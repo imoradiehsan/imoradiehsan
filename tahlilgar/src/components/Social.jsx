@@ -303,21 +303,21 @@ export default function Opinions({ sym }) {
         </div>
       )}</AnimatePresence>
 
-      <Modal open={sheet === 'report'} title="گزارش نظر" onClose={() => setSheet(null)}>
+      <Modal side open={sheet === 'report'} title="گزارش نظر" onClose={() => setSheet(null)}>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {['استفاده از الفاظ و کلمات نامناسب', 'نظر نامربوط به سهم', 'انتشار شماره، لینک یا آی‌دی', 'توهین به فرد، گروه، اقوام و …', 'دلایل دیگر'].map((r) => (
             <button key={r} onClick={() => { setSheet(null); say('گزارش شما ثبت شد؛ متشکریم') }} className="block w-full px-4 py-3.5 text-center text-sm hover:bg-surface2">{r}</button>
           ))}
         </div>
       </Modal>
-      <Modal open={sheet === 'story'} title="استوری جدید" onClose={() => setSheet(null)}>
+      <Modal side open={sheet === 'story'} title="استوری جدید" onClose={() => setSheet(null)}>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {[['photo', 'استوری عکس', Ico.cam], ['poll', 'استوری نظرسنجی', Ico.poll], ['q', 'استوری سوال', Ico.q], ['live', 'پخش زنده', Ico.live]].map(([k, t, ic]) => (
             <button key={k} onClick={() => addStory(k)} className={`flex w-full items-center justify-between px-4 py-3.5 text-sm hover:bg-surface2 ${k === 'live' ? 'text-down' : ''}`}>{t}{ic}</button>
           ))}
         </div>
       </Modal>
-      <Modal open={sheet === 'write'} title={`نوشتن ${draft.kind} درباره ${sym.s}`} onClose={() => setSheet(null)}
+      <Modal side open={sheet === 'write'} title={`نوشتن ${draft.kind} درباره ${sym.s}`} onClose={() => setSheet(null)}
         actions={<motion.button whileTap={{ scale: .97 }} disabled={!draft.t.trim()} onClick={() => {
           setPosts((ps) => [{ id: Date.now(), u: ME, d: 'همین حالا', t: draft.t.trim(), v: 0, up: 0, dn: 0, c: 0, kind: draft.kind }, ...ps]); setTab(draft.kind === 'تحلیل' ? 'analysis' : 'latest'); setSheet(null); say('منتشر شد')
         }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40">انتشار</motion.button>}>
