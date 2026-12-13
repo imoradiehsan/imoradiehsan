@@ -727,6 +727,7 @@ function Crypto() {
             <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light" dir="ltr">{x.s}</b><span className="num text-[11px] text-muted">{x.time} · ۱۴۰۵/۰۹/۲۲</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
           </div>
+          <CardActs it={x} />
         </div>
       )} />
       <Modal open={hours} onClose={() => setHours(false)} title="ساعات بازار فارکس">
@@ -741,9 +742,29 @@ function Crypto() {
   )
 }
 
+const CANDLE_I = 'M6 3v3M6 15v3M4 6h4v9H4zM12 6v3M12 17v3M10 9h4v8h-4zM18 4v4M18 14v4M16 8h4v6h-4zM3 21h18'
+function CardActs({ it }) {
+  const { item } = useTools(), on = item?.key === it.key, v = on ? (item.view || 'chart') : null
+  const b = (view, d, tip) => (
+    <span role="button" tabIndex={0} aria-label={tip}
+      onClick={(e) => { e.stopPropagation(); pick({ ...it, view }) }}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); pick({ ...it, view }) } }}
+      className={`relative grid h-8 w-8 place-items-center rounded-lg transition-colors ${v === view ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+      <Tooltip2 text={tip} side="top" />
+    </span>
+  )
+  return <div className="flex shrink-0 items-center gap-0.5 border-r border-line/60 pr-2">{b('chart', CANDLE_I, 'نمودار تکنیکال')}{b('comments', REPLY, 'نظرات کاربران')}</div>
+}
+
 function CryptoDetail({ it }) {
-  const [tab, setTab] = useState('chart'), [ct, setCt] = useState('last'), [follow, setFollow] = useState({})
-  const list = ct === 'last' ? COMMENTS : ct === 'top' ? [...COMMENTS].sort((a, b) => b[3] - a[3]) : COMMENTS.filter((c) => c[2].length > 80)
+  const [tab, setTab] = useState(it.view || 'chart'), [ct, setCt] = useState('last'), [follow, setFollow] = useState({})
+  const [mine, setMine] = useState([]), [txt, setTxt] = useState(''), [side, setSide] = useState(null)
+  useEffect(() => { setTab(it.view || 'chart') }, [it])
+  useEffect(() => { setMine([]); setTxt(''); setSide(null) }, [it.key])
+  const bull = 40 + ([...it.s].reduce((a, c) => a + c.charCodeAt(0), 0) % 45)
+  const all = [...mine, ...COMMENTS]
+  const list = ct === 'last' ? all : ct === 'top' ? [...all].sort((a, b) => b[3] - a[3]) : all.filter((c) => c[2].length > 80)
   return (
     <div className="rounded-2xl border border-line bg-surface2/20 p-5">
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -767,15 +788,28 @@ function CryptoDetail({ it }) {
       {tab === 'chart' ? <ToolChart key={it.key} s={it.s} base={it.p} mode="plain" initType="candle" noAdj />
         : (
           <>
+            <div className="mb-3 rounded-2xl border border-line bg-surface p-4">
+              <div className="mb-2 flex items-center justify-between text-xs"><span className="text-muted">نظر کاربران درباره <b dir="ltr" className="text-ink">{it.s}</b></span><span className="num text-muted">{fa(1240 + bull * 13)} رأی</span></div>
+              <div className="flex h-2 overflow-hidden rounded-full"><div className="bg-up" style={{ width: bull + '%' }} /><div className="flex-1 bg-down" /></div>
+              <div className="num mt-1.5 flex justify-between text-xs font-bold"><span className="text-up">{fa(bull)}٪ صعودی</span><span className="text-down">{fa(100 - bull)}٪ نزولی</span></div>
+              <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={2} placeholder={`نظرت درباره ${it.s} چیه؟`} className="mt-4 w-full resize-none rounded-xl border border-line bg-surface2/40 px-3 py-2.5 text-sm outline-none placeholder:text-muted focus:border-brand/60" />
+              <div className="mt-2 flex items-center gap-2">
+                {[['up', 'صعودی', 'border-up bg-up/15 text-up'], ['down', 'نزولی', 'border-down bg-down/15 text-down']].map(([k, t, c]) => (
+                  <button key={k} onClick={() => setSide(side === k ? null : k)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${side === k ? c + ' font-bold' : 'border-line text-muted hover:text-ink'}`}>{k === 'up' ? '▲' : '▼'} {t}</button>
+                ))}
+                <button disabled={!txt.trim()} onClick={() => { setMine((m) => [['شما', 'همین الان', (side ? (side === 'up' ? '▲ صعودی · ' : '▼ نزولی · ') : '') + txt.trim(), 0, 0, 0, 0], ...m]); setTxt(''); setSide(null); setCt('last') }}
+                  className="mr-auto h-8 rounded-lg bg-brand px-5 text-xs font-bold text-white transition-opacity disabled:opacity-40">ارسال نظر</button>
+              </div>
+            </div>
             <div className="mb-3 flex gap-1.5">{[['last', 'آخرین نظرات'], ['top', 'نظرات برگزیده'], ['analysis', 'تحلیل']].map(([k, t]) => (
               <button key={k} onClick={() => setCt(k)} className={`rounded-lg border px-3 py-1 text-xs transition-colors ${ct === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>
             ))}</div>
             <div className="space-y-2">{list.map(([n, t, body, views, up, dn, rep]) => (
-              <div key={n} className="rounded-2xl border border-line bg-surface p-4">
+              <div key={n + t + body} className="rounded-2xl border border-line bg-surface p-4">
                 <div className="flex items-center gap-3">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-surface2 text-sm font-bold text-muted">{n.slice(0, 1).toUpperCase()}</span>
                   <div className="min-w-0 flex-1"><b className="text-sm">{n}</b><div className="text-[11px] text-muted">{t}</div></div>
-                  <button onClick={() => setFollow((f) => ({ ...f, [n]: !f[n] }))} className={`h-8 rounded-lg border px-4 text-xs transition-colors ${follow[n] ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line hover:border-brand/50'}`}>{follow[n] ? 'دنبال شده' : 'دنبال'}</button>
+                  {n !== 'شما' && <button onClick={() => setFollow((f) => ({ ...f, [n]: !f[n] }))} className={`h-8 rounded-lg border px-4 text-xs transition-colors ${follow[n] ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line hover:border-brand/50'}`}>{follow[n] ? 'دنبال شده' : 'دنبال'}</button>}
                 </div>
                 <p className="mt-3 text-sm leading-7">{body}</p>
                 <div className="num mt-3 flex items-center gap-4 text-xs text-muted">
