@@ -574,11 +574,15 @@ function Filters() {
   useEffect(() => { if (!f) pick(null) }, [f])
   if (f) return (
     <>
-      <div className="mb-3 flex gap-2">
-        <button onClick={() => setF(null)} className="h-10 shrink-0 rounded-xl border border-line px-3 text-xs text-muted hover:text-ink">همه فیلترها</button>
-        <select value={f} onChange={(e) => setF(e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-2 text-sm outline-none focus:border-brand/60">
-          {FILTERS.map(([g, x]) => <optgroup key={g} label={g}>{x.map(([t]) => <option key={t} value={t}>{t}</option>)}</optgroup>)}
-        </select>
+      <div className="mb-3 flex items-center gap-2">
+        <button onClick={() => setF(null)} title="همه فیلترها" aria-label="همه فیلترها" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted transition-colors hover:border-brand/50 hover:text-ink"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 6 6 6-6 6" /></svg></button>
+        <label className="relative flex h-10 min-w-0 flex-1 cursor-pointer items-center rounded-xl border border-line bg-surface2/40 pr-3 pl-8 transition-colors hover:border-brand/50">
+          <span className="min-w-0 truncate text-sm"><span className="text-xs text-muted">{FILTERS.find(([, x]) => x.some(([t]) => t === f))?.[0]} · </span><b>{f}</b></span>
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+          <select value={f} onChange={(e) => setF(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
+            {FILTERS.map(([g, x]) => <optgroup key={g} label={g}>{x.map(([t]) => <option key={t} value={t}>{t}</option>)}</optgroup>)}
+          </select>
+        </label>
       </div>
       <FilterRows f={f} />
     </>
