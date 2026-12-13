@@ -52,7 +52,7 @@ const Seg = ({ opts, v, set, id }) => (
   ))}</div>
 )
 const Tabs = ({ opts, v, set, id }) => (
-  <div className="-mx-3 -mt-3 mb-3 grid border-b border-line" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>{opts.map(([k, t]) => (
+  <div className="sticky -top-3 z-10 -mx-3 -mt-3 mb-3 grid border-b border-line bg-surface" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>{opts.map(([k, t]) => (
     <button key={k} onClick={() => set(k)} className={`relative py-2.5 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
       {t}{v === k && <motion.span layoutId={id} className={`absolute ${opts.length > 3 ? "inset-x-3" : "inset-x-8"} -bottom-px h-0.5 rounded-full bg-brand-light`} />}
     </button>
@@ -218,6 +218,33 @@ export function ToolsList({ open }) {
 }
 
 /* ---------- charts ---------- */
+// compact range picker: one button showing the current range, the list opens below it
+function RangeMenu({ v, set }) {
+  const [open, setOpen] = useState(false), ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const off = (e) => !ref.current?.contains(e.target) && setOpen(false)
+    document.addEventListener('pointerdown', off); return () => document.removeEventListener('pointerdown', off)
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button onClick={() => setOpen(!open)} className={`flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${open ? 'border-brand/60 text-ink' : 'border-line text-ink hover:border-brand/40'}`}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-muted"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+        <b>{RANGES.find((x) => x[0] === v)[1]}</b>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-9 z-30 w-28 overflow-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
+          {RANGES.map(([k, t]) => (
+            <button key={k} onClick={() => { set(k); setOpen(false) }} className={`flex w-full items-center justify-between px-3 py-1.5 text-xs transition-colors hover:bg-surface ${v === k ? 'font-bold text-brand-light' : 'text-ink'}`}>
+              {t}{v === k && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 const RANGES = [['1m', '۱ ماه', 22], ['2m', '۲ ماه', 44], ['3m', '۳ ماه', 66], ['6m', '۶ ماه', 130], ['9m', '۹ ماه', 190], ['1y', '۱ سال', 250], ['2y', '۲ سال', 500]]
 const LABEL = { pull: 'مقاومت شکسته‌شده', sr: 'خطوط حمایت و مقاومت', grow: 'خط حمایت', plain: 'نمودار قیمت' }
 // candle drawn on a [low, high] range bar: wick over the full range, body between open and close
@@ -272,13 +299,11 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
   return (
     <div ref={box} className={`bg-surface [&:fullscreen]:p-6 ${fill ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        <RangeMenu v={r} set={setR} />
         <Pill opts={[['line', 'خطی'], ['candle', 'شمعی']]} v={type} set={setType} />
         <button onClick={() => setLog(!log)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${log ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">log</button>
         {!noAdj && <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />}
         <span className="flex-1" />
-        <div className="flex items-center rounded-lg border border-line p-0.5">{RANGES.map(([k, t]) => (
-          <button key={k} onClick={() => setR(k)} className={`h-7 whitespace-nowrap rounded-md px-2 text-xs transition-colors ${r === k ? 'bg-brand font-bold text-white' : 'text-muted hover:text-ink'}`}>{t}</button>
-        ))}</div>
         <IconBtn label="انتشار تحلیل جدید" onClick={() => { setText(''); setPost('edit') }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
         </IconBtn>
@@ -490,7 +515,7 @@ function SupRes() {
     info: [[side === 'sup' ? 'قیمت حمایت' : 'قیمت مقاومت', <span className={side === 'sup' ? 'text-up' : 'text-down'}>{fa(p)}</span>]] })), [side])
   return (
     <>
-      <Tabs id="sr-s" v={side} set={setSide} opts={[['sup', 'حمایت (۱۳۹)'], ['res', 'مقاومت (۳۴۹)']]} />
+      <Tabs id="sr-s" v={side} set={setSide} opts={[['sup', 'حمایت'], ['res', 'مقاومت']]} />
       <div className="mb-3"><Seg id="sr-r" v={r} set={setR} opts={SR_RANGES} /></div>
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
@@ -718,17 +743,25 @@ const CUR_FLAG = { EUR: 'EU', USD: 'US', GBP: 'GB', JPY: 'JP', CHF: 'CH', CAD: '
 const FX_HOURS = [['سیدنی', 'دوشنبه ۰۰:۳۰', 'دوشنبه ۰۹:۳۰'], ['توکیو', 'دوشنبه ۰۲:۳۰', 'دوشنبه ۱۱:۳۰'], ['لندن', 'دوشنبه ۱۰:۳۰', 'دوشنبه ۱۹:۳۰'], ['نیویورک', 'دوشنبه ۱۵:۳۰', 'سه‌شنبه ۰۰:۳۰']]
 const dec = (v) => { const t = String(v); return t.includes('e') ? 8 : (t.split('.')[1] || '').length }
 const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
+// logos sit on a white disc with a hairline ring, so dark marks (XLM) and light ones both read in either theme
+// a logo drawn only in white (HBAR) gets a dark disc instead
+const whiteOnly = (svg) => { const f = [...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1].toLowerCase()).filter((c) => c !== 'none'); return f.length > 0 && f.every((c) => c === '#fff' || c === '#ffffff' || c === 'white') }
+const Disc = ({ svg, size }) => (
+  <span className={`grid shrink-0 place-items-center rounded-full ring-1 ring-black/10 ${whiteOnly(svg) ? 'bg-[#222]' : 'bg-white'}`} style={{ width: size, height: size }}>
+    <img src={svgUri(svg)} alt="" width={size * .78} height={size * .78} className="rounded-full" />
+  </span>
+)
 function CoinIcon({ s, size = 32 }) {
   const svg = COIN_ICONS[s]
-  return svg ? <img src={svgUri(svg)} alt="" width={size} height={size} className="shrink-0 rounded-full" />
+  return svg ? <Disc svg={svg} size={size} />
     : <span className="grid shrink-0 place-items-center rounded-full bg-surface2 text-[10px] font-bold text-muted" style={{ width: size, height: size }}>{s.slice(0, 3)}</span>
 }
 function PairIcon({ s, size = 32 }) {
   const a = FLAGS[CUR_FLAG[s.slice(0, 3)]], b = FLAGS[CUR_FLAG[s.slice(3)]], k = size * .7
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
-      <img src={svgUri(a)} alt="" width={k} height={k} className="absolute right-0 top-0 rounded-full ring-2 ring-surface" />
-      <img src={svgUri(b)} alt="" width={k} height={k} className="absolute bottom-0 left-0 rounded-full ring-2 ring-surface" />
+      <img src={svgUri(a)} alt="" width={k} height={k} className="absolute right-0 top-0 rounded-full bg-white ring-2 ring-surface" />
+      <img src={svgUri(b)} alt="" width={k} height={k} className="absolute bottom-0 left-0 rounded-full bg-white ring-2 ring-surface" />
     </span>
   )
 }
@@ -750,7 +783,7 @@ const GOODS_T = [['cur', 'ارز'], ['coin', 'سکه'], ['gold', 'طلا'], ['me
 const goodsSvg = (n) => GOODS_ICONS[n] || (GOODS_FLAG[n] ? FLAGS[GOODS_FLAG[n]] : n === 'تتر' ? COIN_ICONS.USDT : null)
 function GoodsIcon({ n, size = 32 }) {
   const svg = goodsSvg(n)
-  return svg ? <img src={svgUri(svg)} alt="" width={size} height={size} className="shrink-0 rounded-full" /> : <span className="h-8 w-8 shrink-0 rounded-full bg-surface2" />
+  return svg ? <Disc svg={svg} size={size} /> : <span className="h-8 w-8 shrink-0 rounded-full bg-surface2" />
 }
 function Commodities() {
   const [t, setT] = useState('cur')
