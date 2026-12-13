@@ -254,7 +254,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 </div>
               </div>
               <div className="flex flex-col items-end justify-between py-1.5">
-                <div className="flex h-8 items-center gap-1 text-xs text-muted">{ico(TimeCircle, 13)} <Clock /> · ۱۴۰۵/۰۷/۲۴</div>
+                <div className="flex h-8 items-center gap-1.5 text-sm text-muted">{ico(TimeCircle, 15)} <Clock /> · ۱۴۰۵/۰۷/۲۴</div>
                 <div className="flex items-center gap-1.5">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
                   <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg border border-line ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
