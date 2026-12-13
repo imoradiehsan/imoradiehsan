@@ -59,8 +59,10 @@ const Tabs = ({ opts, v, set, id }) => (
 )
 const IndChips = () => {
   const { ind } = useTools()
-  return <div className="mb-4 flex flex-wrap gap-1.5">{IND.map(([k, t]) => (
-    <button key={k} onClick={() => setInd(k)} className={`rounded-lg border px-3 py-1 text-xs transition-colors ${ind === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">{t}</button>
+  return <div className="-mx-4 -mt-4 mb-4 flex border-b border-line px-2" dir="ltr">{IND.map(([k, t]) => (
+    <button key={k} onClick={() => setInd(k)} className={`relative flex-1 py-3 text-sm transition-colors ${ind === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+      {t}{ind === k && <motion.span layoutId="ind-tab" className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-light" />}
+    </button>
   ))}</div>
 }
 const Empty = ({ t = 'اخیراً نمادی ثبت نشده است!' }) => <div className="grid h-48 place-items-center text-sm text-muted">{t}</div>
