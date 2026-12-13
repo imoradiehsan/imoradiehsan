@@ -304,6 +304,7 @@ export default function Opinions({ sym }) {
       )}</AnimatePresence>
 
       <Modal side open={sheet === 'report'} title="گزارش نظر" onClose={() => setSheet(null)}>
+        <p className="mb-3 text-xs leading-6 text-muted">دلیل گزارش این نظر را انتخاب کنید. گزارش شما ناشناس بررسی می‌شود.</p>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {['استفاده از الفاظ و کلمات نامناسب', 'نظر نامربوط به سهم', 'انتشار شماره، لینک یا آی‌دی', 'توهین به فرد، گروه، اقوام و …', 'دلایل دیگر'].map((r) => (
             <button key={r} onClick={() => { setSheet(null); say('گزارش شما ثبت شد؛ متشکریم') }} className="block w-full px-4 py-3.5 text-center text-sm hover:bg-surface2">{r}</button>
@@ -311,6 +312,7 @@ export default function Opinions({ sym }) {
         </div>
       </Modal>
       <Modal side open={sheet === 'story'} title="استوری جدید" onClose={() => setSheet(null)}>
+        <p className="mb-3 text-xs leading-6 text-muted">نوع استوری را انتخاب کنید. استوری‌ها ۲۴ ساعت نمایش داده می‌شوند.</p>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {[['photo', 'استوری عکس', Ico.cam], ['poll', 'استوری نظرسنجی', Ico.poll], ['q', 'استوری سوال', Ico.q], ['live', 'پخش زنده', Ico.live]].map(([k, t, ic]) => (
             <button key={k} onClick={() => addStory(k)} className={`flex w-full items-center justify-between px-4 py-3.5 text-sm hover:bg-surface2 ${k === 'live' ? 'text-down' : ''}`}>{t}{ic}</button>
@@ -322,8 +324,9 @@ export default function Opinions({ sym }) {
           setPosts((ps) => [{ id: Date.now(), u: ME, d: 'همین حالا', t: draft.t.trim(), v: 0, up: 0, dn: 0, c: 0, kind: draft.kind }, ...ps]); setTab(draft.kind === 'تحلیل' ? 'analysis' : 'latest'); setSheet(null); say('منتشر شد')
         }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40">انتشار</motion.button>}>
         <div className="mb-3 flex gap-2">{['نظر', 'تحلیل'].map((k) => <button key={k} onClick={() => setDraft({ ...draft, kind: k })} className={`btn ${draft.kind === k ? 'btn-on' : ''}`}>{k}</button>)}</div>
-        <textarea autoFocus rows={5} value={draft.t} onChange={(e) => setDraft({ ...draft, t: e.target.value })} placeholder={draft.kind === 'تحلیل' ? 'حمایت، مقاومت، هدف و حد ضرر را بنویسید…' : 'نظرت درباره این نماد…'}
-          className="w-full resize-none rounded-xl border border-line bg-surface2/50 p-3 text-sm leading-7 outline-none focus:border-brand/60" />
+        <textarea autoFocus rows={5} maxLength={1000} value={draft.t} onChange={(e) => setDraft({ ...draft, t: e.target.value })} placeholder={draft.kind === 'تحلیل' ? 'حمایت، مقاومت، هدف و حد ضرر را بنویسید…' : 'نظرت درباره این نماد…'}
+          className="min-h-[160px] w-full flex-1 resize-none rounded-xl border border-line bg-surface2/50 p-3 text-sm leading-7 outline-none focus:border-brand/60" />
+        <div className="mt-2 flex shrink-0 justify-between text-[11px] text-muted"><span>{draft.kind === 'تحلیل' ? 'تحلیل‌ها پس از تایید ناظر منتشر می‌شوند.' : 'از توهین و انتشار لینک یا شماره خودداری کنید.'}</span><span className="num">{draft.t.length.toLocaleString('fa-IR')} / ۱۰۰۰</span></div>
       </Modal>
 
       <StoryViewer stories={stories} idx={view} setIdx={openStory} onClose={() => setView(null)} say={say} />
