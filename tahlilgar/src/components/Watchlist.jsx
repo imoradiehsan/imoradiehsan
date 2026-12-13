@@ -115,7 +115,7 @@ function Row({ r, cols, active, reorder, onPick }) {
       </span>
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(r.p)}</span><Pct v={r.c} className="text-[10px]" /></span>
       <span className="num overflow-hidden text-center leading-5 text-muted" dir="ltr"><span className="block text-ink">{big(r.vol)}</span>{big(r.avg)}</span>
-      {cols.endsWith('84px') && <span className="flex flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
+      {cols.includes('84px') && <span className="flex flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
     </div>
   )
   return reorder
@@ -247,7 +247,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const setItems = (items) => setLists((ls) => ls.map((l) => (l.id === list.id ? { ...l, items } : l)))
   const showChart = opts.chart && !reorder
   // inline template: dynamic Tailwind class names would not be generated at build time
-  const cols = ['minmax(0,1fr)', '78px', opts.vol ? '70px' : '0px', showChart ? '84px' : null].filter(Boolean).join(' ')
+  const cols = ['minmax(72px,1.3fr)', 'minmax(78px,1fr)', opts.vol ? 'minmax(70px,1fr)' : '0px', showChart ? 'minmax(84px,1fr)' : null].filter(Boolean).join(' ')
   const startReorder = () => { const on = !reorder; setReorder(on); setBoard(false);  }
 
   return (
