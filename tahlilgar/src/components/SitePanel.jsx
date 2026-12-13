@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import Tooltip from './Tooltip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from './Toast'
@@ -398,7 +399,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 }
 
 function Overview({ sym, d, open, dark }) {
-  const [modal, setModal] = useState(null)   // 'rows' | 'depth'
   return (
     <>
       <Card className="!p-0 overflow-hidden">
@@ -415,10 +415,8 @@ function Overview({ sym, d, open, dark }) {
       </Card>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="flex flex-col" title="دفتر سفارش" actions={<><Pill on={modal === 'rows'} onClick={() => setModal('rows')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg> ردیف‌های عرضه و تقاضا</Pill><Pill on={modal === 'depth'} onClick={() => setModal('depth')}>{ico(Show, 14)} نمودار تجمعی</Pill></>}>
+        <Card className="flex flex-col" title="دفتر سفارش" actions={<><Pill onClick={() => open('rows')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg> ردیف‌های عرضه و تقاضا</Pill><Pill onClick={() => open('depth')}>{ico(Show, 14)} نمودار تجمعی</Pill></>}>
           <OrderBook d={d} prev={d.prev} rows cum={false} />
-          <Modal open={modal === 'rows'} title="ردیف‌های عرضه و تقاضا" onClose={() => setModal(null)}><FullBook sym={sym} prev={d.prev} /></Modal>
-          <Modal open={modal === 'depth'} title="نمودار تجمعی ردیف‌ها" onClose={() => setModal(null)}><DepthChart sym={sym} /></Modal>
         </Card>
         <div className="flex flex-col gap-4">
           <Card title="دامنه قیمت امروز"><Range sym={sym} d={d} /></Card>
@@ -675,8 +673,10 @@ function Drawer({ k, close, sym, d, openSym }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
           <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
             data-overlay className={`fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
-            {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
+            {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `ردیف‌های عرضه و تقاضا ${sym.s}` : k === 'depth' ? `نمودار تجمعی ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
             <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
+              {k === 'rows' && <FullBook sym={sym} prev={d.prev} />}
+              {k === 'depth' && <DepthChart sym={sym} />}
               {k === 'peers' && <Peers sym={sym} openSym={openSym} />}
               {k === 'holders' && <Holders sym={sym} close={close} openSym={openSym} />}
               {k === 'big' && <HolderHistory sym={sym} close={close} openSym={openSym} />}
@@ -835,7 +835,7 @@ export function Modal({ open, title, onClose, children, closeText = 'بستن', 
     const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [open])
   // one card: header (title + close) · body · footer actions — bottom sheet on phones, centered dialog on desktop
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
@@ -854,7 +854,8 @@ export function Modal({ open, title, onClose, children, closeText = 'بستن', 
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }
 
