@@ -369,31 +369,31 @@ export function ToolView() {
   const { tool, item } = useTools(), T = TOOLS.find((x) => x.k === tool)
   if (!T) return <div className="grid h-full place-items-center text-sm text-muted">یک ابزار را از پنل راست انتخاب کنید</div>
   return (
-    <div className="scroll-y flex h-full flex-col p-5">
-      <div className="mb-1 flex items-center gap-2"><h2 className="text-lg font-extrabold">{T.t}</h2></div>
-      <p className="mb-4 text-xs text-muted">{T.d}</p>
+    <div className="scroll-y flex h-full flex-col p-4">
       {tool === 'diverge' && <IndChips />}
       {!item ? <Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /> : (
         <AnimatePresence mode="wait" initial={false}>
           {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><FundsTable t={item.t} /></motion.div> :
           item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: .05 } }} transition={{ duration: .16 }}
-            className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-5">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <div className="text-xl font-extrabold text-brand-light">{item.s}{item.m != null && item.m >= 0 && <span className="mr-2 text-xs font-normal text-muted">({MK[item.m]})</span>}</div>
-                {item.name && <div className="mt-1 text-xs text-muted">{item.name}</div>}
+            className="flex min-h-[420px] flex-1 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
+            {/* one compact row: symbol on the right, key numbers inline, date at the end */}
+            <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-lg font-extrabold text-brand-light">{item.s}</span>
+                {item.m != null && item.m >= 0 && <span className="text-[11px] text-muted">{MK[item.m]}</span>}
+                {item.name && <span className="text-[11px] text-muted">· {item.name}</span>}
               </div>
-              {item.date && <span className="num text-xs text-muted">{item.date}</span>}
+              {item.info?.map(([l, v]) => (
+                <div key={l} className="flex items-baseline gap-1.5 border-r border-line pr-5 text-xs">
+                  <span className="text-muted">{l}</span><b className="num text-sm text-ink">{v}</b>
+                </div>
+              ))}
+              {item.date && <span className="num mr-auto text-[11px] text-muted">{item.date}</span>}
             </div>
-            {item.info?.length > 0 && (
-              <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-px overflow-hidden rounded-xl border border-line bg-line">
-                {item.info.map(([l, v]) => <div key={l} className="bg-surface px-3 py-2.5"><div className="text-[11px] text-muted">{l}</div><div className="num mt-1 text-sm font-bold">{v}</div></div>)}
-              </div>
-            )}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
             {item.bar && <div className="mb-2 rounded-xl border border-line px-4">{item.bar}</div>}
-            <div className="mb-2 text-xs font-bold text-muted">{LABEL[item.mode]}</div><ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill />
+            <ToolChart key={item.key} s={item.s} base={item.base} mode={item.mode} initRange={item.range} fill />
           </motion.div>}
         </AnimatePresence>
       )}

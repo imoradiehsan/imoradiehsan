@@ -81,14 +81,16 @@ export function ChartTip({ active, payload, label, title, rows }) {
   if (!active || !payload?.length) return null
   const d = payload[0].payload, list = rows(d, label).filter((r) => r && r[1] != null)
   return (
-    <div dir="rtl" className="min-w-[150px] rounded-xl border border-line bg-surface2 px-3 py-2 text-right shadow-2xl">
-      {title && <span className="mb-1 block text-[11px] text-muted">{title(d, label)}</span>}
-      {list.map(([k, v, c]) => (
-        <div key={k} className="flex items-center justify-between gap-4 py-0.5 text-xs">
-          <span className="flex items-center gap-1.5 text-muted">{c && <i className="h-2 w-2 rounded-full" style={{ background: c }} />}{k}</span>
-          <b className="num text-ink">{v}</b>
-        </div>
-      ))}
+    <div dir="rtl" className="min-w-[168px] overflow-hidden rounded-xl border border-line bg-surface2/95 text-right shadow-2xl backdrop-blur">
+      {title && <div className="num border-b border-line bg-surface/60 px-3 py-1.5 text-[11px] font-bold text-muted">{title(d, label)}</div>}
+      <div className="space-y-1 px-3 py-2">
+        {list.map(([k, v, c]) => (
+          <div key={k} className="flex items-center justify-between gap-5 text-xs">
+            <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full" style={{ background: c || 'rgb(var(--muted) / .5)' }} />{k}</span>
+            <b className="num text-[13px] text-ink">{v}</b>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
