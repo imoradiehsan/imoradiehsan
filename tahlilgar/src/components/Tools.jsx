@@ -563,12 +563,23 @@ function Filters() {
   ))}</div>
 }
 
+const QTOM = { buy: [['آبین', 2, 19430, 1.04, 19750, 2.7, '۱۲:۲۹:۵۶']], sell: [] }
 function QTomorrow() {
   const [side, setSide] = useState('buy')
+  const items = useMemo(() => QTOM[side].map(([s, m, last, lp, close, cp, t]) => ({ key: 'qt' + s, s, m, base: last, mode: 'plain', date: `${t} · ۱۴۰۵/۰۹/۲۱`, last, lp, close, cp,
+    info: [['آخرین', <>{fa(last)} <Pc v={lp} /></>], ['پایانی', <>{fa(close)} <Pc v={cp} /></>], ['صف احتمالی', side === 'buy' ? <span className="text-up">خرید</span> : <span className="text-down">فروش</span>]] })), [side])
   return (
     <>
-      <Tabs id="qt-s" v={side} set={setSide} opts={[['buy', 'صف خرید (۰)'], ['sell', 'صف فروش (۰)']]} />
-      <List items={[]} />
+      <Tabs id="qt-s" v={side} set={setSide} opts={[['buy', `صف خرید (${fa(QTOM.buy.length)})`], ['sell', `صف فروش (${fa(QTOM.sell.length)})`]]} />
+      <List items={items} render={(x) => (
+        <>
+          <Head s={x.s} m={x.m} t={x.date} />
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
+            <span>آخرین: <b className="num text-sm text-ink">{fa(x.last)}</b> <Pc v={x.lp} /></span>
+            <span>پایانی: <b className="num text-sm text-ink">{fa(x.close)}</b> <Pc v={x.cp} /></span>
+          </div>
+        </>
+      )} />
     </>
   )
 }
