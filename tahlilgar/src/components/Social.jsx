@@ -255,7 +255,7 @@ export default function Opinions({ sym }) {
       <div ref={tabsRef} className="grid grid-cols-3 border-b border-line">
         {TABS.map(([k, t]) => (
           <button key={k} onClick={() => pick(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
-            {t}{tab === k && <motion.span layoutId="op-tab" className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand-light" />}
+            <span className="grid"><b className="invisible col-start-1 row-start-1 font-bold">{t}</b><span className="col-start-1 row-start-1">{t}</span></span>{tab === k && <motion.span layoutId="op-tab" className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand-light" />}
           </button>
         ))}
       </div>
@@ -267,7 +267,7 @@ export default function Opinions({ sym }) {
               {TABS.map(([k, t]) => (
                 <button key={k} onClick={() => pick(k)} className={`relative whitespace-nowrap rounded-full px-5 py-1.5 text-sm transition-colors ${tab === k ? 'font-bold text-white' : 'text-muted hover:text-ink'}`}>
                   {tab === k && <motion.span layoutId="op-pill" className="absolute inset-0 rounded-full bg-gradient-to-l from-brand-light to-brand-dark shadow-glow" />}
-                  <span className="relative">{t}</span>
+                  <span className="relative grid"><b className="invisible col-start-1 row-start-1 font-bold">{t}</b><span className="col-start-1 row-start-1">{t}</span></span>
                 </button>
               ))}
             </div>
