@@ -587,14 +587,35 @@ function QTomorrow() {
 }
 
 // right: pattern types · left: every symbol that formed the chosen pattern
+// mini sketch per pattern: price path + the two pattern lines, and its usual bias
+const PAT_ART = {
+  pennant: { p: 'M2 30 L10 8 L14 20 L19 12 L22 18 L25 14 L28 16 L38 4', l: ['M10 8 L28 15', 'M14 21 L28 17'], up: true, h: 'ادامه‌دهنده صعودی' },
+  flag: { p: 'M2 30 L10 6 L14 12 L17 9 L21 15 L24 12 L28 18 L38 6', l: ['M10 6 L26 14', 'M13 13 L29 20'], up: true, h: 'ادامه‌دهنده صعودی' },
+  fwedge: { p: 'M2 4 L8 14 L12 10 L17 20 L21 16 L25 22 L28 20 L38 8', l: ['M2 4 L28 18', 'M8 15 L28 23'], up: true, h: 'برگشتی صعودی' },
+  rwedge: { p: 'M2 30 L8 20 L12 24 L17 14 L21 18 L25 12 L28 14 L38 28', l: ['M8 20 L28 11', 'M2 30 L28 16'], up: false, h: 'برگشتی نزولی' },
+  tri: { p: 'M2 6 L8 26 L13 10 L18 24 L22 13 L26 21 L29 16 L38 6', l: ['M2 6 L29 15', 'M8 27 L29 18'], up: null, h: 'خنثی، منتظر شکست' },
+}
+function PatArt({ k }) {
+  const a = PAT_ART[k], c = a.up == null ? '#60A5FA' : a.up ? 'rgb(var(--up))' : 'rgb(var(--down))'
+  return (
+    <svg width="64" height="40" viewBox="0 0 40 34" className="shrink-0 rounded-lg bg-surface2/60 p-1" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {a.l.map((d) => <path key={d} d={d} stroke="rgb(var(--down))" strokeWidth="1.2" strokeDasharray="2 1.5" opacity=".8" />)}
+      <path d={a.p} stroke={c} strokeWidth="1.6" />
+    </svg>
+  )
+}
 function Patterns() {
-  const items = useMemo(() => PATTERNS.map(([k, t]) => ({ key: 'pt' + k, kind: k, t, mode: 'patterns', n: PAT_SYMS[k].length })), [])
-  return <List items={items} render={(x) => (
-    <div className="flex items-center justify-between gap-2">
-      <b className="text-sm">{x.t}</b>
-      <span className="num rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-bold text-brand-light">{fa(x.n)}</span>
+  const items = useMemo(() => PATTERNS.map(([k, t]) => { const [fa_, en] = t.split(' ('); return { key: 'pt' + k, kind: k, t, fa: fa_, en: en.slice(0, -1), mode: 'patterns', n: PAT_SYMS[k].length } }), [])
+  return <List items={items} render={(x) => { const a = PAT_ART[x.kind]; return (
+    <div className="flex items-center gap-3">
+      <PatArt k={x.kind} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2"><b className="text-sm">{x.fa}</b><span className="text-[11px] text-muted" dir="ltr">{x.en}</span></div>
+        <span className={`mt-1.5 inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-bold ${a.up == null ? 'bg-brand/15 text-brand-light' : a.up ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{a.h}</span>
+      </div>
+      <span className="num grid shrink-0 place-items-center text-center"><b className="text-lg leading-none">{fa(x.n)}</b><span className="mt-0.5 text-[10px] text-muted">نماد</span></span>
     </div>
-  )} />
+  ) }} />
 }
 
 function PatternGrid({ kind, t }) {
