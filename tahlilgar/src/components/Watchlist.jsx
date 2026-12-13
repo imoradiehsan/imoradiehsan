@@ -44,9 +44,9 @@ function Spark({ data, up }) {
   const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join('')
   const col = up ? 'rgb(var(--up))' : 'rgb(var(--down))'
   return (
-    <svg width={W} height={H} className="block" style={{ direction: 'ltr' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[26px] w-full max-w-[84px]" style={{ direction: 'ltr' }}>
       <path d={`${line}L${W},${H}L0,${H}Z`} fill={col} opacity=".15" />
-      <path d={line} fill="none" stroke={col} strokeWidth="1.5" />
+      <path d={line} fill="none" stroke={col} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
@@ -115,7 +115,7 @@ function Row({ r, cols, active, reorder, onPick }) {
       </span>
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(r.p)}</span><Pct v={r.c} className="text-[10px]" /></span>
       <span className="num overflow-hidden text-center leading-5 text-muted" dir="ltr"><span className="block text-ink">{big(r.vol)}</span>{big(r.avg)}</span>
-      {cols.includes('84px') && <span className="flex flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
+      {cols.split(' ').length === 4 && <span className="flex min-w-0 flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
     </div>
   )
   return reorder
@@ -180,7 +180,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
   const total = rows.reduce((a, x) => a + x.val, 0)
   const dayAmt = rows.reduce((a, x) => a + x.dayAmt, 0), allAmt = rows.reduce((a, x) => a + x.plAmt, 0), cost = rows.reduce((a, x) => a + x.q * x.avg, 0)
   const [amt, pct] = period === 'day' ? [dayAmt, dayAmt / (total - dayAmt) * 100] : [allAmt, allAmt / cost * 100]
-  const cols = reorder ? 'grid-cols-[1fr_92px_64px_56px]' : 'grid-cols-[1fr_92px_64px_60px]'
+  const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)]'
   const amtCell = (a, p, up) => unit === 'amt'
     ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(Math.abs(a))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
@@ -247,7 +247,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const setItems = (items) => setLists((ls) => ls.map((l) => (l.id === list.id ? { ...l, items } : l)))
   const showChart = opts.chart && !reorder
   // inline template: dynamic Tailwind class names would not be generated at build time
-  const cols = ['minmax(72px,1.3fr)', 'minmax(78px,1fr)', opts.vol ? 'minmax(70px,1fr)' : '0px', showChart ? 'minmax(84px,1fr)' : null].filter(Boolean).join(' ')
+  const cols = ['minmax(52px,1.3fr)', 'minmax(60px,1fr)', opts.vol ? 'minmax(56px,1fr)' : '0px', showChart ? 'minmax(56px,1fr)' : null].filter(Boolean).join(' ')
   const startReorder = () => { const on = !reorder; setReorder(on); setBoard(false);  }
 
   return (
@@ -290,7 +290,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
               <div className="space-y-2.5 p-3">{sorted.map((r) => <Board key={r.s} r={r} active={sym.s === r.s} onPick={setSym} fav toggleFav={() => setDel(r.s)} />)}</div>
             ) : (
               <>
-                <div style={{ gridTemplateColumns: cols }} className="sticky top-0 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[11px] text-muted">
+                <div style={{ gridTemplateColumns: cols }} className="sticky top-0 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[10px] leading-4 text-muted">
                   <SortHead label="نماد" k="s" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} align="start" />
                   <SortHead label="آخرین قیمت" k="p" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
                   {opts.vol ? <SortHead label={<span className="leading-4">حجم معامله<br />م. حجم ۱ ماهه</span>} k="v" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /> : <span />}
