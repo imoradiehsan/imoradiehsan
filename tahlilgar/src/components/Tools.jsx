@@ -434,13 +434,13 @@ export function ToolView() {
   if (!T) return <div className="grid h-full place-items-center text-sm text-muted">یک ابزار را از پنل راست انتخاب کنید</div>
   return (
     <div className="scroll-y flex h-full flex-col p-4">
-      {!item ? <>{tool === 'diverge' && <>
+      {!item ? <>{<>
         {/* keep the header's height so the tabs do not jump when the list is empty */}
         <div className="mb-4 flex items-center gap-3 opacity-40" aria-hidden="true">
           <span className="h-14 w-14 shrink-0 rounded-2xl border border-dashed border-line bg-surface2/40" />
           <span className="h-6 w-28 rounded-md bg-surface2/60" />
         </div>
-        <IndChips /></>}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /></> : (
+        {tool === 'diverge' && <IndChips />}</>}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /></> : (
         <>
           {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-0 flex-1 flex-col"><FundsTable t={item.t} sum={item.sum} /></motion.div> :
           item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
