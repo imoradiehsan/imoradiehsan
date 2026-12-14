@@ -578,7 +578,7 @@ function Range({ sym, d }) {
 // metric label with a short explanation on hover / focus
 function Tip({ label, tip }) {
   return (
-    <span tabIndex={0} className="cursor-help border-b border-dotted border-muted/60 text-xs text-muted outline-none">
+    <span tabIndex={0} className="cursor-help border-b border-dotted border-muted/60 text-[11px] leading-4 text-muted outline-none">
       {label}<Tooltip title={label} text={tip} />
     </span>
   )
@@ -598,17 +598,17 @@ function Fundamentals({ d }) {
   const f = Object.fromEntries(d.fundamentals)
   // grid keeps overflow visible for tooltips, so corner cells carry their own radius
   const Cell = ({ k, label = k, r = '' }) => (
-    <div className={`flex flex-col items-center justify-center gap-1 bg-surface px-2 py-3.5 text-center ${r}`}>
+    <div className={`flex flex-col items-center justify-center gap-0.5 bg-surface px-2 py-2 text-center ${r}`}>
       <Tip label={label} tip={TIPS[k]} />
-      <b className="num text-[15px]">{f[k]}</b>
+      <b className="num text-sm">{f[k]}</b>
     </div>
   )
   const [num, unit] = String(f['ارزش بازار']).split(' ')
   return (
     <div className="grid grid-cols-2 gap-px rounded-xl border border-line bg-line sm:grid-cols-4">
-      <div className="col-span-2 flex flex-col items-center justify-center gap-1 rounded-t-[11px] bg-[rgb(var(--surface))] bg-gradient-to-b from-brand/10 to-brand/10 px-2 py-3.5 text-center sm:rounded-tl-none">
+      <div className="col-span-2 flex flex-col items-center justify-center gap-0.5 rounded-t-[11px] bg-[rgb(var(--surface))] bg-gradient-to-b from-brand/10 to-brand/10 px-2 py-2 text-center sm:rounded-tl-none">
         <Tip label="ارزش بازار" tip={TIPS['ارزش بازار']} />
-        <b className="num text-xl">{num} <small className="text-xs font-normal text-muted">{unit}</small></b>
+        <b className="num text-[17px] leading-6">{num} <small className="text-xs font-normal text-muted">{unit}</small></b>
       </div>
       {Cell({ k: "P/E" })}
       {Cell({ k: "EPS", r: "sm:rounded-tl-[11px]" })}
