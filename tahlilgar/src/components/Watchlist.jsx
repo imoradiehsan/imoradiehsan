@@ -515,7 +515,7 @@ function ChipRail({ items, active, pick, manage }) {
           const on = l.id === active
           return (
             <button key={l.id} data-on={on || undefined} onClick={() => pick(l.id)} title={l.name}
-              className={`btn shrink-0 !gap-1 ${on ? 'btn-on' : ''}`}>
+              className={`btn !h-9 shrink-0 !gap-1 ${on ? 'btn-on' : ''}`}>
               <span className="max-w-[7rem] truncate">{l.name.replace(/^(دیده‌بان|پرتفوی) /, '')}</span>
               <span className={`num rounded-md px-1 text-[10px] ${on ? 'bg-brand/20' : 'bg-surface2'}`}>{fa(l.items.length)}</span>
             </button>
@@ -523,7 +523,7 @@ function ChipRail({ items, active, pick, manage }) {
         })}
       </div>
       {arrow(edge.end, -1, 'm15 6-6 6 6 6')}
-      <button onClick={manage} title={`همه فهرست‌ها (${fa(items.length)}) · مدیریت`} aria-label="مدیریت فهرست‌ها" className="btn-icon relative shrink-0">
+      <button onClick={manage} title={`همه فهرست‌ها (${fa(items.length)}) · مدیریت`} aria-label="مدیریت فهرست‌ها" className="btn-icon relative !h-9 !w-9 shrink-0">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h11M4 12h11M4 18h7M18 15v6M15 18h6" /></svg>
         {items.length > 1 && <i className="num absolute -left-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] not-italic text-white">{fa(items.length)}</i>}
       </button>
