@@ -196,12 +196,12 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
       </Modal>
       <AnimatePresence mode="wait" initial={false}>
       {reorder ? (
-        <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
+        <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-surface bg-gradient-to-b from-brand/10 to-brand/10 px-3 text-xs">
           <span className="text-brand-light">{I.move}</span><span className="flex-1">ردیف‌ها را با دستگیره بکشید و جابجا کنید</span>
           <button onClick={settings.done} className="btn btn-on !h-7">پایان</button>
         </motion.div>
       ) : (
-      <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num flex h-12 shrink-0 items-center gap-1 border-b border-line px-3 text-xs text-muted">
+      <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3 text-xs text-muted">
         <button onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onClick={() => setSum(true)} aria-label="خلاصه بازده پرتفوی" className="relative h-8 min-w-0 flex-1 overflow-hidden rounded-lg px-1.5 text-right hover:bg-surface2">
           <AnimatePresence initial={false}>
             <motion.span key={period} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1 whitespace-nowrap px-1.5">
@@ -214,7 +214,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
       </motion.div>
       )}
       </AnimatePresence>
-      <div className={`sticky top-0 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[11px] text-muted ${cols}`}>
+      <div className={`sticky top-12 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[11px] text-muted ${cols}`}>
         <SortHead label="نماد" k="s" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} align="start" /><SortHead label="آخرین قیمت" k="p" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
         <SortHead label="سود / زیان" k="pl" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><SortHead label="٪ از پرتفوی" k="w" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
       </div>
@@ -279,12 +279,12 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
           {/* toolbar: view switch on one side, row tools on the other; reorder mode replaces it with a clear "done" bar */}
           <AnimatePresence mode="wait" initial={false}>
             {reorder ? (
-              <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-brand/10 px-3 text-xs">
+              <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-surface bg-gradient-to-b from-brand/10 to-brand/10 px-3 text-xs">
                 <span className="text-brand-light">{I.move}</span><span className="flex-1">ردیف‌ها را با دستگیره بکشید و جابجا کنید</span>
                 <button onClick={startReorder} className="btn btn-on !h-7">پایان</button>
               </motion.div>
             ) : (
-              <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-3">
+              <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3">
                 <div className="seg !h-8">{[[false, 'جدول'], [true, 'تابلو']].map(([k, t]) => (
                   <button key={t} onClick={() => setBoard(k)} className="seg-item !px-2.5">
                     {board === k && <motion.span layoutId="wl-view" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
@@ -301,7 +301,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
               <div className="space-y-2.5 p-3">{sorted.map((r) => <Board key={r.s} r={r} active={sym.s === r.s} onPick={setSym} fav toggleFav={() => setDel(r.s)} />)}</div>
             ) : (
               <>
-                <div style={{ gridTemplateColumns: cols }} className="sticky top-0 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[10px] leading-4 text-muted">
+                <div style={{ gridTemplateColumns: cols }} className="sticky top-12 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[10px] leading-4 text-muted">
                   <SortHead label="نماد" k="s" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} align="start" />
                   <SortHead label="آخرین قیمت" k="p" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
                   {opts.vol ? <SortHead label={<span className="leading-4">حجم معامله<br />م. حجم ۱ ماهه</span>} k="v" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /> : <span />}
