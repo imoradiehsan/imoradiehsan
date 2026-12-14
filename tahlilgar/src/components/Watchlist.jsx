@@ -266,7 +266,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
       {/* sub tabs */}
       <div className="grid shrink-0 grid-cols-2 border-b border-line">
         {[['watch', 'دیده‌بان'], ['port', 'پرتفوی']].map(([k, t]) => (
-          <button key={k} onClick={() => { setSub(k); setReorder(false) }} className={`relative py-2.5 text-sm ${sub === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+          <button key={k} onClick={() => { setSub(k); setReorder(false) }} className={`relative h-12 text-sm ${sub === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
             {t}{sub === k && <motion.span layoutId="wl-sub" className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-brand-light" />}
           </button>
         ))}

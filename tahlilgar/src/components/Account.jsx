@@ -129,7 +129,7 @@ export function InboxList({ openMsg, openSupport }) {
     <div className="relative flex h-full min-h-0 flex-col">
       <div className="grid shrink-0 grid-cols-2 border-b border-line">
         {[['pub', 'عمومی'], ['me', 'شخصی']].map(([k, t]) => (
-          <button key={k} onClick={() => setIb({ box: k, sel: null })} className={`relative flex items-center justify-center gap-1.5 py-2.5 text-sm ${box === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+          <button key={k} onClick={() => setIb({ box: k, sel: null })} className={`relative flex items-center justify-center gap-1.5 h-12 text-sm ${box === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
             {t}{unread(k) > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{fa(unread(k))}</span>}
             {box === k && <motion.span layoutId="ib-sub" className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-brand-light" />}
           </button>
