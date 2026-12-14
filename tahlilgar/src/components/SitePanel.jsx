@@ -420,7 +420,7 @@ function Overview({ sym, d, open, dark }) {
         </Card>
         <div className="flex flex-col gap-4">
           <Card title="دامنه قیمت امروز"><Range sym={sym} d={d} /></Card>
-          <Card title="اطلاعات بنیادی" actions={['TSETMC', 'پیام ناظر', 'کدال'].map((t) => <a key={t} href="#" onClick={(e) => e.preventDefault()} className="btn btn-on">{t}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>)}>
+          <Card className="flex flex-1 flex-col" title="اطلاعات بنیادی" actions={['TSETMC', 'پیام ناظر', 'کدال'].map((t) => <a key={t} href="#" onClick={(e) => e.preventDefault()} className="btn btn-on">{t}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>)}>
             <Fundamentals d={d} />
           </Card>
         </div>
@@ -605,7 +605,7 @@ function Fundamentals({ d }) {
   )
   const [num, unit] = String(f['ارزش بازار']).split(' ')
   return (
-    <div className="grid grid-cols-2 gap-px rounded-xl border border-line bg-line sm:grid-cols-4">
+    <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-px rounded-xl border border-line bg-line sm:grid-cols-4">
       <div className="col-span-2 flex flex-col items-center justify-center gap-0.5 rounded-t-[11px] bg-[rgb(var(--surface))] bg-gradient-to-b from-brand/10 to-brand/10 px-2 py-2 text-center sm:rounded-tl-none">
         <Tip label="ارزش بازار" tip={TIPS['ارزش بازار']} />
         <b className="num text-[17px] leading-6">{num} <small className="text-xs font-normal text-muted">{unit}</small></b>
