@@ -56,7 +56,7 @@ const Seg = ({ opts, v, set, id }) => (
 )
 const Tabs = ({ opts, v, set, id }) => (
   <div className="sticky -top-3 z-10 -mx-3 -mt-3 mb-3 grid border-b border-line bg-surface" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>{opts.map(([k, t]) => (
-    <button key={k} onClick={() => set(k)} className={`relative py-2.5 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+    <button key={k} onClick={() => set(k)} className={`relative h-12 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
       {t}{v === k && <motion.span layoutId={id} className={`absolute ${opts.length > 3 ? "inset-x-3" : "inset-x-8"} -bottom-px h-0.5 rounded-full bg-brand-light`} />}
     </button>
   ))}</div>

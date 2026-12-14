@@ -328,7 +328,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         {/* Symbol tabs */}
         <div ref={tabsBar} data-symtabs className="sticky top-0 z-20 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface/95 px-5 backdrop-blur">
           {(onlyTabs || TABS).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`relative whitespace-nowrap px-3 py-3 text-sm transition-colors ${tab === t ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+            <button key={t} onClick={() => setTab(t)} className={`relative flex h-12 shrink-0 items-center whitespace-nowrap px-3 text-sm transition-colors ${tab === t ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
               {t}{tab === t && <motion.span layoutId="sym-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand-light" />}
             </button>
           ))}
@@ -1025,7 +1025,6 @@ function holderPortfolio(h, sym) {
 // donut + linked legend: hovering a row highlights its slice (and vice versa); "سایر" expands to its parts
 function IndustryPie({ rows }) {
   const total = rows.reduce((a, r) => a + r.v, 0)
-  const [prows, pst, ptog] = useSort(rows, { c: (r) => r.c, p: (r) => r.p, v: (r) => r.v, q: (r) => r.q })
   const by = Object.entries(rows.reduce((m, r) => ((m[r.ind] = (m[r.ind] || 0) + r.v), m), {})).map(([k, v]) => ({ k, v, pct: v / total * 100 })).sort((a, b) => b.pct - a.pct)
   const main = by.filter((x) => x.pct >= 10), rest = by.filter((x) => x.pct < 10)
   const slices = rest.length ? [...main, { k: 'سایر', v: rest.reduce((a, x) => a + x.v, 0), pct: rest.reduce((a, x) => a + x.pct, 0) }] : main
@@ -1085,6 +1084,7 @@ function IndustryPie({ rows }) {
 function HolderPage({ h, sym, hist, setHist, openSym }) {
   const rows = useMemo(() => holderPortfolio(h, sym), [h, sym])
   const total = rows.reduce((a, r) => a + r.v, 0)
+  const [prows, pst, ptog] = useSort(rows, { c: (r) => r.c, p: (r) => r.p, v: (r) => r.v, q: (r) => r.q })
   // ownership changes: old/new holding, delta, and a badge for full exit / new entry
   const trades = useMemo(() => {
     if (!rows.length) return []
@@ -1114,7 +1114,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={hist ? 'h' : 'p'} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 20 }} transition={{ duration: .18 }} className="scroll-y min-h-0 flex-1 p-4">
+        <motion.div key={hist ? 'h' : 'p'} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .18 }} className="scroll-y min-h-0 flex-1 p-4">
           {hist ? (
             <div className="space-y-2">
               {trades.length ? trades.map((t, i) => <TradeCard key={i} i={i} t={t} title={t.c} onClick={() => openSym(t.c)} />) : <Empty text="معامله‌ای برای این سهامدار ثبت نشده است." />}
@@ -1315,7 +1315,12 @@ function HolderHistory({ sym, close, openSym }) {
     (f.type === 'all' || (f.type === 'chg' ? !t.tag : t.tag === f.type)))
   const active = Object.values(f).filter((v) => v !== 'all').length
   const openHolder = (name) => {
-    const h = holders.find((x) => x.n === name) || { n: name, p: .5, v: 2e7, d: 0, others: [] }
+    const h = holders.find((x) => x.n === name) || (() => {
+      let x = [...name].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483647
+      const r = () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646
+      return { n: name, p: +(r() * 4 + .3).toFixed(2), v: (r() * 9 + 1) * 1e8, d: 0,
+        others: OTHER_CO.filter((c) => c !== sym.s).filter(() => r() > .5).slice(0, 4).map((c) => ({ c, p: +(r() * 5 + .2).toFixed(2) })) }
+    })()
     setHolder(h); setHist(false); setFrom(view); setView('holder')
   }
   const back = () => (view === 'holder' ? (hist ? setHist(false) : setView(from)) : setView('list'))
@@ -1345,8 +1350,8 @@ function HolderHistory({ sym, close, openSym }) {
           <button onClick={() => setView('chart')} className="btn btn-on">نمایش سابقه روی نمودار <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button>
         </div>
       )}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={view} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 20 }} transition={{ duration: .18 }} className={`min-h-0 flex-1 ${view === 'list' ? 'scroll-y p-4' : ''}`}>
+      <AnimatePresence initial={false}>
+        <motion.div key={view} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .18 }} className={`min-h-0 flex-1 ${view === 'list' ? 'scroll-y p-4' : ''}`}>
           {view === 'chart' && <HistoryChart sym={sym} trades={list} type={ctype} setType={setCtype} filter={filterBtn(false)} onPick={openHolder} />}
           {view === 'holder' && <HolderPage h={holder} sym={sym} hist={hist} setHist={setHist} openSym={openSym} />}
           {view === 'list' && (list.length
