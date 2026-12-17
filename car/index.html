@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<title>قسطا | گزارش مشاوره خرید خودرو</title>
+<meta name="description" content="نمونه اولیه اپ قسطا، مشاوره هوشمند خرید خودرو. اعداد و شرایط نمونه‌اند.">
+<link rel="preload" href="assets/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Vazirmatn;src:url(assets/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html,body{height:100%}
+body{margin:0}p,li{text-wrap:pretty}a{color:#246BFD}a:hover{color:#103B9C}
+.q button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s,background-color .2s,box-shadow .2s}
+.q button:active{transform:scale(.97)}.q button:focus-visible{outline:3px solid #7DA8FF;outline-offset:2px}
+.q ::-webkit-scrollbar{display:none}.q .sc{scrollbar-width:none}
+.acc{display:grid;transition:grid-template-rows .38s cubic-bezier(.3,.8,.3,1)}.acc>div{overflow:hidden;min-height:0}
+.chev{transition:transform .3s}
+@keyframes car{from{transform:translateX(150px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(22px);opacity:0}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes arc{from{stroke-dashoffset:88}}
+@keyframes sweep{from{transform:translateX(420px)}to{transform:translateX(-420px)}}
+@keyframes tw{50%{transform:scale(.8) rotate(16deg);opacity:.75}}
+@keyframes nudge{50%{transform:translateX(-5px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes lamp{0%,38%{opacity:0}46%{opacity:1}52%{opacity:.2}62%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.q *{animation:none!important;transition:none!important}}
+
+body{background:#F6F8FC;overflow:hidden}
+#app{width:100%;height:100vh;height:100dvh}
+@media(min-width:500px){body{display:grid;place-items:center;background:#DCE4F2}#app{width:393px;height:min(852px,calc(100dvh - 40px));border-radius:44px;overflow:hidden;box-shadow:0 0 0 9px #102347,0 30px 70px rgba(16,35,71,.3)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="view"><div class="q" dir="rtl" style="width: 100%; height: 100%; position: relative; overflow: hidden; background: #F6F8FC; color: #14213D; font-family: Vazirmatn, 'Yekan Bakh', Tahoma, sans-serif; font-size: 15px; line-height: 1.8">
+
+<header style="position: absolute; top: 0; right: 0; left: 0; height: 60px; z-index: 5; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; box-sizing: border-box; border-bottom: 1px solid #E6EBF3">
+<button type="button" aria-label="بازگشت" onClick="{{ back }}" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: transparent; color: #14213D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<h1 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5">گزارش مشاوره خرید خودرو</h1>
+<button type="button" aria-label="پشتیبانی" onClick="{{ toSupport }}" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: transparent; color: #14213D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2zM19 18c0 2-2 3-5 3"></path></svg></button>
+</header>
+
+<div class="sc" ref="{{ scrollRef }}" onScroll="{{ onScroll }}" style="position: absolute; top: 60px; right: 0; bottom: 0; left: 0; overflow-y: auto; overflow-x: hidden">
+
+<section style="position: relative; height: 378px; background: #021634; overflow: hidden; color: #FFFFFF">
+<img src="assets/hero-bg.webp" alt="" style="position: absolute; top: 0; left: 0; width: 100%; height: 360px; object-fit: cover; object-position: top; animation: fade 1.1s ease-out">
+<div aria-hidden="true" style="position: absolute; top: 96px; left: 120px; width: 150px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #BFD6FF, transparent); transform: translateX(-420px); animation: sweep 5.5s 1.2s linear infinite"></div>
+<img src="assets/hero-car.webp" alt="خودروی کراس‌اوور سفید در استودیو" style="position: absolute; top: 0; left: 0; width: 100%; height: 360px; object-fit: cover; object-position: top; animation: car 1.25s cubic-bezier(.12,.8,.2,1)">
+<div aria-hidden="true" style="position: absolute; left: 92px; top: 148px; width: 84px; height: 56px; background: radial-gradient(closest-side, rgba(190,215,255,.55), transparent); animation: lamp 2.6s ease-out"></div>
+<div style="position: absolute; top: 18px; right: 20px; left: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.5; animation: up .7s .1s backwards">گزارش مشاوره شما آماده است</h2>
+<p style="margin: 2px 0 0; font-size: 14px; line-height: 1.8; color: #D5E2FB; animation: up .7s .22s backwards">یک طرح متناسب با شرایط مالی شما پیدا کردیم.</p>
+</div>
+<div style="position: absolute; right: 16px; left: 16px; bottom: 38px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; animation: up .8s .5s backwards">
+<button type="button" onClick="{{ toCredit }}" style="height: 76px; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: rgba(9,31,74,.74); color: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 10px; text-align: right">
+<span style="position: relative; width: 60px; height: 42px; flex: none; display: block"><svg width="60" height="36" viewBox="0 0 64 38" fill="none" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M4 34a28 28 0 0 1 56 0" stroke="rgba(255,255,255,.2)"></path><path d="M4 34a28 28 0 0 1 56 0" stroke="#5CE0AE" stroke-dasharray="88" stroke-dashoffset="24" style="animation: arc 1.4s .8s cubic-bezier(.2,.8,.2,1) backwards"></path></svg><b dir="ltr" style="position: absolute; right: 0; left: 0; bottom: 0; text-align: center; font-size: 18px; line-height: 24px; font-weight: 700">B2</b></span>
+<span style="display: flex; flex-direction: column; line-height: 1.6"><span style="font-size: 12px; font-weight: 500; color: #D5E2FB; white-space: nowrap">رتبه اعتباری شما</span><span style="font-size: 16px; font-weight: 700">خوب</span></span>
+</button>
+<button type="button" onClick="{{ toOffer }}" style="height: 76px; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: rgba(9,31,74,.74); color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: right">
+<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="20" height="22" rx="5" stroke="#6E93DB" stroke-width="1.8"></rect><rect x="4" y="8" width="21" height="23" rx="5" fill="#246BFD"></rect><path d="M10 20l4 4 7-8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.6"><span style="font-size: 12px; font-weight: 500; color: #D5E2FB">پیشنهادهای شما</span><span style="font-size: 16px; font-weight: 700">۱ گزینه</span></span>
+</button>
+</div>
+</section>
+
+<main style="position: relative; margin-top: -24px; border-radius: 24px 24px 0 0; background: #F6F8FC; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 30px">
+
+<section style="border-radius: 22px; padding: 1.5px; background: linear-gradient(120deg, #CDBBFF, #E4ECFF 45%, #A9C8FF); box-shadow: 0 10px 30px rgba(98,86,220,.13); animation: up .8s .65s backwards">
+<div style="border-radius: 20.5px; background: #FCFBFF; padding: 14px 16px 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" style="animation: tw 3.6s ease-in-out infinite"><defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3AEFF"></stop><stop offset=".5" stop-color="#7955E8"></stop><stop offset="1" stop-color="#246BFD"></stop></linearGradient></defs><path d="M14 4c1.6 7 3.4 9 11 11-7.6 2-9.400 4-11 12-1.600-8-3.400-10-11-12 7.600-2 9.400-4 11-11z" fill="url(#sp)"></path><path d="M14 4c.4 6-.6 9-11 11 6 .4 9-.4 11-3z" fill="#FFFFFF" opacity=".45"></path><path d="M25 3c.6 2.800 1.400 3.600 4 4.300-2.600.7-3.400 1.500-4 4.400-.6-2.900-1.400-3.700-4-4.400 2.600-.7 3.400-1.500 4-4.300z" fill="#7955E8"></path></svg>
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">مشاوره هوشمند قسطا</h2>
+</div>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.95">با توجه به پیش‌پرداخت <b style="color: #1B5BE0">۴۰۰ میلیون تومانی</b> و توان پرداخت ماهانه <b style="color: #1B5BE0">۲۰ میلیون تومان</b>، طرح خرید اقساطی آرشا خودرو می‌تواند گزینه مناسبی برای شما باشد.</p>
+<div class="acc" style="grid-template-rows: {{ai.rows}}; visibility: visible"><div style="visibility: {{ai.vis}}">
+<div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<div><b style="color: #5E3CCB">چرا این گزینه؟</b><br>در بین ۲۰ طرح، فقط این طرح هم با پیش‌پرداخت و هم با توان ماهانه شما جور است.</div>
+<div><b style="color: #0B7A54">شرایطی که دارید</b><br>پیش‌پرداخت کافی، قسط پایین‌تر از سقف بودجه، رتبه اعتباری قابل قبول</div>
+<div><b style="color: #8A5500">باید استعلام بگیرید</b><br>تعداد و شرایط ضامن، نوع چک و هزینه‌های جانبی</div>
+<div><b style="color: #8A5500">حواستان باشد</b><br>جمع پرداختی شما ۱ میلیارد و ۴۸ میلیون تومان می‌شود. تأیید نهایی هم با خود شرکت است.</div>
+<div><b style="color: #5E3CCB">قدم بعدی شما</b><br>اول شرایط ضامن را تلفنی بپرسید، بعد سراغ انتخاب خودرو بروید.</div>
+</div></div></div>
+<button type="button" onClick="{{ ai.toggle }}" aria-expanded="{{ ai.open }}" style="width: 100%; min-height: 46px; border: 0; background: transparent; color: #5E3CCB; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px">{{ ai.label }}<svg class="chev" style="transform: {{ai.rot}}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+</section>
+
+<section ref="{{ offerRef }}" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">پیشنهاد مناسب شما</h2>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 18px; box-shadow: 0 14px 36px rgba(16,35,71,.09)">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="نشان آرشا خودرو"><rect width="52" height="52" rx="16" fill="#102347"></rect><path d="M12 36L26 13l14 23h-7.500L26 25l-6.500 11z" fill="#FFFFFF"></path><path d="M21 40h10" stroke="#5B92FF" stroke-width="3" stroke-linecap="round"></path></svg>
+<div style="line-height: 1.7"><h3 style="margin: 0; font-size: 18px; font-weight: 700">آرشا خودرو</h3><div style="font-size: 13px; color: #56637B">خرید اقساطی خودرو، صفر و کارکرده</div></div>
+</div>
+<div style="display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; height: 30px; padding: 0 12px 0 14px; border-radius: 10px; background: #EAF9F2; color: #0B7A54; font-size: 13px; font-weight: 600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"></path></svg>متناسب با بودجه شما</div>
+<div style="margin-top: 12px; font-size: 14px; color: #56637B; font-weight: 500">قسط ماهانه</div>
+<div style="font-weight: 800; color: #103B9C; line-height: 1.25; display: flex; align-items: baseline; gap: 8px"><span style="font-size: 52px; min-width: 62px">{{ inst }}</span><span style="font-size: 22px; font-weight: 700">میلیون تومان</span></div>
+<div style="margin-top: 12px; height: 8px; border-radius: 8px; background: #E3EAF6; overflow: hidden" aria-hidden="true"><div style="width: 90%; height: 8px; border-radius: 8px; background: #246BFD; transform-origin: right; animation: grow 1.2s .9s cubic-bezier(.2,.8,.2,1) backwards"></div></div>
+<div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #56637B"><span>۲ میلیون تومان جا دارید</span><span>سقف شما: ۲۰ میلیون</span></div>
+<dl style="margin: 16px 0 0; padding: 14px 0; border-top: 1px solid #E6EBF3; border-bottom: 1px solid #E6EBF3; display: grid; grid-template-columns: 1.15fr .9fr 1.150fr; gap: 8px">
+<div><dt style="font-size: 12px; font-weight: 500; color: #56637B">پیش‌پرداخت</dt><dd style="margin: 0; line-height: 1.6"><b style="font-size: 19px">۴۰۰</b><br><span style="font-size: 12px">میلیون تومان</span></dd></div>
+<div><dt style="font-size: 12px; font-weight: 500; color: #56637B">مدت بازپرداخت</dt><dd style="margin: 0; line-height: 1.6"><b style="font-size: 19px">۳۶</b><br><span style="font-size: 12px">ماه</span></dd></div>
+<div><dt style="font-size: 12px; font-weight: 500; color: #56637B">مبلغ تأمین مالی</dt><dd style="margin: 0; line-height: 1.6"><b style="font-size: 19px">۴۰۰</b><br><span style="font-size: 12px">میلیون تومان</span></dd></div>
+</dl>
+<p style="margin: 12px 0 16px; font-size: 13px; line-height: 1.9; color: #56637B">هزینه خرید اقساطی، ۲۴۸ میلیون تومان بیشتر از قیمت نقدی خودرو است.</p>
+<button type="button" ref="{{ ctaRef }}" onClick="{{ openSheet }}" style="width: 100%; height: 56px; border: 0; border-radius: 16px; background: #246BFD; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 22px rgba(36,107,253,.28)">مشاهده جزئیات و راه ارتباط<svg style="animation: nudge 1.8s ease-in-out infinite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 700">چرا این طرح برای شما مناسبه؟</h2>
+<sc-for list="{{ reasons }}" as="r">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="13" fill="#D6F3E6"></circle><path d="M7.500 13.500l3.700 3.700 7.300-8" fill="none" stroke="#0B7A54" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-size: 15px; text-wrap: balance">{{ r }}</span></div>
+</sc-for>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin: 4px -4px 0; border-radius: 16px; background: #FFF3DC"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><path d="M13 3.500l11 19H2z" fill="#E79A18" stroke="#E79A18" stroke-width="2" stroke-linejoin="round"></path><path d="M13 10v6M13 19.300v.1" stroke="#3D2600" stroke-width="2.400" stroke-linecap="round"></path></svg><span style="font-size: 15px; text-wrap: balance; color: #5C3A00">شرایط ضامن را قبل از مراجعه از شرکت استعلام بگیرید.</span></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div><h2 style="margin: 0; font-size: 18px; font-weight: 700">چه خودروهایی می‌تونید بخرید؟</h2><p style="margin: 0; font-size: 14px; color: #56637B">براساس بودجه و توان پرداخت اقساط شما</p></div>
+<div class="sc" style="display: flex; flex-direction: {{carsDir}}; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scroll-snap-type: x proximity; scroll-padding: 16px">
+<sc-for list="{{ cars }}" as="c">
+<article style="flex: none; width: {{carW}}; box-sizing: border-box; background: #FFFFFF; border-radius: 22px; overflow: hidden; scroll-snap-align: start; box-shadow: 0 6px 20px rgba(16,35,71,.07)">
+<div style="background: linear-gradient(#EDF3FC 68%, #D9E4F5 68%, #F4F7FD); height: 142px; display: flex; align-items: center; justify-content: center">
+<svg width="226" height="118" viewBox="0 0 240 118" role="img" aria-label="{{ c.alt }}">
+<defs><linearGradient id="{{ c.g }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"></stop><stop offset=".36" stop-color="#FFFFFF" stop-opacity=".12"></stop><stop offset=".42" stop-color="#0A1730" stop-opacity=".1"></stop><stop offset=".62" stop-color="#FFFFFF" stop-opacity=".16"></stop><stop offset="1" stop-color="#0A1730" stop-opacity=".5"></stop></linearGradient><linearGradient id="{{ c.gg }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5E7594"></stop><stop offset=".45" stop-color="#1C2A40"></stop><stop offset="1" stop-color="#0D1626"></stop></linearGradient></defs>
+<ellipse cx="120" cy="100" rx="106" ry="6" fill="#0D1F42" opacity=".24"></ellipse>
+<path d="{{ c.under }}" fill="#0B1220"></path>
+<path d="{{ c.body }}" fill="{{ c.color }}"></path><path d="{{ c.body }}" fill="{{ c.gu }}"></path>
+<path d="{{ c.glass }}" fill="{{ c.ggu }}"></path>
+<path d="{{ c.pillars }}" stroke="{{ c.color }}" stroke-width="4" fill="none"></path>
+<path d="{{ c.lines }}" stroke="#0A1730" stroke-opacity=".38" stroke-width="1" fill="none" stroke-linecap="round"></path>
+<path d="{{ c.crease }}" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="1.300" fill="none" stroke-linecap="round"></path>
+<path d="{{ c.lamp }}" fill="#F3F8FF" stroke="#33435E" stroke-width="1"></path><path d="{{ c.tail }}" fill="#C8202F"></path>
+<path d="{{ c.mirror }}" fill="{{ c.color }}" stroke="#0A1730" stroke-opacity=".4"></path>
+<g transform="{{ c.w1 }}"><circle r="16" fill="#10151F"></circle><circle r="11.300" fill="#C9D1DD"></circle><circle r="9.400" fill="#2B3445"></circle><path d="M0-10V10M-9.500-3.100L9.500 3.100M-5.900 8.100L5.900-8.100M5.900 8.100L-5.900-8.100M-9.500 3.100L9.500-3.100" stroke="#DCE2EB" stroke-width="2"></path><circle r="2.600" fill="#8994A6"></circle></g>
+<g transform="{{ c.w2 }}"><circle r="16" fill="#10151F"></circle><circle r="11.300" fill="#C9D1DD"></circle><circle r="9.400" fill="#2B3445"></circle><path d="M0-10V10M-9.500-3.100L9.500 3.100M-5.900 8.100L5.900-8.100M5.900 8.100L-5.900-8.100M-9.500 3.100L9.500-3.100" stroke="#DCE2EB" stroke-width="2"></path><circle r="2.600" fill="#8994A6"></circle></g>
+</svg>
+</div>
+<div style="padding: 12px 16px 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h3 style="margin: 0; font-size: 17px; font-weight: 700">{{ c.name }}</h3><span style="font-size: 13px; color: #56637B">مدل {{ c.year }}</span></div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{c.tagColor}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.tagIcon }}"></path></svg>{{ c.tag }}</div>
+<div style="display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 13px; color: #56637B">
+<div style="display: flex; justify-content: space-between"><span>قیمت تقریبی بازار</span><b style="color: #14213D">{{ c.price }} میلیون</b></div>
+<div style="display: flex; justify-content: space-between"><span>پیش‌پرداخت لازم</span><b style="color: #14213D">{{ c.down }} میلیون</b></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span>قسط ماهانه تقریبی</span><b style="color: #1B5BE0; font-size: 16px">{{ c.inst }} میلیون</b></div>
+</div></div>
+</article>
+</sc-for>
+</div>
+<p style="margin: -6px 0 0; font-size: 12px; line-height: 1.9; color: #56637B">مبالغ به تومان و نمونه است. موجودی خودروها را از شرکت بپرسید.</p>
+<button type="button" onClick="{{ toggleCars }}" style="height: 52px; border: 0; border-radius: 16px; background: #E3EDFF; color: #103B9C; font-size: 15px; font-weight: 700">{{ carsLabel }}</button>
+</section>
+
+<section>
+<h2 style="margin: 0 0 14px; font-size: 18px; font-weight: 700">برای دریافت تسهیلات چیکار کنم؟</h2>
+<div style="position: relative">
+<div aria-hidden="true" style="position: absolute; right: 15px; top: 12px; bottom: 30px; width: 2px; background: #CFDDF8"></div>
+<div style="display: flex; gap: 14px; position: relative; padding-bottom: 18px"><span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #246BFD; color: #FFFFFF; font-weight: 700; display: grid; place-items: center">۱</span><div><h3 style="margin: 0; font-size: 16px; font-weight: 700">شرایط خودرو را بررسی کنید</h3><p style="margin: 0; font-size: 14px; color: #56637B">سال ساخت، کارکرد و قیمت خودرو باید با شرایط طرح بخواند.</p></div></div>
+<div style="display: flex; gap: 14px; position: relative; padding-bottom: 18px"><span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #246BFD; color: #FFFFFF; font-weight: 700; display: grid; place-items: center">۲</span><div><h3 style="margin: 0; font-size: 16px; font-weight: 700">مبلغ نهایی و هزینه‌ها را استعلام بگیرید</h3><p style="margin: 0; font-size: 14px; color: #56637B">کارمزد، بیمه و هزینه سند را جدا بپرسید و بنویسید.</p></div></div>
+<div class="acc" style="grid-template-rows: {{steps.rows}}"><div style="visibility: {{steps.vis}}">
+<div style="display: flex; gap: 14px; position: relative; padding-bottom: 18px"><span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #246BFD; color: #FFFFFF; font-weight: 700; display: grid; place-items: center">۳</span><div><h3 style="margin: 0; font-size: 16px; font-weight: 700">مدارک و ضمانت‌ها را آماده کنید</h3><p style="margin: 0; font-size: 14px; color: #56637B">مدارک هویتی، مدرک درآمد، چک و در صورت نیاز ضامن.</p></div></div>
+<div style="display: flex; gap: 14px; position: relative; padding-bottom: 18px"><span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #246BFD; color: #FFFFFF; font-weight: 700; display: grid; place-items: center">۴</span><div><h3 style="margin: 0; font-size: 16px; font-weight: 700">برای تکمیل فرایند خرید اقدام کنید</h3><p style="margin: 0; font-size: 14px; color: #56637B">قرارداد را کامل بخوانید و بعد پیش‌پرداخت را واریز کنید.</p></div></div>
+</div></div>
+</div>
+<button type="button" onClick="{{ steps.toggle }}" aria-expanded="{{ steps.open }}" style="min-height: 44px; border: 0; background: transparent; color: #1B5BE0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; padding: 0 46px 0 8px">{{ steps.label }}<svg class="chev" style="transform: {{steps.rot}}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #E6EBF3">
+<button type="button" onClick="{{ match.toggle }}" aria-expanded="{{ match.open }}" style="width: 100%; min-height: 60px; border: 0; border-radius: 22px; background: transparent; color: #14213D; padding: 0 16px; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between">چرا فقط یک طرح پیشنهاد شد؟<svg class="chev" style="transform: {{match.rot}}; flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56637B" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div style="padding: 0 16px 16px">
+<div aria-hidden="true" style="display: flex; gap: 3px; height: 8px"><span style="flex: 1; border-radius: 4px; background: #16A875"></span><span style="flex: 3; border-radius: 4px; background: #E79A18"></span><span style="flex: 4; border-radius: 4px; background: #7FA3E0"></span><span style="flex: 12; border-radius: 4px; background: #CBD3E0"></span></div>
+<div style="margin-top: 8px; font-size: 14px; color: #56637B">۲۰ طرح بررسی‌شده</div>
+<div class="acc" style="grid-template-rows: {{match.rows}}"><div style="visibility: {{match.vis}}">
+<div style="display: flex; flex-direction: column; font-size: 14px; padding-top: 6px">
+<sc-for list="{{ groups }}" as="g"><div style="display: flex; align-items: center; gap: 10px; min-height: 38px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{g.color}}"></span><b style="min-width: 20px; font-size: 16px">{{ g.n }}</b><span>{{ g.t }}</span></div></sc-for>
+</div>
+<h3 style="margin: 12px 0 4px; font-size: 15px; font-weight: 700">دلیل کنار گذاشتن بقیه طرح‌ها</h3>
+<ul style="margin: 0; padding: 0 18px 0 0; font-size: 14px; line-height: 2.1; color: #44516A"><li>پیش‌پرداخت بیشتر از بودجه شما</li><li>مبلغ قسط بالاتر از توان پرداخت شما</li><li>نیاز به ضامن</li><li>نیاز به میانگین حساب</li></ul>
+</div></div>
+</div>
+</section>
+
+<section ref="{{ creditRef }}" style="background: #FFFFFF; border-radius: 22px; border: 1px solid #E6EBF3; padding: 16px 16px 8px">
+<div style="display: flex; align-items: center; gap: 14px"><b dir="ltr" style="width: 56px; height: 56px; border-radius: 18px; background: #EAF9F2; color: #0B7A54; font-size: 24px; font-weight: 800; display: grid; place-items: center">B2</b><div><h2 style="margin: 0; font-size: 17px; font-weight: 700">رتبه اعتباری شما خوب است</h2><div style="font-size: 13px; color: #56637B">تاریخ سنجش: ۲۴ آذر ۱۴۰۵</div></div></div>
+<div class="acc" style="grid-template-rows: {{credit.rows}}"><div style="visibility: {{credit.vis}}">
+<div style="padding-top: 14px; font-size: 14px; display: flex; flex-direction: column; gap: 8px"><div><b>منبع:</b> گزارش سامانه اعتبارسنجی</div><div><b>اثر آن روی پیشنهادها:</b> طرح‌هایی که رتبه بالاتر از B2 می‌خواستند کنار گذاشته شدند. حداقل رتبه اعلام‌شده آرشا خودرو را دارید.</div><div style="color: #56637B">رتبه اعتباری به معنی تأیید قطعی تسهیلات نیست.</div></div>
+</div></div>
+<button type="button" onClick="{{ credit.toggle }}" aria-expanded="{{ credit.open }}" style="width: 100%; min-height: 48px; margin-top: 6px; border: 0; background: transparent; color: #1B5BE0; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; padding: 0">{{ credit.label }}<svg class="chev" style="transform: {{credit.rot}}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button type="button" onClick="{{ wrong.toggle }}" aria-expanded="{{ wrong.open }}" style="width: 100%; min-height: 48px; border: 0; border-top: 1px solid #E6EBF3; background: transparent; color: #56637B; font-size: 14px; font-weight: 500; text-align: right; padding: 0">رتبه اعتباری من درست نیست</button>
+<div class="acc" style="grid-template-rows: {{wrong.rows}}"><div style="visibility: {{wrong.vis}}"><p style="margin: 0 0 10px; font-size: 14px">اگر بدهی یا قسط عقب‌افتاده‌ای را تازه تسویه کرده‌اید، ممکن است هنوز ثبت نشده باشد. با کارشناس قسطا تماس بگیرید تا بررسی کنیم.</p></div></div>
+</section>
+
+<section ref="{{ supportRef }}" style="background: #102347; border-radius: 24px; padding: 20px; color: #FFFFFF">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">هنوز سوالی دارید؟</h2>
+<p style="margin: 2px 0 16px; font-size: 14px; color: #D0DCF3">کارشناسان قسطا برای راهنمایی بیشتر همراه شما هستند.</p>
+<button type="button" onClick="{{ askCall }}" style="width: 100%; height: 54px; border: 0; border-radius: 16px; background: #FFFFFF; color: #103B9C; font-size: 16px; font-weight: 700">{{ callLabel }}</button>
+</section>
+
+<section style="text-align: center">
+<h2 style="margin: 0 0 12px; font-size: 17px; font-weight: 700">این مشاوره چقدر براتون مفید بود؟</h2>
+<div style="display: flex; justify-content: space-between">
+<sc-for list="{{ faces }}" as="f">
+<button type="button" onClick="{{ f.pick }}" aria-label="{{ f.label }}" aria-pressed="{{ f.on }}" style="width: 62px; border: 0; background: transparent; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{f.text}}; font-size: 12px; font-weight: 600"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true" style="transform: {{f.scale}}; transition: transform .3s cubic-bezier(.3,1.8,.5,1)"><circle cx="23" cy="23" r="21" fill="{{ f.fill }}" style="transition: fill .25s"></circle><path d="{{ f.eyes }}" stroke="#14213D" stroke-width="3" stroke-linecap="round" fill="none"></path><path d="{{ f.mouth }}" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" fill="{{ f.mfill }}"></path></svg>{{ f.label }}</button>
+</sc-for>
+</div>
+<p aria-live="polite" style="margin: 8px 0 0; min-height: 26px; font-size: 14px; font-weight: 600; color: #0B7A54">{{ thanks }}</p>
+<p style="margin: 8px 0 0; font-size: 13px; color: #56637B">این گزارش تا ۳۰ روز در حساب شما قابل مشاهده است.</p>
+<p style="margin: 2px 0 0; font-size: 12px; line-height: 1.9; color: #56637B">قسطا مشاور مالی شماست. تأیید نهایی با شرکت تأمین‌کننده است.</p>
+</section>
+</main>
+</div>
+
+<sc-if value="{{ bar }}">
+<div style="position: absolute; right: 0; left: 0; bottom: 0; z-index: 4; background: #FFFFFF; box-shadow: 0 -8px 26px rgba(16,35,71,.1); padding: 10px 16px 16px; display: flex; align-items: center; justify-content: space-between; animation: sheet .35s cubic-bezier(.2,.8,.2,1)">
+<div style="line-height: 1.6"><div style="font-size: 12px; color: #56637B">قسط ماهانه آرشا خودرو</div><b style="font-size: 17px; color: #103B9C">۱۸ میلیون تومان</b></div>
+<button type="button" onClick="{{ openSheet }}" style="height: 52px; padding: 0 22px; border: 0; border-radius: 16px; background: #246BFD; color: #FFFFFF; font-size: 15px; font-weight: 700">مشاهده جزئیات</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ sheet }}">
+<div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10">
+<button type="button" aria-label="بستن" onClick="{{ closeSheet }}" style="position: absolute; top: 0; right: 0; width: 100%; height: 100%; border: 0; background: rgba(9,20,44,.58); transform: none; animation: fade .3s"></button>
+<div class="sc" role="dialog" aria-label="جزئیات آرشا خودرو" style="position: absolute; right: 0; left: 0; bottom: 0; max-height: 770px; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 12px 20px 20px; animation: sheet .45s cubic-bezier(.2,.85,.2,1)">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 20px; font-weight: 700">طرح اقساطی آرشا خودرو</h2><button type="button" aria-label="بستن جزئیات" onClick="{{ closeSheet }}" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: #F0F3F9; color: #14213D; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="margin-top: 14px; font-size: 14px; color: #56637B">در مجموع می‌پردازید</div>
+<div style="font-size: 25px; font-weight: 800; color: #103B9C; line-height: 1.6">۱ میلیارد و ۴۸ میلیون تومان</div>
+<div aria-hidden="true" style="display: flex; gap: 3px; height: 14px; margin: 10px 0 12px; transform-origin: right; animation: grow .9s .25s cubic-bezier(.2,.8,.2,1) backwards"><span style="flex: 400; border-radius: 5px; background: #103B9C"></span><span style="flex: 400; border-radius: 5px; background: #246BFD"></span><span style="flex: 248; border-radius: 5px; background: #E79A18"></span></div>
+<sc-for list="{{ costs }}" as="k"><div style="display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 14px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{k.color}}"></span><span style="flex: 1">{{ k.t }}</span><b>{{ k.n }} میلیون</b></div></sc-for>
+<h3 style="margin: 18px 0 6px; font-size: 17px; font-weight: 700">وقتی تماس گرفتم چی بپرسم؟</h3>
+<ol style="list-style-type: persian; margin: 0 0 14px; padding: 0 22px 0 0; font-size: 14px; line-height: 2.1"><sc-for list="{{ questions }}" as="x"><li style="padding-right: 4px">{{ x }}</li></sc-for></ol>
+<button type="button" onClick="{{ copy }}" style="width: 100%; height: 54px; border: 0; border-radius: 16px; background: #246BFD; color: #FFFFFF; font-size: 16px; font-weight: 700">{{ copyLabel }}</button>
+<p style="margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #EEF3FC; font-size: 13px; line-height: 1.9; color: #44516A">شماره تماس و سایت رسمی شرکت، پس از ثبت اطلاعات واقعی اینجا نمایش داده می‌شود.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ toast }}">
+<div role="status" style="position: absolute; right: 20px; left: 20px; top: 72px; z-index: 12; background: #102347; color: #FFFFFF; border-radius: 16px; padding: 12px 16px; font-size: 14px; text-align: center; animation: up .3s">{{ toast }}</div>
+</sc-if>
+</div></template>
+<script src="assets/preact.min.js"></script>
+<script>
+
+// Tiny template runtime: {{path}}, <sc-if>, <sc-for>, rendered with Preact.
+const { h, Fragment, Component: Base, render } = preact;
+const get = (c, p) => p.split('.').reduce((o, k) => (o == null ? o : o[k]), c);
+const HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+const val = (s) => {
+  const m = s.match(/^\{\{\s*([\w$.]+)\s*\}\}$/);
+  if (m) return (c) => get(c, m[1]);
+  if (!s.includes('{{')) return () => s;
+  return (c) => s.replace(HOLE, (_, p) => get(c, p) ?? '');
+};
+const compile = (n) => {
+  if (n.nodeType === 3) return n.data.trim() ? val(n.data) : () => null;
+  if (n.nodeType !== 1) return () => null;
+  const tag = n.localName, kids = [...n.childNodes].map(compile), attr = (k) => val(n.getAttribute(k));
+  const all = (c) => kids.map((k) => k(c));
+  if (tag === 'sc-if') { const v = attr('value'); return (c) => (v(c) ? h(Fragment, null, ...all(c)) : null); }
+  if (tag === 'sc-for') { const l = attr('list'), as = n.getAttribute('as'); return (c) => l(c).map((x, i) => h(Fragment, { key: i }, ...all({ ...c, [as]: x, $index: i }))); }
+  const at = [...n.attributes].map((a) => [a.name, val(a.value)]);
+  return (c) => h(tag, Object.fromEntries(at.map(([k, v]) => [k, v(c)])), ...all(c));
+};
+const view = compile(document.getElementById('view').content.firstElementChild);
+class DCLogic extends Base { render() { return view(this.renderVals()); } }
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { inst: 18 };
+    for (const k of ['scroll', 'offer', 'cta', 'credit', 'support']) this[k + 'Ref'] = (el) => { this[k + 'El'] = el; };
+  }
+  still() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  componentDidMount() {
+    if (this.still()) return;
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = Math.max(0, Math.min(1, (t - t0 - 500) / 1300));
+      const v = Math.round(18 * (1 - Math.pow(1 - p, 3)));
+      if (v !== this.state.inst) this.setState({ inst: v });
+      if (p < 1) this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.tt); }
+  say(m) { this.setState({ toast: m }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  go(k) {
+    const s = this.scrollEl, e = this[k + 'El'];
+    if (s && e) s.scrollTo({ top: e.offsetTop + e.offsetParent.offsetTop - 16, behavior: this.still() ? 'auto' : 'smooth' });
+  }
+  acc(k, more, less) {
+    const o = !!this.state[k];
+    return { open: o, rows: o ? '1fr' : '0fr', vis: o ? 'visible' : 'hidden', rot: o ? 'rotate(180deg)' : 'rotate(0deg)', label: o ? less : more, toggle: () => this.setState({ [k]: !o }) };
+  }
+  renderVals() {
+    const s = this.state, fa = (n) => String(n).replace('.', '٫').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const sedan = {
+      under: 'M24 70H216V92H24Z',
+      body: 'M10 84C8 76 9 67 14 63C30 55 52 52 72 50C88 36 103 27 124 25.500C140 25 152 26 163 30C175 35 184 42 192 48C206 48.500 219 50 226 53C231 59 232 74 229 84L222 90H207A19 19 0 0 0 169 90H71A19 19 0 0 0 33 90H16Z',
+      glass: 'M81 50C94 38.500 106 31 124 30C140 29.500 151 30.500 160 34C169 38 176 43 181 48.500Z',
+      pillars: 'M128 28L130 51M160 31L166 50', lines: 'M78 52C76 64 78 76 82 88M130 51V88M168 50C172 56 170 64 166 72M112 58h9M152 57h9',
+      crease: 'M24 62C70 57 160 56 224 58', lamp: 'M13 65C20 60 28 58 37 57C35 63 26 67 13 68Z', tail: 'M214 54L227 55C229 59 229 62 229 65L219 63Z', mirror: 'M80 50C80 45 84 43 90 44L89 51Z',
+      w1: 'translate(52 88)', w2: 'translate(188 88)'
+    };
+    const hatch = {
+      under: 'M32 70H208V92H32Z',
+      body: 'M18 84C15 75 17 66 23 61C38 54 56 51 72 48C87 33 101 24 124 22C146 21 166 23 181 28C192 34 200 42 205 50C212 55 214 70 211 84L205 90H199A19 19 0 0 0 161 90H77A19 19 0 0 0 39 90H24Z',
+      glass: 'M80 48.500C93 35.500 105 28 125 27C145 26 161 27.500 174 32C182 36 188 42 191 47.500Z',
+      pillars: 'M128 24L130 50M168 27L175 49', lines: 'M78 50C75 62 78 76 84 88M130 50V88M172 49C175 57 168 64 162 70M112 57h9M152 56h9',
+      crease: 'M30 60C80 55 150 54 206 57', lamp: 'M21 64C27 58 36 55 47 53C45 60 35 65 21 67Z', tail: 'M196 47L205 50C210 54 212 60 212 66L203 64C203 57 200 52 196 47Z', mirror: 'M79 48C79 43 83 41 89 42L88 49Z',
+      w1: 'translate(58 88)', w2: 'translate(180 88)'
+    };
+    const quick = { ...hatch,
+      body: 'M20 83C17 74 19 63 25 58C38 52 54 49 68 47C82 32 97 22 120 20C146 19 168 20 184 24C194 31 201 40 205 49C211 55 213 70 210 83L204 89H199A19 19 0 0 0 161 89H77A19 19 0 0 0 39 89H25Z',
+      glass: 'M77 47.500C90 34 103 26 122 25C145 24 163 25 177 29C185 34 190 40 193 46.500Z', pillars: 'M126 22L128 49M166 24L171 48'
+    };
+    const ok = { tag: 'متناسب با بودجه شما', tagColor: '#0B7A54', tagIcon: 'M5 13l4.500 4.500L19 7' };
+    const edge = { tag: 'نزدیک به سقف شما', tagColor: '#8A5500', tagIcon: 'M12 5v9M12 19v.1' };
+    const cars = [
+      ['پژو ۲۰۷', 1400, 780, 390, hatch, '#EDF1F6', ok], ['تارا', 1401, 800, 400, sedan, '#8F9BAD', edge], ['دنا پلاس', 1399, 760, 380, sedan, '#2C4C86', ok],
+      ['شاهین', 1401, 740, 370, sedan, '#F0F2F5', ok], ['کوییک', 1402, 560, 280, quick, '#B23A40', ok]
+    ].map(([name, y, p, d, shape, color, tag], i) => ({ ...shape, ...tag, name, color, alt: 'تصویر نمادین ' + name, year: fa(y), price: fa(p), down: fa(d), inst: fa(Math.round((p - d) * 0.45) / 10), g: 'b' + i, gg: 'w' + i, gu: 'url(#b' + i + ')', ggu: 'url(#w' + i + ')' }));
+    const questions = ['چند ضامن لازم است و چه شرایطی باید داشته باشند؟', 'چک باید به نام خودم باشد؟ چند فقره؟', 'کارمزد، بیمه و هزینه سند جداگانه حساب می‌شود؟', 'تا پایان اقساط، سند خودرو به نام چه کسی است؟', 'اگر زودتر تسویه کنم، تخفیفی دارد؟'];
+    const faces = [['ضعیف', 'M15 33C19 27 27 27 31 33', '#F5B9A8'], ['کم', 'M16 32C20 29 26 29 30 32', '#F8D0A0'], ['متوسط', 'M16 31H30', '#F7E0A0'], ['خوب', 'M15 28C19 33.500 27 33.500 31 28', '#BFE8C9'], ['عالی', 'M14 27H32C31 36 15 36 14 27Z', '#8FE0BB']].map(([label, mouth, c], i) => {
+      const on = s.face === i;
+      return { label, mouth, on, mfill: i === 4 ? '#FFFFFF' : 'none', fill: on ? c : '#E4E9F2', scale: on ? 'scale(1.16)' : 'scale(1)', text: on ? '#14213D' : '#56637B', eyes: i === 4 ? 'M13 20C14.500 17 17.500 17 19 20M27 20C28.500 17 31.500 17 33 20' : 'M16 18v1.500M30 18v1.500', pick: () => this.setState({ face: i }) };
+    });
+    return {
+      scrollRef: this.scrollRef, offerRef: this.offerRef, ctaRef: this.ctaRef, creditRef: this.creditRef, supportRef: this.supportRef,
+      inst: fa(s.inst), cars, questions, faces,
+      ai: this.acc('ai', 'مشاهده تحلیل کامل', 'بستن تحلیل'), steps: this.acc('steps', 'مشاهده همه مراحل', 'نمایش کمتر'), match: this.acc('match'), credit: this.acc('credit', 'مشاهده جزئیات اعتبارسنجی', 'بستن جزئیات'), wrong: this.acc('wrong'),
+      reasons: ['پیش‌پرداخت شما برای این طرح کافی است.', 'قسط ماهانه ۲ میلیون تومان کمتر از سقف بودجه شماست.', 'رتبه اعتباری شما با حداقل رتبه اعلام‌شده تطابق دارد.'],
+      groups: [['۱', 'طرح متناسب', '#16A875'], ['۳', 'طرح نزدیک به شرایط شما', '#E79A18'], ['۴', 'طرح نیازمند بررسی بیشتر', '#7FA3E0'], ['۱۲', 'طرح نامتناسب', '#CBD3E0']].map(([n, t, color]) => ({ n, t, color })),
+      costs: [['پیش‌پرداخت', '۴۰۰', '#103B9C'], ['مبلغ تأمین مالی', '۴۰۰', '#246BFD'], ['هزینه اضافه خرید اقساطی', '۲۴۸', '#E79A18']].map(([t, n, color]) => ({ t, n, color })),
+      carsDir: s.all ? 'column' : 'row', carW: s.all ? '100%' : '262px', carsLabel: s.all ? 'نمایش کمتر' : 'مشاهده همه خودروها', toggleCars: () => this.setState({ all: !s.all }),
+      bar: !!s.bar && !s.sheet, sheet: !!s.sheet, toast: s.toast || '',
+      onScroll: () => { if (!this.ctaEl || !this.scrollEl) return; const b = this.ctaEl.getBoundingClientRect().bottom < this.scrollEl.getBoundingClientRect().top; if (b !== !!this.state.bar) this.setState({ bar: b }); },
+      openSheet: () => this.setState({ sheet: true, copied: false }), closeSheet: () => this.setState({ sheet: false }),
+      toOffer: () => this.go('offer'), toCredit: () => this.go('credit'), toSupport: () => this.go('support'),
+      back: () => this.say('فهرست گزارش‌ها در مرحله بعد طراحی می‌شود.'),
+      callLabel: s.call ? 'درخواست شما ثبت شد' : 'درخواست تماس با کارشناس', askCall: () => this.setState({ call: true }),
+      thanks: s.face == null ? '' : 'ممنون، نظرتان ثبت شد.',
+      copyLabel: s.copied ? 'کپی شد' : 'کپی کردن سوال‌ها',
+      copy: () => { const done = () => this.setState({ copied: true }); try { navigator.clipboard.writeText(questions.join('\n')).then(done, () => this.say('کپی نشد. متن را دستی انتخاب کنید.')); } catch (e) { this.say('کپی نشد. متن را دستی انتخاب کنید.'); } }
+    };
+  }
+}
+
+render(h(Component), document.getElementById('app'));
+</script>
+</body>
+</html>

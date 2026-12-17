@@ -3,7 +3,7 @@ name: Deploy تحلیل‌گر بورس to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['tahlilgar/**', 'gold/**', 'bookstore/**', 'reader/**', 'ghesta/**', '.github/workflows/deploy-tahlilgar.yml']
+    paths: ['tahlilgar/**', 'gold/**', 'bookstore/**', 'reader/**', 'ghesta/**', 'car/**', '.github/workflows/deploy-tahlilgar.yml']
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,7 @@ jobs:
           cp -r ../bookstore ../site/bookstore
           cp -r ../reader ../site/reader
           cp -r ../ghesta ../site/ghesta
+          cp -r ../car ../site/car
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=tgb/"><link rel="canonical" href="tgb/"><a href="tgb/">tgb</a>' > ../site/index.html
           cp ../site/index.html ../site/404.html
       - uses: actions/upload-pages-artifact@v3
