@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
+import { InfoSquare } from 'react-iconly'
 import { Modal, SymTile, Dropdown } from './SitePanel'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -744,7 +745,7 @@ function Holders() {
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
         </label>
         <button onClick={() => setHelp(true)} aria-label="راهنما" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:text-ink">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
+          <InfoSquare set="light" size={18} primaryColor="currentColor" />
         </button>
       </div>
       <div className="mb-3 flex items-center gap-1 text-xs">

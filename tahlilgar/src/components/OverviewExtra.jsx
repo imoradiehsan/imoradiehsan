@@ -1,4 +1,5 @@
 import Tooltip from './Tooltip'
+import { InfoSquare } from 'react-iconly'
 import { Dropdown } from './SitePanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -181,7 +182,7 @@ function BarRow({ label, v, max }) {
 // Info icon: hover or click opens an explanation of the three return types
 function ReturnsInfo() {
   return (
-    <button aria-label="توضیح انواع بازده" className="grid h-5 w-5 place-items-center rounded-full border border-muted text-[11px] text-muted transition-colors hover:border-brand hover:text-brand-light">?
+    <button aria-label="توضیح انواع بازده" className="grid h-6 w-6 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-brand-light"><InfoSquare set="light" size={16} primaryColor="currentColor" />
       <Tooltip title="انواع بازده" side="bottom" wide>
         <p><b className="text-brand-light">بازده تقویمی:</b> تغییر نسبت به روزهای تقویمی. مثلاً بازده ۱ ماهه تقویمی تغییر قیمت نسبت به همین روز در ماه قبل است.</p>
         <p className="mt-1.5"><b className="text-brand-light">بازده معاملاتی:</b> تغییر نسبت به روزهای معاملاتی (روزهایی که بازار باز است). مثلاً بازده ۱ ماهه معاملاتی تغییر نسبت به ۳۰ کندل قبل است.</p>

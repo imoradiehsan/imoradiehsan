@@ -13,7 +13,7 @@ import { IndustryView } from './Industry'
 import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
+import { InfoSquare, ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
 import TVChart, { makeBars } from './TVChart'
 import { useSort, SortHead } from './sort'
 import SRChart from './SRChart'
@@ -1237,7 +1237,7 @@ function HoldersHelp({ items = HOLDERS_HELP }) {
   const [open, setOpen] = useState(false), [acc, setAcc] = useState(0)
   return (
     <>
-      <button onClick={() => setOpen(true)} title="راهنما" className="btn-icon !rounded-full"><span className="text-sm font-bold">?</span></button>
+      <button onClick={() => setOpen(true)} title="راهنما" aria-label="راهنما" className="btn-icon"><InfoSquare set="light" size={18} primaryColor="currentColor" /></button>
       <Modal open={open} title="راهنما" onClose={() => setOpen(false)} closeText="متوجه شدم" primary>
         <div className="space-y-2">
           {items.map(([q, a], i) => (
