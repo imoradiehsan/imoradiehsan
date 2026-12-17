@@ -302,7 +302,7 @@ const IconBtn = ({ label, on, onClick, children }) => (
 )
 
 // Jalali yy/mm/dd for `back` days before today, for chart hover cards
-const jfmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })
+const jfmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })
 const tipDate = (back) => jfmt.format(new Date(Date.now() - back * 864e5))
 
 function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, fill }) {

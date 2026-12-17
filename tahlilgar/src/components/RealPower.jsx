@@ -1,3 +1,4 @@
+import { HoverCard } from './Tooltip'
 // سابقه قدرت حقیقی: چهار نمودار هم‌زمان (قیمت، حقیقی، حقوقی، سرانه) با نشانگر مشترک
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -65,10 +66,8 @@ function Pane({ ctx, id, title, h, max, min = 0, fmt, children, tip }) {
         </svg>
         <AnimatePresence>{hd && tip && active && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
-            style={{ left: X(hover) > W / 2 ? X(hover) - 172 : X(hover) + 14, top: 24 }}
-            className="pointer-events-none absolute z-10 w-40 rounded-xl border border-line bg-surface2/95 p-2 text-[11px] shadow-2xl backdrop-blur" dir="rtl">
-            <div className="num mb-1 border-b border-line pb-1 text-center font-bold text-brand-light">{pdate(hd.t)}</div>
-            {tip(hd).map(([k, v]) => <div key={k} className="flex justify-between py-0.5"><span className="text-muted">{k}:</span><b className="num" dir="ltr">{v}</b></div>)}
+            className="pointer-events-none absolute z-10" style={{ left: X(hover) > W / 2 ? X(hover) - 14 : X(hover) + 14, top: 24, transform: X(hover) > W / 2 ? 'translateX(-100%)' : undefined }}>
+            <HoverCard title={pdate(hd.t)} rows={tip(hd)} />
           </motion.div>
         )}</AnimatePresence>
       </div>
