@@ -1,4 +1,5 @@
 import Tooltip from './Tooltip'
+import { Dropdown } from './SitePanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createChart } from 'lightweight-charts'
@@ -212,12 +213,7 @@ export function Compare({ sym }) {
   const max = Math.max(...rows.map((x) => Math.abs(x[1])))
   return (
     <Card title="مقایسه با صنعت و شاخص" actions={
-      <div className="relative">
-        <button onClick={() => setOpen(!open)} className={`btn ${open ? 'btn-on' : ''}`}>{period}<motion.span animate={{ rotate: open ? 180 : 0 }} className="grid"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></motion.span></button>
-        <AnimatePresence>{open && <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="absolute left-0 top-10 z-30 w-28 rounded-xl border border-line bg-surface p-1 shadow-xl">
-          {['۱ هفته', '۱ ماه', '۳ ماه', '۱ سال'].map((p) => <button key={p} onClick={() => { setPeriod(p); setOpen(false) }} className={`block w-full rounded-lg px-3 py-1.5 text-right text-xs hover:bg-surface2 ${p === period ? 'text-brand-light' : ''}`}>{p}</button>)}
-        </motion.div>}</AnimatePresence>
-      </div>}>
+      <Dropdown align="left" value={period} onChange={setPeriod} options={['۱ هفته', '۱ ماه', '۳ ماه', '۱ سال'].map((p) => [p, p])} />}>
       <Underline id="cmp" items={['تقویمی', 'معاملاتی', 'ابتدای دوره']} value={mode} onChange={setMode} />
       <AnimatePresence mode="wait"><motion.div key={mode + period} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
     </Card>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
-import { Modal, SymTile } from './SitePanel'
+import { Modal, SymTile, Dropdown } from './SitePanel'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -531,9 +531,7 @@ function Capital() {
   return (
     <>
       <div className="mb-3 space-y-2">
-        <select value={type} onChange={(e) => setType(+e.target.value)} className="h-10 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand/60">
-          {CAP_TYPES.map((t, i) => <option key={t} value={i}>{t}</option>)}
-        </select>
+        <Dropdown full value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])} />
         <div className="flex gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && setApplied({ type, q })} placeholder="نماد" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-center text-sm outline-none focus:border-brand/60" />
           <button onClick={() => setApplied({ type, q })} className="h-10 rounded-xl bg-brand/15 px-5 text-sm font-bold text-brand-light hover:bg-brand/25">جستجو</button>

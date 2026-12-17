@@ -754,24 +754,31 @@ function peerRows(sym) {
       eps, pe: eps > 0 ? p / eps : null, ps: r() > .5 ? .5 + r() * 4 : null, mc: Math.round((1 + r() * 600) * 1e12), r1m: (r() - .25) * 40, r1y: (r() - .1) * 400 }
   })
 }
-export function Dropdown({ value, options, onChange, up = false, full = false }) {
-  const [open, setOpen] = useState(false)
+// the one dropdown of the app: bordered trigger, chevron, surface2 panel with a check on the chosen item
+export function Dropdown({ value, options, onChange, up = false, full = false, small = false, icon = null, align = 'right' }) {
+  const [open, setOpen] = useState(false), ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const off = (e) => !ref.current?.contains(e.target) && setOpen(false)
+    document.addEventListener('pointerdown', off); return () => document.removeEventListener('pointerdown', off)
+  }, [open])
+  const cur = options.find((o) => o[0] === value)
+  const h = full ? 'h-10 w-full px-3 text-sm' : small ? 'h-8 px-2.5 text-xs' : 'h-8 px-3 text-xs'
   return (
-    <div className={`relative ${full ? 'w-full' : ''}`}>
-      <button onClick={() => setOpen(!open)} className={`btn min-w-[120px] justify-between ${full ? '!h-10 w-full' : ''} ${open ? 'btn-on' : ''}`}>
-        {options.find((o) => o[0] === value)[1]}
-        <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
+    <div ref={ref} className={`relative ${full ? 'w-full' : ''}`}>
+      <button type="button" onClick={() => setOpen(!open)} className={`flex items-center gap-1.5 rounded-xl border bg-surface2/40 text-ink transition-colors ${h} ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
+        {icon}<b className={`min-w-0 truncate text-right ${full ? 'flex-1 font-medium' : ''}`}>{cur ? cur[1] : ''}</b>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
-      <AnimatePresence>{open && (
-        <motion.div initial={{ opacity: 0, y: up ? 6 : -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: up ? 6 : -6 }} transition={{ duration: .15 }}
-          className={`absolute z-30 max-h-64 ${full ? (up ? 'bottom-12 inset-x-0' : 'top-12 inset-x-0') : up ? 'bottom-10 left-0' : 'top-10 right-0'} w-full ${full ? '' : 'min-w-[11rem]'} overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl`} >
+      {open && (
+        <div className={`scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full w-max max-w-[18rem]`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
           {options.map(([k, t]) => (
-            <button key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2 ${k === value ? 'text-brand-light' : ''}`}>
-              {t}{k === value && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+            <button type="button" key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-right ${full ? 'text-sm' : 'text-xs'} transition-colors hover:bg-surface ${k === value ? 'font-bold text-brand-light' : 'text-ink'}`}>
+              <span className="min-w-0 flex-1 whitespace-normal leading-5">{t}</span>{k === value && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" className="shrink-0"><path d="m5 12 5 5 9-10" /></svg>}
             </button>
           ))}
-        </motion.div>
-      )}</AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }
@@ -1370,7 +1377,7 @@ function HolderHistory({ sym, close, openSym }) {
             ['type', 'نوع تغییر', [['all', 'همه'], ['ورود جدید', 'ورود جدید'], ['خروج کامل', 'خروج کامل'], ['chg', 'افزایش یا کاهش درصد']]]].map(([k, label, opts], i) => (
             <label key={k} className="block" style={{ position: 'relative', zIndex: 3 - i }}>
               <span className="mb-1.5 block text-xs font-semibold text-muted">{label}</span>
-              <div className="[&_.btn]:h-11 [&_.btn]:w-full [&_.btn]:text-sm [&>div>div]:w-full"><Dropdown value={draft[k]} options={opts} onChange={(v) => setDraft({ ...draft, [k]: v })} /></div>
+              <div><Dropdown full value={draft[k]} options={opts} onChange={(v) => setDraft({ ...draft, [k]: v })} /></div>
             </label>
           ))}
         </div>
@@ -1414,7 +1421,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
           </button>
         ))}</div>
         <div className="flex-1" />
-        <div className="[&>div>div]:left-0 [&>div>div]:right-auto"><Dropdown value={range} options={H_RANGES.map(([t]) => [t, t])} onChange={setRange} /></div>
+        <div><Dropdown align="left" value={range} options={H_RANGES.map(([t]) => [t, t])} onChange={setRange} /></div>
       </div>
       <div ref={box} className="relative min-h-0 flex-1" dir="ltr" onMouseLeave={() => setCross(null)}
         onMouseMove={(e) => { const r = box.current.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - pl) / step); setCross(i >= 0 && i < bars.length ? i : null) }}>

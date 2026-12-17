@@ -1,3 +1,4 @@
+import { Dropdown } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, watchlist } from '../data/market'
@@ -194,8 +195,8 @@ function Notifications() {
           <Row t="ساعت سکوت" d="در این بازه اعلانی ارسال نمی‌شود">{tg('quiet')}</Row>
           <Row t="بازه سکوت" d={n.quiet ? 'فعال' : 'برای تنظیم، ساعت سکوت را روشن کنید'}>
             <div className={`num flex items-center gap-1.5 text-xs ${n.quiet ? '' : 'pointer-events-none opacity-40'}`}>
-              از <select value={n.from} onChange={(e) => set({ from: e.target.value })} className="h-8 rounded-lg border border-line bg-surface px-1.5">{Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h).padStart(2, '0')}>{fa(h)}:۰۰</option>)}</select>
-              تا <select value={n.to} onChange={(e) => set({ to: e.target.value })} className="h-8 rounded-lg border border-line bg-surface px-1.5">{Array.from({ length: 24 }, (_, h) => <option key={h} value={String(h).padStart(2, '0')}>{fa(h)}:۰۰</option>)}</select>
+              از <Dropdown small value={n.from} onChange={(v) => set({ from: v })} options={Array.from({ length: 24 }, (_, h) => [String(h).padStart(2, '0'), fa(h) + ':۰۰'])} />
+              تا <Dropdown small value={n.to} onChange={(v) => set({ to: v })} options={Array.from({ length: 24 }, (_, h) => [String(h).padStart(2, '0'), fa(h) + ':۰۰'])} />
             </div>
           </Row>
         </Card>
