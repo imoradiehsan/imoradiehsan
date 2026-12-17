@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import Tooltip from './Tooltip'
+import Tooltip, { HoverCard } from './Tooltip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from './Toast'
 import { AlertIntro } from './Alerts'
@@ -1452,18 +1452,17 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
             </g> })}
         </svg>
         <AnimatePresence>{ci != null && (() => { const b = bars[ci], x = X(ci); return (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }} style={{ left: x > W / 2 ? x - (hv ? 228 : 150) : x + 14, top: Math.min(H - (hv ? 190 : 150), Math.max(8, Y(b.close) + 14)) }}
-            className={`num pointer-events-none absolute z-10 rounded-xl border bg-surface2/95 p-2.5 text-[11px] shadow-2xl backdrop-blur ${hv ? 'w-52 border-brand/40' : 'w-36 border-line'}`} dir="rtl">
-            <div className="mb-1 border-b border-line pb-1 text-center font-bold text-brand-light">{new Date(b.time * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })}</div>
-            {(type === 'line' || hv ? [['قیمت', b.close], ['حجم', b.volume]] : [['اولین', b.open], ['آخرین', b.close], ['بیشترین', b.high], ['کمترین', b.low], ['حجم', b.volume]]).map(([k, v]) => (
-              <div key={k} className="flex justify-between py-0.5"><span className="text-muted">{k}:</span><b>{fa(Math.round(v))}</b></div>
-            ))}
-            {hv && <div className="mt-1 space-y-1 border-t border-line pt-1.5">
-              <b className="block text-[12px] leading-5">{hv.name}</b>
-              <div className="flex justify-between"><span className="text-muted">درصد {hv.dP >= 0 ? 'خرید' : 'فروش'}:</span><b className={hv.dP >= 0 ? 'text-up' : 'text-down'} dir="ltr">{hv.dP >= 0 ? '+' : '−'}{fa(Math.abs(hv.dP), 3)}٪</b></div>
-              {hv.tag && <div className={`text-[10px] font-bold ${hv.tag === 'خروج کامل' ? 'text-down' : 'text-up'}`}>{hv.tag}</div>}
-              <div className="text-[10px] text-muted">برای دیدن سهامدار کلیک کنید</div>
-            </div>}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
+            className="pointer-events-none absolute z-10" style={{ left: x > W / 2 ? x - 14 : x + 14, top: Math.min(H - (hv ? 200 : 160), Math.max(8, Y(b.close) + 14)), transform: x > W / 2 ? 'translateX(-100%)' : undefined }}>
+            <HoverCard className={hv ? 'w-56 !border-brand/40' : ''} title={new Date(b.time * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+              rows={(type === 'line' || hv ? [['قیمت', b.close, '#3C7CFF'], ['حجم', b.volume]] : [['اولین', b.open], ['آخرین', b.close], ['بیشترین', b.high], ['کمترین', b.low], ['حجم', b.volume]]).map(([k, v, c]) => [k, fa(Math.round(v)), c])}>
+              {hv && <div className="mt-1.5 space-y-1 border-t border-line pt-1.5 text-[11px]">
+                <b className="block text-[12px] leading-5 text-ink">{hv.name}</b>
+                <div className="flex justify-between"><span className="text-muted">درصد {hv.dP >= 0 ? 'خرید' : 'فروش'}</span><b className={`num ${hv.dP >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{hv.dP >= 0 ? '+' : '−'}{fa(Math.abs(hv.dP), 3)}٪</b></div>
+                {hv.tag && <div className={`text-[10px] font-bold ${hv.tag === 'خروج کامل' ? 'text-down' : 'text-up'}`}>{hv.tag}</div>}
+                <div className="text-[10px] text-muted">برای دیدن سهامدار کلیک کنید</div>
+              </div>}
+            </HoverCard>
           </motion.div>) })()}</AnimatePresence>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import Tooltip from './Tooltip'
+import Tooltip, { HoverCard } from './Tooltip'
 import { InfoSquare } from 'react-iconly'
 import { Dropdown } from './SitePanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -105,16 +105,11 @@ export function Intraday({ sym, dark }) {
       <div className="relative min-h-64 flex-1" dir="ltr" onMouseLeave={() => setTip(null)}>
         <div ref={host} className="absolute inset-0" />
         <AnimatePresence>{tip && (
-          <motion.div initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .12 }}
-            style={{ left: tip.x > tip.w / 2 ? tip.x - 152 : tip.x + 16, top: 8 }}
-            className="pointer-events-none absolute z-10 w-36 rounded-xl border border-line bg-surface2/95 p-2.5 text-xs shadow-2xl backdrop-blur" dir="rtl">
-            <div className="num mb-1.5 border-b border-line pb-1.5 text-center font-bold text-brand-light" dir="ltr">{new Date(tip.time * 1000).toISOString().slice(11, 16)}</div>
-            {(mode === 'شمعی'
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
+            className="pointer-events-none absolute z-10" style={{ left: tip.x > tip.w / 2 ? tip.x - 14 : tip.x + 14, top: 8, transform: tip.x > tip.w / 2 ? 'translateX(-100%)' : undefined }}>
+            <HoverCard title={'ساعت ' + new Date(tip.time * 1000).toISOString().slice(11, 16)} rows={(mode === 'شمعی'
               ? [['اولین', tip.open], ['آخرین', tip.close], ['بیشترین', tip.high], ['کمترین', tip.low], ['حجم', tip.v]]
-              : [['قیمت', tip.close], ['حجم', tip.v]]
-            ).map(([k, v]) => (
-              <div key={k} className="flex justify-between py-0.5"><span className="text-muted">{k}:</span><b className="num">{fa(Math.round(v))}</b></div>
-            ))}
+              : [['قیمت', tip.close, '#3C7CFF'], ['حجم', tip.v]]).map(([k, v, c]) => [k, fa(Math.round(v)), c])} />
           </motion.div>
         )}</AnimatePresence>
       </div>

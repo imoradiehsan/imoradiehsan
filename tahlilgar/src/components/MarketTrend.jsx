@@ -1,3 +1,4 @@
+import { HoverCard } from './Tooltip'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TimeCircle } from 'react-iconly'
@@ -139,11 +140,8 @@ const Chart = memo(function Chart({ data, series, type, fmt, hover, setHover }) 
         </svg>
       )}
       {hi != null && (
-        <div className="pointer-events-none absolute top-1 z-10 rounded-lg border border-line bg-surface/95 px-2 py-1 text-[11px] shadow-xl backdrop-blur" dir="rtl"
-          style={geom.X(hi) > iw / 2 ? { right: w - geom.X(hi) + 10 } : { left: geom.X(hi) + 10 }}>
-          <div className="num text-muted">{faD(data[hi].t)}</div>
-          {series.map((s) => <div key={s.k} className="num flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full" style={{ background: s.c }} />{s.n}: <b>{fmt(data[hi][s.k])}</b></div>)}
-        </div>
+        <HoverCard className="absolute top-1 z-10" style={geom.X(hi) > iw / 2 ? { right: w - geom.X(hi) + 10 } : { left: geom.X(hi) + 10 }}
+          title={faD(data[hi].t)} rows={series.map((x) => [x.n, fmt(data[hi][x.k]), x.c])} />
       )}
     </div>
   )

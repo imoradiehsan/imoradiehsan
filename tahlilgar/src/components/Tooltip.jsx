@@ -77,20 +77,27 @@ export default function Tooltip({ title, value, pct, tone = '', text, children, 
 
 // Chart hover card in the same design as <Tooltip/>: recharts passes active/payload/label,
 // `rows(datum, label)` returns [[name, value, colour?]]; colour shows as a small series dot.
-export function ChartTip({ active, payload, label, title, rows }) {
-  if (!active || !payload?.length) return null
-  const d = payload[0].payload, list = rows(d, label).filter((r) => r && r[1] != null)
+// The one hover card for every chart: date header, then rows of [label, value, dot color]
+export function HoverCard({ title, rows, children, className = '', style }) {
   return (
-    <div dir="rtl" className="min-w-[168px] overflow-hidden rounded-xl border border-line bg-surface2/95 text-right shadow-2xl backdrop-blur">
-      {title && <div className="num border-b border-line bg-surface/60 px-3 py-1.5 text-[11px] font-bold text-muted">{title(d, label)}</div>}
+    <div dir="rtl" style={style} className={`pointer-events-none min-w-[168px] overflow-hidden rounded-xl border border-line bg-surface2/95 text-right shadow-2xl ${className}`}>
+      {title != null && <div className="num border-b border-line bg-surface/60 px-3 py-1.5 text-[11px] font-bold text-muted">{title}</div>}
       <div className="space-y-1 px-3 py-2">
-        {list.map(([k, v, c]) => (
+        {rows.filter((r) => r && r[1] != null).map(([k, v, c]) => (
           <div key={k} className="flex items-center justify-between gap-5 text-xs">
             <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full" style={{ background: c || 'rgb(var(--muted) / .5)' }} />{k}</span>
-            <b className="num text-[13px] text-ink">{v}</b>
+            <b className="num text-[13px] text-ink" dir="ltr">{v}</b>
           </div>
         ))}
+        {children}
       </div>
     </div>
   )
+}
+
+// recharts adapter: recharts passes active/payload/label
+export function ChartTip({ active, payload, label, title, rows }) {
+  if (!active || !payload?.length) return null
+  const d = payload[0].payload
+  return <HoverCard title={title ? title(d, label) : null} rows={rows(d, label)} />
 }
