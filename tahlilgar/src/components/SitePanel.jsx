@@ -303,7 +303,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">
               <div className="flex items-center gap-3">
-                {sym.img ? <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-10 w-10" /></span> : <SymTile s={sym.s} />}
+                {sym.img ? <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-full w-full object-cover" /></span> : <SymTile s={sym.s} />}
                 <div>
                   <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink" dir="ltr">{sym.s}</b> · {sym.mk || d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">
