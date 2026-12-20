@@ -36,7 +36,7 @@ const Section = ({ title, desc, children }) => (
 )
 
 const Theme = ({ dark }) => (
-  <span className={`flex h-9 w-12 max-w-full flex-col gap-1 rounded-md border p-1.5 ${dark ? 'border-white/10 bg-[#0d1220]' : 'border-black/10 bg-white'}`}>
+  <span className={`flex h-9 w-12 max-w-full flex-col gap-1 rounded-md border p-1.5 ${dark ? 'border-white/10 bg-[#161618]' : 'border-black/10 bg-white'}`}>
     <i className={`h-1.5 w-8 rounded-full ${dark ? 'bg-white/60' : 'bg-black/60'}`} />
     <i className={`h-1 w-full rounded-full ${dark ? 'bg-white/20' : 'bg-black/20'}`} />
     <i className="mt-auto h-1.5 w-5 rounded-full bg-brand" />
