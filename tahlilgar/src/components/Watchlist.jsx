@@ -204,7 +204,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
             </motion.span>
           </AnimatePresence>
         </button>
-        {sum && <div className="absolute right-0 top-full z-40 mt-1"><HoverCard title="خلاصه پرتفوی" rows={[
+        {sum && <div className="absolute inset-x-0 top-full z-40 mt-1"><HoverCard className="w-full !min-w-0" title="خلاصه پرتفوی" rows={[
           ['بازده روز', `${dayAmt >= 0 ? '+' : '−'}${big(Math.abs(dayAmt))} (${sgn(dayAmt / (total - dayAmt) * 100)})`, dayAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
           ['بازده فعلی', `${allAmt >= 0 ? '+' : '−'}${big(Math.abs(allAmt))} (${sgn(allAmt / cost * 100)})`, allAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
           ['ارزش روز', fa(Math.round(total))],
