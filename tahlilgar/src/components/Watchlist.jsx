@@ -128,7 +128,7 @@ function Board({ r, fav, toggleFav, onPick, active }) {
   const { d } = r, span = d.limHi - d.limLo, pos = (v) => Math.min(100, Math.max(0, (v - d.limLo) / span * 100))
   const b = d.book[0], mx = Math.max(b.bq, b.aq)
   return (
-    <motion.div onClick={() => onPick(r)} className={`cursor-pointer overflow-hidden rounded-2xl border bg-surface2/25 text-xs transition-colors hover:border-brand/40 ${active ? 'border-brand/50' : 'border-line'}`}>
+    <motion.div onClick={() => onPick(r)} className={`cursor-pointer overflow-hidden rounded-2xl border bg-surface2/25 dark:bg-card text-xs transition-colors hover:border-brand/40 ${active ? 'border-brand/50' : 'border-line'}`}>
       <div className="flex items-center gap-2 px-3 pt-3">
         <span className="flex w-16 shrink-0 items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${r.c >= 0 ? 'bg-up' : 'bg-down'}`} /><b className="truncate text-sm">{r.s}</b></span>
         <div className="min-w-0 flex-1">

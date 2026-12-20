@@ -32,7 +32,7 @@ export function Marquee({ children, className = '' }) {
 
 export function Card({ title, actions, children, className = '' }) {
   return (
-    <div className={`rounded-2xl border border-line bg-surface2/25 p-4 ${className}`}>
+    <div className={`rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 ${className}`}>
       {(title || actions) && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">{title}</h3><div className="flex gap-2">{actions}</div></div>}
       {children}
     </div>

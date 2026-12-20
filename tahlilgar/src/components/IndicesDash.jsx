@@ -63,7 +63,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
           const s = stats[k], on = sel === k, u = s.chg >= 0
           return (
             <motion.button key={k} onClick={() => setSel(k)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }}
-              className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border p-4 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/30'}`}>
+              className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border p-4 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/30'}`}>
               {on && <motion.span layoutId="mt-card" className="absolute inset-y-0 right-0 w-1 bg-brand-light" />}
               <span className="truncate text-sm text-muted">{INDEX[k].name}</span>
               <div className="mt-2 flex items-baseline justify-between gap-2">
