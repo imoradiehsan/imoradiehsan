@@ -9,12 +9,12 @@
 @tailwind utilities;
 
 :root {
-  --bg: 241 244 251; --surface: 255 255 255; --surface2: 234 239 250; --card: 248 250 254;
+  --bg: 241 244 251; --surface: 255 255 255; --surface2: 234 239 250; --card: 248 250 254; --brand-light: 60 124 255;
   --line: 220 227 242; --ink: 15 23 42; --muted: 100 116 139;
   --up: 14 124 66; --down: 200 30 52; --on-signal: 255 255 255;
 }
 .dark {
-  --bg: 8 8 10; --surface: 15 15 17; --surface2: 36 36 41; --card: 24 24 27;
+  --bg: 8 8 10; --surface: 15 15 17; --surface2: 36 36 41; --card: 24 24 27; --brand-light: 110 156 255;
   --line: 40 40 45; --ink: 236 236 240; --muted: 140 140 150;
   --up: 52 211 153; --down: 255 107 120; --on-signal: 10 10 10;
 }
