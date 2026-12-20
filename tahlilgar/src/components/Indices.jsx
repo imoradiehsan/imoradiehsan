@@ -118,7 +118,7 @@ function Industries({ setSym }) {
           const inflow = flow >= 0
           return (
             <motion.div key={name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 10) * .025 }}
-              onClick={() => open(name)} className="group flex cursor-pointer items-center gap-2 rounded-2xl border border-line bg-surface2/25 p-3 transition-colors hover:border-brand/40">
+              onClick={() => open(name)} className="group flex cursor-pointer items-center gap-2 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-3 transition-colors hover:border-brand/40">
               <div className="min-w-0 flex-1">
                 <b className="block truncate text-sm">{name}</b>
                 <span className="text-[11px] text-muted">{inflow ? 'ورود' : 'خروج'} پول حقیقی: <b className={`num ${inflow ? 'text-up' : 'text-down'}`} dir="ltr">{big(Math.abs(flow))}</b></span>

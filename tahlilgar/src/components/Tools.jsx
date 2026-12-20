@@ -171,7 +171,7 @@ function useAuto(items) {
 function Item({ it, children }) {
   const { item } = useTools(), on = item?.key === it.key
   return (
-    <button onClick={() => pick(it)} className={`block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/40'}`}>{children}</button>
+    <button onClick={() => pick(it)} className={`block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{children}</button>
   )
 }
 const Head = ({ s, m, t }) => <div className="flex items-center justify-between gap-2 text-xs"><SymM s={s} m={m} /><span className="num shrink-0 text-[11px] text-muted">{t}</span></div>
@@ -184,7 +184,7 @@ export function ToolsList({ open }) {
     <div className="space-y-2 p-3">
       {TOOLS.map((x) => (
         <button key={x.k} disabled={!x.on} onClick={() => { selectTool(x.k); open?.() }} title={x.on ? '' : 'به‌زودی'}
-          className={`block w-full rounded-2xl border p-3 text-right transition-colors ${!x.on ? 'cursor-not-allowed border-line opacity-40' : 'border-line bg-surface2/25 hover:border-brand/40'}`}>
+          className={`block w-full rounded-2xl border p-3 text-right transition-colors ${!x.on ? 'cursor-not-allowed border-line opacity-40' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>
           <div className="flex items-center gap-2">
             <b className="flex-1 truncate text-sm">{x.t}</b>
             {!x.on ? <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">به‌زودی</span>
@@ -624,7 +624,7 @@ function Filters() {
     <section key={g}>
       <h3 className="mb-2 text-sm font-bold">{g}</h3>
       <div className="grid grid-cols-2 gap-2">{x.map(([t, up]) => (
-        <button key={t} onClick={() => setF(t)} className="flex items-center gap-2 rounded-xl border border-line bg-surface2/25 px-2.5 py-2.5 text-right text-xs leading-5 transition-colors hover:border-brand/50 hover:bg-brand/10">
+        <button key={t} onClick={() => setF(t)} className="flex items-center gap-2 rounded-xl border border-line bg-surface2/25 dark:bg-card px-2.5 py-2.5 text-right text-xs leading-5 transition-colors hover:border-brand/50 hover:bg-brand/10">
           <span className="flex-1">{t}</span>
         </button>
       ))}</div>

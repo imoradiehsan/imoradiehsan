@@ -124,7 +124,7 @@ const ico = (I, s = 18) => <I set="light" size={s} primaryColor="currentColor" /
 
 function Card({ title, actions, children, className = '' }) {
   return (
-    <div className={`rounded-2xl border border-line bg-surface2/25 p-4 ${className}`}>
+    <div className={`rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 ${className}`}>
       {(title || actions) && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">{title}</h3><div className="flex gap-2">{actions}</div></div>}
       {children}
     </div>
@@ -648,7 +648,7 @@ function News({ d }) {
       <AnimatePresence initial={false}>
         {list.map((n, i) => (
           <motion.article key={n.t} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} transition={{ delay: i * .04 }}
-            onClick={() => setOpen(open === i ? null : i)} className="cursor-pointer rounded-2xl border border-line bg-surface2/25 p-4 transition-colors hover:border-brand/40">
+            onClick={() => setOpen(open === i ? null : i)} className="cursor-pointer rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 transition-colors hover:border-brand/40">
             <h4 className="font-bold">{n.t}</h4>
             <p className={`mt-2 text-sm leading-7 text-muted ${open === i ? '' : 'line-clamp-2'}`}>{n.b}</p>
             <div className="mt-3 flex items-center justify-between text-xs">
@@ -1049,7 +1049,7 @@ function IndustryPie({ rows }) {
   }
   const cur = hot != null ? slices[hot] : null
   return (
-    <div className="mt-4 rounded-2xl border border-line bg-surface2/25 p-4">
+    <div className="mt-4 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4">
       <div className="mb-3 text-xs font-semibold text-muted">ترکیب صنایع پرتفوی</div>
       <div className="flex items-center gap-4">
         <svg viewBox="0 0 140 140" className="h-36 w-36 shrink-0">
@@ -1209,7 +1209,7 @@ function Holders({ sym, close, openSym }) {
               <div className="space-y-2">
                 {hlist.map((h, i) => (
                   <motion.button key={h.n} onClick={() => { setHist(false); setSel(list.indexOf(h)) }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }} whileTap={{ scale: .98 }}
-                    className="grid w-full grid-cols-[1fr_80px_64px] items-center gap-2 rounded-2xl border border-line bg-surface2/25 px-3 py-3 text-right text-sm transition-colors hover:border-brand/40">
+                    className="grid w-full grid-cols-[1fr_80px_64px] items-center gap-2 rounded-2xl border border-line bg-surface2/25 dark:bg-card px-3 py-3 text-right text-sm transition-colors hover:border-brand/40">
                     <span className="min-w-0 font-medium text-brand-light"><Marquee>{h.n}</Marquee></span>
                     <span className="num text-center text-xs" dir="ltr">{bigN(h.v)}</span>
                     <span className="num text-left text-xs font-bold" dir="ltr">{fa(h.p, 3)}٪</span>
@@ -1260,7 +1260,7 @@ function HoldersHelp({ items = HOLDERS_HELP }) {
 function TradeCard({ t, title, onClick, i = 0 }) {
   const up = t.dP >= 0, col = up ? 'text-up' : 'text-down'
   return (
-                  <motion.div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} whileTap={{ scale: .98 }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }} className="num cursor-pointer space-y-3 rounded-2xl border border-line bg-surface2/25 p-4 text-xs transition-colors hover:border-brand/50">
+                  <motion.div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} whileTap={{ scale: .98 }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }} className="num cursor-pointer space-y-3 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 text-xs transition-colors hover:border-brand/50">
                     <div className="flex items-center justify-between gap-3">
                       <b className="min-w-0 text-sm text-brand-light"><Marquee>{title}</Marquee></b>
                       <span className="flex items-center gap-2">
@@ -1550,7 +1550,7 @@ function MajorHolders({ close, openSym }) {
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             {list.map((x, i) => (
               <motion.button key={x.s} onClick={() => setPick(x)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .02 }} whileTap={{ scale: .98 }}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-surface2/25 p-3 text-right transition-colors hover:border-brand/50">
+                className="flex items-center gap-3 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-3 text-right transition-colors hover:border-brand/50">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-sm font-extrabold text-brand-dark">{x.s.slice(0, 2)}</span>
                 <span className="min-w-0 flex-1"><b className="block">{x.s}</b><span className="block truncate text-xs text-muted">{x.n}</span></span>
                 <span className="text-[11px] text-muted">{x.ind}</span>

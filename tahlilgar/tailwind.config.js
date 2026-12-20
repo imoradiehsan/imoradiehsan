@@ -7,7 +7,7 @@ export default {
       fontFamily: { sans: ['IRANYekanX', 'Tahoma', 'sans-serif'] },
       colors: {
         brand: { DEFAULT: '#2E62FF', light: '#3C7CFF', dark: '#2047FF' },
-        bg: v('bg'), surface: v('surface'), surface2: v('surface2'),
+        bg: v('bg'), surface: v('surface'), surface2: v('surface2'), card: v('card'),
         line: v('line'), ink: v('ink'), muted: v('muted'),
         up: v('up'), down: v('down'), 'on-signal': v('on-signal'),
       },

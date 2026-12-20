@@ -101,7 +101,7 @@ export function AlertForm({ init, onSave, onCancel }) {
             </motion.div>
           )}</AnimatePresence>
         </div>
-        <div className="rounded-2xl border border-line bg-surface2/25">
+        <div className="rounded-2xl border border-line bg-surface2/25 dark:bg-card">
           <div className="flex items-center justify-between p-4">
             <span className="text-sm font-bold">نوع هشدار</span>
             <div className="seg">{[['general', 'کلی'], ['value', 'مقادیر']].map(([k, t]) => (
