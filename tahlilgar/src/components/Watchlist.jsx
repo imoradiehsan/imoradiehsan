@@ -1,5 +1,5 @@
 // دیده‌بان و پرتفوی: جدول، حالت تابلو، جابجایی ردیف‌ها، چند دیده‌بان، افزودن نماد، تنظیمات
-import Tooltip from './Tooltip'
+import Tooltip, { HoverCard } from './Tooltip'
 import { toast } from './Toast'
 import CloseIcon from './CloseIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -188,12 +188,6 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
   return (
     <>
-      <Modal open={sum} title="خلاصه پرتفوی" onClose={() => setSum(false)} closeText="بستن">
-        {((t, a, p) => <div className="flex items-center justify-between border-b border-line/60 py-3"><span className="text-sm text-muted">{t} ({a >= 0 ? 'سود' : 'زیان'})</span><span className={`num text-left ${a >= 0 ? 'text-up' : 'text-down'}`} dir="ltr"><b className="block text-[15px]">{a >= 0 ? '▲' : '▼'} {fa(Math.round(Math.abs(a)))}</b><span className="text-[11px]">({sgn(p)})</span></span></div>)('بازده روز', dayAmt, dayAmt / (total - dayAmt) * 100)}
-        {((t, a, p) => <div className="flex items-center justify-between border-b border-line/60 py-3"><span className="text-sm text-muted">{t} ({a >= 0 ? 'سود' : 'زیان'})</span><span className={`num text-left ${a >= 0 ? 'text-up' : 'text-down'}`} dir="ltr"><b className="block text-[15px]">{a >= 0 ? '▲' : '▼'} {fa(Math.round(Math.abs(a)))}</b><span className="text-[11px]">({sgn(p)})</span></span></div>)('بازده کلی', allAmt, allAmt / cost * 100)}
-        <div className="flex items-center justify-between border-b border-line/60 py-3"><span className="text-sm text-muted">ارزش فعلی پرتفوی</span><b className="num text-[15px]">{fa(Math.round(total))}</b></div>
-        <div className="flex items-center justify-between py-3"><span className="text-sm text-muted">تاریخ تشکیل پرتفوی</span><b className="num text-[15px]">۱۴۰۰/۰۵/۲۹</b></div>
-      </Modal>
       <AnimatePresence mode="wait" initial={false}>
       {reorder ? (
         <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-surface bg-gradient-to-b from-brand/10 to-brand/10 px-3 text-xs">
@@ -202,13 +196,21 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
         </motion.div>
       ) : (
       <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3 text-xs text-muted">
-        <button onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onClick={() => setSum(true)} aria-label="خلاصه بازده پرتفوی" className="relative h-8 min-w-0 flex-1 overflow-hidden rounded-lg px-1.5 text-right hover:bg-surface2">
+        <div className="relative min-w-0 flex-1" onMouseEnter={() => { setHold(true); setSum(true) }} onMouseLeave={() => { setHold(false); setSum(false) }}>
+        <button aria-label="خلاصه بازده پرتفوی" className="relative h-8 w-full overflow-hidden rounded-lg px-1.5 text-right hover:bg-surface2">
           <AnimatePresence initial={false}>
             <motion.span key={period} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1 whitespace-nowrap px-1.5">
               {period === 'value' ? <>ارزش روز: <b className="text-ink" dir="ltr">{big(total)}</b></> : <>{period === 'day' ? 'بازده روز' : 'بازده فعلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b></>}
             </motion.span>
           </AnimatePresence>
         </button>
+        {sum && <div className="absolute right-0 top-full z-40 mt-1"><HoverCard title="خلاصه پرتفوی" rows={[
+          ['بازده روز', `${dayAmt >= 0 ? '+' : '−'}${big(Math.abs(dayAmt))} (${sgn(dayAmt / (total - dayAmt) * 100)})`, dayAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
+          ['بازده فعلی', `${allAmt >= 0 ? '+' : '−'}${big(Math.abs(allAmt))} (${sgn(allAmt / cost * 100)})`, allAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
+          ['ارزش روز', fa(Math.round(total))],
+          ['تاریخ تشکیل', '۱۴۰۰/۰۵/۲۹'],
+        ]} /></div>}
+        </div>
         <Tip text={unit === 'pct' ? 'نمایش مبلغ' : 'نمایش درصد'}><button onClick={() => setUnit(unit === 'pct' ? 'amt' : 'pct')} aria-label={unit === 'pct' ? 'نمایش مبلغ' : 'نمایش درصد'} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${unit === 'amt' ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{I.swap}</button></Tip>
         {settings.toolbar}
       </motion.div>
