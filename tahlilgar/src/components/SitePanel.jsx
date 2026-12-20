@@ -322,6 +322,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 </div>
               </div>
             </div>
+            {d.stats && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line/60 pt-2.5 text-xs">
+              {d.stats.map(([k, v]) => <span key={k} className="flex items-baseline gap-1.5 whitespace-nowrap"><span className="text-muted">{k}</span><b className="num text-[13px] text-ink">{v}</b></span>)}
+            </div>}
           </motion.div>
         </AnimatePresence>
 
@@ -401,18 +404,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 function Overview({ sym, d, open, dark }) {
   return (
     <>
-      <Card className="!p-0 overflow-hidden">
-        <div className="grid grid-cols-2 divide-line sm:grid-cols-3 xl:grid-cols-5 xl:divide-x xl:divide-x-reverse">
-          {d.stats.map(([k, v]) => <div key={k} className="border-b border-line/60 px-3 py-2.5 text-center"><div className="text-[11px] text-muted">{k}</div><div className="num mt-0.5 text-[15px] font-extrabold">{v}</div></div>)}
-        </div>
-        <div className="grid grid-cols-2 gap-1.5 p-2.5 md:grid-cols-4">
-          {LINKS.map(([k, t, I]) => (
-            <motion.button key={k} whileHover={{ y: -2 }} whileTap={{ scale: .96 }} onClick={() => open(k)} className="flex items-center justify-center gap-2 rounded-lg bg-surface2/60 py-2 text-xs font-semibold text-brand-light transition-colors hover:bg-brand/15">
-              {ico(I)}{t}
-            </motion.button>
-          ))}
-        </div>
-      </Card>
+      <div className="flex flex-wrap gap-1.5">
+        {LINKS.map(([k, t, I]) => (
+          <button key={k} onClick={() => open(k)} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
+        ))}
+      </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="flex flex-col" title="دفتر سفارش" actions={<><Pill onClick={() => open('rows')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg> ردیف‌های عرضه و تقاضا</Pill><Pill onClick={() => open('depth')}>{ico(Show, 14)} نمودار تجمعی</Pill></>}>
