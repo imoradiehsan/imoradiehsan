@@ -312,6 +312,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   </div>
                 </div>
               </div>
+              {d.stats && <div className="grid min-w-0 flex-1 grid-cols-5 divide-x divide-x-reverse divide-line self-center overflow-hidden rounded-xl border border-line bg-surface2/25 dark:bg-card">
+                {d.stats.map(([k, v]) => <div key={k} className="min-w-0 px-2 py-2 text-center"><div className="truncate text-[11px] text-muted" title={k}>{k.replace(" ۱ ماهه", "")}</div><div className="num mt-0.5 truncate text-[13px] font-extrabold">{v}</div></div>)}
+              </div>}
               <div className="flex flex-col items-end justify-between py-1.5">
                 <div className="flex h-8 items-center gap-1.5 text-sm text-muted">{ico(TimeCircle, 15)} <Clock /> · ۱۴۰۵/۰۷/۲۴</div>
                 <div className="flex items-center gap-1.5">
@@ -322,9 +325,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 </div>
               </div>
             </div>
-            {d.stats && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line/60 pt-2.5 text-xs">
-              {d.stats.map(([k, v]) => <span key={k} className="flex items-baseline gap-1.5 whitespace-nowrap"><span className="text-muted">{k}</span><b className="num text-[13px] text-ink">{v}</b></span>)}
-            </div>}
           </motion.div>
         </AnimatePresence>
 
