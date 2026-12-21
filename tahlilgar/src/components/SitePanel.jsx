@@ -312,7 +312,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="flex items-center gap-3">
                 {sym.img ? <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-full w-full object-cover" /></span> : <SymTile s={sym.s} />}
                 <div>
-                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold">{sym.n}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink" dir="ltr">{sym.s}</b> · {sym.mk || d.market}</span></div>
+                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold" dir="auto">{sym.s}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink">{sym.n}</b> · {sym.mk || d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">
                     <span className={`num text-xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{fa(sym.p, sym.dp || 0)}</span>
                     <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg), sym.cdp || 0)} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
