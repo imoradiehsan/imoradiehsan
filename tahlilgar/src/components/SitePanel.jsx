@@ -319,8 +319,14 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   </div>
                 </div>
               </div>
-              {d.stats && <div className="flex flex-wrap items-center gap-x-7 gap-y-2 self-center">
-                {d.stats.map(([k, v]) => <div key={k} className="whitespace-nowrap"><div className="text-[11px] text-muted" title={k}>{k.replace(" ۱ ماهه", "")}</div><div className="num mt-0.5 text-[15px] font-extrabold">{v}</div></div>)}
+              {d.stats && <div className="flex flex-wrap items-stretch self-center rounded-2xl bg-surface2/40 px-1.5 py-2 dark:bg-card/70">
+                {d.stats.map(([k, v], i) => {
+                  const [num, ...u] = String(v).split(' ')
+                  return <div key={k} className={`whitespace-nowrap px-4 ${i ? 'border-r border-line/70' : ''}`}>
+                    <div className="text-[11px] text-muted" title={k}>{k.replace(" ۱ ماهه", "")}</div>
+                    <div className="mt-1 flex items-baseline gap-1"><b className="num text-base font-extrabold leading-none">{num}</b>{u.length > 0 && <span className="text-[11px] text-muted">{u.join(' ')}</span>}</div>
+                  </div>
+                })}
               </div>}
             </div>
           </motion.div>
