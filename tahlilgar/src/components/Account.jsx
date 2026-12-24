@@ -251,33 +251,37 @@ export function Support({ done }) {
     <div><label className="mb-1.5 block text-xs font-bold">{label}</label>{el}
       {touched[k] && errs[k] && <span className="mt-1 block text-[11px] text-down">{errs[k]}</span>}</div>
   )
+  const [topic, setTopic] = useState('اشتراک و پرداخت')
+  const shots = imgs.filter(Boolean)
   return (
     <div className="scroll-y h-full">
-      <div className="grid gap-6 p-6 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-4">
-          {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً علی رضایی" className={field} />)}
-          {F('phone', 'شماره تماس', <input value={f.phone} onBlur={() => setTouched({ ...touched, phone: 1 })} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" dir="ltr" className={field + ' num text-center'} />)}
-          {F('msg', 'پیام', <>
-            <textarea value={f.msg} onBlur={() => setTouched({ ...touched, msg: 1 })} onChange={(e) => setF({ ...f, msg: e.target.value.slice(0, 1000) })} rows={7} placeholder="سوال، انتقاد یا پیشنهادتان را بنویسید…" className={field + ' h-auto resize-none py-3 leading-7'} />
-            <div className="num mt-1 text-left text-[11px] text-muted">{fa(f.msg.length)} / ۱۰۰۰</div></>)}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold">تصاویر <span className="font-normal text-muted">(اختیاری، حداکثر ۳ تصویر تا ۵ مگابایت)</span></label>
-            <div className="flex gap-3">{imgs.map((u, i) => (
-              <label key={i} className="relative grid h-24 w-24 cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line text-muted transition-colors hover:border-brand/50 hover:text-brand-light">
-                {u ? <><img src={u} alt="" className="h-full w-full object-cover" />
-                  <button onClick={(e) => { e.preventDefault(); setImgs((a) => a.map((x, j) => (j === i ? null : x))) }} aria-label="حذف تصویر" className="absolute left-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"><Ico s={12} d={<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />} /></button></>
-                  : <span className="flex flex-col items-center gap-1 text-[11px]"><Ico d={<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6M15 9h.01" /></>} />تصویر {fa(i + 1)}</span>}
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(i, e.target.files?.[0])} />
-              </label>
-            ))}</div>
+      <div className="mx-auto max-w-2xl px-6 pb-10 pt-2">
+        <h1 className="text-xl font-bold">چطور می‌توانیم کمک کنیم؟</h1>
+        <p className="mt-1.5 text-sm text-muted">پاسخ در صندوق پیام برایتان می‌آید؛ معمولاً کمتر از ۲۴ ساعت · شنبه تا چهارشنبه، ۸ تا ۲۰</p>
+        <div className="mt-6 space-y-5">
+          <div><label className="mb-2 block text-xs font-bold">موضوع</label>
+            <div className="flex flex-wrap gap-2">{['اشتراک و پرداخت', 'ابزارها و سیگنال‌ها', 'گزارش خطا', 'پیشنهاد'].map((t) => (
+              <button key={t} onClick={() => setTopic(t)} className={`h-9 rounded-xl border px-3.5 text-sm transition-colors ${topic === t ? 'border-brand bg-brand/10 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>))}</div></div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً علی رضایی" className={field} />)}
+            {F('phone', 'شماره تماس', <input value={f.phone} onBlur={() => setTouched({ ...touched, phone: 1 })} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" dir="ltr" className={field + ' num text-right'} />)}
           </div>
-          <motion.button whileTap={{ scale: .98 }} onClick={send} disabled={sending} className={primary + ' w-full'}>{sending ? 'در حال ارسال…' : 'ارسال پیام'}</motion.button>
+          {F('msg', 'پیام', <div className="rounded-xl border border-line bg-surface2/40 transition-colors focus-within:border-brand">
+            <textarea value={f.msg} onBlur={() => setTouched({ ...touched, msg: 1 })} onChange={(e) => setF({ ...f, msg: e.target.value.slice(0, 1000) })} rows={6} placeholder="سوال، انتقاد یا پیشنهادتان را بنویسید…" className="block w-full resize-none bg-transparent px-3.5 py-3 text-sm leading-7 outline-none placeholder:text-muted" />
+            <div className="flex items-center gap-2 border-t border-line px-2 py-1.5">
+              {shots.length < 3 && <label title="افزودن تصویر (تا ۵ مگابایت)" className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs text-muted hover:bg-surface2 hover:text-ink">
+                <Ico s={16} d={<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6M15 9h.01" /></>} />افزودن تصویر
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(imgs.indexOf(null), e.target.files?.[0])} /></label>}
+              {imgs.map((u, i) => u && <span key={i} className="relative h-8 w-8 overflow-hidden rounded-lg ring-1 ring-line"><img src={u} alt="" className="h-full w-full object-cover" />
+                <button onClick={() => setImgs((a) => a.map((x, j) => (j === i ? null : x)))} aria-label="حذف تصویر" className="absolute inset-0 grid place-items-center bg-black/50 text-white opacity-0 hover:opacity-100"><Ico s={12} d={<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />} /></button></span>)}
+              <span className="num mr-auto text-[11px] text-muted">{fa(f.msg.length)} / ۱۰۰۰</span>
+            </div>
+          </div>)}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-muted">جوابتان شاید در <button onClick={() => window.dispatchEvent(new CustomEvent('open-page', { detail: 'faq' }))} className="text-brand-light hover:underline">سوالات متداول</button> باشد</span>
+            <motion.button whileTap={{ scale: .98 }} onClick={send} disabled={sending} className={primary + ' !flex-none px-10'}>{sending ? 'در حال ارسال…' : 'ارسال پیام'}</motion.button>
+          </div>
         </div>
-        <aside className="space-y-3">
-          <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4 text-xs leading-6 text-muted"><b className="mb-1 block text-sm text-ink">پاسخ کجا می‌آید؟</b>پاسخ سوالات شما در «صندوق پیام › شخصی» ارسال می‌شود؛ معمولاً کمتر از ۲۴ ساعت.</div>
-          <div className="rounded-2xl border border-line p-4 text-xs leading-6 text-muted"><b className="mb-1 block text-sm text-ink">قبل از ارسال</b>شاید جوابتان در «سوالات متداول» یا بخش «آموزش» باشد.</div>
-          <div className="rounded-2xl border border-line p-4 text-xs leading-6 text-muted"><b className="mb-1 block text-sm text-ink">ساعات پاسخ‌گویی</b>شنبه تا چهارشنبه، ۸ تا ۲۰</div>
-        </aside>
       </div>
     </div>
   )
