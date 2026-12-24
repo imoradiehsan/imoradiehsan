@@ -35,13 +35,14 @@ export const TxRow = ({ x }) => (
     <b className={`num text-xs ${x.a > 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.a > 0 ? '+' : '−'}{fa(Math.abs(x.a))}</b>
   </div>
 )
+const SUBC = [['اشتراک برنزی ۱ ماهه', 140000], ['اشتراک نقره‌ای ۱ ماهه', 280000], ['اشتراک طلایی ۱ ماهه', 560000]]
 export function Credit({ openSub }) {
-  const [bal, setBal] = useState(0), [m, setM] = useState(null), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState(''), [txf, setTxf] = useState('all')
+  const [bal, setBal] = useState(0), [m, setM] = useState(null), [who, setWho] = useState({ n: '', c: '', b: '' }), [pick, setPick] = useState(0), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState(''), [txf, setTxf] = useState('all')
   const sheba = iban.replace(/\s/g, '').toUpperCase(), okSheba = /^(IR)?\d{24}$/.test(sheba)
   const extras = [
     ['pending', 'تکمیل پرداخت قبلی', 'مبلغ از حساب کسر شده ولی اعتبار افزایش نیافته؟', 'bg-down/10 text-down', <path key="a" d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />],
     ['settle', 'تسویه حساب', 'ارسال درخواست تسویه اعتبار به حساب بانکی', 'bg-up/10 text-up', <path key="b" d="M3 10h18M5 10V20h14V10M12 4 3 10h18L12 4ZM9 14v3M15 14v3" />],
-    ['sub', 'خرید اشتراک', 'با اعتبار خود اشتراک بخرید', 'bg-amber-400/10 text-amber-400', <path key="c" d="M3 4h2l2.4 11h11l2-8H6.2M10 20h.01M17 20h.01" />],
+    ['sub', 'خرید اشتراک', 'با اعتبار خود اشتراک ماهانه بخرید', 'bg-amber-400/10 text-amber-400', <path key="c" d="M3 4h2l2.4 11h11l2-8H6.2M10 20h.01M17 20h.01" />],
   ]
   return (
     <div className="scroll-y h-full">
@@ -57,7 +58,7 @@ export function Credit({ openSub }) {
           <div>
             <h3 className="mb-3 font-bold">سایر امکانات</h3>
             <div className="grid gap-3 md:grid-cols-3">{extras.map(([k, t, d, tone, ic]) => (
-              <button key={k} onClick={() => (k === 'sub' ? openSub() : setM(k))} className="group flex flex-col gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
+              <button key={k} onClick={() => setM(k === 'sub' ? 'subc' : k)} className="group flex flex-col gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
                 <span className="flex items-center justify-between"><span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Ico d={ic} s={20} /></span>
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-surface2 text-muted transition-all group-hover:-translate-x-1 group-hover:bg-brand group-hover:text-white"><Ico s={16} d={<path d="m15 6-6 6 6 6" />} /></span></span>
                 <span><b className="block text-sm">{t}</b><span className="text-xs leading-5 text-muted">{d}</span></span>
@@ -81,18 +82,31 @@ export function Credit({ openSub }) {
         {amt > 0 && amt < 10000 && <span className="mt-1 block text-[11px] text-down">حداقل مبلغ ۱۰٬۰۰۰ تومان است</span>}
       </Modal>
       <Modal open={m === 'pending'} onClose={() => setM(null)} title="تکمیل پرداخت قبلی"
-        actions={<><button onClick={() => setM(null)} className={ghost}>خیر</button><button onClick={() => { setM(null); toast('در حال بررسی تراکنش… نتیجه را اعلان می‌کنیم', 'info') }} className={primary}>بله، بررسی کن</button></>}>
+        actions={<><button onClick={() => setM(null)} className={ghost}>خیر</button><button onClick={() => { setM(null); toast('در حال بررسی تراکنش… نتیجه را اعلان می‌کنیم', 'info') }} className={primary}>بله</button></>}>
         <p className="text-sm leading-7">این گزینه فقط زمانی کاربرد دارد که مبلغ از حساب شما کسر شده ولی اعتبارتان افزایش نیافته است. اگر پیام «پرداخت قبلی وجود ندارد» را دیدید، حداکثر تا ۷۲ ساعت مبلغ به حسابتان بازمی‌گردد.</p>
       </Modal>
       <Modal open={m === 'settle'} onClose={() => setM(null)} title="تسویه حساب"
-        actions={<button disabled={!okSheba || !+out || +out > bal} onClick={() => { setBal((b) => b - +out); setM(null); toast('درخواست تسویه ثبت شد؛ تا ۳ روز کاری واریز می‌شود') }} className={primary}>ثبت درخواست</button>}>
+        actions={<><button disabled={!okSheba || !who.n || who.c.length !== 10 || !who.b} onClick={() => { setM(null); toast('درخواست تسویه ثبت شد') }} className={primary}>تسویه حساب</button><button onClick={() => setM(null)} className={ghost}>انصراف</button></>}>
         <div className="space-y-3 text-sm">
-          <div className="flex justify-between rounded-xl bg-surface2/50 px-3 py-2.5"><span className="text-muted">قابل تسویه</span><b className="num">{T(bal)}</b></div>
-          <div><label className="mb-1 block text-xs text-muted">مبلغ (تومان)</label><input value={out} onChange={(e) => setOut(e.target.value.replace(/\D/g, ''))} inputMode="numeric" dir="ltr" className={field + ' num text-center'} />
-            {+out > bal && <span className="mt-1 block text-[11px] text-down">بیشتر از اعتبار شماست</span>}</div>
-          <div><label className="mb-1 block text-xs text-muted">شماره شبا</label><input value={iban} onChange={(e) => setIban(e.target.value)} placeholder="IR000000000000000000000000" dir="ltr" className={field + ' font-mono text-center'} />
+          <p className="leading-7 text-muted">در صورتی که میزان اعتبار شما به ۱۰۰ هزار تومان رسیده باشد می‌توانید با وارد کردن اطلاعات زیر، درخواست تسویه ارسال کنید.</p>
+          <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2.5 text-xs leading-6 text-amber-400">درخواست‌های تسویه فقط ماهی یک مرتبه و حداکثر تا روز پنجم ماه واریز خواهد شد.</div>
+          {bal < 100000 && <div className="flex justify-between rounded-xl bg-surface2/50 px-3 py-2.5 text-xs"><span className="text-muted">اعتبار فعلی</span><b className="num">{T(bal)}</b></div>}
+          <input value={who.n} onChange={(e) => setWho({ ...who, n: e.target.value })} placeholder="نام و نام خانوادگی" className={field} />
+          <input value={who.c} onChange={(e) => setWho({ ...who, c: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="کد ملی" inputMode="numeric" className={field} />
+          <input value={who.b} onChange={(e) => setWho({ ...who, b: e.target.value })} placeholder="تاریخ تولد (مثلاً ۱۳۷۰/۰۵/۱۲)" className={field} />
+          <div><input value={iban} onChange={(e) => setIban(e.target.value)} placeholder="شماره شبا" dir="ltr" className={field + ' num text-right'} />
             {iban && !okSheba && <span className="mt-1 block text-[11px] text-down">شماره شبا باید ۲۴ رقم باشد</span>}</div>
         </div>
+      </Modal>
+      <Modal open={m === 'subc'} onClose={() => setM(null)} title="خرید اشتراک با اعتبار"
+        actions={<><button onClick={() => { const pl = SUBC[pick]; if (bal < pl[1]) { toast('اعتبار شما کافی نیست', 'info'); return } setBal((v) => v - pl[1]); setM(null); toast(`${pl[0]} فعال شد`) }} className={primary}>خرید اشتراک</button><button onClick={() => setM(null)} className={ghost}>انصراف</button></>}>
+        <p className="mb-3 text-sm text-muted">اشتراک مورد نظر خود را انتخاب نمایید:</p>
+        <div className="space-y-2">{SUBC.map(([t, pr], i) => (
+          <button key={t} onClick={() => setPick(i)} className={`flex h-14 w-full items-center gap-3 rounded-xl border px-4 text-sm transition-colors ${pick === i ? 'border-brand bg-brand/10' : 'border-line hover:border-brand/40'}`}>
+            <span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${pick === i ? 'border-brand' : 'border-muted'}`}>{pick === i && <i className="h-2.5 w-2.5 rounded-full bg-brand" />}</span>
+            <b className="flex-1 text-right">{t}</b><span className="num text-muted">{T(pr)}</span>
+          </button>))}</div>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-light"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>به مبالغ فوق ۱۰٪ مالیات بر ارزش افزوده اضافه می‌گردد.</p>
       </Modal>
     </div>
   )
