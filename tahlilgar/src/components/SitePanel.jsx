@@ -178,7 +178,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const onlyTabs = symFromTool ? toolSt.item.sym.tabs : null
   useEffect(() => { if (onlyTabs) setTab(toolSt.item.view === 'comments' ? 'نظرات و تحلیل‌ها' : 'تکنیکال') }, [onlyTabs, toolSt.item])
   // each account page drives a matching view in the app panel; leaving it returns the app panel to the watchlist
-  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools' }
+  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools', learn: 'learn', faq: 'faq' }
   useEffect(() => {
     if (PAGE_APP[page]) { if (appTab !== PAGE_APP[page]) openApp(PAGE_APP[page]) }
     else if (Object.values(PAGE_APP).includes(appTab)) openApp('watch')
@@ -232,6 +232,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const wideH = hw >= 1260, midH = hw >= 980, tightH = hw < 860
   const [srch, setSrch] = useState(false)
   useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSrch(true) } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])
+  useEffect(() => { const f = (e) => setPage(e.detail); window.addEventListener('open-page', f); return () => window.removeEventListener('open-page', f) }, [])
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
