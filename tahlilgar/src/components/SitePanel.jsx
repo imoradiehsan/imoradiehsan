@@ -9,6 +9,7 @@ import IndicesDash from './IndicesDash'
 import Subscription from './Subscription'
 import { Credit, InboxView, Support } from './Account'
 import Settings from './Settings'
+import { LearnView, FaqView } from './Learn'
 import { IndustryView } from './Industry'
 import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools } from './Tools'
 import CloseIcon from './CloseIcon'
@@ -111,6 +112,7 @@ const MENUS = [
     ['news', 'اخبار', 'اخبار و اطلاعیه‌های بازار', Paper],
     ['social', 'شبکه اجتماعی', 'دیدگاه و استوری فعالان بازار', Chat],
     ['learn', 'آموزش', 'مقاله‌ها و دوره‌های آموزشی', InfoCircle],
+    ['faq', 'سوالات متداول', 'پاسخ پرتکرارترین پرسش‌ها', InfoSquare],
     ['about', 'درباره ما', 'آشنایی با تحلیل‌گر بورس', People],
     ['rules', 'قوانین و مقررات', 'شرایط استفاده و حریم خصوصی', EditSquare],
   ]],
@@ -154,7 +156,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-const READY = new Set(['indices', 'map', 'alert', 'watch', 'holders', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
+const READY = new Set(['learn', 'faq', 'support', 'indices', 'map', 'alert', 'watch', 'holders', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
 // hover-intent timer for header menus (short delays avoid flicker while moving between items)
 let hoverT
@@ -162,6 +164,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const toolSt = useTools()
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
+  const [dlg, setDlg] = useState(null)
   // hover-intent: open after a short pause, close shortly after the pointer leaves trigger+dropdown
   const hover = (t) => ({
     onMouseEnter: () => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu(t), 80) },
@@ -284,6 +287,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <button onClick={() => { setMenu(null); setPage('support') }} className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm hover:bg-surface2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-surface2 text-muted transition-colors group-hover:bg-brand/15 group-hover:text-brand-light"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H8l-4 4V5Z" /></svg></span><span className="flex-1 text-right">پشتیبانی</span></button>
               <button onClick={() => { setMenu(null); setPage('settings') }} className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm hover:bg-surface2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-surface2 text-muted transition-colors group-hover:bg-brand/15 group-hover:text-brand-light"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg></span><span className="flex-1 text-right">تنظیمات</span></button>
               </div>
+              <div className="mx-2 my-1.5 border-t border-line" />
+              <div className="space-y-0.5">
+                {[['learn', 'آموزش', InfoCircle], ['faq', 'سوالات متداول', InfoSquare], ['rate', 'امتیاز به برنامه', Star], ['invite', 'معرفی به دوستان', TwoUsers]].map(([k, t, I]) => (
+                  <button key={k} onClick={() => { setMenu(null); k === 'rate' ? toast('از امتیاز شما سپاسگزاریم') : k === 'invite' ? setDlg('invite') : setPage(k) }} className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm hover:bg-surface2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-surface2 text-muted transition-colors group-hover:bg-brand/15 group-hover:text-brand-light">{ico(I, 18)}</span>{t}</button>
+                ))}
+              </div>
               <div className="mx-2 mt-2 border-t border-line px-0 pb-1.5 pt-2.5 text-[11px] text-muted">پوسته</div>
               <div className="seg !h-9 w-full">
                 {[[false, 'روشن', <svg key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>],
@@ -291,10 +300,19 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   <button key={t} onClick={() => setDark(v)} className={`seg-item flex flex-1 items-center justify-center gap-1.5 ${dark === v ? 'bg-brand font-bold !text-white' : ''}`}>{svg}{t}</button>
                 ))}
               </div>
+              <div className="mx-2 my-1.5 border-t border-line" />
+              <button onClick={() => { setMenu(null); setDlg('logout') }} className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm text-down hover:bg-down/10"><span className="grid h-8 w-8 place-items-center rounded-lg bg-down/10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg></span>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
         </div>
         <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow whitespace-nowrap rounded-xl py-2 font-bold text-white shadow-glow ${tightH ? 'px-3 text-xs' : 'px-4 text-sm'}`}>{tightH ? 'ارتقا' : 'ارتقای اشتراک'}</motion.button>
+      <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید') }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
+        <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
+      </Modal>
+      <Modal open={dlg === 'invite'} onClose={() => setDlg(null)} title="معرفی به دوستان" actions={<button onClick={() => { navigator.clipboard?.writeText('https://tahlilgar.app/r/AR2481'); toast('لینک دعوت کپی شد'); setDlg(null) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white">کپی لینک دعوت</button>}>
+        <p className="text-sm leading-7 text-muted">با هر دوستی که با لینک شما اشتراک بخرد، <b className="text-ink">۷ روز اشتراک هدیه</b> می‌گیرید.</p>
+        <div className="mt-3 flex h-11 items-center justify-between rounded-xl border border-dashed border-line bg-surface2/40 px-3 text-sm"><span className="text-muted">کد معرف</span><b className="num tracking-widest">AR2481</b></div>
+      </Modal>
       </header>
 
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
@@ -390,6 +408,10 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             ? <><PageBar title="اعتبار" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Credit openSub={() => setPage('sub')} /></div></>
             : page === 'sub'
             ? <><PageBar title="خرید اشتراک" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Subscription /></div></>
+            : page === 'learn'
+            ? <><PageBar title="آموزش" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><LearnView /></div></>
+            : page === 'faq'
+            ? <><PageBar title="سوالات متداول" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><FaqView /></div></>
             : page === 'tools'
             ? <><PageBar title={TOOLS.find((x) => x.k === toolSt.tool)?.t || 'ابزارها'} group="ابزارها" close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
             : page === 'indices'
