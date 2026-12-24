@@ -227,6 +227,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const hdrRef = useRef(null), [hw, setHw] = useState(1400)
   useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
   const wideH = hw >= 1260, midH = hw >= 980, tightH = hw < 860
+  const [srch, setSrch] = useState(false)
+  useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSrch(true) } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
@@ -234,11 +236,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <button onClick={() => { setMenu(null); setPage(null); openApp?.('watch') }} title="صفحه اصلی" className="shrink-0 rounded-lg transition-transform hover:scale-105"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg" /></button>
         {wideH && <span className="whitespace-nowrap font-bold">تحلیل‌گر بورس</span>}
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
-        <label title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-text items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 ${midH ? '!w-56 !px-3' : ''}`}>
+        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 ${midH ? '!w-56 !px-3' : ''}`}>
           <span className="shrink-0 text-muted">{ico(Search, 16)}</span>
-          <input placeholder="جست‌وجوی نماد" className={`w-0 min-w-0 flex-1 bg-transparent opacity-0 outline-none transition-opacity duration-300 placeholder:text-muted ${midH ? 'opacity-100 delay-200' : ''}`} />
+          <span className={`w-0 min-w-0 flex-1 truncate text-right text-muted opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
           {wideH && <kbd className="shrink-0 text-[10px] text-muted" dir="ltr">Ctrl K</kbd>}
-        </label>
+        </button>
+        <SymSearch open={srch} close={() => setSrch(false)} pick={(x) => { setSrch(false); setPage(null); setTab('نمای کلی'); setSym(x) }} />
         <nav className="hidden items-center lg:flex">
           {MENUS.map(([t, items]) => (
             <div key={t} className="relative" {...hover(t)}>
@@ -835,6 +838,34 @@ function Peers({ sym, openSym }) {
 }
 
 /* ---------- Modal (bottom sheet on phones, centered dialog on desktop) ---------- */
+function SymSearch({ open, close, pick }) {
+  const [q, setQ] = useState(''), [i, setI] = useState(0)
+  useEffect(() => { if (open) { setQ(''); setI(0) } }, [open])
+  const list = useMemo(() => { const t = q.trim(); return (t ? SYMBOLS.filter((x) => x.s.includes(t) || (x.n || '').includes(t)) : SYMBOLS).slice(0, 8) }, [q])
+  if (!open) return null
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/55 pt-[12vh]" onMouseDown={close}>
+      <div dir="rtl" onMouseDown={(e) => e.stopPropagation()} className="w-[min(560px,92vw)] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+        <div className="flex h-14 items-center gap-3 border-b border-line px-4">
+          <span className="text-muted">{ico(Search, 18)}</span>
+          <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0) }} placeholder="نماد یا نام شرکت را بنویسید" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
+            onKeyDown={(e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowDown') { e.preventDefault(); setI((v) => Math.min(v + 1, list.length - 1)) } else if (e.key === 'ArrowUp') { e.preventDefault(); setI((v) => Math.max(v - 1, 0)) } else if (e.key === 'Enter' && list[i]) pick(list[i]) }} />
+          <kbd className="rounded-md border border-line px-1.5 py-0.5 text-[10px] text-muted" dir="ltr">Esc</kbd>
+        </div>
+        <div className="max-h-[50vh] overflow-y-auto p-2">
+          {!q.trim() && <div className="px-2 pb-1.5 pt-1 text-[11px] text-muted">نمادهای پربازدید</div>}
+          {list.length ? list.map((x, k) => (
+            <button key={x.s} onMouseEnter={() => setI(k)} onClick={() => pick(x)} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right ${k === i ? 'bg-surface2' : ''}`}>
+              <SymTile s={x.s} size={36} />
+              <span className="min-w-0 flex-1"><b className="block text-sm">{x.s}</b><span className="block truncate text-xs text-muted">{x.n}</span></span>
+              <span className="num text-left text-sm" dir="ltr"><b className="block">{fa(x.p)}</b><span className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span></span>
+            </button>
+          )) : <div className="py-10 text-center text-sm text-muted">نمادی پیدا نشد</div>}
+        </div>
+      </div>
+    </div>, document.body)
+}
+
 export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false, side = false }) {
   useScrollLock(open)
   useEffect(() => {
