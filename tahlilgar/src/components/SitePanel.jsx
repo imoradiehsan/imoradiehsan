@@ -850,7 +850,7 @@ function SymSearch({ open, close, pick }) {
           <span className="text-muted">{ico(Search, 18)}</span>
           <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0) }} placeholder="نماد یا نام شرکت را بنویسید" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
             onKeyDown={(e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowDown') { e.preventDefault(); setI((v) => Math.min(v + 1, list.length - 1)) } else if (e.key === 'ArrowUp') { e.preventDefault(); setI((v) => Math.max(v - 1, 0)) } else if (e.key === 'Enter' && list[i]) pick(list[i]) }} />
-          <kbd className="rounded-md border border-line px-1.5 py-0.5 text-[10px] text-muted" dir="ltr">Esc</kbd>
+          <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><CloseIcon /></button>
         </div>
         <div className="max-h-[50vh] overflow-y-auto p-2">
           {!q.trim() && <div className="px-2 pb-1.5 pt-1 text-[11px] text-muted">نمادهای پربازدید</div>}
