@@ -71,7 +71,21 @@ const IndChips = () => {
     </button>
   ))}</div>
 }
-const Empty = ({ t = 'اخیراً نمادی ثبت نشده است!' }) => <div className="grid h-48 place-items-center text-sm text-muted">{t}</div>
+// empty state: icon, title, hint. Its top is set so the content sits at the same height in
+// both panels, whatever is above it.
+function Empty({ t = 'اخیراً نمادی ثبت نشده است!', d = 'به‌محض ثبت مورد جدید، اینجا نمایش داده می‌شود' }) {
+  const ref = useRef(null), [pad, setPad] = useState(32)
+  useEffect(() => { const f = () => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY - (parseFloat(el.style.paddingTop) || 0); setPad(Math.max(24, window.innerHeight * .36 - top)) }; f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
+  return (
+    <div ref={ref} style={{ paddingTop: pad }} className="flex flex-col items-center pb-8 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface2/40 text-muted dark:bg-card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2M8.5 11h5" /></svg>
+      </span>
+      <b className="mt-3.5 text-sm">{t}</b>
+      <span className="mt-1 max-w-[240px] text-xs leading-5 text-muted">{d}</span>
+    </div>
+  )
+}
 const MK = ['بورس', 'فرابورس', 'فرابورس پایه']
 
 
@@ -176,7 +190,7 @@ function Item({ it, children }) {
   )
 }
 const Head = ({ s, m, t }) => <div className="flex items-center justify-between gap-2 text-xs"><SymM s={s} m={m} /><span className="num shrink-0 text-[11px] text-muted">{t}</span></div>
-const List = ({ items, render }) => { useAuto(items); return items.length ? <div className="space-y-2">{items.map((it) => <Item key={it.key} it={it}>{render(it)}</Item>)}</div> : <Empty /> }
+const List = ({ items, render, empty }) => { useAuto(items); return items.length ? <div className="space-y-2">{items.map((it) => <Item key={it.key} it={it}>{render(it)}</Item>)}</div> : (empty || <Empty />) }
 
 /* ---------- right panel: tools, then the chosen tool's rows ---------- */
 export function ToolsList({ open }) {
@@ -443,7 +457,7 @@ export function ToolView() {
           <span className="h-14 w-14 shrink-0 rounded-2xl border border-dashed border-line bg-surface2/40" />
           <span className="h-6 w-28 rounded-md bg-surface2/60" />
         </div>
-        {tool === 'diverge' && <IndChips />}</>}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /></> : (
+        {tool === 'diverge' && <IndChips />}</>}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : tool === 'news' ? 'خبری انتخاب نشده است' : 'نمادی برای نمایش نیست'} d={tool === 'news' ? 'با انتخاب یک خبر از پنل راست، متن آن اینجا نمایش داده می‌شود' : 'با انتخاب یک مورد از پنل راست، جزئیات آن اینجا نمایش داده می‌شود'} /></> : (
         <>
           {item.mode === 'news' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><NewsView n={item} /></motion.div> :
           item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-0 flex-1 flex-col"><FundsTable t={item.t} sum={item.sum} /></motion.div> :
@@ -966,7 +980,7 @@ function NewsList() {
         <span className="text-xs text-muted"><b className="num text-ink">{fa(items.length)}</b> خبر</span>
         <button onClick={() => { setDraft(cfg); setOpen(true) }} className="btn !h-8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>تنظیمات اخبار</button>
       </div>
-      <List items={items} render={(x) => (
+      <List items={items} empty={<Empty t="خبری برای نمایش نیست" d="منابع خبری را از تنظیمات اخبار انتخاب کنید" />} render={(x) => (
         <>
           <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
           {cfg.sum && <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted">{x.body}</p>}
