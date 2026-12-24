@@ -955,17 +955,50 @@ const NEWS = [
   ['بورس در هفته نیمه تعطیل؛ از رکوردشکنی ارزش معاملات تا بازگشت خریداران | نمادهای کوچک و متوسط متفاوت ظاهر شدند', 'اقتصادنیوز', '۱۴۰۵/۱۰/۰۳', '۰۴:۰۹', 'اقتصادنیوز: یکی از ویژگی‌های مهم بورس در هفته جاری، گردش بالای نقدینگی و ثبت ارزش قابل توجه معاملات بود. مجموع ارزش معاملات سهام، حق تقدم و صندوق‌های سهامی در سه روز معاملاتی به ۲۶۰ هزار و ۳۹۸ میلیارد تومان رسید.'],
   ['آپشن برای تازه‌کارها؛ هفت مفهومی که پیش از اولین قرارداد اختیار معامله باید بدانید', 'اقتصادنیوز', '۱۴۰۵/۱۰/۰۲', '۲۲:۱۵', 'پیش از ورود به بازار اختیار معامله باید با مفاهیمی مانند قیمت اعمال، سررسید، صرف، ارزش ذاتی و ارزش زمانی آشنا بود. این گزارش هفت مفهوم پایه را به زبان ساده توضیح می‌دهد.'],
 ].map(([t, src, d, h, body], i) => ({ key: 'nw' + i, mode: 'news', t, src, d, h, body }))
+const NEWS_SRC = ['تجارت نیوز', 'پایگاه خبری بازار سرمایه ایران', 'بورس نیوز', 'اقتصاد آنلاین', 'اقتصادنیوز', 'دنیای اقتصاد', 'با اقتصاد', 'بورس اوراق بهادار تهران', 'فرابورس ایران']
 function NewsList() {
-  return <List items={NEWS} render={(x) => (
+  const [cfg, setCfg] = useState({ src: NEWS_SRC, sum: false }), [open, setOpen] = useState(false), [draft, setDraft] = useState(cfg)
+  const items = useMemo(() => NEWS.filter((x) => cfg.src.includes(x.src)), [cfg])
+  const tog = (k) => setDraft((d) => ({ ...d, src: d.src.includes(k) ? d.src.filter((x) => x !== k) : [...d.src, k] }))
+  return (
     <>
-      <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
-      <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-xs text-muted"><b className="num text-ink">{fa(items.length)}</b> خبر</span>
+        <button onClick={() => { setDraft(cfg); setOpen(true) }} className="btn !h-8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>تنظیمات اخبار</button>
+      </div>
+      <List items={items} render={(x) => (
+        <>
+          <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
+          {cfg.sum && <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted">{x.body}</p>}
+          <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
+        </>
+      )} />
+      <Modal side open={open} onClose={() => setOpen(false)} title="تنظیمات اخبار"
+        actions={<>
+          <button disabled={!draft.src.length} onClick={() => { setCfg(draft); setOpen(false) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white transition-opacity disabled:opacity-40">تایید</button>
+          <button onClick={() => setOpen(false)} className="h-11 flex-1 rounded-xl border border-line bg-surface2/50 font-bold hover:border-brand/40">انصراف</button>
+        </>}>
+        <div className="mb-2 flex items-center justify-between text-xs"><b className="text-muted">منابع خبری</b>
+          <button onClick={() => setDraft((d) => ({ ...d, src: d.src.length === NEWS_SRC.length ? [] : NEWS_SRC }))} className="text-brand-light">{draft.src.length === NEWS_SRC.length ? 'برداشتن همه' : 'انتخاب همه'}</button></div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {NEWS_SRC.map((k) => (
+            <label key={k} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition-colors ${draft.src.includes(k) ? 'border-brand/50 bg-brand/10' : 'border-line hover:border-brand/30'}`}>
+              <input type="checkbox" checked={draft.src.includes(k)} onChange={() => tog(k)} className="h-4 w-4 accent-[#2E62FF]" /><span className="truncate">{k}</span>
+            </label>
+          ))}
+        </div>
+        <div className="my-4 h-px bg-line" />
+        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-3 py-3 text-sm">
+          <span>نمایش خلاصه خبر در فهرست</span>
+          <input type="checkbox" checked={draft.sum} onChange={(e) => setDraft({ ...draft, sum: e.target.checked })} className="h-4 w-4 accent-[#2E62FF]" />
+        </label>
+      </Modal>
     </>
-  )} />
+  )
 }
 function NewsView({ n }) {
   return (
-    <article className="mx-auto max-w-2xl py-2">
+    <article className="py-1">
       <div className="flex items-center gap-2 text-xs"><span className="rounded-md bg-brand/15 px-2 py-0.5 font-semibold text-brand-light">{n.src}</span><span className="num text-muted">{n.d} · {n.h}</span></div>
       <h1 className="mt-3 text-xl font-extrabold leading-9">{n.t}</h1>
       <p className="mt-4 text-[15px] leading-8 text-ink/90">{n.body}</p>
