@@ -1,7 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronDown, Search, ArrowRight, Chart, Graph, Activity, Discovery, Category, Notification, Work, InfoCircle, Paper, Show, Swap } from 'react-iconly'
 import { fa } from '../data/market'
 
+// shared selection: right panel picks, left panel shows
+let st = { art: 0, faq: 0 }; const subs = new Set()
+const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
+const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
@@ -108,41 +112,47 @@ const ArtRow = ({ a, open }) => (
 
 const Back = ({ onClick, t }) => <button onClick={onClick} className="mb-4 flex items-center gap-1.5 text-sm text-muted hover:text-ink">{ico(ArrowRight, 18)}{t}</button>
 
-export function LearnView() {
-  const [tab, setTab] = useState('latest')
-  const [cat, setCat] = useState(null)
-  const [art, setArt] = useState(null)
-  const wrap = (c) => <div className="scroll-y h-full"><div className="mx-auto max-w-3xl px-6 pb-10">{c}</div></div>
-  if (art) return wrap(<>
-    <Back onClick={() => setArt(null)} t={cat ? CATS.find((c) => c[0] === cat)[1] : 'آموزش'} />
-    <h1 className="text-xl font-bold leading-9">{art.t}</h1>
-    <div className="mb-5 mt-1 flex gap-3 text-xs text-muted"><span className="num">{art.d}</span>{art.by && <span>نویسنده: {art.by}</span>}</div>
-    {art.full ? <Strangle /> : <p className="text-sm leading-8 text-ink/90">{art.x}</p>}
-  </>)
-  if (cat) {
-    const list = ARTICLES.filter((a) => a.cat === cat)
-    return wrap(<>
-      <Back onClick={() => setCat(null)} t="همه آموزش‌ها" />
-      <h1 className="mb-4 text-lg font-bold">آموزش {CATS.find((c) => c[0] === cat)[1]}</h1>
-      {list.length ? <div className="space-y-3">{list.map((a) => <ArtRow key={a.id} a={a} open={setArt} />)}</div>
-        : <div className={`${card} grid h-40 place-items-center text-sm text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}
-    </>)
-  }
+const Tabs = ({ v, set, items }) => (
+  <div className="flex h-12 shrink-0 border-b border-line">
+    {items.map(([k, t]) => <button key={k} onClick={() => set(k)} className={`relative flex-1 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t}{v === k && <i className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-brand" />}</button>)}
+  </div>
+)
+const SideRow = ({ on, onClick, children }) => <button onClick={onClick} className={`${card} block w-full p-3.5 text-right transition-colors ${on ? '!border-brand' : 'hover:border-brand/50'}`}>{children}</button>
+
+export function LearnSide() {
+  const { art } = useSt()
+  const [tab, setTab] = useState('latest'), [cat, setCat] = useState(null)
+  const list = (arr) => <div className="space-y-2">{arr.map((a) => (
+    <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` · ${a.by}`}</span></SideRow>))}</div>
+  const c = cat && CATS.find((x) => x[0] === cat)
   return (
     <div className="flex h-full flex-col">
-      <div className="mx-auto flex h-12 w-full max-w-3xl shrink-0 border-b border-line px-6">
-        {[['latest', 'آخرین آموزش‌ها'], ['all', 'همه آموزش‌ها']].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} className={`relative flex-1 text-sm ${tab === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t}{tab === k && <i className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-brand" />}</button>
-        ))}
+      <Tabs v={tab} set={(k) => { setTab(k); setCat(null) }} items={[['latest', 'آخرین آموزش‌ها'], ['all', 'همه آموزش‌ها']]} />
+      <div className="scroll-y min-h-0 flex-1 p-3">
+        {tab === 'latest' ? list(ARTICLES.filter((a) => a.cat === 'option'))
+          : c ? <>
+            <button onClick={() => setCat(null)} className="mb-2 flex items-center gap-1.5 text-xs text-muted hover:text-ink">{ico(ArrowRight, 16)}همه دسته‌ها</button>
+            <b className="mb-2 block text-sm">آموزش {c[1]}</b>
+            {ARTICLES.some((a) => a.cat === cat) ? list(ARTICLES.filter((a) => a.cat === cat)) : <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}
+          </> : <div className="grid grid-cols-2 gap-2">{CATS.map(([k, t, I, cl]) => (
+            <button key={k} onClick={() => setCat(k)} className={`${card} flex flex-col items-center gap-2 px-2 py-4 transition-colors hover:border-brand/50`}>
+              <span className={`grid h-10 w-10 place-items-center rounded-xl ${cl}`}>{ico(I, 20)}</span><b className="text-xs">{t}</b>
+              <span className="text-[10px] text-muted">{fa(ARTICLES.filter((a) => a.cat === k).length)} آموزش</span>
+            </button>))}</div>}
       </div>
-      <div className="min-h-0 flex-1 pt-4">{wrap(tab === 'latest'
-        ? <div className="space-y-3">{ARTICLES.filter((a) => a.cat === 'option').map((a) => <ArtRow key={a.id} a={a} open={(x) => { setCat(null); setArt(x) }} />)}</div>
-        : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{CATS.map(([k, t, I, c]) => (
-          <button key={k} onClick={() => setCat(k)} className={`${card} flex flex-col items-center gap-3 px-3 py-6 transition-colors hover:border-brand/50`}>
-            <span className={`grid h-12 w-12 place-items-center rounded-2xl ${c}`}>{ico(I, 24)}</span><b className="text-sm">{t}</b>
-            <span className="text-[11px] text-muted">{fa(ARTICLES.filter((a) => a.cat === k).length)} آموزش</span>
-          </button>))}</div>)}</div>
     </div>
+  )
+}
+
+export function LearnView() {
+  const a = ARTICLES[useSt().art]
+  return (
+    <div className="scroll-y h-full"><div className="mx-auto max-w-3xl px-6 pb-10 pt-2">
+      <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">{CATS.find((c) => c[0] === a.cat)[1]}</span>
+      <h1 className="mt-3 text-xl font-bold leading-9">{a.t}</h1>
+      <div className="mb-5 mt-1 flex gap-3 text-xs text-muted"><span className="num">{a.d}</span>{a.by && <span>نویسنده: {a.by}</span>}</div>
+      {a.full ? <Strangle /> : <p className="text-sm leading-8 text-ink/90">{a.x}</p>}
+    </div></div>
   )
 }
 
@@ -178,31 +188,33 @@ const FAQ = [
   ['آیا امکان دریافت اشتراک رایگان وجود دارد؟', 'با معرفی برنامه به دوستانتان می‌توانید اشتراک هدیه دریافت کنید.'],
 ]
 
-export function FaqView() {
+export function FaqSide() {
+  const { faq } = useSt()
   const [q, setQ] = useState('')
-  const [open, setOpen] = useState(null)
-  const list = useMemo(() => FAQ.filter(([t, a]) => !q.trim() || (t + a).includes(q.trim())), [q])
+  const list = FAQ.map((x, i) => [...x, i]).filter(([t, a]) => !q.trim() || (t + a).includes(q.trim()))
   return (
-    <div className="scroll-y h-full">
-      <div className="mx-auto max-w-3xl px-6 pb-10">
-        <label className="sticky top-0 z-10 mb-3 flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted focus-within:border-brand">
+    <div className="flex h-full flex-col">
+      <div className="shrink-0 p-3 pb-1">
+        <label className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 text-muted focus-within:border-brand">
           {ico(Search, 18)}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو در سوالات متداول…" className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
         </label>
-        <div className="space-y-2">
-          {list.map(([t, a]) => {
-            const on = open === t
-            return (
-              <div key={t} className={`${card} overflow-hidden transition-colors ${on ? 'border-brand/50' : ''}`}>
-                <button onClick={() => setOpen(on ? null : t)} className="flex w-full items-center gap-3 px-4 py-3.5 text-right text-sm font-bold">
-                  <span className="flex-1 leading-6">{t}</span><span className={`shrink-0 text-muted transition-transform ${on ? 'rotate-180' : ''}`}>{ico(ChevronDown, 18)}</span>
-                </button>
-                {on && <p className="border-t border-line px-4 py-3 text-sm leading-7 text-muted">{a}</p>}
-              </div>
-            )
-          })}
-          {!list.length && <div className={`${card} grid h-32 place-items-center text-sm text-muted`}>سوالی با این عبارت پیدا نشد</div>}
-        </div>
+      </div>
+      <div className="scroll-y min-h-0 flex-1 space-y-2 p-3">
+        {list.map(([t, , i]) => <SideRow key={i} on={faq === i} onClick={() => setSt({ faq: i })}><b className="text-sm leading-6">{t}</b></SideRow>)}
+        {!list.length && <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>سوالی با این عبارت پیدا نشد</div>}
       </div>
     </div>
+  )
+}
+
+export function FaqView() {
+  const [t, a] = FAQ[useSt().faq]
+  return (
+    <div className="scroll-y h-full"><div className="mx-auto max-w-3xl px-6 pb-10 pt-2">
+      <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">سوالات متداول</span>
+      <h1 className="mt-3 text-xl font-bold leading-9">{t}</h1>
+      <p className="mt-4 text-sm leading-8 text-ink/90">{a}</p>
+      <div className={`${card} mt-8 flex items-center justify-between gap-3 p-4 text-sm`}><span className="text-muted">پاسخ سوالتان را پیدا نکردید؟</span><button onClick={() => window.dispatchEvent(new CustomEvent('open-page', { detail: 'support' }))} className="h-9 rounded-xl bg-brand px-4 font-bold text-white">پشتیبانی</button></div>
+    </div></div>
   )
 }
