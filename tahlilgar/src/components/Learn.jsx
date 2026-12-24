@@ -121,25 +121,23 @@ const SideRow = ({ on, onClick, children }) => <button onClick={onClick} classNa
 
 export function LearnSide() {
   const { art } = useSt()
-  const [tab, setTab] = useState('latest'), [cat, setCat] = useState(null)
-  const list = (arr) => <div className="space-y-2">{arr.map((a) => (
-    <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` · ${a.by}`}</span></SideRow>))}</div>
+  const [cat, setCat] = useState(null)
   const c = cat && CATS.find((x) => x[0] === cat)
+  const items = ARTICLES.filter((a) => a.cat === (cat || 'option'))
   return (
-    <div className="flex h-full flex-col">
-      <Tabs v={tab} set={(k) => { setTab(k); setCat(null) }} items={[['latest', 'آخرین آموزش‌ها'], ['all', 'همه آموزش‌ها']]} />
-      <div className="scroll-y min-h-0 flex-1 p-3">
-        {tab === 'latest' ? list(ARTICLES.filter((a) => a.cat === 'option'))
-          : c ? <>
-            <button onClick={() => setCat(null)} className="mb-2 flex items-center gap-1.5 text-xs text-muted hover:text-ink">{ico(ArrowRight, 16)}همه دسته‌ها</button>
-            <b className="mb-2 block text-sm">آموزش {c[1]}</b>
-            {ARTICLES.some((a) => a.cat === cat) ? list(ARTICLES.filter((a) => a.cat === cat)) : <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}
-          </> : <div className="grid grid-cols-2 gap-2">{CATS.map(([k, t, I, cl]) => (
-            <button key={k} onClick={() => setCat(k)} className={`${card} flex flex-col items-center gap-2 px-2 py-4 transition-colors hover:border-brand/50`}>
-              <span className={`grid h-10 w-10 place-items-center rounded-xl ${cl}`}>{ico(I, 20)}</span><b className="text-xs">{t}</b>
-              <span className="text-[10px] text-muted">{fa(ARTICLES.filter((a) => a.cat === k).length)} آموزش</span>
-            </button>))}</div>}
+    <div className="scroll-y h-full p-3">
+      <b className="mb-2 block px-1 text-xs text-muted">دسته‌بندی آموزش‌ها</b>
+      <div className="grid grid-cols-3 gap-2">{CATS.map(([k, t, I, cl]) => (
+        <button key={k} onClick={() => setCat(cat === k ? null : k)} className={`${card} flex flex-col items-center gap-1.5 px-1 py-3 transition-colors ${cat === k ? '!border-brand bg-brand/10' : 'hover:border-brand/50'}`}>
+          <span className={`grid h-9 w-9 place-items-center rounded-xl ${cl}`}>{ico(I, 18)}</span><b className="truncate text-[11px]">{t}</b>
+        </button>))}</div>
+      <div className="mb-2 mt-5 flex items-center justify-between px-1">
+        <b className="text-sm">{c ? `آموزش ${c[1]}` : 'آخرین آموزش‌ها'}</b>
+        {c && <button onClick={() => setCat(null)} className="text-xs text-brand-light">آخرین آموزش‌ها</button>}
       </div>
+      {items.length ? <div className="space-y-2">{items.map((a) => (
+        <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` · ${a.by}`}</span></SideRow>))}</div>
+        : <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}
     </div>
   )
 }
