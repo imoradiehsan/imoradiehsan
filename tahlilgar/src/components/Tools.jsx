@@ -1,3 +1,4 @@
+import { toast } from './Toast'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
 import { InfoSquare } from 'react-iconly'
@@ -30,7 +31,7 @@ export const TOOLS = [
   { k: 'fx', t: 'ارز، سکه، طلا، فلزات', d: 'قیمت ارز، سکه، طلا و فلز', c: 'bg-brand', on: true },
   { k: 'crypto', t: 'کریپتو و فارکس', d: 'قیمت ارز دیجیتال و فارکس', c: 'bg-amber-400', on: true },
   { k: 'option', t: 'آپشن', d: 'زنجیره و نقشه بازار آپشن', c: 'bg-violet-500' },
-  { k: 'news', t: 'اخبار', d: 'آخرین اخبار منابع معتبر', c: 'bg-brand' },
+  { k: 'news', t: 'اخبار', d: 'آخرین اخبار منابع معتبر', c: 'bg-brand', on: true },
 ]
 export const TOOL_KEYS = new Set(TOOLS.filter((x) => x.on).map((x) => x.k))
 
@@ -215,6 +216,7 @@ export function ToolsList({ open }) {
           : tool === 'fx' ? <Commodities />
           : tool === 'agm' ? <Agm />
           : tool === 'funds' ? <Funds />
+          : tool === 'news' ? <NewsList />
           : <Capital />}
       </div>
     </div>
@@ -443,7 +445,8 @@ export function ToolView() {
         </div>
         {tool === 'diverge' && <IndChips />}</>}<Empty t={tool === 'filters' ? 'یک فیلتر را از پنل راست انتخاب کنید' : 'نمادی برای نمایش نیست'} /></> : (
         <>
-          {item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-0 flex-1 flex-col"><FundsTable t={item.t} sum={item.sum} /></motion.div> :
+          {item.mode === 'news' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><NewsView n={item} /></motion.div> :
+          item.mode === 'funds' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-0 flex-1 flex-col"><FundsTable t={item.t} sum={item.sum} /></motion.div> :
           item.mode === 'patterns' ? <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }}><PatternGrid kind={item.kind} t={item.t} /></motion.div> :
           <motion.div key={item.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex min-h-[460px] flex-1 flex-col">
             {/* header like the symbol page: tile, name and market; date on the far side */}
@@ -945,6 +948,36 @@ const FUNDS = {
 }
 const fundSum = (k, i) => FUNDS[k]?.sum || [`${fa(3 + (i * 37) % 90, 1)} M`, `${fa(40 + (i * 613) % 4000)} B`, `${(i * 7) % 3 ? '' : '−'}${fa(5 + (i * 149) % 900)} B`]
 const FUND_ITEMS = FUND_T.map((k, i) => ({ key: 'fc' + k, t: k, mode: 'funds', sum: fundSum(k, i), n: FUNDS[k]?.rows.length }))
+const NEWS = [
+  ['اظهارات معاون وزارت اقتصاد درباره فروش نفت در بورس انرژی', 'اقتصادنیوز', '۱۴۰۵/۱۰/۰۳', '۱۴:۳۹', 'اقتصادنیوز: معاون سیاست‌گذاری و راهبری اقتصادی وزارت اقتصاد گفت: فروش نفت در بورس در ردیف‌های بودجه سال آینده هم به‌طور مشخص پیش‌بینی شده تا این شیوه فروش به‌صورت نهادی دنبال شود.'],
+  ['۴۰۸ شرکت دولتی و وابسته به دولت تعیین تکلیف می‌شوند', 'تجارت نیوز', '۱۴۰۵/۱۰/۰۳', '۱۳:۱۳', 'سازمان بازرسی کل کشور در جریان بررسی وضعیت شرکت‌های دولتی و وابسته به دولت، برای ساماندهی ۴۰۸ شرکت شناسایی‌شده چهار راهکار ادامه فعالیت، ادغام، انحلال و واگذاری را پیشنهاد کرده است.'],
+  ['شاخص کل بورس ظرفیت رشد تا محدوده ۱۵ میلیون واحد را دارد / بورس با رشد تورم حرکت می‌کند', 'تجارت نیوز', '۱۴۰۵/۱۰/۰۳', '۱۰:۰۰', 'روند صعودی بورس و چشم‌انداز شاخص کل در ماه‌های آینده، موضوعی است که کامل ابراهیمیان، کارشناس بازار سرمایه، در گفت‌وگو با تجارت‌نیوز به آن پرداخته است. او معتقد است شاخص کل با توجه به وضعیت ارزش‌گذاری شرکت‌ها و چشم‌انداز سودآوری آن‌ها، ظرفیت رشد تا محدوده ۱۲ تا ۱۵ میلیون واحد را دارد.'],
+  ['بورس در هفته نیمه تعطیل؛ از رکوردشکنی ارزش معاملات تا بازگشت خریداران | نمادهای کوچک و متوسط متفاوت ظاهر شدند', 'اقتصادنیوز', '۱۴۰۵/۱۰/۰۳', '۰۴:۰۹', 'اقتصادنیوز: یکی از ویژگی‌های مهم بورس در هفته جاری، گردش بالای نقدینگی و ثبت ارزش قابل توجه معاملات بود. مجموع ارزش معاملات سهام، حق تقدم و صندوق‌های سهامی در سه روز معاملاتی به ۲۶۰ هزار و ۳۹۸ میلیارد تومان رسید.'],
+  ['آپشن برای تازه‌کارها؛ هفت مفهومی که پیش از اولین قرارداد اختیار معامله باید بدانید', 'اقتصادنیوز', '۱۴۰۵/۱۰/۰۲', '۲۲:۱۵', 'پیش از ورود به بازار اختیار معامله باید با مفاهیمی مانند قیمت اعمال، سررسید، صرف، ارزش ذاتی و ارزش زمانی آشنا بود. این گزارش هفت مفهوم پایه را به زبان ساده توضیح می‌دهد.'],
+].map(([t, src, d, h, body], i) => ({ key: 'nw' + i, mode: 'news', t, src, d, h, body }))
+function NewsList() {
+  return <List items={NEWS} render={(x) => (
+    <>
+      <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
+      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted">{x.body}</p>
+      <div className="mt-2.5 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
+    </>
+  )} />
+}
+function NewsView({ n }) {
+  return (
+    <article className="mx-auto max-w-2xl py-2">
+      <div className="flex items-center gap-2 text-xs"><span className="rounded-md bg-brand/15 px-2 py-0.5 font-semibold text-brand-light">{n.src}</span><span className="num text-muted">{n.d} · {n.h}</span></div>
+      <h1 className="mt-3 text-xl font-extrabold leading-9">{n.t}</h1>
+      <p className="mt-4 text-[15px] leading-8 text-ink/90">{n.body}</p>
+      <div className="mt-6 flex items-center justify-between rounded-2xl border border-line bg-surface2/25 p-4 dark:bg-card">
+        <span className="text-xs text-muted">متن کامل این خبر در سایت {n.src} منتشر شده است</span>
+        <button onClick={() => toast('در نسخه نهایی صفحه خبر در سایت منبع باز می‌شود', 'info')} className="btn btn-on">مشاهده در منبع</button>
+      </div>
+    </article>
+  )
+}
+
 function Funds() {
   return <List items={FUND_ITEMS} render={(x) => (
     <>
