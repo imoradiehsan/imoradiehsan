@@ -959,8 +959,7 @@ function NewsList() {
   return <List items={NEWS} render={(x) => (
     <>
       <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
-      <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted">{x.body}</p>
-      <div className="mt-2.5 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
+      <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
     </>
   )} />
 }
