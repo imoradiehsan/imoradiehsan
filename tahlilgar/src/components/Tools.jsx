@@ -1,7 +1,7 @@
 import { toast } from './Toast'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
-import { InfoSquare } from 'react-iconly'
+import { InfoSquare, Setting } from 'react-iconly'
 import { Modal, SymTile, Dropdown } from './SitePanel'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -973,13 +973,14 @@ const NEWS_SRC = ['تجارت نیوز', 'پایگاه خبری بازار سر�
 function NewsList() {
   const [cfg, setCfg] = useState({ src: NEWS_SRC, sum: false }), [open, setOpen] = useState(false), [draft, setDraft] = useState(cfg)
   const items = useMemo(() => NEWS.filter((x) => cfg.src.includes(x.src)), [cfg])
+  useEffect(() => {
+    setToolBar(<button onClick={() => setOpen(true)} title="تنظیمات اخبار" aria-label="تنظیمات اخبار" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Setting set="light" size={20} primaryColor="currentColor" /></button>)
+    return () => setToolBar(null)
+  }, [])
+  useEffect(() => { if (open) setDraft(cfg) }, [open])
   const tog = (k) => setDraft((d) => ({ ...d, src: d.src.includes(k) ? d.src.filter((x) => x !== k) : [...d.src, k] }))
   return (
     <>
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs text-muted"><b className="num text-ink">{fa(items.length)}</b> خبر</span>
-        <button onClick={() => { setDraft(cfg); setOpen(true) }} className="btn !h-8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>تنظیمات اخبار</button>
-      </div>
       <List items={items} empty={<Empty t="خبری برای نمایش نیست" d="منابع خبری را از تنظیمات اخبار انتخاب کنید" />} render={(x) => (
         <>
           <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
@@ -987,7 +988,7 @@ function NewsList() {
           <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
         </>
       )} />
-      <Modal side open={open} onClose={() => setOpen(false)} title="تنظیمات اخبار"
+      <Modal open={open} onClose={() => setOpen(false)} title="تنظیمات اخبار"
         actions={<>
           <button disabled={!draft.src.length} onClick={() => { setCfg(draft); setOpen(false) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white transition-opacity disabled:opacity-40">تایید</button>
           <button onClick={() => setOpen(false)} className="h-11 flex-1 rounded-xl border border-line bg-surface2/50 font-bold hover:border-brand/40">انصراف</button>
