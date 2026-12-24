@@ -119,37 +119,28 @@ const Tabs = ({ v, set, items }) => (
 )
 const SideRow = ({ on, onClick, children }) => <button onClick={onClick} className={`${card} block w-full p-3.5 text-right transition-colors ${on ? '!border-brand' : 'hover:border-brand/50'}`}>{children}</button>
 
-export function LearnSide() {
+const ArtRows = ({ arr }) => {
   const { art } = useSt()
-  const [cat, setCat] = useState(null)
-  const c = cat && CATS.find((x) => x[0] === cat)
-  const items = ARTICLES.filter((a) => a.cat === (cat || 'option'))
-  const rows = (arr) => <div className="space-y-2">{arr.map((a) => (
+  return <div className="space-y-2">{arr.map((a) => (
     <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` · ${a.by}`}</span></SideRow>))}</div>
-  if (c) return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-2">
-        <button onClick={() => setCat(null)} title="بازگشت" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{ico(ArrowRight, 20)}</button>
-        <span className={`grid h-8 w-8 place-items-center rounded-lg ${c[3]}`}>{ico(c[2], 16)}</span>
-        <b className="flex-1 text-sm">آموزش {c[1]}</b><span className="num px-2 text-xs text-muted">{fa(items.length)} آموزش</span>
-      </div>
-      <div className="scroll-y min-h-0 flex-1 p-3">{items.length ? rows(items) : <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}</div>
-    </div>
-  )
+}
+
+// one category's articles, pushed as a page in the right panel (title and back live in the app bar)
+export function LearnCat({ k }) {
+  const items = ARTICLES.filter((a) => a.cat === k)
+  return <div className="scroll-y h-full p-3">{items.length ? <ArtRows arr={items} /> : <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}</div>
+}
+
+export function LearnSide({ push }) {
   return (
     <div className="scroll-y h-full p-3">
       <b className="mb-2 block px-1 text-xs text-muted">دسته‌بندی آموزش‌ها</b>
       <div className="grid grid-cols-3 gap-2">{CATS.map(([k, t, I, cl]) => (
-        <button key={k} onClick={() => { setCat(k); const f = ARTICLES.find((a) => a.cat === k); if (f) setSt({ art: f.id }) }} className={`${card} flex flex-col items-center gap-1.5 px-1 py-3 transition-colors ${cat === k ? '!border-brand bg-brand/10' : 'hover:border-brand/50'}`}>
+        <button key={k} onClick={() => { const f = ARTICLES.find((a) => a.cat === k); if (f) setSt({ art: f.id }); push({ k: 'learnCat', c: k, title: `آموزش ${t}` }) }} className={`${card} flex flex-col items-center gap-1.5 px-1 py-3 transition-colors hover:border-brand/50`}>
           <span className={`grid h-9 w-9 place-items-center rounded-xl ${cl}`}>{ico(I, 18)}</span><b className="truncate text-[11px]">{t}</b>
         </button>))}</div>
-      <div className="mb-2 mt-5 flex items-center justify-between px-1">
-        <b className="text-sm">{c ? `آموزش ${c[1]}` : 'آخرین آموزش‌ها'}</b>
-        {c && <button onClick={() => setCat(null)} className="text-xs text-brand-light">آخرین آموزش‌ها</button>}
-      </div>
-      {items.length ? <div className="space-y-2">{items.map((a) => (
-        <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` · ${a.by}`}</span></SideRow>))}</div>
-        : <div className={`${card} grid h-28 place-items-center text-xs text-muted`}>به‌زودی آموزش‌های این بخش اضافه می‌شود</div>}
+      <b className="mb-2 mt-5 block px-1 text-sm">آخرین آموزش‌ها</b>
+      <ArtRows arr={ARTICLES.filter((a) => a.cat === 'option')} />
     </div>
   )
 }

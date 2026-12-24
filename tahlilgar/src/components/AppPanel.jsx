@@ -10,7 +10,7 @@ import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
-import { LearnSide, FaqSide } from './Learn'
+import { LearnSide, LearnCat, FaqSide } from './Learn'
 import { ToolsList, TOOLS, useTools } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
 import { selectInboxMsg } from './Account'
@@ -94,6 +94,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
           <motion.div key={pageKey} custom={dir} className={`min-h-0 flex-1 bg-surface ${!page && (tab === 'watch' || tab === 'port' || tab === 'ind' || tab === 'inbox' || tab === 'credit') ? 'relative overflow-hidden' : 'scroll-y'}`} initial={{ opacity: 0, x: dir * -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }}>
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
+            : page?.k === 'learnCat' ? <LearnCat k={page.c} />
             : page ? (
               <div className="p-4">
                 {page.k === 'symbol' && <SymbolPage x={page.x} nav={nav} />}
@@ -111,7 +112,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             ) : tab === 'support' ? (
               <SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} />
             ) : tab === 'learn' ? (
-              <LearnSide />
+              <LearnSide push={push} />
             ) : tab === 'faq' ? (
               <FaqSide />
             ) : tab === 'tools' ? (
