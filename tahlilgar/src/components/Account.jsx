@@ -1,3 +1,4 @@
+import { FAB_TEXT } from './Fab'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, digits } from '../data/market'
@@ -168,7 +169,7 @@ export function InboxList({ openMsg, openSupport }) {
       </div>
       {/* FAB: new message to support */}
       <motion.button onClick={openSupport} initial={{ scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileHover={{ y: -2 }} whileTap={{ scale: .94 }}
-        className="absolute bottom-4 left-4 z-10 flex h-12 items-center gap-2 rounded-2xl bg-brand pl-5 pr-4 text-sm font-bold text-white shadow-glow">
+        className={`${FAB_TEXT} absolute bottom-5 left-5 z-10`}>
         <Ico s={20} d={<path d="M4 5h16v11H8l-4 4V5ZM12 8v5M9.5 10.5h5" />} />پیام به پشتیبانی
       </motion.button>
     </div>

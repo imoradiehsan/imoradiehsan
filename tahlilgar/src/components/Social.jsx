@@ -1,3 +1,4 @@
+import { FAB_TEXT } from './Fab'
 import { createPortal } from 'react-dom'
 // نظرات نماد: استوری‌ها، تب‌های آخرین/برگزیده/تحلیل، کارت نظر با لایک/دیس‌لایک، منو، گزارش، نوشتن نظر
 import { toast } from './Toast'
@@ -302,7 +303,7 @@ export default function Opinions({ sym }) {
       <div className="pointer-events-none sticky bottom-0 z-20 h-0">
         <motion.button animate={{ y: fabHidden ? 120 : 0, opacity: fabHidden ? 0 : 1 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }} whileHover={{ scale: 1.06 }} whileTap={{ scale: .92 }}
           onClick={() => { setDraft({ t: '', kind: tab === 'analysis' ? 'تحلیل' : 'نظر' }); setSheet('write') }} aria-label="نوشتن نظر"
-          className="pointer-events-auto absolute bottom-5 right-5 flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark px-3 text-sm font-bold text-white shadow-glow transition-transform active:scale-95"><span className="grid [&>svg]:h-[18px] [&>svg]:w-[18px]">{Ico.pen}</span>{tab === 'analysis' ? 'نوشتن تحلیل' : 'نوشتن نظر'}</motion.button>
+          className={`${FAB_TEXT} absolute bottom-5 right-5`}><span className="grid [&>svg]:h-[18px] [&>svg]:w-[18px]">{Ico.pen}</span>{tab === 'analysis' ? 'نوشتن تحلیل' : 'نوشتن نظر'}</motion.button>
       </div>
 
       {/* post menu */}
