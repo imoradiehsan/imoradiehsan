@@ -10,7 +10,7 @@ import DragRow from './DragRow'
 import { Post as OpinionPost } from './Social'
 
 // Filter writing: my filters and the marketplace of top filters on the right, the chosen filter's details on the left.
-let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {} }
+let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {}, conds: {}, meta: {} }
 const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
@@ -50,7 +50,7 @@ const COMMENTS = {
   ],
   t5: [{ id: 'c3', u: 'سبزپوش', t: 'برای نوسان‌گیری کوتاه‌مدت خیلی خوب است.', d: '۱۴۰۵/۰۹/۰۲', v: 1200, up: 9, dn: 1, c: 1 }],
 }
-const all = () => [...MINE, ...TOP]
+const all = () => [...(st.mine || MINE), ...TOP]
 const byId = (id) => all().find((f) => f.id === id)
 const price = (p) => (p ? `${fa(p)} تومان` : 'رایگان')
 
@@ -120,7 +120,7 @@ export function FilterSide({ push }) {
                 <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
                   className="absolute bottom-12 right-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
-                  {[['ساخت فیلتر شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => toast('ویرایشگر فیلتر به‌زودی اضافه می‌شود')], ['ثبت کد فیلتر اشتراکی', 'فیلتری که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => setCodeDlg(true)]].map(([t, d, path, fn]) => (
+                  {[['ساخت فیلتر شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => { const id = 'n' + Date.now(); setSt({ mine: [{ id, t: 'فیلتر جدید', n: 0, d: '۱۴۰۵/۱۰/۰۵' }, ...list], sel: id }) }], ['ثبت کد فیلتر اشتراکی', 'فیلتری که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => setCodeDlg(true)]].map(([t, d, path, fn]) => (
                     <button key={t} onClick={() => { setNewMenu(false); fn() }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={path} /></svg></span>
                       <span className="min-w-0"><b className="block text-[13px]">{t}</b><span className="text-[11px] text-muted">{d}</span></span>
@@ -168,7 +168,7 @@ export function FilterList({ sec }) {
 export function FilterView() {
   const { sel, rated, bought, extra, val, quota } = useSt()
   const f = byId(sel) || MINE[0]
-  const own = f.id.startsWith('m')
+  const own = !!(useSt().mine || MINE).find((x) => x.id === f.id)
   const [txt, setTxt] = useState('')
   const left = quota[f.id] ?? 10
   const [pick, setPick] = useState(false)
@@ -178,6 +178,7 @@ export function FilterView() {
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
   const has = own || bought[f.id] || !f.price
   const code = 'F' + (f.id.length * 1373 + f.t.length * 97).toString(36).toUpperCase().padStart(5, '0')
+  if (own) return <FilterEditor key={f.id} f={f} />
   return (
     <div className="flex h-full flex-col">
       <div className="scroll-y min-h-0 flex-1 space-y-3 px-6 py-5">
@@ -349,5 +350,93 @@ function CommonRun({ mode, list, close }) {
         </div>
       </div>
     </Modal>
+  )
+}
+
+// ---- filter editor (my filters) ----
+const SEED_CONDS = {
+  m1: [['میانگین متحرک ۹ روزه', 'میانگین متحرک ۲۶ روزه را به سمت بالا قطع کند', 12, true], ['حجم معاملات', 'بیشتر از میانگین (۳۰، حجم معاملات) باشد', 31, true]],
+  m2: [['آخرین قیمت', 'از سقف (۱۰۰۰۰، آخرین قیمت) ۸۰٪ فاصله داشته باشد', 0, true]],
+  m3: [['نسبت قدرت خرید حقیقی', 'به قدرت فروش حقیقی بین ۱ و ۳ باشد', 0, true], ['نسبت حجم معاملات', 'به میانگین (۳۰، حجم معاملات) بین ۳ و ۱٬۰۰۰ باشد', 0, true], ['آخرین قیمت بزرگ‌تر از سقف (۳۰، آخرین قیمت)', '', 0, false], ['آخرین قیمت کوچک‌تر از کف (۳۰، آخرین قیمت)', '', 0, false]],
+  m4: [['RSI (14,close)', 'به مدت ۱ روز با میزان دقت ۱۰۰٪ نزولی باشد', 0, true], ['آخرین قیمت', 'به مدت ۱ روز با میزان دقت ۱۰۰٪ صعودی باشد', 0, true]],
+  m7: [['کندل هیکین‌آشی نزولی', '', 2, false], ['کندل هیکین‌آشی نزولی', '', 1, false], ['کندل هیکین‌آشی صعودی', '', 0, false], ['کمترین قیمت', 'به اندیکاتور ICHI KIJUN (20,60,120,30,close) ۳٪ نزدیک باشد', 0, true]],
+}
+const PRESETS = [['آخرین قیمت', 'بیشتر از میانگین متحرک ۲۰ روزه باشد', true], ['حجم معاملات', 'دو برابر میانگین ۳۰ روزه باشد', true], ['RSI (14,close)', 'کمتر از ۳۰ باشد', true], ['ورود پول حقیقی', 'بیشتر از ۵ میلیارد تومان باشد', true], ['کندل هیکین‌آشی صعودی', '', false], ['MACD', 'خط سیگنال را به سمت بالا قطع کند', true]]
+const TF_CHIPS = ['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی', 'ماهانه']
+const ICO = (d, w = 16) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const P_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', P_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', P_SHARE = 'M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'
+
+function FilterEditor({ f }) {
+  const { conds, meta, mine } = useSt()
+  const list = conds[f.id] || (SEED_CONDS[f.id] || []).map(([a, b, c, e], i) => ({ id: i + 1, a, b, c, e }))
+  const m = { tf: 'روزانه', date: null, combo: '', ...(meta[f.id] || {}) }
+  const setList = (l) => setSt({ conds: { ...conds, [f.id]: l } })
+  const setM = (p) => setSt({ meta: { ...meta, [f.id]: { ...m, ...p } } })
+  const [tfDlg, setTfDlg] = useState(false), [tfTmp, setTfTmp] = useState(m.tf), [mins, setMins] = useState(1)
+  const [cal, setCal] = useState(false), [add, setAdd] = useState(false), [ren, setRen] = useState(false), [name, setName] = useState(f.t)
+  const rename = () => { const t = name.trim() || f.t; setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, t } : x)) }); setRen(false) }
+  const nextId = list.reduce((a, c) => Math.max(a, c.id), 0) + 1
+  return (
+    <div className="flex h-full flex-col">
+      <div className="scroll-y min-h-0 flex-1 space-y-5 px-6 py-5">
+        {/* title */}
+        <div className="flex items-center gap-2">
+          {ren ? <form onSubmit={(e) => { e.preventDefault(); rename() }} className="flex flex-1 gap-2"><input autoFocus value={name} onChange={(e) => setName(e.target.value)} onBlur={rename} className="h-10 flex-1 rounded-xl border border-brand bg-surface2/40 px-3 text-lg font-bold outline-none" /></form>
+            : <><h1 className="text-xl font-bold">{f.t.startsWith('فیلتر') ? f.t : `فیلتر ${f.t}`}</h1><button title="تغییر نام" onClick={() => { setName(f.t); setRen(true) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button></>}
+        </div>
+        {/* settings row */}
+        <div className={`${card} flex flex-wrap items-center gap-4 p-3`}>
+          <div className="flex flex-1 items-center gap-3"><span className="shrink-0 text-sm text-muted">تایم‌فریم</span>
+            <button onClick={() => { setTfTmp(m.tf); setTfDlg(true) }} className="flex h-10 min-w-0 flex-1 items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50"><span>{m.tf}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button></div>
+          <i className="hidden h-8 w-px bg-line sm:block" />
+          <div className="flex flex-1 items-center gap-3"><span className="flex shrink-0 items-center gap-1 text-sm text-muted">تاریخ<span className="group relative cursor-help text-muted">{ICO('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01', 15)}<Tooltip title="تاریخ اجرا" text="فیلتر روی داده‌های همین تاریخ اجرا می‌شود. برای امروز خالی بگذارید." wide /></span></span>
+            <div className="relative min-w-0 flex-1"><button onClick={() => setCal(!cal)} className="num h-10 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50">{m.date ? digits(key(m.date)) : 'امروز'}</button>
+              <AnimatePresence>{cal && <DatePicker value={m.date || back(0)} onPick={(d) => { setM({ date: d }); setCal(false) }} close={() => setCal(false)} />}</AnimatePresence></div></div>
+        </div>
+        {/* combo */}
+        <div><b className="mb-2 block text-sm">ترکیب شروط</b>
+          <input value={m.combo} onChange={(e) => setM({ combo: e.target.value })} dir="ltr" placeholder="r1 and (r2 or r3) and (not r4)" className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 font-mono text-sm outline-none placeholder:text-muted/60 focus:border-brand" />
+          <p className="mt-1.5 text-[11px] text-muted">خالی بماند یعنی همه شرط‌ها با هم (and) بررسی می‌شوند.</p></div>
+        {/* conditions */}
+        <div><div className="mb-2 flex items-center justify-between"><b className="text-sm">شروط</b><span className="num text-xs text-muted">{fa(list.length)} شرط</span></div>
+          <div className="space-y-2">
+            {list.map((c, i) => (
+              <div key={c.id} className={`${card} flex items-stretch overflow-hidden`}>
+                <span className="grid w-12 shrink-0 place-items-center border-l border-line font-mono text-xs text-muted">r{i + 1}</span>
+                <div className="min-w-0 flex-1 px-4 py-3"><b className="block text-sm font-medium">{c.a}</b>{c.b && <span className="mt-0.5 block text-xs leading-6 text-muted">{c.b}</span>}</div>
+                <div className="flex items-center gap-1 px-2">
+                  {c.e && <button title="ویرایش شرط" onClick={() => toast('ویرایش شرط به‌زودی')} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button>}
+                  <button title="حذف شرط" onClick={() => setList(list.filter((x) => x.id !== c.id))} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{ICO(P_TRASH)}</button>
+                </div>
+                <span className={`group relative num grid w-12 shrink-0 cursor-help place-items-center border-r border-line text-sm font-bold ${c.c ? 'text-brand-light' : 'text-muted'}`}>{fa(c.c)}<Tooltip title="خروجی این شرط" text={`${fa(c.c)} نماد امروز این شرط را دارند`} /></span>
+              </div>))}
+            {!list.length && <div className="grid h-24 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">هنوز شرطی اضافه نکرده‌اید</div>}
+            <button onClick={() => setAdd(true)} className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand/40 text-sm font-medium text-brand-light transition-colors hover:bg-brand/10"><b className="text-lg leading-none">+</b>افزودن شرط جدید</button>
+          </div></div>
+      </div>
+      {/* action bar */}
+      <div className="flex h-[68px] shrink-0 items-center gap-2 border-t border-line px-6">
+        <span className="ml-auto text-xs text-muted">آخرین ویرایش: <span className="num">{f.d}</span></span>
+        <button title="اشتراک‌گذاری" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className="grid h-10 w-10 place-items-center rounded-xl border border-line text-muted hover:text-ink">{ICO(P_SHARE, 18)}</button>
+        <button disabled={!list.length} onClick={() => { setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)) }); toast(`فیلتر «${f.t}» ذخیره و اجرا شد`) }} className="flex h-10 w-64 items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark disabled:opacity-40">{I.play}ذخیره و اجرای فیلتر</button>
+      </div>
+      {/* timeframe dialog */}
+      <Modal open={tfDlg} onClose={() => setTfDlg(false)} title="تایم‌فریم" actions={<><button onClick={() => setTfDlg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setM({ tf: tfTmp }); setTfDlg(false) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+        <p className="text-xs text-muted">تایم‌فریم فیلتر را انتخاب کنید.</p>
+        <div className="mt-3 rounded-2xl border border-line p-4">
+          <div className="flex items-center justify-between text-xs text-muted"><span className="num">۱</span><span className="num rounded-full border border-line px-3 py-1 text-ink">{fa(mins)} دقیقه</span><span className="num">۶۰</span></div>
+          <input type="range" min="1" max="60" value={mins} onChange={(e) => { setMins(+e.target.value); setTfTmp(`${fa(+e.target.value)} دقیقه`) }} className="mt-3 w-full accent-[rgb(var(--brand,59_111_255))]" style={{ direction: 'ltr' }} />
+        </div>
+        <div className="mt-3 grid grid-cols-5 gap-1.5">{TF_CHIPS.map((t) => <button key={t} onClick={() => setTfTmp(t)} className={`h-9 rounded-xl border text-xs transition-colors ${tfTmp === t ? 'border-brand bg-brand text-white' : 'border-line text-muted hover:text-ink'}`}>{t}</button>)}</div>
+      </Modal>
+      {/* add condition */}
+      <Modal side open={add} onClose={() => setAdd(false)} title="افزودن شرط">
+        <div className="space-y-2">{PRESETS.map(([a, b, e]) => (
+          <button key={a} onClick={() => { setList([...list, { id: nextId, a, b, c: 0, e }]); setAdd(false); toast('شرط اضافه شد') }} className={`${card} flex w-full items-center gap-3 p-3 text-right transition-colors hover:border-brand/50`}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><b className="text-lg leading-none">+</b></span>
+            <span className="min-w-0"><b className="block text-sm font-medium">{a}</b>{b && <span className="text-xs text-muted">{b}</span>}</span>
+          </button>))}</div>
+      </Modal>
+    </div>
   )
 }
