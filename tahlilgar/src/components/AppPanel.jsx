@@ -294,7 +294,7 @@ function PinEditor({ open, close, pins, save }) {
       <div className="fixed inset-0 z-[60] grid place-items-center p-4">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="absolute inset-0 bg-black/60" />
         <motion.div data-overlay initial={{ opacity: 0, scale: .97, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, scale: .97, y: 20 }} transition={{ duration: .2, ease: [.32, .72, 0, 1] }}
-          className="relative flex h-[min(680px,92vh)] w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+          className="relative flex max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
           {/* simulated side rail */}
           <div className="flex w-48 shrink-0 flex-col items-center border-l border-line bg-surface2/30 px-4 py-4">
             <b className="text-sm">منوی کناری شما</b>
@@ -332,10 +332,10 @@ function PinEditor({ open, close, pins, save }) {
                   <div className="mb-1.5 flex items-center gap-2"><b className="text-xs">{t}</b><span className="num text-[11px] text-muted">{fa(ready)}{ready < items.length && <> · {fa(items.length - ready)} به‌زودی</>}</span>{n > 0 && <span className="num rounded-md bg-brand/15 px-1.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
                   <DragRow>
                     {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
-                      <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)} title={name}
-                        className={`group relative flex h-[76px] w-[100px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line bg-surface2/20 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
+                      <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)}
+                        className={`group relative flex h-[84px] w-[104px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line bg-surface2/20 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
                         <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
-                        <span className="w-full truncate leading-4">{name}</span>
+                        <span className="line-clamp-2 w-full leading-[14px]">{name}</span>
                         {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}
                         {on && <span className="absolute left-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-brand text-white"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg></span>}
                       </button>) })}
