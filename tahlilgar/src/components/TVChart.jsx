@@ -352,7 +352,7 @@ function OscPane({ kind, setKind, bars, mainChart, dark }) {
   return (
     <div className="relative h-[30%] min-h-[120px] shrink-0 border-t-2 border-line" dir="ltr">
       <div ref={host} className="absolute inset-0" />
-      <div className="absolute left-2 top-1.5 z-10 flex items-center gap-1 rounded-lg bg-surface/80 px-2 py-0.5 text-xs backdrop-blur">
+      <div className="absolute left-2 top-1.5 z-10 flex items-center gap-1 rounded-lg bg-surface/90 px-2 py-0.5 text-xs">
         <div className="relative">
           <button onClick={() => setMenu(!menu)} className="font-semibold hover:text-brand-light">{OSC[kind]}</button>
           {menu && <div className="absolute left-0 top-6 z-20 w-40 rounded-lg border border-line bg-surface p-1 shadow-xl">{Object.entries(OSC).map(([k, t]) => <button key={k} onClick={() => { setKind(k); setMenu(false) }} className={`block w-full rounded px-2 py-1.5 text-left hover:bg-surface2 ${k === kind ? 'text-brand-light' : ''}`}>{t}</button>)}</div>}

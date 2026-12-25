@@ -125,7 +125,7 @@ export function AlertForm({ init, onSave, onCancel }) {
           </div>
         </div>
       </div>
-      <div className="sticky bottom-0 flex gap-2 border-t border-line bg-surface/95 p-4 backdrop-blur">
+      <div className="sticky bottom-0 flex gap-2 border-t border-line bg-surface p-4">
         <button onClick={onCancel} className="h-11 flex-1 rounded-xl border border-line text-sm font-medium hover:bg-surface2">انصراف</button>
         <motion.button whileTap={{ scale: .97 }} disabled={!ok} onClick={() => { onSave({ id: isEdit ? init.id : Date.now(), s, type, cond, metric, op, val }); toast(isEdit ? `هشدار ${s} ویرایش شد` : `هشدار ${s} ساخته شد`) }}
           className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">{isEdit ? 'ویرایش هشدار' : 'ساخت هشدار'}</motion.button>
