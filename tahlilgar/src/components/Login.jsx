@@ -48,15 +48,21 @@ export default function Login({ onDone }) {
   return (
     <div className="fixed inset-0 z-[100] flex bg-bg p-3 text-ink">
       {/* form side */}
-      <section className="flex min-w-0 flex-1 flex-col px-6 py-5 sm:px-10">
-        <header className="flex items-center justify-between">
+      <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden px-6 py-5 sm:px-10">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute left-1/2 top-[18%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-brand/20 blur-[120px]" />
+          <div className="absolute -bottom-40 -right-24 h-80 w-80 rounded-full bg-cyan-500/10 blur-[100px]" />
+          <div className="absolute inset-0 opacity-[.35] [background-image:linear-gradient(rgb(var(--line)/.5)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--line)/.5)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_65%)]" />
+        </div>
+        <header className="relative flex items-center justify-between">
           <img src="./logo.png" alt="تحلیل‌گر بورس" className="h-10 w-10 rounded-xl" />
           <span className="text-xs text-muted">ورود و ثبت‌نام با یک کد</span>
         </header>
 
-        <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-8">
-          <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-surface2/50 ring-8 ring-surface2/25">
-            <span className="grid h-14 w-14 place-items-center rounded-full border border-line bg-surface text-muted">
+        <div className="relative mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-8">
+          <div className="rounded-3xl border border-line/70 bg-surface/70 p-8 shadow-[0_30px_80px_-30px_rgba(40,90,255,.35)] backdrop-blur-xl">
+          <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-brand/10 ring-8 ring-brand/5">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-lg shadow-brand/30">
               {step === 'phone'
                 ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" strokeLinecap="round" /></svg>
                 : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" strokeLinecap="round" /></svg>}
@@ -102,10 +108,11 @@ export default function Login({ onDone }) {
               </button>
             </div>
           )}
+          </div>
         </div>
 
-        <footer className="flex items-center justify-between text-xs text-muted">
-          <span>© {fa(1405)} تحلیل‌گر بورس</span>
+        <footer className="relative flex items-center justify-between text-xs text-muted">
+          <span>© ۱۴۰۵ تحلیل‌گر بورس</span>
           <span className="flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>فارسی</span>
         </footer>
       </section>
