@@ -105,7 +105,7 @@ export function UserProfile({ u, tone, back }) {
   const { blocked, muted } = useSt()
   const [fol, setFol] = useState(false), [menu, setMenu] = useState(false), [ask, setAsk] = useState(false)
   const n = u.length * 37
-  useEffect(() => { setSt({ view: u }); return () => setSt({ view: null }) }, [u])
+  useEffect(() => { setSt({ view: u }); return () => setSt({ view: null, chat: null }) }, [u])
   const stats = [['تحلیل شخصی', 0], ['تحلیل کلی', n % 40], ['دنبال‌کننده', n % 90 + (fol ? 1 : 0)], ['دنبال‌کرده', n % 7]]
   const isMuted = muted.includes(u), isBlocked = blocked.includes(u)
   const row = 'flex h-12 w-full items-center justify-between px-4 text-sm font-bold transition-colors hover:bg-surface2'
@@ -120,7 +120,7 @@ export function UserProfile({ u, tone, back }) {
           <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (<div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
           <div className="mt-4 flex gap-2">
             <button onClick={() => setFol(!fol)} className={`h-10 flex-1 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
-            <button onClick={() => toast('در نسخه نهایی، گفت‌وگو با این کاربر باز می‌شود', 'info')} className="h-10 flex-1 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">پیام</button>
+            <button onClick={() => setSt({ chat: u })} className="h-10 flex-1 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">پیام</button>
             <button onClick={() => setMenu(true)} aria-label="گزینه‌های بیشتر" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:bg-surface2 hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
           </div>
         </div>
@@ -220,8 +220,8 @@ function PostSheet({ p, open, onClose }) {
 }
 
 function Chat_({ u }) {
-  const x = DMS.find((d) => d.u === u)
-  const [msgs, setMsgs] = useState([{ me: false, t: x.m, d: x.d }]), [v, setV] = useState('')
+  const x = DMS.find((d) => d.u === u) || { u, tone: TONES[u.length % TONES.length], d: 'اخیراً' }
+  const [msgs, setMsgs] = useState(x.m ? [{ me: false, t: x.m, d: x.d }] : []), [v, setV] = useState('')
   const send = () => { if (!v.trim()) return; setMsgs([...msgs, { me: true, t: v.trim(), d: 'الان' }]); setV('') }
   return (
     <div className="flex h-full flex-col">
@@ -229,7 +229,7 @@ function Chat_({ u }) {
         <button title="مشاهده پروفایل" onClick={openUser(u)} className="flex flex-1 items-center gap-3 text-right"><Avatar n={u} s={40} img={x.tone} /><span className="flex-1"><b className="block text-sm hover:text-brand-light">{u}</b><span className="text-[11px] text-muted">آخرین بازدید {x.d}</span></span></button>
         <button onClick={() => setSt({ chat: null })} className="h-9 rounded-xl border border-line px-3 text-xs font-bold hover:bg-surface2">بستن گفت‌وگو</button>
       </div>
-      <div className="scroll-y min-h-0 flex-1"><div className="space-y-2 px-5 py-4">{msgs.map((m, i) => (
+      <div className="scroll-y min-h-0 flex-1"><div className="space-y-2 px-5 py-4">{!msgs.length && <div className="grid h-48 place-items-center text-center"><div><b className="block text-sm">گفت‌وگو با {u}</b><span className="mt-1 block text-xs text-muted">اولین پیام خود را بنویسید</span></div></div>}{msgs.map((m, i) => (
         <div key={i} className={`flex ${m.me ? 'justify-start' : 'justify-end'}`}><div className={`max-w-[70%] rounded-2xl px-3.5 py-2 text-sm leading-7 ${m.me ? 'rounded-bl-md bg-brand text-white' : 'rounded-br-md bg-surface2'}`}>{m.t}<span className="mt-0.5 block text-left text-[10px] opacity-60">{m.d}</span></div></div>))}</div></div>
       <div className="shrink-0 px-5 pb-5"><div className="flex items-center gap-2 rounded-xl border border-line bg-surface2/40 p-1.5 focus-within:border-brand">
         <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="پیام خود را بنویسید…" className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted" />
