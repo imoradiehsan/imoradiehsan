@@ -31,9 +31,9 @@ function session(seed) {
 // --- Jalali calendar helpers (via Intl's persian calendar) ---
 const PF = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' })
 export const jp = (d) => { const o = Object.fromEntries(PF.formatToParts(d).map((p) => [p.type, +p.value])); return { y: o.year, m: o.month, d: o.day } }
-const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
+export const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
 export const TODAY = new Date(2026, 11, 2)   // = ۱۴۰۵/۰۹/۱۱ in the sample data
-function monthDays(y, m) {
+export function monthDays(y, m) {
   // walk from a date inside the month back to day 1, then forward until the month changes
   let g = new Date(TODAY); const t = jp(g); g.setDate(g.getDate() + ((y - t.y) * 12 + (m - t.m)) * 30.4 | 0)
   while (jp(g).m !== m) g.setDate(g.getDate() + (jp(g).m < m || jp(g).y < y ? 1 : -1))
