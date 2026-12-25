@@ -15,6 +15,7 @@ const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(
 const Avatar = ({ n, s = 40, img }) => (
   <span style={{ width: s, height: s, fontSize: s * .38 }} className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${img || 'bg-gradient-to-br from-brand-light to-brand-dark'}`}>{n[0]}</span>
 )
+const openUser = (u) => (e) => { e?.stopPropagation(); window.dispatchEvent(new CustomEvent('open-user', { detail: u })) }
 const TONES = ['bg-gradient-to-br from-emerald-500 to-teal-700', 'bg-gradient-to-br from-amber-400 to-orange-600', 'bg-gradient-to-br from-pink-500 to-rose-700', 'bg-gradient-to-br from-violet-500 to-indigo-700', 'bg-surface2 !text-muted']
 
 const DMS = [
@@ -76,7 +77,7 @@ export function DmList() {
   return (
     <div className="scroll-y h-full p-2">{DMS.map((x) => (
       <button key={x.u} onClick={() => setSt({ chat: x.u })} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-right transition-colors ${chat === x.u ? 'bg-brand/10' : 'hover:bg-surface2'}`}>
-        <Avatar n={x.u} s={40} img={x.tone} />
+        <span role="button" title="مشاهده پروفایل" onClick={openUser(x.u)}><Avatar n={x.u} s={40} img={x.tone} /></span>
         <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{x.u}</b><span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">{x.fresh && <i className="h-1.5 w-1.5 rounded-full bg-down" />}{x.d}</span></span>
           <span className={`mt-0.5 block truncate text-xs ${x.fresh ? 'text-ink' : 'text-muted'}`}>{x.m}</span></span>
       </button>))}</div>
@@ -208,7 +209,7 @@ function PostSheet({ p, open, onClose }) {
           <span className="num mr-auto text-brand-light">{fa(p.v / 1000, 1)}k بازدید</span>
         </div>
         <div className="space-y-3">{cs.map(([u, t], i) => (
-          <div key={i} className="flex gap-2.5"><Avatar n={u} s={32} img={TONES[i % TONES.length]} /><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
+          <div key={i} className="flex gap-2.5"><button title="مشاهده پروفایل" onClick={u === me.name ? undefined : (e) => { onClose(); openUser(u)(e) }} className="self-start"><Avatar n={u} s={32} img={TONES[i % TONES.length]} /></button><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
         <div className="sticky bottom-0 flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 focus-within:border-brand">
           <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="نظر خود را بنویسید…" className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted" />
           <button onClick={send} disabled={!v.trim()} className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white disabled:opacity-40">{ico(Send, 18)}</button>
@@ -225,7 +226,7 @@ function Chat_({ u }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 pb-3">
-        <Avatar n={u} s={40} img={x.tone} /><span className="flex-1"><b className="block text-sm">{u}</b><span className="text-[11px] text-muted">آخرین بازدید {x.d}</span></span>
+        <button title="مشاهده پروفایل" onClick={openUser(u)} className="flex flex-1 items-center gap-3 text-right"><Avatar n={u} s={40} img={x.tone} /><span className="flex-1"><b className="block text-sm hover:text-brand-light">{u}</b><span className="text-[11px] text-muted">آخرین بازدید {x.d}</span></span></button>
         <button onClick={() => setSt({ chat: null })} className="h-9 rounded-xl border border-line px-3 text-xs font-bold hover:bg-surface2">بستن گفت‌وگو</button>
       </div>
       <div className="scroll-y min-h-0 flex-1"><div className="space-y-2 px-5 py-4">{msgs.map((m, i) => (
