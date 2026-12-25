@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
-import { Modal } from './SitePanel'
+import { Modal, Dropdown } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
 import { toast } from './Toast'
@@ -83,9 +83,10 @@ function TopCard({ f, wide }) {
 export function FilterSide({ push }) {
   const { tab, sel, mine } = useSt()
   const list = mine || MINE
-  const [runMenu, setRunMenu] = useState(false)
+  const [runMenu, setRunMenu] = useState(false), [common, setCommon] = useState(null)
   return (
     <div className="flex h-full flex-col">
+      <CommonRun mode={common} list={list} close={() => setCommon(null)} />
       <div className="grid shrink-0 grid-cols-2 border-b border-line">
         {[['mine', 'فیلترهای من'], ['top', 'فیلترهای برتر']].map(([k, t]) => (
           <button key={k} onClick={() => setSt({ tab: k, sel: k === 'mine' ? list[0]?.id : 't1' })} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
@@ -115,7 +116,7 @@ export function FilterSide({ push }) {
                   className="absolute bottom-12 left-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
                   <div className="px-2.5 pb-1.5 pt-1 text-[11px] text-muted">اجرای همه فیلترهای من</div>
                   {[['خروجی مشترک فیلترها', 'نمادهایی که در همه فیلترها هستند'], ['خروجی مشترک با تایم‌فریم متفاوت', 'هر فیلتر با تایم‌فریم خودش']].map(([t, d]) => (
-                    <button key={t} onClick={() => { setRunMenu(false); toast(`${t} اجرا شد`) }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
+                    <button key={t} onClick={() => { setRunMenu(false); setCommon(t === 'خروجی مشترک فیلترها' ? 'same' : 'mixed') }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light">{I.play}</span>
                       <span className="min-w-0"><b className="block text-[13px]">{t}</b><span className="text-[11px] text-muted">{d}</span></span>
                     </button>))}
@@ -273,3 +274,61 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
 // date picker for validation, in the app's own style
 const back = (n) => { const d = new Date(TODAY); d.setDate(d.getDate() - n); while ((d.getDay() + 1) % 7 >= 5) d.setDate(d.getDate() - 1); return jp(d) }
 const QUICK = [['۱ هفته پیش', 7], ['۱ ماه پیش', 30], ['۳ ماه پیش', 91], ['۶ ماه پیش', 182], ['۱ سال پیش', 365]]
+
+// shared output of several of my filters: pick up to 5, a timeframe and a date, then see the symbols they all return
+const TFS = ['روزانه', 'هفتگی', 'ماهانه', '۱ ساعته', '۴ ساعته'].map((x) => [x, x])
+function CommonRun({ mode, list, close }) {
+  const [tf, setTf] = useState('روزانه'), [tfs, setTfs] = useState({}), [date, setDate] = useState(null), [cal, setCal] = useState(false), [picked, setPicked] = useState([]), [res, setRes] = useState(null)
+  useEffect(() => { if (mode) { setPicked([]); setRes(null); setDate(null); setTfs({}) } }, [mode])
+  const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 5 ? (toast('حداکثر ۵ فیلتر'), p) : [...p, id]))
+  const run = () => {
+    const seed = [...(picked.join('') + tf + (date ? key(date) : 't') + JSON.stringify(tfs))].reduce((a, c) => a * 31 + c.charCodeAt(0), 11)
+    const R = rng(seed); setRes([...SYMBOLS].sort(() => R() - .5).slice(0, Math.max(0, 7 - picked.length + Math.floor(R() * 3))))
+  }
+  const row = 'flex items-center justify-between gap-3 py-2'
+  return (
+    <Modal side bare open={!!mode} onClose={close} title={mode === 'mixed' ? 'خروجی مشترک با تایم‌فریم متفاوت' : 'خروجی مشترک فیلترها'}>
+      <div className="flex h-full flex-col">
+        {res ? (
+          <div className="scroll-y min-h-0 flex-1 p-5">
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="rounded-lg bg-surface2/50 px-2 py-1 text-muted">{date ? digits(key(date)) : 'امروز'}</span>
+              {mode === 'same' && <span className="rounded-lg bg-surface2/50 px-2 py-1 text-muted">{tf}</span>}
+              <span className="num rounded-lg bg-surface2/50 px-2 py-1 text-muted">{fa(picked.length)} فیلتر</span>
+              <span className="num mr-auto rounded-lg bg-brand/15 px-2 py-1 font-bold text-brand-light">{fa(res.length)} نماد مشترک</span>
+            </div>
+            {res.length ? <div className="divide-y divide-line rounded-2xl border border-line">{res.map((x) => (
+              <div key={x.s} className="flex items-center gap-3 px-4 py-3"><div className="min-w-0 flex-1"><b className="text-sm">{x.s}</b><div className="truncate text-[11px] text-muted">{x.n}</div></div>
+                <span className="num text-sm">{fa(x.p)}</span><span className={`num w-16 text-left text-xs font-bold ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</span></div>))}</div>
+              : <div className="grid h-40 place-items-center text-xs text-muted">نماد مشترکی بین این فیلترها پیدا نشد</div>}
+          </div>
+        ) : (
+          <div className="scroll-y min-h-0 flex-1 p-5">
+            <p className="text-xs leading-6 text-muted">حداکثر ۵ فیلتر را انتخاب کنید تا نمادهایی که در خروجی همه آن‌ها مشترک هستند را ببینید.</p>
+            <div className="mt-3 divide-y divide-line">
+              {mode === 'same' && <div className={row}><span className="text-sm">تایم‌فریم</span><div className="w-40"><Dropdown value={tf} options={TFS} onChange={setTf} full small /></div></div>}
+              <div className={row}><span className="text-sm">تاریخ</span>
+                <div className="relative w-40"><button onClick={() => setCal(!cal)} className="flex h-9 w-full items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-xs"><span className="num">{date ? digits(key(date)) : 'امروز'}</span>{I.cal || null}</button>
+                  <AnimatePresence>{cal && <DatePicker value={date || back(0)} onPick={(d) => { setDate(d); setCal(false) }} close={() => setCal(false)} />}</AnimatePresence></div></div>
+            </div>
+            <div className="mb-2 mt-5 flex items-center justify-between text-xs"><b>انتخاب فیلتر</b><span className="num text-muted">{fa(picked.length)} از ۵</span></div>
+            <div className="space-y-1.5">
+              {list.map((f) => { const on = picked.includes(f.id); return (
+                <div key={f.id} className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors ${on ? 'border-brand/50 bg-brand/10' : 'border-line'}`}>
+                  <button onClick={() => toggle(f.id)} className="flex min-w-0 flex-1 items-center gap-3 text-right">
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{on && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}</span>
+                    <span className="truncate text-sm">{f.t}</span>
+                  </button>
+                  {mode === 'mixed' && on && <div className="w-28"><Dropdown value={tfs[f.id] || 'روزانه'} options={TFS} onChange={(v) => setTfs({ ...tfs, [f.id]: v })} full small /></div>}
+                </div>) })}
+            </div>
+          </div>
+        )}
+        <div className="flex gap-2 border-t border-line p-4">
+          {res && <button onClick={() => setRes(null)} className="h-11 rounded-xl border border-line px-4 text-sm text-muted hover:text-ink">تغییر</button>}
+          <button disabled={!res && picked.length < 2} onClick={res ? close : run} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">{res ? 'بستن' : picked.length < 2 ? 'حداقل ۲ فیلتر انتخاب کنید' : 'اجرای فیلترها'}</button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
