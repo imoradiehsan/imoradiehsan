@@ -174,8 +174,8 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
             {story.slides.map((_, k) => <span key={k} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: `${k < i ? 100 : k === i ? prog * 100 : 0}%` }} /></span>)}
           </div>
           <div className="absolute inset-x-3 top-6 z-10 flex items-center gap-2 text-white">
-            <button onClick={() => { if (story.u === ME) return; onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="flex items-center gap-2 text-right"><Avatar name={story.u} size={34} /><b className="text-sm">{story.label}</b></button><span className="text-xs opacity-70">{story.t}</span>
-            {story.u !== ME && <button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="mr-1 h-7 rounded-full bg-white/15 px-3 text-[11px] font-bold backdrop-blur hover:bg-white/25">مشاهده پروفایل</button>}
+            <button onClick={() => { if (story.u === ME) return; onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="flex min-w-0 shrink items-center gap-2 text-right"><Avatar name={story.u} size={34} /><span className="min-w-0"><b className="block truncate whitespace-nowrap text-sm">{story.label}</b><span className="block whitespace-nowrap text-[11px] opacity-70">{story.t}</span></span></button>
+            {story.u !== ME && <button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="mr-1 h-7 shrink-0 whitespace-nowrap rounded-full bg-white/15 px-3 text-[11px] font-bold backdrop-blur hover:bg-white/25">مشاهده پروفایل</button>}
             <span className="flex-1" />
             <button onClick={() => setMuted(!muted)} title={muted ? 'صدا' : 'بی‌صدا'} className={btn}>{muted
               ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM22 9l-6 6M16 9l6 6" /></svg>
