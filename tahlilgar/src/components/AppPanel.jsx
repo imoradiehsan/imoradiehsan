@@ -87,8 +87,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             <Tooltip title={t} side="left" />
           </button>
         ))}
-        <button onClick={() => setEdit(true)} className="group relative mt-1 grid h-9 w-9 place-items-center rounded-xl border border-dashed border-line text-muted hover:border-brand hover:text-brand-light">
-          <b className="text-lg leading-none">+</b><Tooltip title="شخصی‌سازی منو" side="left" />
+        <button onClick={() => setEdit(true)} aria-label="شخصی‌سازی منو" className="group relative mt-1 grid h-11 w-11 place-items-center rounded-xl border border-dashed border-line text-muted transition-colors hover:border-brand/60 hover:bg-brand/10 hover:text-brand-light">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 6v12M6 12h12" /></svg><Tooltip title="شخصی‌سازی منو" side="left" />
         </button>
         <PinEditor open={edit} close={() => setEdit(false)} pins={pins} save={savePins} />
         <div className="flex-1" />
