@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { Search, Chat, Danger, EditSquare, ArrowLeft, Send } from 'react-iconly'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
@@ -253,7 +254,26 @@ function TextFeed({ u, tab }) {
     if (k === 'disliked' && q.disliked) q.liked = false
     return q
   }))
-  return <div className="space-y-3">{ps.map((p) => <OpinionPost key={p.id} p={p} me="" toggle={toggle} onMenu={() => toast('گزینه‌های پست در نسخه نهایی', 'info')} />)}</div>
+  const [menu, setMenu] = useState(null)
+  useEffect(() => { if (!menu) return; const f = () => setMenu(null); window.addEventListener('scroll', f, true); window.addEventListener('resize', f); return () => { window.removeEventListener('scroll', f, true); window.removeEventListener('resize', f) } }, [menu])
+  const I = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+  const items = [
+    ['پروفایل', I(<><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="2.5" /><path d="M8.5 17a3.5 3.5 0 0 1 7 0" /></>), () => openUser(menu.p.u)()],
+    ['کپی', I(<><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" /></>), () => { navigator.clipboard?.writeText(menu.p.t).catch(() => {}); toast('متن کپی شد') }],
+    ['اشتراک', I(<><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" /></>), () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast('لینک پست کپی شد') }],
+    ['گزارش', I(<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.5 1.5M19.5 6 18 7.5" />), () => toast('گزارش شما ثبت شد و بررسی می‌شود'), true],
+  ]
+  return (
+    <div className="space-y-3">
+      {ps.map((p) => <OpinionPost key={p.id} p={p} me="" toggle={toggle} onMenu={(p, r) => setMenu({ p, r })} />)}
+      {menu && createPortal(<>
+        <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
+        <div style={{ left: Math.max(8, menu.r.left), ...(menu.r.bottom + 200 > innerHeight ? { bottom: innerHeight - menu.r.top + 6 } : { top: menu.r.bottom + 6 }) }} className="fixed z-[71] w-52 overflow-hidden rounded-xl border border-line bg-surface shadow-2xl">
+          {items.map(([t, ic, f, red]) => (
+            <button key={t} onClick={() => { f(); setMenu(null) }} className={`flex h-11 w-full items-center justify-between border-b border-line px-4 text-sm last:border-0 hover:bg-surface2 ${red ? 'text-down' : ''}`}>{t}<span className={red ? '' : 'text-muted'}>{ic}</span></button>))}
+        </div></>, document.body)}
+    </div>
+  )
 }
 
 export function ProfileView() {
