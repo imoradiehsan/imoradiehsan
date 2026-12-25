@@ -325,15 +325,15 @@ function PinEditor({ open, close, pins, save }) {
               <h3 className="flex-1 font-bold">شخصی‌سازی منوی کناری</h3>
               <button onClick={close} className="h-9 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">تمام</button>
             </div>
-            <div className="scroll-y min-h-0 flex-1 px-5 py-3">
-              <p className="mb-2 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
+            <div className="scroll-y min-h-0 flex-1 px-6 pb-5 pt-4">
+              <p className="mb-4 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
               {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length, ready = items.filter((x) => !x[3]).length; return (
-                <section key={t} className="mb-1.5">
-                  <div className="mb-1.5 flex items-center gap-2"><b className="text-xs">{t}</b><span className="num text-[11px] text-muted">{fa(ready)}{ready < items.length && <> · {fa(items.length - ready)} به‌زودی</>}</span>{n > 0 && <span className="num rounded-md bg-brand/15 px-1.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
+                <section key={t} className="mb-5 last:mb-0">
+                  <div className="mb-2.5 flex items-center gap-2"><i className="h-3.5 w-1 rounded-full bg-brand" /><b className="text-[13px]">{t}</b>{n > 0 && <span className="num mr-auto rounded-full bg-brand/15 px-2 py-0.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
                   <DragRow>
                     {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
                       <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)}
-                        className={`group relative flex h-[84px] w-[104px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line bg-surface2/20 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
+                        className={`group relative flex h-[84px] w-[100px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border px-2 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/50 bg-brand/10 text-brand-light' : 'border-transparent bg-surface2/35 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
                         <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
                         <span className="line-clamp-2 w-full leading-[14px]">{name}</span>
                         {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}
@@ -356,7 +356,7 @@ function DragRow({ children }) {
   const ref = useRef(null), drag = useRef(null)
   useEffect(() => { const el = ref.current; const w = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft -= e.deltaY } }; el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w) }, [])
   return (
-    <div ref={ref} className="-mx-5 flex cursor-grab select-none gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+    <div ref={ref} className="-mx-6 flex cursor-grab select-none gap-2.5 overflow-x-auto px-6 pb-1 [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
       onPointerDown={(e) => { if (e.pointerType !== 'mouse') return; drag.current = { x: e.clientX, l: ref.current.scrollLeft, moved: false } }}
       onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; ref.current.scrollLeft = d.l - dx }}
       onPointerUp={() => { setTimeout(() => { drag.current = null }, 0) }} onPointerLeave={() => { drag.current = null }}
