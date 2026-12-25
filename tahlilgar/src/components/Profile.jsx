@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Search, Chat, Danger, EditSquare, ArrowLeft, Send } from 'react-iconly'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
+import { Post as OpinionPost } from './Social'
 import { toast } from './Toast'
 
 const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
@@ -242,20 +243,16 @@ const TXT = {
   pub: [['دعوای حقوقی‌ها متأسفانه ادامه دارد ولی بنیاد نماد خوب است و نگرانی ندارم.', '#خودرو', '۰۵/۰۴/۱۷', 5, 1, 3, 0], ['حجم امروز تقریباً سه برابر میانگین بود؛ برای سیگنال دیگر چه می‌خواهید؟ با پایانی مثبت.', '#فولاد', '۰۵/۰۴/۱۶', 5, 1, 1, 1], ['صبر کنید تا حمایت تثبیت شود، عجله نکنید.', '#شپنا', '۰۵/۰۳/۲۹', 12, 4, 0, 2]],
   an: [['به نظر به سمت سقف کانال حرکت می‌کند؛ اندیکاتورها فعلاً در اشباع خرید هستند و نشانه خروج وجود ندارد.', '#تحلیل شاخص کل بورس', '۵ روز پیش', 198, 0, 0, 0], ['تا سقف کانال جای رشد دارد.', '#تحلیل شاخص کل بورس', '۰۵/۰۹/۲۵', 3500, 2, 0, 3], ['قضاوت با خودتان: یا وارد کانال جدید می‌شود یا اصلاح به‌زودی شروع می‌شود.', '#تحلیل شاخص کل بورس', '۰۵/۰۹/۱۵', 2900, 3, 0, 1]],
 }
-function TextPost({ u, p: [t, tag, d, v, up, dn, c], an }) {
-  const [l, setL] = useState(0)
-  return (
-    <article className={`${card} p-4`}>
-      <div className="flex items-center gap-3"><Avatar n={u} s={40} /><span className="flex-1"><b className="block text-sm">{u}</b><span className="num text-xs text-muted">{d}</span></span></div>
-      <p className="mt-3 text-sm leading-7">{t}</p>
-      <div className="mt-2 flex items-center justify-between text-[11px]"><span className="text-brand-light">{tag}</span><span className="num flex items-center gap-1 text-brand-light"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{v >= 1000 ? fa(v / 1000, 1) + ' k' : fa(v)}</span></div>
-      <div className="mt-2 flex items-center gap-5 border-t border-line/60 pt-3 text-xs text-muted">
-        <button onClick={() => setL(l === 1 ? 0 : 1)} className={`flex items-center gap-1 ${l === 1 ? 'text-up' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={l === 1 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(up + (l === 1))}</span></button>
-        {!an && <button onClick={() => setL(l === -1 ? 0 : -1)} className={`flex items-center gap-1 ${l === -1 ? 'text-down' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={l === -1 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="rotate-180"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(dn + (l === -1))}</span></button>}
-        <span className="flex items-center gap-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v11H8l-4 4z" /></svg>{c > 0 && <span className="num">{fa(c)}</span>}</span>
-      </div>
-    </article>
-  )
+function TextFeed({ u, tab }) {
+  const [ps, setPs] = useState(() => TXT[tab].map(([t, tag, d, v, up, dn, c], i) => ({ id: i, u, t: t + '\n' + tag, d, v, up, dn, c, kind: tab === 'an' ? 'تحلیل' : 'نظر' })))
+  const toggle = (id, k) => setPs(ps.map((p) => {
+    if (p.id !== id) return p
+    const q = { ...p, [k]: !p[k] }
+    if (k === 'liked' && q.liked) q.disliked = false
+    if (k === 'disliked' && q.disliked) q.liked = false
+    return q
+  }))
+  return <div className="space-y-3">{ps.map((p) => <OpinionPost key={p.id} p={p} me="" toggle={toggle} onMenu={() => toast('گزینه‌های پست در نسخه نهایی', 'info')} />)}</div>
 }
 
 export function ProfileView() {
@@ -275,7 +272,7 @@ function Feed() {
       </div>
       <div className="px-5 py-4">
         {view && blocked.includes(view) ? <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">این کاربر را مسدود کرده‌اید</b><span className="mt-1 block text-xs text-muted">برای دیدن پست‌ها، او را از حالت مسدود خارج کنید</span></div></div>
-          : view && tab !== 'me' ? <div className="space-y-3">{TXT[tab].map((p, i) => <TextPost key={i} u={view} p={p} an={tab === 'an'} />)}</div>
+          : view && tab !== 'me' ? <TextFeed key={tab} u={view} tab={tab} />
           : tab === 'me' && !view ? <div className="grid grid-cols-4 gap-3">{POSTS.map((p) => <Post key={p.k} p={p} />)}</div>
           : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">{view ? 'این کاربر هنوز در این بخش پستی ندارد' : 'پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند'}</span></div></div>}
       </div>
