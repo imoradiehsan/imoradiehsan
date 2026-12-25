@@ -33,7 +33,18 @@ const TABS = [
 const MAX_PINS = 10
 const DEF_PINS = ['r:port', 'r:alert', 'r:ind', 'r:inbox']
 const SKIP = new Set(['watch', 'alert', 'vport'])   // already covered by the panel's own sections
-const CATALOG = () => [['پنل کناری', TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I])], ...MENUS.map(([t, items]) => [t, items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], x[3]])]).filter((g) => g[1].length)]
+const GROUPS = [
+  ['پنل کناری', (k) => k.startsWith('r:')],
+  ['بازار و شاخص‌ها', (k) => ['map', 'indices', 'trend', 'optmap', 'bourse', 'option', 'crypto', 'forex', 'global'].includes(k)],
+  ['فیلتر و سهامداران', (k) => ['filter', 'strategy', 'holders'].includes(k)],
+  ['ابزارهای تحلیل', (k) => k.startsWith('t:')],
+  ['اجتماعی و پشتیبانی', () => true],
+]
+const CATALOG = () => {
+  const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], x[3]]))]
+  const used = new Set()
+  return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0]))]).filter((g) => g[1].length)
+}
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
 const PAGE_TABS = { filter: 'فیلترنویسی', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
 
@@ -283,20 +294,20 @@ function PinEditor({ open, close, pins, save }) {
       <div className="fixed inset-0 z-[60] grid place-items-center p-4">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="absolute inset-0 bg-black/60" />
         <motion.div data-overlay initial={{ opacity: 0, scale: .97, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, scale: .97, y: 20 }} transition={{ duration: .2, ease: [.32, .72, 0, 1] }}
-          className="relative flex h-[min(640px,88vh)] w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+          className="relative flex h-[min(680px,92vh)] w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
           {/* simulated side rail */}
-          <div className="flex w-56 shrink-0 flex-col items-center border-l border-line bg-surface2/30 px-4 py-5">
+          <div className="flex w-48 shrink-0 flex-col items-center border-l border-line bg-surface2/30 px-4 py-4">
             <b className="text-sm">منوی کناری شما</b>
             <span className="num mt-1 text-[11px] text-muted">{fa(pins.length)} از {fa(MAX_PINS)}</span>
-            <div className="mt-4 flex w-[68px] flex-1 flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface py-3">
-              <div className="group relative grid h-11 w-11 place-items-center rounded-xl bg-brand/15 text-brand-light">{ic(Category, 22)}
+            <div className="mt-3 flex w-[60px] flex-col items-center gap-1 rounded-2xl border border-line bg-surface py-3">
+              <div className="group relative grid h-10 w-10 place-items-center rounded-xl bg-brand/15 text-brand-light">{ic(Category, 20)}
                 <span className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-muted opacity-0 shadow-lg transition-opacity group-hover:opacity-100">دیده‌بان · ثابت</span></div>
-              <i className="my-1 h-px w-8 bg-line" />
+              <i className="my-0.5 h-px w-8 bg-line" />
               <AnimatePresence initial={false}>
                 {pins.map((k, i) => { const f = findPin(k); if (!f) return null; return (
                   <motion.div key={k} layout data-pin={k} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: fly?.k === k ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-                    className="group relative grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-surface2 hover:text-ink">
-                    {ic(f[2], 22)}
+                    className="group relative grid h-10 w-10 place-items-center rounded-xl text-muted hover:bg-surface2 hover:text-ink">
+                    {ic(f[2], 20)}
                     <div className="absolute right-full top-1/2 z-10 mr-2 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-xl border border-line bg-surface p-1 opacity-0 shadow-xl transition-opacity before:absolute before:-right-2 before:inset-y-0 before:w-2 group-hover:pointer-events-auto group-hover:opacity-100 pointer-events-none">
                       <span className="px-2 text-xs text-ink">{f[1]}</span>
                       <button disabled={!i} onClick={() => mv(i, -1)} aria-label="بالا" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 15 6-6 6 6" /></svg></button>
@@ -305,7 +316,7 @@ function PinEditor({ open, close, pins, save }) {
                     </div>
                   </motion.div>) })}
               </AnimatePresence>
-              {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-11 w-11 shrink-0 rounded-xl border border-dashed border-line/60" />)}
+              {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-10 w-10 shrink-0 rounded-xl border border-dashed border-line/60" />)}
             </div>
             <span className="mt-3 text-center text-[11px] leading-5 text-muted">برای جابه‌جایی یا حذف، نشانگر را روی هر آیکن ببرید</span>
           </div>
@@ -315,24 +326,25 @@ function PinEditor({ open, close, pins, save }) {
               <h3 className="flex-1 font-bold">شخصی‌سازی منوی کناری</h3>
               <button onClick={close} className="h-9 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">تمام</button>
             </div>
-            <div className="scroll-y min-h-0 flex-1 px-5 py-4">
-              <p className="mb-4 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
-              {CATALOG().map(([t, items]) => (
-                <section key={t} className="mb-5">
-                  <b className="mb-2 block text-xs text-muted">{t}</b>
-                  <div className="grid grid-cols-4 gap-2">
+            <div className="scroll-y min-h-0 flex-1 px-5 py-3">
+              <p className="mb-2 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
+              {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length; return (
+                <section key={t} className="mb-2">
+                  <div className="mb-1.5 flex items-center gap-2"><b className="text-xs">{t}</b><span className="num text-[11px] text-muted">{fa(items.length)}</span>{n > 0 && <span className="num rounded-md bg-brand/15 px-1.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
+                  <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1.5 [scrollbar-width:thin]">
                     {items.map(([k, name, I]) => { const on = pins.includes(k); return (
-                      <button key={k} disabled={!on && full} onClick={(e) => add(k, I, e)}
-                        className={`flex flex-col items-center gap-2 rounded-2xl border px-2 py-3 text-center text-xs transition-colors ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line text-ink hover:bg-surface2'} disabled:opacity-30`}>
-                        <span data-ic className={`grid h-10 w-10 place-items-center rounded-xl ${on ? 'bg-brand/20' : 'bg-surface2/60'}`}>{ic(I)}</span>
-                        <span className="w-full truncate">{name}</span>
+                      <button key={k} disabled={!on && full} onClick={(e) => add(k, I, e)} title={name}
+                        className={`relative flex h-[72px] w-[96px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] transition-colors ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line text-ink hover:border-brand/40 hover:bg-surface2'} disabled:opacity-30`}>
+                        <span data-ic className={`grid h-8 w-8 place-items-center rounded-xl ${on ? 'bg-brand text-white' : 'bg-surface2/70'}`}>{ic(I, 17)}</span>
+                        <span className="w-full truncate leading-4">{name}</span>
+                        {on && <span className="absolute left-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-brand text-white"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg></span>}
                       </button>) })}
                   </div>
-                </section>))}
+                </section>) })}
             </div>
           </div>
-          {fly?.to && createPortal(<motion.div className="pointer-events-none fixed left-0 top-0 z-[70] grid h-11 w-11 place-items-center rounded-xl bg-brand text-white shadow-glow"
-            initial={{ x: fly.from.x - 22, y: fly.from.y - 22, scale: 1 }} animate={{ x: fly.to.x - 22, y: fly.to.y - 22, scale: [1, 1.15, 1] }} transition={{ duration: .5, ease: [.32, .72, 0, 1] }}
+          {fly?.to && createPortal(<motion.div className="pointer-events-none fixed left-0 top-0 z-[70] grid h-10 w-10 place-items-center rounded-xl bg-brand text-white shadow-glow"
+            initial={{ x: fly.from.x - 20, y: fly.from.y - 20, scale: 1 }} animate={{ x: fly.to.x - 20, y: fly.to.y - 20, scale: [1, 1.15, 1] }} transition={{ duration: .5, ease: [.32, .72, 0, 1] }}
             onAnimationComplete={() => setFly(null)}>{ic(fly.I, 22)}</motion.div>, document.body)}
         </motion.div>
       </div>)}
