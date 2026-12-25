@@ -4,6 +4,7 @@ import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { Post as OpinionPost } from './Social'
 import { toast } from './Toast'
+import { motion } from 'framer-motion'
 
 const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
@@ -266,9 +267,11 @@ function Feed() {
   const [tab, setTab] = useState(() => (st.view ? 'pub' : 'me'))
   return (
     <div className="scroll-y h-full">
-      <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-bg px-5">
+      <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-surface">
         {[['me', 'شخصی', view ? 0 : POSTS.length], ['pub', 'عمومی', view ? TXT.pub.length : 0], ['an', 'تحلیل', view ? TXT.an.length : 0]].map(([k, t, n]) => (
-          <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t} <span className="num text-xs text-muted">({fa(n)})</span>{tab === k && <i className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand" />}</button>))}
+          <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
+            <span className="grid"><b className="invisible col-start-1 row-start-1 font-bold">{t}</b><span className="col-start-1 row-start-1">{t}</span></span>{tab === k && <motion.span layoutId="pf-tab" className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand-light" />}
+          </button>))}
       </div>
       <div className="px-5 py-4">
         {view && blocked.includes(view) ? <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">این کاربر را مسدود کرده‌اید</b><span className="mt-1 block text-xs text-muted">برای دیدن پست‌ها، او را از حالت مسدود خارج کنید</span></div></div>
