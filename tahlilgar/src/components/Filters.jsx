@@ -135,7 +135,8 @@ export function FilterView() {
   const own = f.id.startsWith('m')
   const [txt, setTxt] = useState('')
   const left = quota[f.id] ?? 10
-  if (val && val.id === f.id) return <ValResult f={f} v={val.date} left={left} back={() => setSt({ val: null })} rerun={(d) => (left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} />
+  const [pick, setPick] = useState(false)
+  const run = (d) => (left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
   const has = own || bought[f.id] || !f.price
   const code = 'F' + (f.id.length * 1373 + f.t.length * 97).toString(36).toUpperCase().padStart(5, '0')
@@ -162,7 +163,8 @@ export function FilterView() {
           {/* validation */}
           <div className={`${card} flex items-center justify-between gap-4 p-4`}>
             <div><b className="text-sm">اعتبارسنجی فیلتر</b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، فیلتر را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
-            <button onClick={() => (left > 0 ? setSt({ val: { id: f.id, date: back(30) }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
+            <div className="relative shrink-0"><button onClick={() => (left > 0 ? setPick(!pick) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
+              <AnimatePresence>{pick && <DatePicker value={back(1)} onPick={(j) => run(j)} close={() => setPick(false)} />}</AnimatePresence></div>
           </div>
           {/* rating */}
           <div className={`${card} p-4`}>
@@ -184,6 +186,9 @@ export function FilterView() {
           </div>
         </>}
       </div>
+      <Modal side open={val?.id === f.id} onClose={() => setSt({ val: null })} title={`اعتبارسنجی ${f.t}`}>
+        {val?.id === f.id && <ValResult f={f} v={val.date} left={left} rerun={run} />}
+      </Modal>
       {/* action bar */}
       <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line px-6 py-3">
         {own ? <span className="text-xs text-muted">آخرین ویرایش: <span className="num">{f.d}</span></span> : <b className={`text-base ${f.price ? 'num' : 'text-up'}`}>{price(f.price)}</b>}
@@ -207,12 +212,8 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
   const rows = (() => { const R = rng(seed); const syms = [...SYMBOLS].sort(() => R() - .5).slice(0, 14 + Math.floor(R() * 10)); return syms.map((x) => { const mx = 15 + R() * 60, cur = mx - R() * 14, dd = R() < .2 ? -(R() * 6) : R() * 3; return { s: x.s, cur, mx, dd } }) })()
   const repRows = rep && (() => { const R = rng(seed + rep.s.length * 97); let acc = 0, mx = 0; return PERIODS.map((t, i) => { acc += i === 0 ? 3 + R() * 7 : R() * 12; mx = Math.max(mx, acc + R() * 4); return [t, acc, mx, R() * 3] }) })()
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center gap-3 border-b border-line px-6 py-3">
-        <button onClick={goBack} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface2 hover:text-ink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>بازگشت به فیلتر</button>
-        <b className="text-sm">اعتبارسنجی فیلتر {f.t}</b>
-      </div>
-      <div className="scroll-y min-h-0 flex-1 px-6 py-4">
+    <div>
+
         <div className={`${card} mb-3 p-4`}>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted">تاریخ اجرا:</span>
@@ -223,30 +224,29 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
           </div>
           <p className="mt-3 text-[11px] leading-5 text-muted">خروجی فیلتر در تاریخ انتخاب‌شده و بازده آن‌ها تا امروز. برای هر فیلتر حداکثر <span className="num">{fa(10)}</span> بار می‌توانید اعتبارسنجی کنید.</p>
         </div>
-        <div className={`${card} grid grid-cols-4 divide-x divide-x-reverse divide-line`}>
+        <div className={`${card} grid grid-cols-2 [&>*:nth-child(-n+2)]:border-b [&>*]:border-line [&>*:nth-child(odd)]:border-l`}>
           {[['تاریخ اجرا', <span className="num">{digits(key(v))}</span>], ['نمادهای خروجی فیلتر', <span className="num">{fa(rows.length)}</span>], ['تایم فریم', 'روزانه'], ['اعتبارسنجی باقی‌مانده', <span className="num">{fa(left)} از {fa(10)}</span>]].map(([k, x]) => (
             <div key={k} className="px-4 py-3"><span className="block text-[11px] text-muted">{k}</span><b className="mt-1 block text-sm">{x}</b></div>))}
         </div>
         <div className={`${card} mt-3 overflow-hidden`}>
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-surface2/60 text-[11px] text-muted"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', 'گزارش دقیق'].map((h, i) => <th key={h} className={`px-4 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
+            <thead className="sticky top-0 bg-surface2/60 text-[11px] text-muted"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', ''].map((h, i) => <th key={h} className={`px-2 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.s} onClick={() => setRep(r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
-                  <td className="px-4 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
-                  <td className="px-4 text-center">{pct(r.cur)}</td><td className="px-4 text-center">{pct(r.mx)}</td><td className="px-4 text-center">{pct(r.dd)}</td>
-                  <td className="px-4 text-center"><button onClick={(e) => { e.stopPropagation(); setRep(r) }} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
-                </tr>))}
+              {rows.map((r) => [
+                <tr key={r.s} onClick={() => setRep(rep?.s === r.s ? null : r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
+                  <td className="px-3 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
+                  <td className="px-2 text-center">{pct(r.cur)}</td><td className="px-2 text-center">{pct(r.mx)}</td><td className="px-2 text-center">{pct(r.dd)}</td>
+                  <td className="px-2 text-center"><button onClick={(e) => { e.stopPropagation(); setRep(rep?.s === r.s ? null : r) }} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
+                </tr>,
+                rep?.s === r.s && <tr key={r.s + '-rep'} className="bg-surface2/30"><td colSpan={5} className="px-4 pb-3 pt-1">
+                  <b className="mb-2 block text-xs">بازده مقطعی {r.s}</b>
+                  <table className="w-full overflow-hidden rounded-xl text-xs">
+                    <thead className="bg-surface2/60 text-[11px] text-muted"><tr>{['دوره', 'انتهای دوره', 'بیشترین سود', 'بیشترین زیان'].map((h, i) => <th key={h} className={`px-3 py-2 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
+                    <tbody>{repRows.map(([t, a2, m, l]) => <tr key={t} className="border-t border-line/60"><td className="px-3 py-2">{t}</td><td className="text-center">{pct(a2)}</td><td className="text-center">{pct(m)}</td><td className="text-center">{pct(l)}</td></tr>)}</tbody>
+                  </table></td></tr>])}
             </tbody>
           </table>
         </div>
-      </div>
-      <Modal side open={!!rep} onClose={() => setRep(null)} title={rep ? `بازده مقطعی ${rep.s}` : ''}>
-        {rep && <table className="w-full overflow-hidden rounded-xl text-sm">
-          <thead className="bg-surface2/60 text-[11px] text-muted"><tr>{['دوره', 'بازده انتهای دوره', 'بیشترین سود', 'بیشترین زیان'].map((h, i) => <th key={h} className={`px-3 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
-          <tbody>{repRows.map(([t, a, m, l]) => <tr key={t} className="border-t border-line/60"><td className="px-3 py-2.5">{t}</td><td className="text-center">{pct(a)}</td><td className="text-center">{pct(m)}</td><td className="text-center">{pct(l)}</td></tr>)}</tbody>
-        </table>}
-      </Modal>
     </div>
   )
 }
