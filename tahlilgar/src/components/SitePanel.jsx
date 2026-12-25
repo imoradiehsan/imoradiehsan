@@ -286,29 +286,22 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[92%] rounded-full bg-white" /></div>
               </div>
               {/* quick actions */}
-              <div className="mx-2 mt-2 grid grid-cols-4 rounded-xl bg-surface2/40 p-1">
+              <div className="mt-2 grid grid-cols-4 rounded-xl bg-surface2/40 p-1">
                 {[['inbox', 'پیام‌ها', <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9 6 9-6M4 5h16v14H4z" /></svg>, '۲'], ['credit', 'اعتبار', <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h18v12H3zM3 11h18M7 15h3" /></svg>], ['support', 'پشتیبانی', <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H8l-4 4V5Z" /></svg>], ['settings', 'تنظیمات', <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg>]].map(([k, t, svg, badge]) => (
                   <button key={k} onClick={() => { setMenu(null); setPage(k) }} className="group relative flex flex-col items-center gap-1 rounded-lg py-2 text-[11px] text-muted transition-colors hover:bg-surface hover:text-ink">
                     <span className="relative transition-colors group-hover:text-brand-light">{svg}{badge && <span className="num absolute -right-3 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white ring-2 ring-surface2">{badge}</span>}</span>{t}
                   </button>
                 ))}
               </div>
-              {/* links */}
-              <div className="mt-2 px-1">
-                {[['social', 'پروفایل من', People], ['learn', 'آموزش', InfoCircle], ['faq', 'سوالات متداول', InfoSquare], ['invite', 'معرفی به دوستان', TwoUsers], ['rate', 'امتیاز به برنامه', Star]].map(([k, t, I]) => (
-                  <button key={k} onClick={() => { setMenu(null); k === 'rate' ? toast('از امتیاز شما سپاسگزاریم') : k === 'invite' ? setDlg('invite') : setPage(k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] transition-colors hover:bg-surface2/60"><span className="text-muted transition-colors group-hover:text-brand-light">{ico(I, 18)}</span><span className="flex-1 text-right">{t}</span><span className="text-muted opacity-0 transition-opacity group-hover:opacity-100"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg></span></button>
-                ))}
-              </div>
               {/* theme */}
-              <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px]">
+              <div className="mt-2 flex items-center gap-2.5 rounded-xl bg-surface2/40 py-1 pl-1 pr-2 text-[13px]">
                 {(() => { const T = [[false, 'روشن', <svg key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>], [true, 'تیره مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>], ['navy', 'تیره سرمه‌ای', <svg key="n" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /><path d="M17 3.5v3M15.5 5h3M20.5 8.5v2M19.5 9.5h2" /></svg>]]; const cur = !dark ? false : navy ? 'navy' : true; return <>
                 <span className="grid h-7 w-7 place-items-center text-muted">{T.find((x) => x[0] === cur)[2]}</span><span className="flex-1 text-right">پوسته</span>
                 <div className="flex gap-0.5 rounded-lg bg-surface2/70 p-0.5">
                   {T.map(([v, t, svg]) => <button key={t} title={t} aria-label={t} onClick={() => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} className={`grid h-7 w-8 place-items-center rounded-md transition-colors ${cur === v ? 'bg-brand text-white shadow-sm' : 'text-muted hover:text-ink'}`}>{svg}</button>)}
                 </div></> })()}
               </div>
-              <div className="mx-2 mt-1 border-t border-line" />
-              <button onClick={() => { setMenu(null); setDlg('logout') }} className="mx-2 mb-1 mt-2.5 flex w-[calc(100%-1rem)] items-center justify-center gap-2 rounded-lg border border-down/25 py-2 text-[12px] font-bold text-down transition-colors hover:bg-down/10"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
+                            <button onClick={() => { setMenu(null); setDlg('logout') }} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-down/25 py-2 text-[12px] font-bold text-down transition-colors hover:bg-down/10"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
         </div>
