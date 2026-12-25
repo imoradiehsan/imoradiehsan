@@ -30,9 +30,9 @@ function session(seed) {
 
 // --- Jalali calendar helpers (via Intl's persian calendar) ---
 const PF = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' })
-const jp = (d) => { const o = Object.fromEntries(PF.formatToParts(d).map((p) => [p.type, +p.value])); return { y: o.year, m: o.month, d: o.day } }
+export const jp = (d) => { const o = Object.fromEntries(PF.formatToParts(d).map((p) => [p.type, +p.value])); return { y: o.year, m: o.month, d: o.day } }
 const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
-const TODAY = new Date(2026, 11, 2)   // = ۱۴۰۵/۰۹/۱۱ in the sample data
+export const TODAY = new Date(2026, 11, 2)   // = ۱۴۰۵/۰۹/۱۱ in the sample data
 function monthDays(y, m) {
   // walk from a date inside the month back to day 1, then forward until the month changes
   let g = new Date(TODAY); const t = jp(g); g.setDate(g.getDate() + ((y - t.y) * 12 + (m - t.m)) * 30.4 | 0)
@@ -42,8 +42,8 @@ function monthDays(y, m) {
   while (jp(c).m === m) { out.push(new Date(c)); c.setDate(c.getDate() + 1) }
   return out
 }
-const key = (j) => `${j.y}/${String(j.m).padStart(2, '0')}/${String(j.d).padStart(2, '0')}`
-function DatePicker({ value, onPick, close }) {
+export const key = (j) => `${j.y}/${String(j.m).padStart(2, '0')}/${String(j.d).padStart(2, '0')}`
+export function DatePicker({ value, onPick, close, inline }) {
   const tj = jp(TODAY)
   const [ym, setYm] = useState({ y: value.y, m: value.m }), [view, setView] = useState('days')
   const [yPage, setYPage] = useState(() => Math.min(jp(TODAY).y - 5, value.y - 2))   // first year in the 6-year strip
@@ -52,7 +52,7 @@ function DatePicker({ value, onPick, close }) {
   const atEnd = ym.y === tj.y && ym.m === tj.m
   return (
     <motion.div initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6, scale: .98 }} transition={{ duration: .15 }}
-      className="absolute left-0 top-10 z-30 w-72 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
+      className={inline ? 'mx-auto w-72' : 'absolute left-0 top-10 z-30 w-72 rounded-2xl border border-line bg-surface p-3 shadow-2xl'}>
       <div className="mb-2 flex items-center justify-between">
         <button onClick={() => (view === 'days' ? shift(-1) : (setYm({ ...ym, y: ym.y - 1 }), ym.y - 1 < yPage && setYPage(yPage - 6)))} aria-label={view === 'days' ? 'ماه قبل' : 'سال قبل'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button>
         <button onClick={() => setView(view === 'days' ? 'months' : 'days')} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold hover:bg-surface2">

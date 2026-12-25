@@ -1,11 +1,13 @@
 import { useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
-import { fa } from '../data/market'
+import { fa, digits, SYMBOLS } from '../data/market'
+import { Modal } from './SitePanel'
+import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { toast } from './Toast'
 import { Post as OpinionPost } from './Social'
 
 // Filter writing: my filters and the marketplace of top filters on the right, the chosen filter's details on the left.
-let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {} }
+let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {} }
 const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
@@ -127,10 +129,13 @@ export function FilterList({ sec }) {
 }
 
 export function FilterView() {
-  const { sel, rated, bought, extra } = useSt()
+  const { sel, rated, bought, extra, val, quota } = useSt()
   const f = byId(sel) || MINE[0]
   const own = f.id.startsWith('m')
   const [txt, setTxt] = useState('')
+  const [step, setStep] = useState(null)
+  const left = quota[f.id] ?? 10
+  if (val && val.id === f.id) return <ValResult f={f} v={val.date} left={left} back={() => setSt({ val: null })} />
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
   const has = own || bought[f.id] || !f.price
   const code = 'F' + (f.id.length * 1373 + f.t.length * 97).toString(36).toUpperCase().padStart(5, '0')
@@ -156,8 +161,8 @@ export function FilterView() {
         {!own && <>
           {/* validation */}
           <div className={`${card} flex items-center justify-between gap-4 p-4`}>
-            <div><b className="text-sm">اعتبارسنجی فیلتر</b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، فیلتر را اعتبارسنجی کنید.</p></div>
-            <button onClick={() => toast('نتیجه اعتبارسنجی: ۷ نماد امروز با این فیلتر پیدا شد')} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
+            <div><b className="text-sm">اعتبارسنجی فیلتر</b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، فیلتر را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
+            <button onClick={() => (left > 0 ? setStep('info') : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
           </div>
           {/* rating */}
           <div className={`${card} p-4`}>
@@ -179,6 +184,13 @@ export function FilterView() {
           </div>
         </>}
       </div>
+      <Modal open={step === 'info'} onClose={() => setStep(null)} title="اعتبارسنجی فیلتر" actions={<button onClick={() => setStep('date')} className="h-10 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">فهمیدم، انتخاب تاریخ</button>}>
+        <p className="text-sm leading-7">حتماً قبل از خرید هر فیلتر، با دیدن خروجی آن در تاریخ‌های گذشته آن را اعتبارسنجی کنید. برای هر فیلتر حداکثر <b className="num">{fa(10)}</b> بار می‌توانید این کار را انجام دهید.</p>
+      </Modal>
+      <Modal open={step === 'date'} onClose={() => setStep(null)} title="تاریخ اجرای فیلتر">
+        <p className="mb-3 text-xs text-muted">فیلتر روی بازارِ این روز اجرا می‌شود و بازده خروجی‌ها تا امروز محاسبه می‌شود.</p>
+        <DatePicker inline value={jp(TODAY)} onPick={(j) => { setSt({ val: { id: f.id, date: j }, quota: { ...quota, [f.id]: left - 1 } }) }} close={() => setStep(null)} />
+      </Modal>
       {/* action bar */}
       <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line px-6 py-3">
         {own ? <span className="text-xs text-muted">آخرین ویرایش: <span className="num">{f.d}</span></span> : <b className={`text-base ${f.price ? 'num' : 'text-up'}`}>{price(f.price)}</b>}
@@ -186,6 +198,51 @@ export function FilterView() {
           ? <button onClick={() => toast(`فیلتر «${f.t}» اجرا شد`)} className="flex h-11 w-64 items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">{I.play}اجرای فیلتر</button>
           : <button onClick={() => { setSt({ bought: { ...bought, [f.id]: true } }); toast('فیلتر خریداری شد') }} className="h-11 w-64 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">خرید فیلتر</button>}
       </div>
+    </div>
+  )
+}
+
+// --- validation: run the filter on a past date and see how its picks did since ---
+const PERIODS = ['یک هفته', 'یک ماه', 'سه ماه', 'شش ماه', 'یک سال', 'تا امروز']
+function rng(seed) { let r = seed % 233280 || 1; return () => ((r = (r * 9301 + 49297) % 233280) / 233280) }
+const pct = (v) => <span dir="ltr" className={`num ${v < 0 ? 'text-down' : 'text-up'}`}>{v < 0 ? '−' : '+'}{fa(Math.abs(v), 2)}٪</span>
+
+function ValResult({ f, v, left, back }) {
+  const [rep, setRep] = useState(null)
+  const seed = [...(f.id + key(v))].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)
+  const rows = (() => { const R = rng(seed); const syms = [...SYMBOLS].sort(() => R() - .5).slice(0, 14 + Math.floor(R() * 10)); return syms.map((x) => { const mx = 15 + R() * 60, cur = mx - R() * 14, dd = R() < .2 ? -(R() * 6) : R() * 3; return { s: x.s, cur, mx, dd } }) })()
+  const repRows = rep && (() => { const R = rng(seed + rep.s.length * 97); let acc = 0, mx = 0; return PERIODS.map((t, i) => { acc += i === 0 ? 3 + R() * 7 : R() * 12; mx = Math.max(mx, acc + R() * 4); return [t, acc, mx, R() * 3] }) })()
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-center gap-3 border-b border-line px-6 py-3">
+        <button onClick={back} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface2 hover:text-ink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>بازگشت به فیلتر</button>
+        <b className="text-sm">اعتبارسنجی فیلتر {f.t}</b>
+      </div>
+      <div className="scroll-y min-h-0 flex-1 px-6 py-4">
+        <div className={`${card} grid grid-cols-4 divide-x divide-x-reverse divide-line`}>
+          {[['تاریخ اجرا', <span className="num">{digits(key(v))}</span>], ['نمادهای خروجی فیلتر', <span className="num">{fa(rows.length)}</span>], ['تایم فریم', 'روزانه'], ['اعتبارسنجی باقی‌مانده', <span className="num">{fa(left)} از {fa(10)}</span>]].map(([k, x]) => (
+            <div key={k} className="px-4 py-3"><span className="block text-[11px] text-muted">{k}</span><b className="mt-1 block text-sm">{x}</b></div>))}
+        </div>
+        <div className={`${card} mt-3 overflow-hidden`}>
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-surface2/60 text-[11px] text-muted"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', 'گزارش دقیق'].map((h, i) => <th key={h} className={`px-4 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.s} className="border-t border-line/60 hover:bg-surface2/40">
+                  <td className="px-4 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
+                  <td className="px-4 text-center">{pct(r.cur)}</td><td className="px-4 text-center">{pct(r.mx)}</td><td className="px-4 text-center">{pct(r.dd)}</td>
+                  <td className="px-4 text-center"><button onClick={() => setRep(r)} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
+                </tr>))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <Modal open={!!rep} onClose={() => setRep(null)} title={rep ? `بازده مقطعی ${rep.s}` : ''}>
+        {rep && <table className="w-full overflow-hidden rounded-xl text-sm">
+          <thead className="bg-surface2/60 text-[11px] text-muted"><tr>{['دوره', 'بازده انتهای دوره', 'بیشترین سود', 'بیشترین زیان'].map((h, i) => <th key={h} className={`px-3 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
+          <tbody>{repRows.map(([t, a, m, l]) => <tr key={t} className="border-t border-line/60"><td className="px-3 py-2.5">{t}</td><td className="text-center">{pct(a)}</td><td className="text-center">{pct(m)}</td><td className="text-center">{pct(l)}</td></tr>)}</tbody>
+        </table>}
+      </Modal>
     </div>
   )
 }
