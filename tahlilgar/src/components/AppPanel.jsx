@@ -1,6 +1,7 @@
 import Tooltip from './Tooltip'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { LineChart, Line, YAxis, ResponsiveContainer } from 'recharts'
 import { Search, Notification, Category, Chart, Wallet, Message, Plus, Delete, TimeCircle, InfoSquare } from 'react-iconly'
 import { SYMBOLS, fa } from '../data/market'
@@ -8,7 +9,7 @@ import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
-import { MENUS, READY, Modal } from './SitePanel'
+import { MENUS, READY } from './SitePanel'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
 import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile'
@@ -261,34 +262,79 @@ function HoldingPage({ h, nav }) {
 
 function PinEditor({ open, close, pins, save }) {
   const full = pins.length >= MAX_PINS
+  const [fly, setFly] = useState(null)   // { k, I, from, to }
   const mv = (i, d) => { const n = [...pins]; [n[i], n[i + d]] = [n[i + d], n[i]]; save(n) }
-  const ic = (I) => <I set="light" size={18} primaryColor="currentColor" />
-  return (
-    <Modal open={open} onClose={close} title="شخصی‌سازی منوی کناری" closeText="تمام">
-      <div className="flex items-center justify-between"><b className="text-sm">منوی شما</b><span className="num text-xs text-muted">{pins.length} از {MAX_PINS}</span></div>
-      <div className="mt-2 space-y-1.5">
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface2/30 px-3 py-2 text-sm"><span className="num w-4 text-center text-xs text-muted">۱</span>{ic(Category)}<span className="flex-1">دیده‌بان</span><span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">ثابت</span></div>
-        {pins.map((k, i) => { const f = findPin(k); if (!f) return null; return (
-          <div key={k} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm">
-            <span className="num w-4 text-center text-xs text-muted">{fa(i + 2)}</span>{ic(f[2])}<span className="flex-1 truncate">{f[1]}</span>
-            <button disabled={!i} onClick={() => mv(i, -1)} aria-label="بالا" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 15 6-6 6 6" /></svg></button>
-            <button disabled={i === pins.length - 1} onClick={() => mv(i, 1)} aria-label="پایین" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>
-            <button onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-          </div>) })}
-      </div>
-      <b className="mt-5 block text-sm">افزودن از امکانات برنامه</b>
-      {full && <span className="mt-1 block text-[11px] text-[#F5A524]">منو پر است؛ برای افزودن، یکی را حذف کنید.</span>}
-      {CATALOG().map(([t, items]) => (
-        <div key={t} className="mt-3">
-          <span className="mb-1.5 block text-[11px] text-muted">{t}</span>
-          <div className="grid grid-cols-3 gap-1.5">
-            {items.map(([k, name, I]) => { const on = pins.includes(k); return (
-              <button key={k} disabled={!on && full} onClick={() => save(on ? pins.filter((x) => x !== k) : [...pins, k])}
-                className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-right text-xs transition-colors ${on ? 'border-brand bg-brand/10 text-brand-light' : 'border-line hover:bg-surface2'} disabled:opacity-30`}>
-                {ic(I)}<span className="min-w-0 flex-1 truncate">{name}</span>{on && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
-              </button>) })}
+  const ic = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
+  useEffect(() => {
+    if (!fly || fly.to) return
+    const el = document.querySelector(`[data-pin="${fly.k}"]`)
+    if (!el) return setFly(null)
+    const r = el.getBoundingClientRect(); setFly({ ...fly, to: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
+  }, [fly])
+  const add = (k, I, e) => {
+    if (pins.includes(k)) return save(pins.filter((x) => x !== k))
+    if (full) return
+    const r = e.currentTarget.querySelector('[data-ic]').getBoundingClientRect()
+    setFly({ k, I, from: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }); save([...pins, k])
+  }
+  useEffect(() => { if (!open) return; const f = (e) => e.key === 'Escape' && close(); window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [open])
+  return createPortal(
+    <AnimatePresence>{open && (
+      <div className="fixed inset-0 z-[60] grid place-items-center p-4">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="absolute inset-0 bg-black/60" />
+        <motion.div data-overlay initial={{ opacity: 0, scale: .97, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, scale: .97, y: 20 }} transition={{ duration: .2, ease: [.32, .72, 0, 1] }}
+          className="relative flex h-[min(640px,88vh)] w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+          {/* simulated side rail */}
+          <div className="flex w-56 shrink-0 flex-col items-center border-l border-line bg-surface2/30 px-4 py-5">
+            <b className="text-sm">منوی کناری شما</b>
+            <span className="num mt-1 text-[11px] text-muted">{fa(pins.length)} از {fa(MAX_PINS)}</span>
+            <div className="mt-4 flex w-[68px] flex-1 flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface py-3">
+              <div className="group relative grid h-11 w-11 place-items-center rounded-xl bg-brand/15 text-brand-light">{ic(Category, 22)}
+                <span className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-muted opacity-0 shadow-lg transition-opacity group-hover:opacity-100">دیده‌بان · ثابت</span></div>
+              <i className="my-1 h-px w-8 bg-line" />
+              <AnimatePresence initial={false}>
+                {pins.map((k, i) => { const f = findPin(k); if (!f) return null; return (
+                  <motion.div key={k} layout data-pin={k} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: fly?.k === k ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+                    className="group relative grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-surface2 hover:text-ink">
+                    {ic(f[2], 22)}
+                    <div className="absolute right-full top-1/2 z-10 mr-2 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-xl border border-line bg-surface p-1 opacity-0 shadow-xl transition-opacity before:absolute before:-right-2 before:inset-y-0 before:w-2 group-hover:pointer-events-auto group-hover:opacity-100 pointer-events-none">
+                      <span className="px-2 text-xs text-ink">{f[1]}</span>
+                      <button disabled={!i} onClick={() => mv(i, -1)} aria-label="بالا" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 15 6-6 6 6" /></svg></button>
+                      <button disabled={i === pins.length - 1} onClick={() => mv(i, 1)} aria-label="پایین" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>
+                      <button onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+                    </div>
+                  </motion.div>) })}
+              </AnimatePresence>
+              {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-11 w-11 shrink-0 rounded-xl border border-dashed border-line/60" />)}
+            </div>
+            <span className="mt-3 text-center text-[11px] leading-5 text-muted">برای جابه‌جایی یا حذف، نشانگر را روی هر آیکن ببرید</span>
           </div>
-        </div>))}
-    </Modal>
-  )
+          {/* catalog */}
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-5">
+              <h3 className="flex-1 font-bold">شخصی‌سازی منوی کناری</h3>
+              <button onClick={close} className="h-9 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">تمام</button>
+            </div>
+            <div className="scroll-y min-h-0 flex-1 px-5 py-4">
+              <p className="mb-4 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
+              {CATALOG().map(([t, items]) => (
+                <section key={t} className="mb-5">
+                  <b className="mb-2 block text-xs text-muted">{t}</b>
+                  <div className="grid grid-cols-4 gap-2">
+                    {items.map(([k, name, I]) => { const on = pins.includes(k); return (
+                      <button key={k} disabled={!on && full} onClick={(e) => add(k, I, e)}
+                        className={`flex flex-col items-center gap-2 rounded-2xl border px-2 py-3 text-center text-xs transition-colors ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line text-ink hover:bg-surface2'} disabled:opacity-30`}>
+                        <span data-ic className={`grid h-10 w-10 place-items-center rounded-xl ${on ? 'bg-brand/20' : 'bg-surface2/60'}`}>{ic(I)}</span>
+                        <span className="w-full truncate">{name}</span>
+                      </button>) })}
+                  </div>
+                </section>))}
+            </div>
+          </div>
+          {fly?.to && createPortal(<motion.div className="pointer-events-none fixed left-0 top-0 z-[70] grid h-11 w-11 place-items-center rounded-xl bg-brand text-white shadow-glow"
+            initial={{ x: fly.from.x - 22, y: fly.from.y - 22, scale: 1 }} animate={{ x: fly.to.x - 22, y: fly.to.y - 22, scale: [1, 1.15, 1] }} transition={{ duration: .5, ease: [.32, .72, 0, 1] }}
+            onAnimationComplete={() => setFly(null)}>{ic(fly.I, 22)}</motion.div>, document.body)}
+        </motion.div>
+      </div>)}
+    </AnimatePresence>, document.body)
 }
