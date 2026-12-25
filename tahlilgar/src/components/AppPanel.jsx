@@ -335,7 +335,7 @@ function PinEditor({ open, close, pins, save }) {
                   <DragRow>
                     {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
                       <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)}
-                        className={`group relative flex h-[clamp(56px,9.4vh,84px)] w-[100px] shrink-0 flex-col items-center justify-center gap-[clamp(2px,.8vh,8px)] rounded-2xl border px-2 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/50 bg-brand/10 text-brand-light' : 'border-transparent bg-surface2/35 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
+                        className={`group relative flex h-[clamp(56px,9.4vh,84px)] w-[100px] shrink-0 flex-col items-center justify-center gap-[clamp(2px,.8vh,8px)] rounded-2xl px-2 text-center text-[11px] font-medium transition-colors ${on ? 'bg-brand/15 text-brand-light' : 'bg-surface2/35 text-ink hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
                         <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
                         <span className="line-clamp-2 w-full leading-[14px]">{name}</span>
                         {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}
@@ -358,7 +358,7 @@ function DragRow({ children }) {
   const ref = useRef(null), drag = useRef(null)
   useEffect(() => { const el = ref.current; const w = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft -= e.deltaY } }; el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w) }, [])
   return (
-    <div ref={ref} className="-mx-6 flex cursor-grab select-none gap-2.5 overflow-x-auto px-6 pb-1 [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+    <div ref={ref} className="-mx-6 flex cursor-grab select-none gap-2.5 overflow-x-auto px-6 py-1 [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
       onPointerDown={(e) => { if (e.pointerType !== 'mouse') return; drag.current = { x: e.clientX, l: ref.current.scrollLeft, moved: false } }}
       onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; ref.current.scrollLeft = d.l - dx }}
       onPointerUp={() => { setTimeout(() => { drag.current = null }, 0) }} onPointerLeave={() => { drag.current = null }}
