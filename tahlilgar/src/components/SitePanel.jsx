@@ -165,6 +165,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const toolSt = useTools()
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
+  const [navy, setNavy] = useState(() => document.documentElement.classList.contains('navy'))
   const [dlg, setDlg] = useState(null)
   // hover-intent: open after a short pause, close shortly after the pointer leaves trigger+dropdown
   const hover = (t) => ({
@@ -298,15 +299,18 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 ))}
               </div>
               <div className="mx-2 my-1.5 border-t border-line" />
-              <div className="flex items-center gap-1.5">
-                <div className="seg !h-8 flex-1">
+              <div className="px-1 pb-1.5 text-[11px] text-muted">پوسته</div>
+                <div className="seg !h-9 w-full">
                 {[[false, 'روشن', <svg key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>],
-                  [true, 'تیره', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>]].map(([v, t, svg]) => (
-                  <button key={t} onClick={() => setDark(v)} className={`seg-item flex flex-1 items-center justify-center gap-1.5 ${dark === v ? 'bg-brand font-bold !text-white' : ''}`}>{svg}{t}</button>
-                ))}
+                  [true, 'مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>],
+                  ['navy', 'سرمه‌ای', <span key="n" className="h-3 w-3 rounded-full bg-[#1B2A5C] ring-1 ring-white/30" />]].map(([v, t, svg]) => {
+                  const cur = !dark ? false : navy ? 'navy' : true
+                  return <button key={t} onClick={() => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} className={`seg-item flex flex-1 items-center justify-center gap-1 text-xs ${cur === v ? 'bg-brand font-bold !text-white' : ''}`}>{svg}{t}</button>
+                })}
+
               </div>
-                <button onClick={() => { setMenu(null); setDlg('logout') }} title="خروج از حساب کاربری" className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-down/10 px-2.5 text-xs font-bold text-down transition-colors hover:bg-down/20"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج</button>
-              </div>
+              <div className="mx-2 my-1.5 border-t border-line" />
+              <button onClick={() => { setMenu(null); setDlg('logout') }} className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-down transition-colors hover:bg-down/10"><span className="grid h-7 w-7 place-items-center rounded-lg bg-down/10 transition-colors group-hover:bg-down/15"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg></span><span className="flex-1 text-right">خروج از حساب کاربری</span></button>
             </motion.div>
           )}</AnimatePresence>
         </div>
