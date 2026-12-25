@@ -338,7 +338,7 @@ function PinEditor({ open, close, pins, save }) {
                   <DragRow>
                     {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
                       <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)}
-                        className={`group relative flex h-[clamp(56px,9.4vh,84px)] w-[100px] shrink-0 flex-col items-center justify-center gap-[clamp(2px,.8vh,8px)] rounded-2xl px-2 text-center text-[11px] font-medium transition-colors ${on ? 'bg-brand/15 text-brand-light' : 'bg-surface2/35 text-ink hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
+                        className={`group relative flex h-[clamp(56px,9.4vh,84px)] w-[100px] shrink-0 flex-col items-center justify-center gap-[clamp(2px,.8vh,8px)] rounded-2xl px-2 text-center text-[11px] font-medium transition-colors ${on ? 'bg-brand/15 text-brand-light' : 'text-ink hover:bg-surface2/60'} disabled:pointer-events-none disabled:opacity-30`}>
                         <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
                         <span className="line-clamp-2 w-full leading-[14px]">{name}</span>
                         {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}

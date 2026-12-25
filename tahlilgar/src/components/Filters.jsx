@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
 import { Modal } from './SitePanel'
@@ -136,6 +136,8 @@ export function FilterView() {
   const [txt, setTxt] = useState('')
   const left = quota[f.id] ?? 10
   const [pick, setPick] = useState(false)
+  const [stars, setStars] = useState(0), [hover, setHover] = useState(0)
+  useEffect(() => { setStars(0); setHover(0) }, [f.id])
   const run = (d) => (left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
   const has = own || bought[f.id] || !f.price
@@ -144,19 +146,22 @@ export function FilterView() {
     <div className="flex h-full flex-col">
       <div className="scroll-y min-h-0 flex-1 space-y-3 px-6 py-5">
         {/* info */}
-        <div className={`${card} p-4`}>
-          <div className="flex items-center justify-between border-b border-line pb-3 text-[11px] text-muted"><span>{own ? 'علی رضایی' : f.u}</span><span className="num">{f.d}</span></div>
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <h1 className="text-lg font-bold leading-8">{f.t}</h1>
-            {!own && <div className="shrink-0 space-y-1 text-left"><Rating f={f} /><span className="flex items-center justify-end gap-1 text-[11px] text-muted">{I.play}<span className="num">{f.runs} اجرا</span></span></div>}
+        <div className={`${card} p-5`}>
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-sm font-bold text-white">{(own ? 'علی رضایی' : f.u)[0]}</span>
+            <div className="min-w-0 flex-1"><b className="block truncate text-sm">{own ? 'علی رضایی' : f.u}</b><span className="num text-[11px] text-muted">{f.d}</span></div>
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${has ? 'bg-up/10 text-up' : 'bg-[#F5A524]/10 text-[#F5A524]'}`}>{has ? 'قابل مشاهده' : 'پنهان'}</span>
           </div>
-          <div className="mt-3 text-[11px] text-muted">توضیحات:</div>
-          <p className="mt-1 text-sm leading-7">{f.desc}</p>
-          <div className="mt-4 flex items-center gap-4 border-t border-line pt-3 text-xs">
-            <span className="text-muted">کد فیلتر: <b dir="ltr" className="font-mono text-ink">{code}</b></span>
-            <button onClick={() => { navigator.clipboard?.writeText(code); toast('کد فیلتر کپی شد') }} title="کپی کد" className="text-muted hover:text-brand-light">{I.copy}</button>
-            <i className="h-4 w-px bg-line" /><span className="num text-muted">{fa(f.n)} شرط</span>
-            <span className="flex-1" /><span className={has ? 'text-up' : 'text-[#F5A524]'}>{has ? '(قابل مشاهده)' : '(پنهان)'}</span>
+          <h1 className="mt-4 text-xl font-bold leading-9">{f.t}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+            {!own && <span className="flex items-center gap-1 rounded-lg bg-surface2/50 px-2 py-1"><Rating f={f} /></span>}
+            {!own && <span className="flex items-center gap-1 rounded-lg bg-surface2/50 px-2 py-1 text-muted">{I.play}<span className="num">{f.runs} اجرا</span></span>}
+            <span className="num rounded-lg bg-surface2/50 px-2 py-1 text-muted">{fa(f.n)} شرط</span>
+          </div>
+          <p className="mt-4 text-sm leading-7 text-ink/90">{f.desc}</p>
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-surface2/40 px-3 py-2 text-xs">
+            <span className="text-muted">کد فیلتر</span>
+            <button onClick={() => { navigator.clipboard?.writeText(code); toast('کد فیلتر کپی شد') }} title="کپی کد" className="flex items-center gap-2 text-ink hover:text-brand-light"><b dir="ltr" className="font-mono tracking-wider">{code}</b>{I.copy}</button>
           </div>
         </div>
         {!own && <>
@@ -168,10 +173,11 @@ export function FilterView() {
           </div>
           {/* rating */}
           <div className={`${card} p-4`}>
-            <b className="text-sm">امتیاز دهی</b><p className="mt-1 text-xs text-muted">امتیاز خود را به فیلتری که خریده‌اید ثبت کنید.</p>
-            <div className="mt-3 flex justify-center gap-6">
-              {[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => { if (!has) return toast('برای امتیاز دادن ابتدا فیلتر را بخرید'); setSt({ rated: { ...rated, [f.id]: n } }); toast('امتیاز شما ثبت شد') }} className="text-muted transition-transform hover:scale-110">{I.star((rated[f.id] || 0) >= n, 28)}</button>)}
+            <b className="text-sm">امتیاز دهی</b><p className="mt-1 text-xs text-muted">لطفاً امتیاز خود را در رابطه با فیلتر خریداری شده با ثبت رأی نشان دهید.</p>
+            <div className="mt-4 flex justify-around" onMouseLeave={() => setHover(0)}>
+              {[1, 2, 3, 4, 5].map((n) => { const on = (hover || stars || rated[f.id] || 0) >= n; return <button key={n} onMouseEnter={() => has && setHover(n)} onClick={() => { if (!has) return toast('برای امتیاز دادن ابتدا فیلتر را بخرید'); setStars(n) }} className={`transition-transform hover:scale-110 ${on ? 'text-[#F5A524]' : 'text-muted'}`}>{I.star(on, 30)}</button> })}
             </div>
+            <button disabled={!stars} onClick={() => { setSt({ rated: { ...rated, [f.id]: stars } }); setStars(0); toast('رأی شما ثبت شد') }} className="mt-4 h-10 w-full rounded-xl border border-brand/50 text-sm font-medium text-brand-light transition-colors hover:bg-brand/10 disabled:opacity-40 disabled:hover:bg-transparent">{rated[f.id] && !stars ? 'رأی شما ثبت شده است' : 'ثبت رأی'}</button>
           </div>
           {/* comments */}
           <div className={`${card} p-4`}>
