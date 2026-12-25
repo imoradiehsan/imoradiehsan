@@ -34,11 +34,10 @@ const MAX_PINS = 10
 const DEF_PINS = ['r:port', 'r:alert', 'r:ind', 'r:inbox']
 const SKIP = new Set(['watch', 'alert', 'vport'])   // already covered by the panel's own sections
 const GROUPS = [
-  ['پنل کناری', (k) => k.startsWith('r:')],
-  ['بازار و شاخص‌ها', (k) => ['map', 'indices', 'trend', 'optmap', 'bourse', 'option', 'crypto', 'forex', 'global'].includes(k)],
-  ['فیلتر و سهامداران', (k) => ['filter', 'strategy', 'holders'].includes(k)],
+  ['بازار و شاخص‌ها', (k) => ['r:ind', 'map', 'indices', 'trend', 'optmap', 'bourse', 'option', 'crypto', 'forex', 'global'].includes(k)],
+  ['پرتفوی، هشدار و فیلتر', (k) => ['r:port', 'r:alert', 'filter', 'strategy', 'holders'].includes(k)],
   ['ابزارهای تحلیل', (k) => k.startsWith('t:')],
-  ['اجتماعی و پشتیبانی', () => true],
+  ['پیام، اجتماعی و پشتیبانی', () => true],
 ]
 const CATALOG = () => {
   const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], x[3]]))]
