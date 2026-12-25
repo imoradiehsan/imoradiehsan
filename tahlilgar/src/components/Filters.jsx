@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
 import { Modal } from './SitePanel'
-import { DatePicker, jp, TODAY, key } from './MarketTrend'
+import { jp, TODAY, key, monthDays, MONTHS } from './MarketTrend'
 import { toast } from './Toast'
 import { Post as OpinionPost } from './Social'
 
@@ -133,9 +133,8 @@ export function FilterView() {
   const f = byId(sel) || MINE[0]
   const own = f.id.startsWith('m')
   const [txt, setTxt] = useState('')
-  const [step, setStep] = useState(null)
   const left = quota[f.id] ?? 10
-  if (val && val.id === f.id) return <ValResult f={f} v={val.date} left={left} back={() => setSt({ val: null })} />
+  if (val && val.id === f.id) return <ValResult f={f} v={val.date} left={left} back={() => setSt({ val: null })} rerun={(d) => (left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} />
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
   const has = own || bought[f.id] || !f.price
   const code = 'F' + (f.id.length * 1373 + f.t.length * 97).toString(36).toUpperCase().padStart(5, '0')
@@ -162,7 +161,7 @@ export function FilterView() {
           {/* validation */}
           <div className={`${card} flex items-center justify-between gap-4 p-4`}>
             <div><b className="text-sm">اعتبارسنجی فیلتر</b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، فیلتر را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
-            <button onClick={() => (left > 0 ? setStep('info') : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
+            <button onClick={() => (left > 0 ? setSt({ val: { id: f.id, date: back(30) }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
           </div>
           {/* rating */}
           <div className={`${card} p-4`}>
@@ -184,13 +183,6 @@ export function FilterView() {
           </div>
         </>}
       </div>
-      <Modal open={step === 'info'} onClose={() => setStep(null)} title="اعتبارسنجی فیلتر" actions={<button onClick={() => setStep('date')} className="h-10 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">فهمیدم، انتخاب تاریخ</button>}>
-        <p className="text-sm leading-7">حتماً قبل از خرید هر فیلتر، با دیدن خروجی آن در تاریخ‌های گذشته آن را اعتبارسنجی کنید. برای هر فیلتر حداکثر <b className="num">{fa(10)}</b> بار می‌توانید این کار را انجام دهید.</p>
-      </Modal>
-      <Modal open={step === 'date'} onClose={() => setStep(null)} title="تاریخ اجرای فیلتر">
-        <p className="mb-3 text-xs text-muted">فیلتر روی بازارِ این روز اجرا می‌شود و بازده خروجی‌ها تا امروز محاسبه می‌شود.</p>
-        <DatePicker inline value={jp(TODAY)} onPick={(j) => { setSt({ val: { id: f.id, date: j }, quota: { ...quota, [f.id]: left - 1 } }) }} close={() => setStep(null)} />
-      </Modal>
       {/* action bar */}
       <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line px-6 py-3">
         {own ? <span className="text-xs text-muted">آخرین ویرایش: <span className="num">{f.d}</span></span> : <b className={`text-base ${f.price ? 'num' : 'text-up'}`}>{price(f.price)}</b>}
@@ -207,18 +199,28 @@ const PERIODS = ['یک هفته', 'یک ماه', 'سه ماه', 'شش ماه', '
 function rng(seed) { let r = seed % 233280 || 1; return () => ((r = (r * 9301 + 49297) % 233280) / 233280) }
 const pct = (v) => <span dir="ltr" className={`num ${v < 0 ? 'text-down' : 'text-up'}`}>{v < 0 ? '−' : '+'}{fa(Math.abs(v), 2)}٪</span>
 
-function ValResult({ f, v, left, back }) {
+function ValResult({ f, v, left, back: goBack, rerun }) {
   const [rep, setRep] = useState(null)
+  const [cal, setCal] = useState(false)
   const seed = [...(f.id + key(v))].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)
   const rows = (() => { const R = rng(seed); const syms = [...SYMBOLS].sort(() => R() - .5).slice(0, 14 + Math.floor(R() * 10)); return syms.map((x) => { const mx = 15 + R() * 60, cur = mx - R() * 14, dd = R() < .2 ? -(R() * 6) : R() * 3; return { s: x.s, cur, mx, dd } }) })()
   const repRows = rep && (() => { const R = rng(seed + rep.s.length * 97); let acc = 0, mx = 0; return PERIODS.map((t, i) => { acc += i === 0 ? 3 + R() * 7 : R() * 12; mx = Math.max(mx, acc + R() * 4); return [t, acc, mx, R() * 3] }) })()
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-6 py-3">
-        <button onClick={back} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface2 hover:text-ink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>بازگشت به فیلتر</button>
+        <button onClick={goBack} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface2 hover:text-ink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>بازگشت به فیلتر</button>
         <b className="text-sm">اعتبارسنجی فیلتر {f.t}</b>
       </div>
       <div className="scroll-y min-h-0 flex-1 px-6 py-4">
+        <div className={`${card} mb-3 p-4`}>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted">تاریخ اجرا:</span>
+            {QUICK.map(([t, n]) => { const j = back(n), on = key(j) === key(v); return <button key={t} onClick={() => !on && rerun(j)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${on ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button> })}
+            <button onClick={() => setCal(!cal)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${cal ? 'border-brand text-brand-light' : 'border-line text-muted hover:text-ink'}`}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>تاریخ دلخواه</button>
+          </div>
+          {cal && <div className="mt-3 max-w-sm"><ValDate value={v} onChange={(j) => { setCal(false); key(j) !== key(v) && rerun(j) }} /></div>}
+          <p className="mt-3 text-[11px] leading-5 text-muted">خروجی فیلتر در تاریخ انتخاب‌شده و بازده آن‌ها تا امروز. برای هر فیلتر حداکثر <span className="num">{fa(10)}</span> بار می‌توانید اعتبارسنجی کنید.</p>
+        </div>
         <div className={`${card} grid grid-cols-4 divide-x divide-x-reverse divide-line`}>
           {[['تاریخ اجرا', <span className="num">{digits(key(v))}</span>], ['نمادهای خروجی فیلتر', <span className="num">{fa(rows.length)}</span>], ['تایم فریم', 'روزانه'], ['اعتبارسنجی باقی‌مانده', <span className="num">{fa(left)} از {fa(10)}</span>]].map(([k, x]) => (
             <div key={k} className="px-4 py-3"><span className="block text-[11px] text-muted">{k}</span><b className="mt-1 block text-sm">{x}</b></div>))}
@@ -243,6 +245,38 @@ function ValResult({ f, v, left, back }) {
           <tbody>{repRows.map(([t, a, m, l]) => <tr key={t} className="border-t border-line/60"><td className="px-3 py-2.5">{t}</td><td className="text-center">{pct(a)}</td><td className="text-center">{pct(m)}</td><td className="text-center">{pct(l)}</td></tr>)}</tbody>
         </table>}
       </Modal>
+    </div>
+  )
+}
+
+// date picker for validation, in the app's own style
+const back = (n) => { const d = new Date(TODAY); d.setDate(d.getDate() - n); while ((d.getDay() + 1) % 7 >= 5) d.setDate(d.getDate() - 1); return jp(d) }
+const QUICK = [['۱ هفته پیش', 7], ['۱ ماه پیش', 30], ['۳ ماه پیش', 91], ['۶ ماه پیش', 182], ['۱ سال پیش', 365]]
+const chev = (r) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: r ? 'scaleX(-1)' : '' }}><path d="m9 6 6 6-6 6" /></svg>
+function ValDate({ value, onChange }) {
+  const tj = jp(TODAY)
+  const [ym, setYm] = useState({ y: value.y, m: value.m })
+  const days = monthDays(ym.y, ym.m), lead = (days[0].getDay() + 1) % 7
+  const mv = (n) => setYm(({ y, m }) => { const t = m + n; return t < 1 ? { y: y - 1, m: 12 } : t > 12 ? { y: y + 1, m: 1 } : { y, m: t } })
+  const atEnd = ym.y > tj.y || (ym.y === tj.y && ym.m >= tj.m)
+  const step = 'grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:pointer-events-none disabled:opacity-25'
+  return (
+    <div>
+      <div className={`${card} p-3`}>
+        <div className="mb-2 flex items-center justify-between">
+          <button onClick={() => mv(-1)} aria-label="ماه قبل" className={step}>{chev(false)}</button>
+          <b className="text-sm">{MONTHS[ym.m - 1]} <span className="num">{digits(String(ym.y))}</span></b>
+          <button disabled={atEnd} onClick={() => mv(1)} aria-label="ماه بعد" className={step}>{chev(true)}</button>
+        </div>
+        <div className="grid grid-cols-7 text-center text-[11px] text-muted">{['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map((w) => <span key={w} className="py-1.5">{w}</span>)}</div>
+        <div className="grid grid-cols-7 gap-1 text-center">
+          {Array.from({ length: lead }, (_, i) => <span key={'e' + i} />)}
+          {days.map((g) => {
+            const j = jp(g), off = (g.getDay() + 1) % 7 >= 5 || g > TODAY, on = key(j) === key(value), today = key(j) === key(tj)
+            return <button key={g.toISOString()} disabled={off} onClick={() => onChange(j)} className={`num h-9 rounded-xl text-sm transition-colors ${on ? 'bg-brand font-bold text-white' : today ? 'text-brand-light ring-1 ring-inset ring-brand/50' : 'hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-25`}>{digits(String(j.d))}</button>
+          })}
+        </div>
+      </div>
     </div>
   )
 }
