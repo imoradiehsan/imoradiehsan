@@ -85,7 +85,7 @@ export function SymTile({ s, size = 56 }) {
     </span>
   )
 }
-const MENUS = [
+export const MENUS = [
   ['امکانات', [
     ['map', 'نقشه بازار', 'نمای رنگی تغییر قیمت نمادها', Category],
     ['indices', 'شاخص‌ها', 'شاخص کل، هم‌وزن و صنایع', Chart],
@@ -158,7 +158,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-const READY = new Set(['filter', 'social', 'learn', 'faq', 'support', 'indices', 'map', 'alert', 'watch', 'holders', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
+export const READY = new Set(['filter', 'social', 'learn', 'faq', 'support', 'indices', 'map', 'alert', 'watch', 'holders', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
 // hover-intent timer for header menus (short delays avoid flicker while moving between items)
 let hoverT
@@ -236,6 +236,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const [srch, setSrch] = useState(false)
   useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSrch(true) } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])
   useEffect(() => { const f = (e) => setPage(e.detail); window.addEventListener('open-page', f); return () => window.removeEventListener('open-page', f) }, [])
+  useEffect(() => { const f = ({ detail: k }) => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }; window.addEventListener('open-feature', f); return () => window.removeEventListener('open-feature', f) })
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}

@@ -8,6 +8,7 @@ import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
+import { MENUS, READY, Modal } from './SitePanel'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
 import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile'
@@ -28,12 +29,17 @@ const TABS = [
 ]
 
 // app-panel views that accompany a site-panel page (not on the rail)
+const MAX_PINS = 10
+const DEF_PINS = ['r:port', 'r:alert', 'r:ind', 'r:inbox']
+const SKIP = new Set(['watch', 'alert', 'vport'])   // already covered by the panel's own sections
+const CATALOG = () => [['پنل کناری', TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I])], ...MENUS.map(([t, items]) => [t, items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], x[3]])]).filter((g) => g[1].length)]
+const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
 const PAGE_TABS = { filter: 'فیلترنویسی', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
-  const [hidden, setHidden] = useState(() => { try { return JSON.parse(localStorage.getItem('rail-hidden')) || [] } catch { return [] } })
+  const [pins, setPins] = useState(() => { try { return JSON.parse(localStorage.getItem('rail-pins')) || DEF_PINS } catch { return DEF_PINS } })
   const [edit, setEdit] = useState(false)
-  const toggleTab = (k) => setHidden((h) => { const n = h.includes(k) ? h.filter((x) => x !== k) : [...h, k]; try { localStorage.setItem('rail-hidden', JSON.stringify(n)) } catch {} if (!h.includes(k) && tab === k) goTab('watch'); return n })
+  const savePins = (n) => { setPins(n); try { localStorage.setItem('rail-pins', JSON.stringify(n)) } catch {} if (tab !== 'watch' && !n.includes('r:' + tab) && TABS.some((x) => x.k === tab)) goTab('watch') }
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
   const [stack, setStack] = useState([])
   const [dir, setDir] = useState(1)
@@ -61,33 +67,18 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
     <aside className="flex w-full bg-surface lg:h-full lg:w-auto lg:shrink-0">
       {/* Side rail — like an app's nav bar, pinned to the screen edge */}
       <nav className="relative z-40 flex w-[60px] shrink-0 flex-col items-center gap-1 border-l border-line bg-surface py-3">
-        {TABS.filter((x) => !hidden.includes(x.k)).map(({ k, t, I }) => (
-          <button key={k} onClick={() => { const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
+        {[TABS[0], ...pins.map((k) => (k.startsWith('r:') ? TABS.find((x) => x.k === k.slice(2)) : (() => { const f = findPin(k); return f && { k, t: f[1], I: f[2], ext: true } })())).filter(Boolean)].map(({ k, t, I, ext }) => (
+          <button key={k} onClick={() => { if (ext) return window.dispatchEvent(new CustomEvent('open-feature', { detail: k })); const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
             {tab === k && !collapsed && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             {k === 'inbox' && unread > 0 && <span className="num absolute right-1.5 top-1.5 z-10 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white ring-2 ring-surface">{fa(unread)}</span>}
             <span className={`relative ${tab === k && !collapsed ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}><I set={tab === k && !collapsed ? 'bold' : 'light'} size={22} primaryColor="currentColor" /></span>
             <Tooltip title={t} side="left" />
           </button>
         ))}
-        <button onClick={() => setEdit(!edit)} className={`group relative mt-1 grid h-9 w-9 place-items-center rounded-xl border border-dashed ${edit ? 'border-brand text-brand-light' : 'border-line text-muted hover:text-ink'}`}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
-          {!edit && <Tooltip title="شخصی‌سازی منو" side="left" />}
+        <button onClick={() => setEdit(true)} className="group relative mt-1 grid h-9 w-9 place-items-center rounded-xl border border-dashed border-line text-muted hover:border-brand hover:text-brand-light">
+          <b className="text-lg leading-none">+</b><Tooltip title="شخصی‌سازی منو" side="left" />
         </button>
-        <AnimatePresence>{edit && <>
-          <div className="fixed inset-0 z-40" onClick={() => setEdit(false)} />
-          <motion.div initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 6 }} transition={{ duration: .15 }}
-            className="absolute right-full top-3 z-50 mr-2 w-64 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
-            <b className="block px-2 pb-1 pt-1 text-sm">شخصی‌سازی منو</b>
-            <span className="block px-2 pb-2 text-[11px] text-muted">بخش‌هایی را که نمی‌خواهید پنهان کنید</span>
-            {TABS.map(({ k, t, I }, i) => { const on = !hidden.includes(k), lock = i === 0; return (
-              <button key={k} disabled={lock} onClick={() => toggleTab(k)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-right hover:bg-surface2 disabled:cursor-default disabled:hover:bg-transparent">
-                <span className={on ? 'text-ink' : 'text-muted'}><I set="light" size={20} primaryColor="currentColor" /></span>
-                <span className={`flex-1 text-sm ${on ? '' : 'text-muted'}`}>{t}</span>
-                {lock ? <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">ثابت</span>
-                  : <span className={`relative h-5 w-9 rounded-full transition-colors ${on ? 'bg-brand' : 'bg-surface2'}`}><i className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'left-0.5' : 'left-[18px]'}`} /></span>}
-              </button>) })}
-          </motion.div>
-        </>}</AnimatePresence>
+        <PinEditor open={edit} close={() => setEdit(false)} pins={pins} save={savePins} />
         <div className="flex-1" />
         <button title="تنظیمات" onClick={() => { goTab('settings'); setCollapsed(false); openPage?.('settings') }} className={`relative grid h-11 w-11 place-items-center rounded-xl ${tab === 'settings' && !collapsed ? 'bg-brand/15 text-brand-light' : 'text-muted hover:text-ink'}`}><Category set={tab === 'settings' ? 'bold' : 'light'} size={22} primaryColor="currentColor" /></button>
       </nav>
@@ -267,3 +258,37 @@ function HoldingPage({ h, nav }) {
   )
 }
 
+
+function PinEditor({ open, close, pins, save }) {
+  const full = pins.length >= MAX_PINS
+  const mv = (i, d) => { const n = [...pins]; [n[i], n[i + d]] = [n[i + d], n[i]]; save(n) }
+  const ic = (I) => <I set="light" size={18} primaryColor="currentColor" />
+  return (
+    <Modal open={open} onClose={close} title="شخصی‌سازی منوی کناری" closeText="تمام">
+      <div className="flex items-center justify-between"><b className="text-sm">منوی شما</b><span className="num text-xs text-muted">{pins.length} از {MAX_PINS}</span></div>
+      <div className="mt-2 space-y-1.5">
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface2/30 px-3 py-2 text-sm"><span className="num w-4 text-center text-xs text-muted">۱</span>{ic(Category)}<span className="flex-1">دیده‌بان</span><span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">ثابت</span></div>
+        {pins.map((k, i) => { const f = findPin(k); if (!f) return null; return (
+          <div key={k} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm">
+            <span className="num w-4 text-center text-xs text-muted">{fa(i + 2)}</span>{ic(f[2])}<span className="flex-1 truncate">{f[1]}</span>
+            <button disabled={!i} onClick={() => mv(i, -1)} aria-label="بالا" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 15 6-6 6 6" /></svg></button>
+            <button disabled={i === pins.length - 1} onClick={() => mv(i, 1)} aria-label="پایین" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>
+            <button onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+          </div>) })}
+      </div>
+      <b className="mt-5 block text-sm">افزودن از امکانات برنامه</b>
+      {full && <span className="mt-1 block text-[11px] text-[#F5A524]">منو پر است؛ برای افزودن، یکی را حذف کنید.</span>}
+      {CATALOG().map(([t, items]) => (
+        <div key={t} className="mt-3">
+          <span className="mb-1.5 block text-[11px] text-muted">{t}</span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {items.map(([k, name, I]) => { const on = pins.includes(k); return (
+              <button key={k} disabled={!on && full} onClick={() => save(on ? pins.filter((x) => x !== k) : [...pins, k])}
+                className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-right text-xs transition-colors ${on ? 'border-brand bg-brand/10 text-brand-light' : 'border-line hover:bg-surface2'} disabled:opacity-30`}>
+                {ic(I)}<span className="min-w-0 flex-1 truncate">{name}</span>{on && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+              </button>) })}
+          </div>
+        </div>))}
+    </Modal>
+  )
+}
