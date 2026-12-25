@@ -108,21 +108,26 @@ export function Blocked() {
 
 /* ---------- left panel ---------- */
 const MONTHS = ['اردیبهشت', 'فروردین', 'بهمن', 'دی', 'آذر', 'آبان', 'مهر', 'شهریور', 'مرداد', 'تیر', 'خرداد', 'شهریور']
-const POSTS = [...MONTHS.map((m, i) => ({ k: 'p' + i, kind: 'cup', t: m, y: i < 3 ? '۱۴۰۴' : '۱۴۰۳' })),
-  { k: 'top', kind: 'promo', t: 'برترین‌های پیش‌بینی', s: 'مشاهده برندگان مسابقه پیش‌بینی بازار' }, { k: 'upd', kind: 'promo', t: 'به‌روزرسانی کنید', s: 'نسخه جدید تحلیل‌گر بورس منتشر شد' }]
+const POSTS = [...MONTHS.map((m, i) => ({ k: 'p' + i, kind: 'cup', t: m, y: i < 3 ? '۱۴۰۴' : '۱۴۰۳', d: `${i < 3 ? '۰۴' : '۰۳'}/${fa(12 - i).padStart(2, '۰')}/۰۲`, up: 40 + i * 7, c: i % 4, v: 2400 + i * 310 })),
+  { k: 'top', kind: 'promo', t: 'برترین‌های پیش‌بینی', s: 'برترین پیش‌بینی‌کنندگان بازار را در بخش پیش‌بینی ببینید.', d: '۰۳/۰۸/۲۰', up: 64, c: 2, v: 3100 }, { k: 'upd', kind: 'promo', t: 'به‌روزرسانی کنید', s: 'نسخه جدید تحلیل‌گر بورس منتشر شد؛ برنامه را به‌روزرسانی کنید.', d: '۰۳/۰۷/۰۵', up: 88, c: 5, v: 4200 }]
 
-function Post({ p }) {
+function Post({ p, me }) {
+  const [liked, setLiked] = useState(false)
   return (
-    <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-brand to-brand-dark p-3 text-white">
-      <i aria-hidden className="absolute -left-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
-      {p.kind === 'cup' ? <>
-        <span className="relative block text-[10px] opacity-80">سری مسابقات پیش‌بینی بازار {p.y}</span>
-        <b className="relative mt-1 block text-2xl">{p.t}</b>
-        <span className="absolute bottom-2 left-2 text-5xl drop-shadow-lg">🏆</span>
-        <div className="absolute bottom-3 right-3 space-y-1 text-[10px]">{['نفر اول', 'نفرات دوم', 'نفرات سوم'].map((x) => <span key={x} className="block rounded bg-white/15 px-1.5">{x}</span>)}</div>
-      </> : <div className="relative flex h-full flex-col justify-between"><b className="text-lg leading-7">{p.t}</b><span className="text-xs opacity-85">{p.s}</span></div>}
-      <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
-    </div>
+    <article className={`${card} p-4`}>
+      <div className="flex items-center gap-3"><Avatar n={me.name} s={40} /><span className="min-w-0 flex-1"><b className="block truncate text-sm">{me.name}</b><span className="num text-xs text-muted">{p.d}</span></span></div>
+      <p className="mt-3 text-sm leading-7">{p.kind === 'cup' ? `نتایج مسابقه پیش‌بینی بازار ماه ${p.t} ${p.y} اعلام شد. به برندگان این ماه تبریک می‌گوییم 🎉` : p.s}</p>
+      <div className="relative mt-3 flex h-40 items-center justify-between overflow-hidden rounded-xl bg-gradient-to-l from-brand-light to-brand-dark px-6 text-white">
+        <i aria-hidden className="absolute -left-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+        <span className="relative"><span className="block text-xs opacity-80">{p.kind === 'cup' ? `سری مسابقات پیش‌بینی بازار ${p.y}` : 'تحلیل‌گر بورس'}</span><b className="mt-1 block text-3xl">{p.t}</b></span>
+        {p.kind === 'cup' ? <span className="relative text-7xl drop-shadow-lg">🏆</span> : <span className="relative text-6xl">📱</span>}
+      </div>
+      <div className="mt-3 flex items-center gap-5 border-t border-line/60 pt-3 text-xs text-muted">
+        <button onClick={() => setLiked(!liked)} className={`flex items-center gap-1 ${liked ? 'text-up' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(p.up + (liked ? 1 : 0))}</span></button>
+        <span className="flex items-center gap-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v11H8l-4 4z" /></svg><span className="num">{fa(p.c)}</span></span>
+        <span className="num mr-auto flex items-center gap-1 text-brand-light"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{fa(p.v / 1000, 1)} k</span>
+      </div>
+    </article>
   )
 }
 
@@ -146,19 +151,19 @@ function Chat_({ u }) {
 }
 
 export function ProfileView() {
-  const { chat } = useSt()
+  const { chat, me } = useSt()
   const [tab, setTab] = useState('me')
   if (chat) return <Chat_ key={chat} u={chat} />
   return (
-    <div className="flex h-full flex-col">
-      <div className="mx-auto flex h-12 w-full max-w-4xl shrink-0 border-b border-line px-6">
+    <div className="scroll-y h-full">
+      <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-bg px-5">
         {[['me', 'شخصی', POSTS.length], ['pub', 'عمومی', 0], ['an', 'تحلیل', 0]].map(([k, t, n]) => (
-          <button key={k} onClick={() => setTab(k)} className={`relative flex-1 text-sm ${tab === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t} <span className="num text-xs text-muted">({fa(n)})</span>{tab === k && <i className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-brand" />}</button>))}
+          <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t} <span className="num text-xs text-muted">({fa(n)})</span>{tab === k && <i className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand" />}</button>))}
       </div>
-      <div className="scroll-y min-h-0 flex-1"><div className="mx-auto max-w-4xl px-6 py-4">
-        {tab === 'me' ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{POSTS.map((p) => <Post key={p.k} p={p} />)}</div>
+      <div className="space-y-3 px-5 py-4">
+        {tab === 'me' ? POSTS.map((p) => <Post key={p.k} p={p} me={me} />)
           : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند</span></div></div>}
-      </div></div>
+      </div>
     </div>
   )
 }
