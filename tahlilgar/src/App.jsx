@@ -4,12 +4,15 @@ import { SIZES } from './components/Settings'
 import { useEffect, useRef, useState } from 'react'
 import AppPanel from './components/AppPanel'
 import SitePanel from './components/SitePanel'
+import Login from './components/Login'
 import { SYMBOLS } from './data/market'
 
 const RAIL = 60, MIN_RIGHT = 300, MAX_RIGHT = 640, MIN_LEFT = 520, DEFAULT = 390, SNAP = 200
 
 export default function App() {
   const [dark, setDark] = useState(true)
+  const [authed, setAuthed] = useState(() => { try { return !!localStorage.getItem('auth') } catch { return false } })
+  useEffect(() => { const f = () => { try { localStorage.removeItem('auth') } catch {} setAuthed(false) }; window.addEventListener('logout', f); return () => window.removeEventListener('logout', f) }, [])
   // display settings: text size, weight and digit script — applied on <html> and remembered
   const [ui, setUi] = useState(() => { try { return { size: 'm', weight: 'm', digits: 'fa', ...JSON.parse(localStorage.getItem('ui') || '{}') } } catch { return { size: 'm', weight: 'm', digits: 'fa' } } })
   prefs.digits = ui.digits
@@ -63,6 +66,7 @@ export default function App() {
 
   const nudge = (d) => setRightW((w) => clamp(w + d))
 
+  if (!authed) return <><Login onDone={({ keep }) => { try { keep && localStorage.setItem('auth', '1') } catch {} setAuthed(true) }} /><Toaster /></>
   return (
     <div ref={root} className="flex flex-col bg-bg lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
       <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={setSym} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
