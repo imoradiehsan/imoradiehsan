@@ -18,6 +18,10 @@
   --line: 54 54 60; --ink: 236 236 240; --muted: 140 140 150;
   --up: 52 211 153; --down: 255 107 120; --on-signal: 10 10 10;
 }
+html.dark.navy {
+  --bg: 7 10 20; --surface: 15 20 36; --surface2: 24 31 54; --card: 20 26 46;
+  --line: 44 54 86; --muted: 132 144 175; --on-signal: 7 10 20;
+}
 html.pal-bo { --up: 29 110 220; --down: 214 110 20; }
 html.dark.pal-bo, .dark.pal-bo { --up: 90 160 255; --down: 255 150 60; }
 html, body { font-family: IRANYekanX, Tahoma, sans-serif; font-feature-settings: "ss02"; }

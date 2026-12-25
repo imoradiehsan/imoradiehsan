@@ -35,8 +35,8 @@ const Section = ({ title, desc, children }) => (
   </section>
 )
 
-const Theme = ({ dark }) => (
-  <span className={`flex h-9 w-12 max-w-full flex-col gap-1 rounded-md border p-1.5 ${dark ? 'border-white/10 bg-[#161618]' : 'border-black/10 bg-white'}`}>
+const Theme = ({ dark, navy }) => (
+  <span className={`flex h-9 w-12 max-w-full flex-col gap-1 rounded-md border p-1.5 ${navy ? 'border-white/10 bg-[#0F1424]' : dark ? 'border-white/10 bg-[#161618]' : 'border-black/10 bg-white'}`}>
     <i className={`h-1.5 w-8 rounded-full ${dark ? 'bg-white/60' : 'bg-black/60'}`} />
     <i className={`h-1 w-full rounded-full ${dark ? 'bg-white/20' : 'bg-black/20'}`} />
     <i className="mt-auto h-1.5 w-5 rounded-full bg-brand" />
@@ -44,6 +44,7 @@ const Theme = ({ dark }) => (
 )
 
 function Appearance({ ui, setUi, dark, setDark }) {
+  const [navy, setNavy] = useState(() => document.documentElement.classList.contains('navy'))
   const set = (k) => (v) => setUi({ ...ui, [k]: v })
   const px = typeof ui.size === 'number' ? ui.size : SIZES.find((x) => x[0] === ui.size)?.[2] || 16
   const changed = px !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
@@ -87,8 +88,8 @@ function Appearance({ ui, setUi, dark, setDark }) {
               options={[['fa', 'فارسی', <b className="text-xl" style={{ fontFeatureSettings: '"ss02"' }}>۱۲۳</b>], ['en', 'انگلیسی', <b className="text-xl"><Lat>123</Lat></b>]]} />
           </Section>
           <Section title="پوسته" desc="تیره برای محیط کم‌نور">
-            <Tiles id="theme" cols="grid-cols-2" value={dark ? 'd' : 'l'} onChange={(v) => setDark(v === 'd')}
-              options={[['d', 'تیره', <Theme dark />], ['l', 'روشن', <Theme />]]} />
+            <Tiles id="theme" cols="grid-cols-3" value={!dark ? 'l' : navy ? 'n' : 'd'} onChange={(v) => { setDark(v !== 'l'); setNavy(v === 'n'); document.documentElement.classList.toggle('navy', v === 'n') }}
+              options={[['d', 'تیره مشکی', <Theme dark />], ['n', 'تیره سرمه‌ای', <Theme dark navy />], ['l', 'روشن', <Theme />]]} />
           </Section></div>
         </div>
 
