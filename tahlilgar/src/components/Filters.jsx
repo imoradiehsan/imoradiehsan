@@ -186,7 +186,7 @@ export function FilterView() {
           </div>
         </>}
       </div>
-      <Modal side open={val?.id === f.id} onClose={() => setSt({ val: null })} title={`اعتبارسنجی ${f.t}`}>
+      <Modal side bare open={val?.id === f.id} onClose={() => setSt({ val: null })} title={`اعتبارسنجی ${f.t}`}>
         {val?.id === f.id && <ValResult f={f} v={val.date} left={left} rerun={run} />}
       </Modal>
       {/* action bar */}
@@ -213,32 +213,22 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
   const repRows = rep && (() => { const R = rng(seed + rep.s.length * 97); let acc = 0, mx = 0; return PERIODS.map((t, i) => { acc += i === 0 ? 3 + R() * 7 : R() * 12; mx = Math.max(mx, acc + R() * 4); return [t, acc, mx, R() * 3] }) })()
   return (
     <div>
-
-        <div className={`${card} mb-3 p-4`}>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted">تاریخ اجرا:</span>
-            {QUICK.map(([t, n]) => { const j = back(n), on = key(j) === key(v); return <button key={t} onClick={() => !on && rerun(j)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${on ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button> })}
-            <div className="relative">            <button onClick={() => setCal(!cal)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${cal ? 'border-brand text-brand-light' : 'border-line text-muted hover:text-ink'}`}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>تاریخ دلخواه</button>
-              <AnimatePresence>{cal && <DatePicker value={v} onPick={(j) => key(j) !== key(v) && rerun(j)} close={() => setCal(false)} />}</AnimatePresence>
-            </div>
-          </div>
-          <p className="mt-3 text-[11px] leading-5 text-muted">خروجی فیلتر در تاریخ انتخاب‌شده و بازده آن‌ها تا امروز. برای هر فیلتر حداکثر <span className="num">{fa(10)}</span> بار می‌توانید اعتبارسنجی کنید.</p>
-        </div>
-        <div className={`${card} grid grid-cols-2 [&>*:nth-child(-n+2)]:border-b [&>*]:border-line [&>*:nth-child(odd)]:border-l`}>
-          {[['تاریخ اجرا', <span className="num">{digits(key(v))}</span>], ['نمادهای خروجی فیلتر', <span className="num">{fa(rows.length)}</span>], ['تایم فریم', 'روزانه'], ['اعتبارسنجی باقی‌مانده', <span className="num">{fa(left)} از {fa(10)}</span>]].map(([k, x]) => (
-            <div key={k} className="px-4 py-3"><span className="block text-[11px] text-muted">{k}</span><b className="mt-1 block text-sm">{x}</b></div>))}
-        </div>
-        <div className={`${card} mt-3 overflow-hidden`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-xs text-muted">
+        <span>تاریخ اجرا <b className="num text-ink">{digits(key(v))}</b></span><i className="h-3 w-px bg-line" />
+        <span><b className="num text-ink">{fa(rows.length)}</b> نماد</span><i className="h-3 w-px bg-line" />
+        <span>روزانه</span><span className="flex-1" />
+        <span className="rounded-md bg-surface2 px-2 py-0.5">اعتبارسنجی باقی‌مانده <b className="num text-ink">{fa(left)}</b> از <span className="num">{fa(10)}</span></span>
+      </div>
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-surface2/60 text-[11px] text-muted"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', ''].map((h, i) => <th key={h} className={`px-2 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
+            <thead className="sticky top-0 z-10 bg-surface text-[11px] text-muted shadow-[0_1px_0_rgb(var(--line))]"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', ''].map((h, i) => <th key={h + i} className={`py-2.5 font-normal ${i ? 'px-2 text-center' : 'px-5 text-right'}`}>{h}</th>)}</tr></thead>
             <tbody>
               {rows.map((r) => [
                 <tr key={r.s} onClick={() => setRep(rep?.s === r.s ? null : r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
-                  <td className="px-3 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
+                  <td className="px-5 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
                   <td className="px-2 text-center">{pct(r.cur)}</td><td className="px-2 text-center">{pct(r.mx)}</td><td className="px-2 text-center">{pct(r.dd)}</td>
                   <td className="px-2 text-center"><button onClick={(e) => { e.stopPropagation(); setRep(rep?.s === r.s ? null : r) }} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
                 </tr>,
-                rep?.s === r.s && <tr key={r.s + '-rep'} className="bg-surface2/30"><td colSpan={5} className="px-4 pb-3 pt-1">
+                rep?.s === r.s && <tr key={r.s + '-rep'} className="bg-surface2/30"><td colSpan={5} className="px-5 pb-3 pt-1">
                   <b className="mb-2 block text-xs">بازده مقطعی {r.s}</b>
                   <table className="w-full overflow-hidden rounded-xl text-xs">
                     <thead className="bg-surface2/60 text-[11px] text-muted"><tr>{['دوره', 'انتهای دوره', 'بیشترین سود', 'بیشترین زیان'].map((h, i) => <th key={h} className={`px-3 py-2 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
@@ -246,7 +236,6 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
                   </table></td></tr>])}
             </tbody>
           </table>
-        </div>
     </div>
   )
 }
