@@ -10,7 +10,7 @@ import DragRow from './DragRow'
 import { Post as OpinionPost } from './Social'
 
 // Filter writing: my filters and the marketplace of top filters on the right, the chosen filter's details on the left.
-let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {}, conds: {}, meta: {}, run: null, runs: 500 }
+let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {}, conds: {}, meta: {}, run: null, runs: 500, live: {} }
 const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
@@ -81,13 +81,15 @@ function TopCard({ f, wide }) {
 }
 
 export function FilterSide({ push }) {
-  const { tab, sel, mine } = useSt()
+  const { tab, sel, mine, live } = useSt()
   const list = mine || MINE
+  const [liveDlg, setLiveDlg] = useState(null)
   const [runMenu, setRunMenu] = useState(false), [common, setCommon] = useState(null), [newMenu, setNewMenu] = useState(false), [codeDlg, setCodeDlg] = useState(false), [code, setCode] = useState('')
   return (
     <div className="relative flex h-full flex-col">
       <CommonRun mode={common} list={list} close={() => setCommon(null)} />
       <RunResult />
+      <LiveStart id={liveDlg} close={() => setLiveDlg(null)} onStart={(r) => { setSt({ live: { ...live, [liveDlg]: [...(live[liveDlg] || []), { id: Date.now(), ...r }] } }); setLiveDlg(null); toast('فیلتر زنده شروع شد') }} />
       <Modal open={codeDlg} onClose={() => setCodeDlg(false)} title="ثبت کد فیلتر اشتراکی">
         <form onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!c) return; const id = 'c' + Date.now(); setSt({ mine: [{ id, t: `فیلتر ${c}`, n: 3, code: c }, ...list], sel: id }); setCode(''); setCodeDlg(false); toast('فیلتر به فیلترهای من اضافه شد') }}>
           <p className="text-xs leading-6 text-muted">کد فیلتری را که با شما به اشتراک گذاشته شده وارد کنید تا به فیلترهای شما اضافه شود.</p>
@@ -105,13 +107,22 @@ export function FilterSide({ push }) {
       {tab === 'mine' ? (
         <>
           <div className="scroll-y min-h-0 flex-1 space-y-2 p-3 pb-24">
-            {list.map((f) => (
-              <div key={f.id} role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
+            {list.map((f) => (<div key={f.id}>
+              <div role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.n)} شرط</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
+                <button title="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className="relative grid h-8 w-8 place-items-center rounded-lg text-down hover:bg-down/10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l5.5-3.5z" /></svg><span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-sm bg-down px-0.5 text-[7px] font-bold leading-[9px] text-white">LIVE</span></button>
                 <button title="اجرا" onClick={(e) => { e.stopPropagation(); setSt({ run: f.id, sel: f.id, runs: st.runs - 1 }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('فیلتر حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
-              </div>))}
+              </div>
+              {(live[f.id] || []).map((r) => (
+                <div key={r.id} className="mx-3 flex items-center gap-2 rounded-b-xl border border-t-0 border-line bg-surface2/30 px-3 py-2 text-[11px]">
+                  <span className="text-muted">تایم‌فریم: <b className="text-ink">{r.tf}</b></span><i className="h-3 w-px bg-line" />
+                  <span className="text-muted">{r.mode === 'close' ? 'پس از بسته شدن کندل' : <>تناوب: <b className="num text-ink">{fa(r.every)} دقیقه</b></>}</span>
+                  <span className="mr-auto flex items-center gap-1 font-bold text-down"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />زنده</span>
+                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('فیلتر زنده متوقف شد') }} className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" /></svg></button>
+                </div>))}
+            </div>))}
             {!list.length && <div className="grid h-40 place-items-center text-xs text-muted">هنوز فیلتری نساخته‌اید</div>}
           </div>
           <div className="pointer-events-none absolute bottom-5 left-4 z-20 flex flex-row-reverse items-end gap-2 [&>*]:pointer-events-auto">
@@ -584,6 +595,26 @@ function RunResult() {
           {!rows.length && <div className="grid h-60 place-items-center text-center text-xs leading-6 text-muted"><div><div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-surface2/60">{ICO('M3 5h18l-7 8v6l-4 2v-8L3 5z', 22)}</div>امروز هیچ نمادی شرط‌های این فیلتر را نداشت.<br />تاریخ یا شرط‌ها را تغییر دهید.</div></div>}
         </div>
       </div>}
+    </Modal>
+  )
+}
+
+// ---- live filter start ----
+function LiveStart({ id, close, onStart }) {
+  const [tf, setTf] = useState('روزانه'), [mode, setMode] = useState('close'), [every, setEvery] = useState('')
+  useEffect(() => { if (id) { setTf('روزانه'); setMode('close'); setEvery('') } }, [id])
+  const n = toNum(every)
+  const ok = mode === 'close' || (n >= 1 && n <= 1440)
+  const Radio = ({ v, t }) => <button onClick={() => setMode(v)} className="flex w-full items-center gap-3 py-2 text-right text-sm"><span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${mode === v ? 'border-brand' : 'border-line'}`}>{mode === v && <i className="h-2.5 w-2.5 rounded-full bg-brand" />}</span>{t}</button>
+  return (
+    <Modal open={!!id} onClose={close} title="شروع فیلتر زنده" actions={<><button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!ok} onClick={() => onStart({ tf, mode, every: n })} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">تأیید</button></>}>
+      <p className="text-xs leading-6 text-muted">با اجرای فیلتر زنده در ساعت بازار، به محض ورود نماد جدید به فیلتر از آن مطلع می‌شوید.</p>
+      <div className="mt-4 flex items-center justify-between gap-3"><span className="text-sm">تایم‌فریم</span>
+        <div className="flex gap-1 rounded-xl bg-surface2/50 p-1">{['۱ ساعت', '۲ ساعت', 'روزانه'].map((x) => <button key={x} onClick={() => setTf(x)} className={`h-8 rounded-lg px-3 text-xs transition-colors ${tf === x ? 'bg-brand text-white' : 'text-muted hover:text-ink'}`}>{x}</button>)}</div></div>
+      <div className="mt-3 border-t border-line pt-2"><Radio v="close" t="اجرا پس از بسته شدن کندل تایم‌فریم" /><Radio v="every" t="اجرا بر حسب تناوب" /></div>
+      {mode === 'every' && <div className="mt-1 flex items-center justify-between gap-3 pr-8"><span className="text-sm text-muted">تناوب اجرا</span>
+        <div className="flex h-10 w-40 items-center rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand"><input autoFocus value={every} onChange={(e) => setEvery(e.target.value.replace(/[^0-9۰-۹]/g, '').slice(0, 4))} inputMode="numeric" className="num w-full bg-transparent text-center text-sm outline-none" /><span className="text-xs text-muted">دقیقه</span></div></div>}
+      {(mode === 'close' || every) && <div className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs leading-6 ${ok ? 'bg-brand/10 text-brand-light' : 'bg-down/10 text-down'}`}>{ICO('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M12 11v5', 15)}<span>{mode === 'close' ? `این فیلتر زنده پس از هر بار بسته شدن کندل ${tf} اجرا می‌شود.` : ok ? `این فیلتر زنده هر ${fa(n)} دقیقه در تایم‌فریم ${tf} اجرا می‌شود.` : 'تناوب باید بین ۱ تا ۱۴۴۰ دقیقه باشد.'}</span></div>}
     </Modal>
   )
 }
