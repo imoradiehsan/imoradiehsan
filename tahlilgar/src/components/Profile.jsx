@@ -258,11 +258,16 @@ function TextPost({ u, p: [t, tag, d, v, up, dn, c], an }) {
 }
 
 export function ProfileView() {
-  const { chat, me, view, blocked } = useSt()
-  const [tab, setTab] = useState('me')
+  const { chat, view } = useSt()
   if (chat) return <Chat_ key={chat} u={chat} />
+  return <Feed key={view || 'me'} />
+}
+
+function Feed() {
+  const { me, view, blocked } = useSt()
+  const [tab, setTab] = useState(() => (st.view ? 'pub' : 'me'))
   return (
-    <div key={view || 'me'} className="scroll-y h-full">
+    <div className="scroll-y h-full">
       <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-bg px-5">
         {[['me', 'شخصی', view ? 0 : POSTS.length], ['pub', 'عمومی', view ? TXT.pub.length : 0], ['an', 'تحلیل', view ? TXT.an.length : 0]].map(([k, t, n]) => (
           <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t} <span className="num text-xs text-muted">({fa(n)})</span>{tab === k && <i className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand" />}</button>))}
@@ -271,7 +276,7 @@ export function ProfileView() {
         {view && blocked.includes(view) ? <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">این کاربر را مسدود کرده‌اید</b><span className="mt-1 block text-xs text-muted">برای دیدن پست‌ها، او را از حالت مسدود خارج کنید</span></div></div>
           : view && tab !== 'me' ? <div className="space-y-3">{TXT[tab].map((p, i) => <TextPost key={i} u={view} p={p} an={tab === 'an'} />)}</div>
           : tab === 'me' && !view ? <div className="grid grid-cols-4 gap-3">{POSTS.map((p) => <Post key={p.k} p={p} />)}</div>
-          : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند</span></div></div>}
+          : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">{view ? 'این کاربر هنوز در این بخش پستی ندارد' : 'پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند'}</span></div></div>}
       </div>
     </div>
   )

@@ -65,11 +65,13 @@ function Post({ p, me, onMenu, toggle }) {
   return (
     <motion.article initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4">
       <div className="flex items-start gap-3">
+        <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u }))} title="مشاهده پروفایل" className="flex min-w-0 flex-1 items-start gap-3 text-right">
         <Avatar name={p.u} />
         <div className="min-w-0 flex-1">
-          <b className="block truncate text-right"><bdi>{p.u}</bdi></b>
+          <b className="block truncate text-right hover:text-brand-light"><bdi>{p.u}</bdi></b>
           <span className="num text-xs text-muted">{p.edited ? 'ویرایش شده: ' : ''}{p.d}</span>
         </div>
+        </button>
         {p.u !== me && <motion.button whileTap={{ scale: .94 }} onClick={() => toggle(p.id, 'follow')} className={`btn !h-8 !px-4 ${p.follow ? 'btn-on' : ''}`}>{p.follow ? 'دنبال‌شده' : 'دنبال'}</motion.button>}
       </div>
       <p className={`mt-3 whitespace-pre-line text-sm leading-7 ${!open && long ? 'line-clamp-4' : ''}`}>{p.t}</p>
