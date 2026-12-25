@@ -230,16 +230,16 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
             <thead className="sticky top-0 bg-surface2/60 text-[11px] text-muted"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', 'گزارش دقیق'].map((h, i) => <th key={h} className={`px-4 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.s} className="border-t border-line/60 hover:bg-surface2/40">
+                <tr key={r.s} onClick={() => setRep(r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
                   <td className="px-4 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
                   <td className="px-4 text-center">{pct(r.cur)}</td><td className="px-4 text-center">{pct(r.mx)}</td><td className="px-4 text-center">{pct(r.dd)}</td>
-                  <td className="px-4 text-center"><button onClick={() => setRep(r)} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
+                  <td className="px-4 text-center"><button onClick={(e) => { e.stopPropagation(); setRep(r) }} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
                 </tr>))}
             </tbody>
           </table>
         </div>
       </div>
-      <Modal open={!!rep} onClose={() => setRep(null)} title={rep ? `بازده مقطعی ${rep.s}` : ''}>
+      <Modal side open={!!rep} onClose={() => setRep(null)} title={rep ? `بازده مقطعی ${rep.s}` : ''}>
         {rep && <table className="w-full overflow-hidden rounded-xl text-sm">
           <thead className="bg-surface2/60 text-[11px] text-muted"><tr>{['دوره', 'بازده انتهای دوره', 'بیشترین سود', 'بیشترین زیان'].map((h, i) => <th key={h} className={`px-3 py-2.5 font-normal ${i ? 'text-center' : 'text-right'}`}>{h}</th>)}</tr></thead>
           <tbody>{repRows.map(([t, a, m, l]) => <tr key={t} className="border-t border-line/60"><td className="px-3 py-2.5">{t}</td><td className="text-center">{pct(a)}</td><td className="text-center">{pct(m)}</td><td className="text-center">{pct(l)}</td></tr>)}</tbody>
