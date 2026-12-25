@@ -273,7 +273,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] p-3 text-white">
+              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className="relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] p-3 text-white transition hover:brightness-105">
                 <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
                 <div className="relative flex items-center gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold ring-2 ring-white/40">ع</span>
