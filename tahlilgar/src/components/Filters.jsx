@@ -2,7 +2,8 @@ import { useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
 import { Modal } from './SitePanel'
-import { jp, TODAY, key, monthDays, MONTHS } from './MarketTrend'
+import { DatePicker, jp, TODAY, key } from './MarketTrend'
+import { AnimatePresence } from 'framer-motion'
 import { toast } from './Toast'
 import { Post as OpinionPost } from './Social'
 
@@ -216,9 +217,10 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted">تاریخ اجرا:</span>
             {QUICK.map(([t, n]) => { const j = back(n), on = key(j) === key(v); return <button key={t} onClick={() => !on && rerun(j)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${on ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button> })}
-            <button onClick={() => setCal(!cal)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${cal ? 'border-brand text-brand-light' : 'border-line text-muted hover:text-ink'}`}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>تاریخ دلخواه</button>
+            <div className="relative">            <button onClick={() => setCal(!cal)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${cal ? 'border-brand text-brand-light' : 'border-line text-muted hover:text-ink'}`}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>تاریخ دلخواه</button>
+              <AnimatePresence>{cal && <DatePicker value={v} onPick={(j) => key(j) !== key(v) && rerun(j)} close={() => setCal(false)} />}</AnimatePresence>
+            </div>
           </div>
-          {cal && <div className="mt-3 max-w-sm"><ValDate value={v} onChange={(j) => { setCal(false); key(j) !== key(v) && rerun(j) }} /></div>}
           <p className="mt-3 text-[11px] leading-5 text-muted">خروجی فیلتر در تاریخ انتخاب‌شده و بازده آن‌ها تا امروز. برای هر فیلتر حداکثر <span className="num">{fa(10)}</span> بار می‌توانید اعتبارسنجی کنید.</p>
         </div>
         <div className={`${card} grid grid-cols-4 divide-x divide-x-reverse divide-line`}>
@@ -252,31 +254,3 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
 // date picker for validation, in the app's own style
 const back = (n) => { const d = new Date(TODAY); d.setDate(d.getDate() - n); while ((d.getDay() + 1) % 7 >= 5) d.setDate(d.getDate() - 1); return jp(d) }
 const QUICK = [['۱ هفته پیش', 7], ['۱ ماه پیش', 30], ['۳ ماه پیش', 91], ['۶ ماه پیش', 182], ['۱ سال پیش', 365]]
-const chev = (r) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: r ? 'scaleX(-1)' : '' }}><path d="m9 6 6 6-6 6" /></svg>
-function ValDate({ value, onChange }) {
-  const tj = jp(TODAY)
-  const [ym, setYm] = useState({ y: value.y, m: value.m })
-  const days = monthDays(ym.y, ym.m), lead = (days[0].getDay() + 1) % 7
-  const mv = (n) => setYm(({ y, m }) => { const t = m + n; return t < 1 ? { y: y - 1, m: 12 } : t > 12 ? { y: y + 1, m: 1 } : { y, m: t } })
-  const atEnd = ym.y > tj.y || (ym.y === tj.y && ym.m >= tj.m)
-  const step = 'grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:pointer-events-none disabled:opacity-25'
-  return (
-    <div>
-      <div className={`${card} p-3`}>
-        <div className="mb-2 flex items-center justify-between">
-          <button onClick={() => mv(-1)} aria-label="ماه قبل" className={step}>{chev(false)}</button>
-          <b className="text-sm">{MONTHS[ym.m - 1]} <span className="num">{digits(String(ym.y))}</span></b>
-          <button disabled={atEnd} onClick={() => mv(1)} aria-label="ماه بعد" className={step}>{chev(true)}</button>
-        </div>
-        <div className="grid grid-cols-7 text-center text-[11px] text-muted">{['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map((w) => <span key={w} className="py-1.5">{w}</span>)}</div>
-        <div className="grid grid-cols-7 gap-1 text-center">
-          {Array.from({ length: lead }, (_, i) => <span key={'e' + i} />)}
-          {days.map((g) => {
-            const j = jp(g), off = (g.getDay() + 1) % 7 >= 5 || g > TODAY, on = key(j) === key(value), today = key(j) === key(tj)
-            return <button key={g.toISOString()} disabled={off} onClick={() => onChange(j)} className={`num h-9 rounded-xl text-sm transition-colors ${on ? 'bg-brand font-bold text-white' : today ? 'text-brand-light ring-1 ring-inset ring-brand/50' : 'hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-25`}>{digits(String(j.d))}</button>
-          })}
-        </div>
-      </div>
-    </div>
-  )
-}
