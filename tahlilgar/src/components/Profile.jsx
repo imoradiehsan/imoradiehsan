@@ -8,7 +8,7 @@ const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" /
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
 // shared: right panel picks a chat, left panel shows posts or that chat
-let st = { chat: null, view: null, me: { name: 'علی رضایی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
+let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'علی رضایی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
@@ -100,11 +100,14 @@ export function UserSearch({ push }) {
   )
 }
 
-export function UserProfile({ u, tone }) {
-  const [fol, setFol] = useState(false)
+export function UserProfile({ u, tone, back }) {
+  const { blocked, muted } = useSt()
+  const [fol, setFol] = useState(false), [menu, setMenu] = useState(false), [ask, setAsk] = useState(false)
   const n = u.length * 37
   useEffect(() => { setSt({ view: u }); return () => setSt({ view: null }) }, [u])
-  const stats = [['تحلیل شخصی', n % 40], ['تحلیل کلی', n % 7], ['دنبال‌کننده', n * 3 + (fol ? 1 : 0)], ['دنبال‌کرده', n % 90]]
+  const stats = [['تحلیل شخصی', 0], ['تحلیل کلی', n % 40], ['دنبال‌کننده', n % 90 + (fol ? 1 : 0)], ['دنبال‌کرده', n % 7]]
+  const isMuted = muted.includes(u), isBlocked = blocked.includes(u)
+  const row = 'flex h-12 w-full items-center justify-between px-4 text-sm font-bold transition-colors hover:bg-surface2'
   return (
     <div className="scroll-y h-full p-3">
       <div className={`${card} overflow-hidden text-center`}>
@@ -112,19 +115,41 @@ export function UserProfile({ u, tone }) {
         <div className="relative -mt-10 px-4 pb-4">
           <div className="mx-auto w-fit rounded-full bg-surface p-1 dark:bg-card"><Avatar n={u} s={76} img={tone} /></div>
           <b className="mt-2 block text-base">{u}</b>
-          <p className="mt-1 text-xs text-muted">عضو جامعه تحلیل‌گر بورس</p>
+          {isBlocked && <span className="mt-1 inline-block rounded-full bg-down/15 px-2 py-0.5 text-[11px] font-bold text-down">مسدود شده</span>}
           <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (<div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button onClick={() => setFol(!fol)} className={`h-10 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
-            <button onClick={() => toast('در نسخه نهایی، گفت‌وگو با این کاربر باز می‌شود', 'info')} className="h-10 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">ارسال پیام</button>
+          <div className="mt-4 flex gap-2">
+            <button onClick={() => setFol(!fol)} className={`h-10 flex-1 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
+            <button onClick={() => toast('در نسخه نهایی، گفت‌وگو با این کاربر باز می‌شود', 'info')} className="h-10 flex-1 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">پیام</button>
+            <button onClick={() => setMenu(true)} aria-label="گزینه‌های بیشتر" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:bg-surface2 hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
           </div>
         </div>
       </div>
+
+      <Modal open={menu} onClose={() => setMenu(false)} title={u}>
+        <div className="-mx-1 divide-y divide-line overflow-hidden rounded-xl border border-line">
+          <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
+          <button className={row + ' text-down'} onClick={() => { setMenu(false); isBlocked ? (setSt({ blocked: blocked.filter((x) => x !== u) }), toast('کاربر از حالت مسدود خارج شد')) : setAsk(true) }}>{isBlocked ? 'رفع مسدودی' : 'مسدود کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></svg></button>
+          <button className={row + ' text-down'} onClick={() => { setMenu(false); toast('گزارش شما ثبت شد و بررسی می‌شود') }}>گزارش کاربر<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.5 1.5M19.5 6 18 7.5" /></svg></button>
+        </div>
+      </Modal>
+
+      <Modal open={ask} onClose={() => setAsk(false)} title="مسدود کردن کاربر"
+        actions={<><button onClick={() => { setSt({ blocked: [...blocked, u] }); setAsk(false); toast('کاربر مسدود شد') }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">مسدود کردن</button><button onClick={() => setAsk(false)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
+        <p className="text-sm leading-7">آیا از مسدود کردن «{u}» مطمئن هستید؟ پیام‌ها و پست‌های این کاربر دیگر به شما نمایش داده نمی‌شود.</p>
+      </Modal>
     </div>
   )
 }
 
 export function Blocked() {
+  const { blocked } = useSt()
+  if (blocked.length) return (
+    <div className="scroll-y h-full p-2">{blocked.map((u, i) => (
+      <div key={u} className="flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-surface2">
+        <Avatar n={u} s={36} img={TONES[i % TONES.length]} /><b className="flex-1 truncate text-sm">{u}</b>
+        <button onClick={() => { setSt({ blocked: blocked.filter((x) => x !== u) }); toast('کاربر از حالت مسدود خارج شد') }} className="h-8 rounded-lg border border-line px-3.5 text-xs font-bold hover:bg-surface2">رفع مسدودی</button>
+      </div>))}</div>
+  )
   return (
     <div className="grid h-full place-items-center p-6 text-center">
       <div><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface2/40 text-muted dark:bg-card">{ico(Danger, 24)}</span>
@@ -212,19 +237,41 @@ function Chat_({ u }) {
   )
 }
 
+const TXT = {
+  pub: [['دعوای حقوقی‌ها متأسفانه ادامه دارد ولی بنیاد نماد خوب است و نگرانی ندارم.', '#خودرو', '۰۵/۰۴/۱۷', 5, 1, 3, 0], ['حجم امروز تقریباً سه برابر میانگین بود؛ برای سیگنال دیگر چه می‌خواهید؟ با پایانی مثبت.', '#فولاد', '۰۵/۰۴/۱۶', 5, 1, 1, 1], ['صبر کنید تا حمایت تثبیت شود، عجله نکنید.', '#شپنا', '۰۵/۰۳/۲۹', 12, 4, 0, 2]],
+  an: [['به نظر به سمت سقف کانال حرکت می‌کند؛ اندیکاتورها فعلاً در اشباع خرید هستند و نشانه خروج وجود ندارد.', '#تحلیل شاخص کل بورس', '۵ روز پیش', 198, 0, 0, 0], ['تا سقف کانال جای رشد دارد.', '#تحلیل شاخص کل بورس', '۰۵/۰۹/۲۵', 3500, 2, 0, 3], ['قضاوت با خودتان: یا وارد کانال جدید می‌شود یا اصلاح به‌زودی شروع می‌شود.', '#تحلیل شاخص کل بورس', '۰۵/۰۹/۱۵', 2900, 3, 0, 1]],
+}
+function TextPost({ u, p: [t, tag, d, v, up, dn, c], an }) {
+  const [l, setL] = useState(0)
+  return (
+    <article className={`${card} p-4`}>
+      <div className="flex items-center gap-3"><Avatar n={u} s={40} /><span className="flex-1"><b className="block text-sm">{u}</b><span className="num text-xs text-muted">{d}</span></span></div>
+      <p className="mt-3 text-sm leading-7">{t}</p>
+      <div className="mt-2 flex items-center justify-between text-[11px]"><span className="text-brand-light">{tag}</span><span className="num flex items-center gap-1 text-brand-light"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{v >= 1000 ? fa(v / 1000, 1) + ' k' : fa(v)}</span></div>
+      <div className="mt-2 flex items-center gap-5 border-t border-line/60 pt-3 text-xs text-muted">
+        <button onClick={() => setL(l === 1 ? 0 : 1)} className={`flex items-center gap-1 ${l === 1 ? 'text-up' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={l === 1 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(up + (l === 1))}</span></button>
+        {!an && <button onClick={() => setL(l === -1 ? 0 : -1)} className={`flex items-center gap-1 ${l === -1 ? 'text-down' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={l === -1 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="rotate-180"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(dn + (l === -1))}</span></button>}
+        <span className="flex items-center gap-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v11H8l-4 4z" /></svg>{c > 0 && <span className="num">{fa(c)}</span>}</span>
+      </div>
+    </article>
+  )
+}
+
 export function ProfileView() {
-  const { chat, me, view } = useSt()
+  const { chat, me, view, blocked } = useSt()
   const [tab, setTab] = useState('me')
   if (chat) return <Chat_ key={chat} u={chat} />
   return (
     <div key={view || 'me'} className="scroll-y h-full">
       <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-bg px-5">
-        {[['me', 'شخصی', view ? 6 : POSTS.length], ['pub', 'عمومی', 0], ['an', 'تحلیل', 0]].map(([k, t, n]) => (
+        {[['me', 'شخصی', view ? 0 : POSTS.length], ['pub', 'عمومی', view ? TXT.pub.length : 0], ['an', 'تحلیل', view ? TXT.an.length : 0]].map(([k, t, n]) => (
           <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t} <span className="num text-xs text-muted">({fa(n)})</span>{tab === k && <i className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand" />}</button>))}
       </div>
       <div className="px-5 py-4">
-        {tab === 'me' ? <div className="grid grid-cols-4 gap-3">{(view ? POSTS.slice(0, 6) : POSTS).map((p) => <Post key={p.k} p={p} />)}</div>
-          : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند</span></div></div>}
+        {view && blocked.includes(view) ? <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">این کاربر را مسدود کرده‌اید</b><span className="mt-1 block text-xs text-muted">برای دیدن پست‌ها، او را از حالت مسدود خارج کنید</span></div></div>
+          : view && tab !== 'me' ? <div className="space-y-3">{TXT[tab].map((p, i) => <TextPost key={i} u={view} p={p} an={tab === 'an'} />)}</div>
+          : tab === 'me' && !view ? <div className="grid grid-cols-4 gap-3">{POSTS.map((p) => <Post key={p.k} p={p} />)}</div>
+          : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند</span></div></div>}
       </div>
     </div>
   )
