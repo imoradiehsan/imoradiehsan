@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Search, Chat, Danger, EditSquare, ArrowLeft, Send } from 'react-iconly'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
@@ -72,6 +72,7 @@ export function ProfileSide({ push }) {
 
 export function DmList() {
   const { chat } = useSt()
+  useEffect(() => () => setSt({ chat: null }), [])  // leaving the list resets the left panel
   return (
     <div className="scroll-y h-full p-2">{DMS.map((x) => (
       <button key={x.u} onClick={() => setSt({ chat: x.u })} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-right transition-colors ${chat === x.u ? 'bg-brand/10' : 'hover:bg-surface2'}`}>
