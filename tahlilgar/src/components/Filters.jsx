@@ -83,10 +83,17 @@ function TopCard({ f, wide }) {
 export function FilterSide({ push }) {
   const { tab, sel, mine } = useSt()
   const list = mine || MINE
-  const [runMenu, setRunMenu] = useState(false), [common, setCommon] = useState(null)
+  const [runMenu, setRunMenu] = useState(false), [common, setCommon] = useState(null), [newMenu, setNewMenu] = useState(false), [codeDlg, setCodeDlg] = useState(false), [code, setCode] = useState('')
   return (
     <div className="flex h-full flex-col">
       <CommonRun mode={common} list={list} close={() => setCommon(null)} />
+      <Modal open={codeDlg} onClose={() => setCodeDlg(false)} title="ثبت کد فیلتر اشتراکی">
+        <form onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!c) return; const id = 'c' + Date.now(); setSt({ mine: [{ id, t: `فیلتر ${c}`, n: 3, code: c }, ...list], sel: id }); setCode(''); setCodeDlg(false); toast('فیلتر به فیلترهای من اضافه شد') }}>
+          <p className="text-xs leading-6 text-muted">کد فیلتری را که با شما به اشتراک گذاشته شده وارد کنید تا به فیلترهای شما اضافه شود.</p>
+          <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" placeholder="مثلاً FVIL98" className="mt-3 h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-center font-mono text-sm tracking-widest outline-none placeholder:font-sans placeholder:tracking-normal focus:border-brand" />
+          <div className="mt-4 flex gap-2"><button type="button" onClick={() => setCodeDlg(false)} className="h-10 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!code.trim()} className="h-10 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">ثبت کد</button></div>
+        </form>
+      </Modal>
       <div className="grid shrink-0 grid-cols-2 border-b border-line">
         {[['mine', 'فیلترهای من'], ['top', 'فیلترهای برتر']].map(([k, t]) => (
           <button key={k} onClick={() => setSt({ tab: k, sel: k === 'mine' ? list[0]?.id : 't1' })} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
@@ -107,7 +114,19 @@ export function FilterSide({ push }) {
             {!list.length && <div className="grid h-40 place-items-center text-xs text-muted">هنوز فیلتری نساخته‌اید</div>}
           </div>
           <div className="flex shrink-0 gap-2 border-t border-line p-3">
-            <button onClick={() => toast('ویرایشگر فیلتر به‌زودی اضافه می‌شود')} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark"><b className="text-lg leading-none">+</b>فیلتر جدید</button>
+            <div className="relative flex-1">
+              <button onClick={() => setNewMenu(!newMenu)} className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-white transition-colors ${newMenu ? 'bg-brand-dark' : 'bg-brand hover:bg-brand-dark'}`}><b className="text-lg leading-none">+</b>فیلتر جدید</button>
+              <AnimatePresence>{newMenu && <>
+                <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
+                <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
+                  className="absolute bottom-12 right-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
+                  {[['ساخت فیلتر شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => toast('ویرایشگر فیلتر به‌زودی اضافه می‌شود')], ['ثبت کد فیلتر اشتراکی', 'فیلتری که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => setCodeDlg(true)]].map(([t, d, path, fn]) => (
+                    <button key={t} onClick={() => { setNewMenu(false); fn() }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={path} /></svg></span>
+                      <span className="min-w-0"><b className="block text-[13px]">{t}</b><span className="text-[11px] text-muted">{d}</span></span>
+                    </button>))}
+                </motion.div></>}</AnimatePresence>
+            </div>
             <div className="relative">
               <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`grid h-10 w-10 place-items-center rounded-xl text-white shadow-glow transition-colors ${runMenu ? 'bg-brand-dark' : 'bg-brand hover:bg-brand-dark'}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.5v13l10-6.5z" /><path d="M5 7v10" strokeLinecap="round" /></svg></button>
               <AnimatePresence>{runMenu && <>
