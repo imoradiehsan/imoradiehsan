@@ -31,6 +31,9 @@ const TABS = [
 const PAGE_TABS = { filter: 'فیلترنویسی', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
+  const [hidden, setHidden] = useState(() => { try { return JSON.parse(localStorage.getItem('rail-hidden')) || [] } catch { return [] } })
+  const [edit, setEdit] = useState(false)
+  const toggleTab = (k) => setHidden((h) => { const n = h.includes(k) ? h.filter((x) => x !== k) : [...h, k]; try { localStorage.setItem('rail-hidden', JSON.stringify(n)) } catch {} if (!h.includes(k) && tab === k) goTab('watch'); return n })
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
   const [stack, setStack] = useState([])
   const [dir, setDir] = useState(1)
@@ -57,8 +60,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   return (
     <aside className="flex w-full bg-surface lg:h-full lg:w-auto lg:shrink-0">
       {/* Side rail — like an app's nav bar, pinned to the screen edge */}
-      <nav className="flex w-[60px] shrink-0 flex-col items-center gap-1 border-l border-line bg-surface py-3">
-        {TABS.map(({ k, t, I }) => (
+      <nav className="relative z-40 flex w-[60px] shrink-0 flex-col items-center gap-1 border-l border-line bg-surface py-3">
+        {TABS.filter((x) => !hidden.includes(x.k)).map(({ k, t, I }) => (
           <button key={k} onClick={() => { const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
             {tab === k && !collapsed && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             {k === 'inbox' && unread > 0 && <span className="num absolute right-1.5 top-1.5 z-10 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white ring-2 ring-surface">{fa(unread)}</span>}
@@ -66,6 +69,25 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             <Tooltip title={t} side="left" />
           </button>
         ))}
+        <button onClick={() => setEdit(!edit)} className={`group relative mt-1 grid h-9 w-9 place-items-center rounded-xl border border-dashed ${edit ? 'border-brand text-brand-light' : 'border-line text-muted hover:text-ink'}`}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+          {!edit && <Tooltip title="شخصی‌سازی منو" side="left" />}
+        </button>
+        <AnimatePresence>{edit && <>
+          <div className="fixed inset-0 z-40" onClick={() => setEdit(false)} />
+          <motion.div initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 6 }} transition={{ duration: .15 }}
+            className="absolute right-full top-3 z-50 mr-2 w-64 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
+            <b className="block px-2 pb-1 pt-1 text-sm">شخصی‌سازی منو</b>
+            <span className="block px-2 pb-2 text-[11px] text-muted">بخش‌هایی را که نمی‌خواهید پنهان کنید</span>
+            {TABS.map(({ k, t, I }, i) => { const on = !hidden.includes(k), lock = i === 0; return (
+              <button key={k} disabled={lock} onClick={() => toggleTab(k)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-right hover:bg-surface2 disabled:cursor-default disabled:hover:bg-transparent">
+                <span className={on ? 'text-ink' : 'text-muted'}><I set="light" size={20} primaryColor="currentColor" /></span>
+                <span className={`flex-1 text-sm ${on ? '' : 'text-muted'}`}>{t}</span>
+                {lock ? <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">ثابت</span>
+                  : <span className={`relative h-5 w-9 rounded-full transition-colors ${on ? 'bg-brand' : 'bg-surface2'}`}><i className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'left-0.5' : 'left-[18px]'}`} /></span>}
+              </button>) })}
+          </motion.div>
+        </>}</AnimatePresence>
         <div className="flex-1" />
         <button title="تنظیمات" onClick={() => { goTab('settings'); setCollapsed(false); openPage?.('settings') }} className={`relative grid h-11 w-11 place-items-center rounded-xl ${tab === 'settings' && !collapsed ? 'bg-brand/15 text-brand-light' : 'text-muted hover:text-ink'}`}><Category set={tab === 'settings' ? 'bold' : 'light'} size={22} primaryColor="currentColor" /></button>
       </nav>
