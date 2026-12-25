@@ -354,28 +354,32 @@ function CommonRun({ mode, list, close }) {
 }
 
 // ---- filter editor (my filters) ----
+// condition: a = title, t = sentence with {key} slots, f = editable fields [key, label], v = values, s = shift days
+const TR = (dir) => ({ t: `به مدت {d} روز با میزان دقت {acc}٪ ${dir} باشد`, f: [['d', 'بازه (روز)'], ['acc', 'میزان دقت (٪)']] })
 const SEED_CONDS = {
-  m1: [['میانگین متحرک ۹ روزه', 'میانگین متحرک ۲۶ روزه را به سمت بالا قطع کند', 12, true], ['حجم معاملات', 'بیشتر از میانگین (۳۰، حجم معاملات) باشد', 31, true]],
-  m2: [['آخرین قیمت', 'از سقف (۱۰۰۰۰، آخرین قیمت) ۸۰٪ فاصله داشته باشد', 0, true]],
-  m3: [['نسبت قدرت خرید حقیقی', 'به قدرت فروش حقیقی بین ۱ و ۳ باشد', 0, true], ['نسبت حجم معاملات', 'به میانگین (۳۰، حجم معاملات) بین ۳ و ۱٬۰۰۰ باشد', 0, true], ['آخرین قیمت بزرگ‌تر از سقف (۳۰، آخرین قیمت)', '', 0, false], ['آخرین قیمت کوچک‌تر از کف (۳۰، آخرین قیمت)', '', 0, false]],
-  m4: [['RSI (14,close)', 'به مدت ۱ روز با میزان دقت ۱۰۰٪ نزولی باشد', 0, true], ['آخرین قیمت', 'به مدت ۱ روز با میزان دقت ۱۰۰٪ صعودی باشد', 0, true]],
-  m7: [['کندل هیکین‌آشی نزولی', '', 2, false], ['کندل هیکین‌آشی نزولی', '', 1, false], ['کندل هیکین‌آشی صعودی', '', 0, false], ['کمترین قیمت', 'به اندیکاتور ICHI KIJUN (20,60,120,30,close) ۳٪ نزدیک باشد', 0, true]],
+  m1: [{ a: 'میانگین متحرک ۹ روزه', t: 'میانگین متحرک ۲۶ روزه را به سمت بالا قطع کند', s: 0 }, { a: 'نسبت حجم معاملات', t: 'به میانگین (۳۰، حجم معاملات) بیشتر از {lo} باشد', f: [['lo', 'حد پایین']], v: { lo: 1.5 }, s: 0 }],
+  m2: [{ a: 'آخرین قیمت', t: 'از سقف (۱۰۰۰۰، آخرین قیمت) {p}٪ فاصله داشته باشد', f: [['p', 'درصد فاصله']], v: { p: 80 }, s: 0 }],
+  m3: [{ a: 'نسبت قدرت خرید حقیقی', t: 'به قدرت فروش حقیقی بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: 1, hi: 3 }, s: 0 }, { a: 'نسبت حجم معاملات', t: 'به میانگین (۳۰، حجم معاملات) بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: 3, hi: 1000 }, s: 0 }, { a: 'آخرین قیمت بزرگ‌تر از سقف (۳۰، آخرین قیمت)', s: 0 }, { a: 'آخرین قیمت کوچک‌تر از کف (۳۰، آخرین قیمت)', s: 0 }],
+  m4: [{ a: 'RSI (14,close)', ...TR('نزولی'), v: { d: 1, acc: 100 }, s: 0 }, { a: 'آخرین قیمت', ...TR('صعودی'), v: { d: 1, acc: 100 }, s: 0 }],
+  m7: [{ a: 'کندل هیکین‌آشی نزولی', s: 2 }, { a: 'کندل هیکین‌آشی نزولی', s: 1 }, { a: 'کندل هیکین‌آشی صعودی', s: 0 }, { a: 'کمترین قیمت', t: 'به اندیکاتور ICHI KIJUN (20,60,120,30,close) {p}٪ نزدیک باشد', f: [['p', 'درصد نزدیکی']], v: { p: 3 }, s: 0 }],
 }
-const PRESETS = [['آخرین قیمت', 'بیشتر از میانگین متحرک ۲۰ روزه باشد', true], ['حجم معاملات', 'دو برابر میانگین ۳۰ روزه باشد', true], ['RSI (14,close)', 'کمتر از ۳۰ باشد', true], ['ورود پول حقیقی', 'بیشتر از ۵ میلیارد تومان باشد', true], ['کندل هیکین‌آشی صعودی', '', false], ['MACD', 'خط سیگنال را به سمت بالا قطع کند', true]]
+const condText = (c) => (c.t || '').replace(/\{(\w+)\}/g, (_, k) => fa(c.v?.[k] ?? 0))
+const toNum = (x) => parseFloat(String(x).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g, '')) || 0
+const PRESETS = [{ a: 'آخرین قیمت', t: 'بیشتر از میانگین متحرک {n} روزه باشد', f: [['n', 'تعداد روز']], v: { n: 20 } }, { a: 'نسبت حجم معاملات', t: 'به میانگین (۳۰، حجم معاملات) بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: 2, hi: 10 } }, { a: 'RSI (14,close)', t: 'کمتر از {n} باشد', f: [['n', 'مقدار']], v: { n: 30 } }, { a: 'RSI (14,close)', ...TR('صعودی'), v: { d: 3, acc: 100 } }, { a: 'کندل هیکین‌آشی صعودی' }, { a: 'MACD', t: 'خط سیگنال را به سمت بالا قطع کند' }]
 const TF_CHIPS = ['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی', 'ماهانه']
 const ICO = (d, w = 16) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const P_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', P_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', P_SHARE = 'M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'
 
 function FilterEditor({ f }) {
   const { conds, meta, mine } = useSt()
-  const list = conds[f.id] || (SEED_CONDS[f.id] || []).map(([a, b, c, e], i) => ({ id: i + 1, a, b, c, e }))
+  const list = conds[f.id] || (SEED_CONDS[f.id] || []).map((c, i) => ({ id: i + 1, ...c }))
   const m = { tf: 'روزانه', date: null, combo: '', ...(meta[f.id] || {}) }
   const setList = (l) => setSt({ conds: { ...conds, [f.id]: l } })
   const setM = (p) => setSt({ meta: { ...meta, [f.id]: { ...m, ...p } } })
   const [tfDlg, setTfDlg] = useState(false), [tfTmp, setTfTmp] = useState(m.tf), [mins, setMins] = useState(1)
   const [cal, setCal] = useState(false), [add, setAdd] = useState(false), [ren, setRen] = useState(false), [name, setName] = useState(f.t)
   const rename = () => { const t = name.trim() || f.t; setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, t } : x)) }); setRen(false) }
-  const [shift, setShift] = useState(null), [shiftV, setShiftV] = useState('0')
+  const [shift, setShift] = useState(null), [shiftV, setShiftV] = useState('0'), [edit, setEdit] = useState(null), [vals, setVals] = useState({})
   const nextId = list.reduce((a, c) => Math.max(a, c.id), 0) + 1
   return (
     <div className="flex h-full flex-col">
@@ -401,12 +405,12 @@ function FilterEditor({ f }) {
             {list.map((c, i) => (
               <div key={c.id} className={`${card} flex items-stretch overflow-hidden`}>
                 <span className="grid w-12 shrink-0 place-items-center border-l border-line font-mono text-xs text-muted">r{i + 1}</span>
-                <div className="min-w-0 flex-1 px-4 py-3"><b className="block text-sm font-medium">{c.a}</b>{c.b && <span className="mt-0.5 block text-xs leading-6 text-muted">{c.b}</span>}{c.s > 0 && <span className="num mt-1 inline-block rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-brand-light">شیفت {fa(c.s)} روز</span>}</div>
+                <div className="min-w-0 flex-1 px-4 py-3"><b className="block text-sm font-medium">{c.a}</b>{c.t && <span className="mt-0.5 block text-xs leading-6 text-muted">{condText(c)}</span>}</div>
                 <div className="flex items-center gap-1 px-2">
-                  {<button title="ویرایش روزهای شیفت" onClick={() => { setShift(c.id); setShiftV(String(c.s || 0)) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button>}
+                  {c.f && <button title="ویرایش شرط" onClick={() => { setEdit(c.id); setVals(Object.fromEntries(c.f.map(([k]) => [k, String(c.v?.[k] ?? '')]))) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button>}
                   <button title="حذف شرط" onClick={() => setList(list.filter((x) => x.id !== c.id))} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{ICO(P_TRASH)}</button>
                 </div>
-                <span className={`group relative num grid w-12 shrink-0 cursor-help place-items-center border-r border-line text-sm font-bold ${c.c ? 'text-brand-light' : 'text-muted'}`}>{fa(c.c)}<Tooltip title="خروجی این شرط" text={`${fa(c.c)} نماد امروز این شرط را دارند`} /></span>
+                <button onClick={() => { setShift(c.id); setShiftV(String(c.s || 0)) }} className={`group relative num grid w-12 shrink-0 place-items-center border-r border-line text-sm font-bold transition-colors hover:bg-brand/10 ${c.s ? 'text-brand-light' : 'text-brand-light/60'}`}>{fa(c.s || 0)}<Tooltip title="شیفت" text={c.s ? `این شرط ${fa(c.s)} روز قبل بررسی می‌شود` : 'بدون شیفت. برای تغییر کلیک کنید'} /></button>
               </div>))}
             {!list.length && <div className="grid h-24 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">هنوز شرطی اضافه نکرده‌اید</div>}
             <button onClick={() => setAdd(true)} className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand/40 text-sm font-medium text-brand-light transition-colors hover:bg-brand/10"><b className="text-lg leading-none">+</b>افزودن شرط جدید</button>
@@ -430,6 +434,14 @@ function FilterEditor({ f }) {
             <button onClick={() => setShiftV(String(Math.min(365, (+shiftV || 0) + 1)))} className="grid h-10 w-10 place-items-center text-lg text-muted hover:text-ink">+</button>
           </div><span className="text-muted">روز</span></div>
       </Modal>
+      <Modal open={edit != null} onClose={() => setEdit(null)} title="ویرایش شرط" actions={<><button onClick={() => setEdit(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setList(list.map((x) => (x.id === edit ? { ...x, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) } : x))); setEdit(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+        {(() => { const c = list.find((x) => x.id === edit); if (!c) return null; return <>
+          <p className="text-xs text-muted">{c.a}</p>
+          <div className="mt-3 space-y-2.5">{c.f.map(([k, label]) => (
+            <label key={k} className="flex items-center justify-between gap-4"><span className="text-sm">{label}</span>
+              <input value={vals[k] ?? ''} onChange={(e) => setVals({ ...vals, [k]: e.target.value.replace(/[^0-9۰-۹.٬,]/g, '') })} inputMode="decimal" className="num h-10 w-36 rounded-xl border border-line bg-surface2/40 text-center text-sm outline-none focus:border-brand" /></label>))}</div>
+          <p className="mt-4 rounded-xl bg-surface2/40 px-3 py-2 text-xs leading-6 text-muted"><b className="text-ink">{c.a}</b> {condText({ ...c, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) })}</p></> })()}
+      </Modal>
       {/* timeframe dialog */}
       <Modal open={tfDlg} onClose={() => setTfDlg(false)} title="تایم‌فریم" actions={<><button onClick={() => setTfDlg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setM({ tf: tfTmp }); setTfDlg(false) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <p className="text-xs text-muted">تایم‌فریم فیلتر را انتخاب کنید.</p>
@@ -441,10 +453,10 @@ function FilterEditor({ f }) {
       </Modal>
       {/* add condition */}
       <Modal side open={add} onClose={() => setAdd(false)} title="افزودن شرط">
-        <div className="space-y-2">{PRESETS.map(([a, b, e]) => (
-          <button key={a} onClick={() => { setList([...list, { id: nextId, a, b, c: 0, e }]); setAdd(false); toast('شرط اضافه شد') }} className={`${card} flex w-full items-center gap-3 p-3 text-right transition-colors hover:border-brand/50`}>
+        <div className="space-y-2">{PRESETS.map((pr, k) => (
+          <button key={k} onClick={() => { setList([...list, { id: nextId, s: 0, ...pr }]); setAdd(false); toast('شرط اضافه شد') }} className={`${card} flex w-full items-center gap-3 p-3 text-right transition-colors hover:border-brand/50`}>
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><b className="text-lg leading-none">+</b></span>
-            <span className="min-w-0"><b className="block text-sm font-medium">{a}</b>{b && <span className="text-xs text-muted">{b}</span>}</span>
+            <span className="min-w-0"><b className="block text-sm font-medium">{pr.a}</b>{pr.t && <span className="text-xs text-muted">{condText(pr)}</span>}</span>
           </button>))}</div>
       </Modal>
     </div>
