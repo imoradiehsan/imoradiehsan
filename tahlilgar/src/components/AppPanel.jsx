@@ -307,7 +307,7 @@ function PinEditor({ open, close, pins, save }) {
                 {pins.map((k) => { const f = findPin(k); if (!f) return null; return (
                   <Reorder.Item key={k} value={k} data-pin={k} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: fly?.k === k ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }}
                     whileDrag={{ scale: 1.12, zIndex: 20, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}
-                    className="group relative grid h-10 w-10 cursor-grab touch-none place-items-center rounded-xl bg-surface text-muted hover:bg-surface2 hover:text-ink active:cursor-grabbing">
+                    className="group relative grid h-[clamp(30px,5vh,40px)] w-10 cursor-grab touch-none place-items-center rounded-xl bg-surface text-muted hover:bg-surface2 hover:text-ink active:cursor-grabbing">
                     <span className="transition-opacity group-hover:opacity-0">{ic(f[2], 20)}</span>
                     <svg className="absolute opacity-0 transition-opacity group-hover:opacity-100" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
                     <button onPointerDown={(e) => e.stopPropagation()} onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف"
@@ -315,25 +315,25 @@ function PinEditor({ open, close, pins, save }) {
                     <span className="pointer-events-none absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] opacity-0 shadow-lg transition-opacity group-hover:opacity-100">{f[1]}</span>
                   </Reorder.Item>) })}
               </Reorder.Group>
-              {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-10 w-10 shrink-0 rounded-xl border border-dashed border-line/60" />)}
+              {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-[clamp(30px,5vh,40px)] w-10 shrink-0 rounded-xl border border-dashed border-line/60" />)}
             </div>
             <span className="mt-3 text-center text-[11px] leading-5 text-muted">برای جابه‌جایی آیکن را بکشید؛ برای حذف روی ضربدر گوشه آن بزنید</span>
           </div>
           {/* catalog */}
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-5">
-              <h3 className="flex-1 font-bold">شخصی‌سازی منوی کناری</h3>
+              <div className="flex-1"><h3 className="font-bold">شخصی‌سازی منوی کناری</h3><p className="mt-0.5 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p></div>
               <button onClick={close} className="h-9 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">تمام</button>
             </div>
-            <div className="scroll-y min-h-0 flex-1 px-6 pb-5 pt-4">
-              <p className="mb-4 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
+            <div className="min-h-0 flex-1 overflow-hidden px-6 pb-4 pt-[clamp(8px,1.8vh,16px)]">
+              
               {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length, ready = items.filter((x) => !x[3]).length; return (
-                <section key={t} className="mb-5 last:mb-0">
-                  <div className="mb-2.5 flex items-center gap-2"><i className="h-3.5 w-1 rounded-full bg-brand" /><b className="text-[13px]">{t}</b>{n > 0 && <span className="num mr-auto rounded-full bg-brand/15 px-2 py-0.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
+                <section key={t} className="mb-[clamp(6px,1.8vh,20px)] last:mb-0">
+                  <div className="mb-[clamp(4px,1vh,10px)] flex items-center gap-2"><i className="h-3.5 w-1 rounded-full bg-brand" /><b className="text-[13px]">{t}</b>{n > 0 && <span className="num mr-auto rounded-full bg-brand/15 px-2 py-0.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
                   <DragRow>
                     {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
                       <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)}
-                        className={`group relative flex h-[84px] w-[100px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border px-2 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/50 bg-brand/10 text-brand-light' : 'border-transparent bg-surface2/35 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
+                        className={`group relative flex h-[clamp(56px,9.4vh,84px)] w-[100px] shrink-0 flex-col items-center justify-center gap-[clamp(2px,.8vh,8px)] rounded-2xl border px-2 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/50 bg-brand/10 text-brand-light' : 'border-transparent bg-surface2/35 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
                         <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
                         <span className="line-clamp-2 w-full leading-[14px]">{name}</span>
                         {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}
