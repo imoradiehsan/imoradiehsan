@@ -898,7 +898,7 @@ function SymSearch({ open, close, pick }) {
     </div>, document.body)
 }
 
-export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false, side = false }) {
+export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false, side = false, bare = false }) {
   useScrollLock(open)
   useEffect(() => {
     if (!open) return
@@ -919,10 +919,10 @@ export function Modal({ open, title, onClose, children, closeText = 'بستن', 
               <h3 className="flex-1 font-bold">{title}</h3>
               <button onClick={onClose} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-lg text-muted hover:bg-surface2 hover:text-ink"><CloseIcon /></button>
             </div>
-            <div className={`min-h-0 px-5 py-4 ${side ? 'flex flex-1 flex-col ' : ''}${visible ? '' : 'scroll-y'}`}>{children}</div>
-            <div className="flex items-center gap-2 border-t border-line px-5 py-3.5">
+            <div className={`min-h-0 ${bare ? '' : 'px-5 py-4 '}${side ? 'flex flex-1 flex-col ' : ''}${visible ? '' : 'scroll-y'}`}>{children}</div>
+            {!bare && <div className="flex items-center gap-2 border-t border-line px-5 py-3.5">
               {actions || <motion.button whileTap={{ scale: .97 }} onClick={onClose} className={`h-11 flex-1 rounded-xl font-bold transition-colors ${primary ? 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow' : 'border border-line bg-surface2/50 hover:border-brand/40'}`}>{closeText}</motion.button>}
-            </div>
+            </div>}
           </motion.div>
         </div>
       )}
