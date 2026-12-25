@@ -451,14 +451,102 @@ function FilterEditor({ f }) {
         </div>
         <div className="mt-3 grid grid-cols-5 gap-1.5">{TF_CHIPS.map((t) => <button key={t} onClick={() => setTfTmp(t)} className={`h-9 rounded-xl border text-xs transition-colors ${tfTmp === t ? 'border-brand bg-brand text-white' : 'border-line text-muted hover:text-ink'}`}>{t}</button>)}</div>
       </Modal>
-      {/* add condition */}
-      <Modal side open={add} onClose={() => setAdd(false)} title="افزودن شرط">
-        <div className="space-y-2">{PRESETS.map((pr, k) => (
-          <button key={k} onClick={() => { setList([...list, { id: nextId, s: 0, ...pr }]); setAdd(false); toast('شرط اضافه شد') }} className={`${card} flex w-full items-center gap-3 p-3 text-right transition-colors hover:border-brand/50`}>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><b className="text-lg leading-none">+</b></span>
-            <span className="min-w-0"><b className="block text-sm font-medium">{pr.a}</b>{pr.t && <span className="text-xs text-muted">{condText(pr)}</span>}</span>
-          </button>))}</div>
-      </Modal>
+      <ConditionWizard open={add} close={() => setAdd(false)} onAdd={(c) => { setList([...list, { id: nextId, s: 0, ...c }]); setAdd(false); toast('شرط اضافه شد') }} />
     </div>
+  )
+}
+
+// ---- new condition wizard ----
+const SRC = ['close', 'open', 'high', 'low', 'hl2', 'hlc3', 'ohlc4']
+const FAM = {
+  MACD: { t: 'MACD', f: [['Fast Length', 12], ['Slow Length', 26], ['Signal Length', 9]], src: true },
+  ICHI: { t: 'Ichimoku', f: [['Conversion Line Periods', 9], ['Base Line Periods', 26], ['Lagging Span 2 Periods', 52], ['Displacement', 26]], src: true },
+  BB: { t: 'Bollinger Bands', f: [['Length', 20], ['StdDev', 2]], src: true },
+  KC: { t: 'Keltner Channels', f: [['Length', 20], ['Multiplier', 2], ['ATR Length', 10]], src: true },
+  ADX: { t: 'ADX', f: [['DI Length', 14], ['ADX Smoothing', 14]], src: true },
+  STOCH: { t: 'Stochastic', f: [['%K Length', 14], ['%K Smoothing', 1], ['%D Smoothing', 3]], src: true },
+  SRSI: { t: 'Stoch RSI', f: [['RSI Length', 14], ['Stoch Length', 14], ['K', 3], ['D', 3]] },
+  TSI: { t: 'TSI', f: [['Long Length', 25], ['Short Length', 13], ['Signal Length', 13]], src: true },
+  AO: { t: 'Awesome', f: [['Fast', 5], ['Slow', 34]], src: 'hl2' },
+  AC: { t: 'Accelerator', f: [['Slow', 34], ['Fast', 5]] },
+  ST: { t: 'Super Trend', f: [['ATR Length', 10], ['Factor', 3]] },
+  PSAR: { t: 'Parabolic SAR', f: [['Start', 0.02], ['Increment', 0.02], ['Max', 0.2]] },
+  AROON: { t: 'Aroon', f: [['Length', 14]] }, WR: { t: 'Williams %R', f: [['Length', 14]] }, ACC: { t: 'Accelerator', f: [['Length', 34]] },
+}
+const L = (n, d) => ({ t: n, f: [['Length', d]], src: true })
+const INDS = [['MACD LINE', 'MACD'], ['MACD HISTOGRAM', 'MACD'], ['MACD SIGNAL', 'MACD'], ['RSI', L('RSI', 14)], ['MFI', L('MFI', 14)], ['SMA', L('SMA', 7)], ['EMA', L('EMA', 9)], ['CCI', L('CCI', 20)], ['MOMENTUM', L('Momentum', 10)],
+  ['BOLLINGER BANDS UPPER', 'BB'], ['BOLLINGER BANDS MIDDLE', 'BB'], ['BOLLINGER BANDS LOWER', 'BB'], ['ADX', 'ADX'], ['ADX P', 'ADX'], ['ADX N', 'ADX'], ['ICHI TENKAN', 'ICHI'], ['ICHI KIJUN', 'ICHI'], ['ICHI SENKO_A', 'ICHI'], ['ICHI SENKO_B', 'ICHI'], ['ICHI CHIKU', 'ICHI'],
+  ['STOCHASTIC K', 'STOCH'], ['STOCHASTIC D', 'STOCH'], ['TSI LINE', 'TSI'], ['TSI SIGNAL', 'TSI'], ['AROON UP', 'AROON'], ['AROON DOWN', 'AROON'], ['STOCH RSI K', 'SRSI'], ['STOCH RSI D', 'SRSI'], ['TEMA', L('TEMA', 9)],
+  ['KELTNER UPPER', 'KC'], ['KELTNER MIDDLE', 'KC'], ['KELTNER LOWER', 'KC'], ['AWESOME', 'AO'], ['ACCELERATOR', 'AC'], ['SUPER TREND', 'ST'], ['WILLIAMS R', 'WR'], ['PSAR', 'PSAR'], ['WMA', L('WMA', 9)]]
+const famOf = (x) => (typeof x === 'string' ? FAM[x] : x)
+const defP = (fam) => ({ v: fam.f.map(([, d]) => d), src: fam.src ? (typeof fam.src === 'string' ? fam.src : 'close') : null })
+const indLabel = (n, p) => `${n} (${[...p.v, ...(p.src ? [p.src] : [])].join(',')})`
+const CATS = {
+  'اندیکاتور': null,
+  'معاملات': ['آخرین قیمت', 'قیمت پایانی', 'قیمت اولین معامله', 'بیشترین قیمت', 'کمترین قیمت', 'حجم معاملات', 'ارزش معاملات', 'تعداد معاملات'],
+  'کندل': ['کندل هیکین‌آشی صعودی', 'کندل هیکین‌آشی نزولی', 'کندل دوجی', 'کندل چکش', 'پوشای صعودی', 'پوشای نزولی'],
+  'حقیقی/حقوقی': ['قدرت خرید حقیقی', 'قدرت فروش حقیقی', 'ورود پول حقیقی', 'سرانه خرید حقیقی', 'سرانه فروش حقیقی', 'حجم خرید حقوقی'],
+  'بنیادی': ['P/E', 'P/S', 'P/B', 'EPS', 'ارزش بازار', 'درصد سهام شناور'],
+  'محاسباتی': ['سقف (۳۰، آخرین قیمت)', 'کف (۳۰، آخرین قیمت)', 'میانگین (۳۰، حجم معاملات)', 'میانگین (۳۰، ارزش معاملات)'],
+}
+const OPS = [['مساوی', 'cmp'], ['بزرگ‌تر از', 'cmp'], ['کوچک‌تر از', 'cmp'], ['قطع‌کننده رو به بالا', 'cmp'], ['قطع‌کننده رو به پایین', 'cmp'], ['بین', 'btw'], ['میزان نزدیکی به درصد', 'near'], ['میزان فاصله به درصد', 'dist'], ['روند صعودی', 'trend'], ['روند نزولی', 'trend'], ['روند ثابت', 'trend']]
+
+function ConditionWizard({ open, close, onAdd }) {
+  const [st, setW] = useState({ step: 0 })
+  const [cfg, setCfg] = useState(null) // { name, fam, p, apply }
+  const [num, setNum] = useState({})
+  useEffect(() => { if (open) { setW({ step: 0 }); setNum({}) } }, [open])
+  const set = (p) => setW((w) => ({ ...w, ...p }))
+  const kind = st.op && OPS.find((o) => o[0] === st.op)[1]
+  const subj = st.subj
+  const chips = [st.cat, subj, st.op, st.tt, st.target, null]
+  const finish = (c) => onAdd(c)
+  const Row = ({ children, onClick }) => <button onClick={onClick} className="h-11 w-full rounded-xl border border-line bg-surface2/30 px-4 text-sm transition-colors hover:border-brand/50 hover:bg-brand/5">{children}</button>
+  const IndList = ({ only, pick }) => (
+    <div className="space-y-2">{INDS.filter(([n, fk]) => !only || fk === only).map(([n, fk]) => { const fam = famOf(fk); return (
+      <div key={n} className="flex h-11 overflow-hidden rounded-xl border border-line bg-surface2/30 transition-colors hover:border-brand/50">
+        <button onClick={() => pick(indLabel(n, defP(fam)), fk)} className="flex-1 px-4 text-center font-mono text-[13px] hover:bg-brand/5" dir="ltr">{indLabel(n, defP(fam))}</button>
+        <button title="تنظیمات" onClick={() => setCfg({ name: n, fam, p: defP(fam), apply: (lab) => pick(lab, fk) })} className="grid w-11 place-items-center border-r border-line text-muted hover:bg-surface2/60 hover:text-ink">{ICO('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z', 17)}</button>
+      </div>) })}</div>)
+  const Num = ({ fields, done }) => (
+    <div className="space-y-2.5">{fields.map(([k, lab]) => (
+      <label key={k} className="flex items-center justify-between gap-4"><span className="text-sm">{lab}</span><input value={num[k] ?? ''} onChange={(e) => setNum({ ...num, [k]: e.target.value.replace(/[^0-9۰-۹.٬,-]/g, '') })} inputMode="decimal" className="num h-10 w-40 rounded-xl border border-line bg-surface2/40 text-center text-sm outline-none focus:border-brand" /></label>))}
+      <button disabled={fields.some(([k]) => !String(num[k] ?? '').trim())} onClick={done} className="mt-3 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">افزودن شرط</button></div>)
+  const V = (k) => toNum(num[k])
+  let body = null
+  if (st.step === 0) body = <div className="space-y-2">{Object.keys(CATS).map((c) => <Row key={c} onClick={() => set({ cat: c, step: 1 })}>{c}</Row>)}</div>
+  else if (st.step === 1) body = st.cat === 'اندیکاتور' ? <IndList pick={(lab, fk) => set({ subj: lab, fk, step: 2 })} /> : <div className="space-y-2">{CATS[st.cat].map((x) => <Row key={x} onClick={() => (st.cat === 'کندل' ? finish({ a: x }) : set({ subj: x, fk: null, step: 2 }))}>{x}</Row>)}</div>
+  else if (st.step === 2) body = <div className="space-y-2">{OPS.map(([o]) => <Row key={o} onClick={() => { setNum(o.startsWith('روند') ? { d: '1', acc: '100' } : {}); set({ op: o, step: 3 }) }}>{o}</Row>)}</div>
+  else if (st.step === 3) {
+    if (kind === 'btw') body = <Num fields={[['lo', 'حد پایین'], ['hi', 'حد بالا']]} done={() => finish({ a: subj, t: 'بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: V('lo'), hi: V('hi') } })} />
+    else if (kind === 'trend') body = <Num fields={[['d', 'بازه (روز)'], ['acc', 'میزان دقت (٪)']]} done={() => finish({ a: subj, ...TR(st.op.replace('روند ', '')), v: { d: V('d'), acc: V('acc') } })} />
+    else body = <div className="space-y-2">{['اندیکاتور', 'مقدار ثابت'].map((x) => <Row key={x} onClick={() => set({ tt: x, step: 4 })}>{x}</Row>)}</div>
+  } else if (st.step === 4) {
+    const after = (target) => (kind === 'cmp' ? finish({ a: `${subj} ${st.op} ${target}` }) : set({ target, step: 5 }))
+    body = st.tt === 'اندیکاتور' ? <IndList only={typeof st.fk === 'string' ? st.fk : undefined} pick={(lab) => after(lab)} />
+      : <Num fields={[['x', 'مقدار']]} done={() => after(fa(V('x')))} />
+  } else if (st.step === 5) {
+    const near = kind === 'near'
+    body = <Num fields={[['p', near ? 'درصد نزدیکی' : 'درصد فاصله']]} done={() => finish({ a: subj, t: `${near ? 'به' : 'از'} ${st.tt === 'اندیکاتور' ? 'اندیکاتور ' : ''}${st.target} {p}٪ ${near ? 'نزدیک' : 'فاصله داشته'} باشد`, f: [['p', near ? 'درصد نزدیکی' : 'درصد فاصله']], v: { p: V('p') } })} />
+  }
+  return (
+    <Modal side bare open={open} onClose={close} title="شرط جدید">
+      <div className="flex h-full flex-col">
+        <DragRow wheel className="gap-2 border-b border-line px-5 py-3">{chips.map((c, i) => { const on = i === st.step, done = i < st.step; return (
+          <button key={i} disabled={!done} onClick={() => set({ step: i })} className={`flex h-9 max-w-[220px] shrink-0 items-center gap-2 rounded-full border pl-3 pr-1 text-xs transition-colors ${on ? 'border-brand bg-brand/10' : done ? 'border-line bg-surface2/40 hover:border-brand/50' : 'border-line text-muted'}`}>
+            <span className={`num grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold ${on || done ? 'bg-brand text-white' : 'bg-surface2 text-muted'}`}>{fa(i + 1)}</span><span className="truncate" dir="auto">{done && c ? c : '—'}</span></button>) })}</DragRow>
+        <div className="scroll-y min-h-0 flex-1 p-5"><p className="mb-3 text-xs text-muted">{st.step >= 3 && (kind === 'btw' || kind === 'trend' || st.step === 5 || (st.step === 4 && st.tt === 'مقدار ثابت')) ? 'مقدار را وارد کنید:' : 'یکی از گزینه‌های زیر را انتخاب کنید:'}</p>{body}</div>
+        <div className="flex gap-2 border-t border-line p-4">
+          <button disabled={!st.step} onClick={() => set({ step: st.step - 1 })} className="h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2/60 disabled:opacity-40">مرحله قبل</button>
+          <button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button>
+        </div>
+      </div>
+      <Modal open={!!cfg} onClose={() => setCfg(null)} title={cfg ? `تنظیمات ${cfg.fam.t}` : ''} actions={<><button onClick={() => setCfg(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const lab = indLabel(cfg.name, cfg.p); const fn = cfg.apply; setCfg(null); fn(lab) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+        {cfg && <div className="space-y-2.5" dir="ltr">{cfg.fam.f.map(([lab], i) => (
+          <label key={lab} className="flex items-center justify-between gap-4"><span className="text-sm">{lab}</span><input value={cfg.p.v[i]} onChange={(e) => { const v = [...cfg.p.v]; v[i] = e.target.value.replace(/[^0-9.]/g, ''); setCfg({ ...cfg, p: { ...cfg.p, v } }) }} inputMode="decimal" className="h-10 w-28 rounded-xl border border-line bg-surface2/40 text-center text-sm outline-none focus:border-brand" /></label>))}
+          {cfg.p.src && <div className="flex items-center justify-between gap-4"><span className="text-sm">Source</span><div className="w-28"><Dropdown value={cfg.p.src} options={SRC.map((x) => [x, x])} onChange={(v) => setCfg({ ...cfg, p: { ...cfg.p, src: v } })} full small /></div></div>}
+        </div>}
+      </Modal>
+    </Modal>
   )
 }
