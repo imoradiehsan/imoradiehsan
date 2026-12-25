@@ -77,10 +77,27 @@ function Appearance({ ui, setUi, dark, setDark }) {
         {/* preview: what the choices look like */}
         <div className="rounded-2xl border border-dashed border-brand/40 bg-brand/[.04] p-4">
           <div className="mb-3 flex items-center gap-1.5 text-[11px] font-bold text-brand-light"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-light" />نمونه: برنامه با تنظیمات شما این‌طور دیده می‌شود</div>
-          <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-2.5 dark:bg-card">
-            <div className="min-w-0"><b className="flex items-center gap-1.5 text-sm"><i className={`h-2 w-2 rounded-sm ${w.c >= 0 ? 'bg-up' : 'bg-down'}`} />{w.s}</b><span className="block truncate text-[11px] text-muted">{w.n}</span></div>
-            <p className="mx-4 hidden min-w-0 flex-1 truncate text-xs text-muted sm:block">شاخص کل با رشد {fa(1.2, 1)} درصدی به {fa(2148350)} واحد رسید</p>
-            <div className="text-left"><b className="num block text-sm">{fa(w.p)}</b><span dir="ltr" className={`num text-[11px] ${w.c >= 0 ? 'text-up' : 'text-down'}`}>{w.c >= 0 ? '+' : ''}{fa(w.c, 2)}٪</span></div>
+          <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-3">
+            <div className="overflow-hidden rounded-xl border border-line bg-surface dark:bg-card">
+              <div className="flex items-center justify-between border-b border-line px-3 py-2"><b className="text-xs">دیده‌بان</b><span className="text-[10px] text-muted">{fa(3)} نماد</span></div>
+              {watchlist.slice(0, 3).map((x) => (
+                <div key={x.s} className="flex items-center justify-between border-b border-line/60 px-3 py-1.5 last:border-0">
+                  <div className="min-w-0"><b className="flex items-center gap-1.5 text-[13px]"><i className={`h-2 w-2 rounded-sm ${x.c >= 0 ? 'bg-up' : 'bg-down'}`} />{x.s}</b><span className="block truncate text-[10px] text-muted">{x.n}</span></div>
+                  <div className="text-left"><b className="num block text-[13px]">{fa(x.p)}</b><span dir="ltr" className={`num text-[10px] ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</span></div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col rounded-xl border border-line bg-surface p-3 dark:bg-card">
+              <div className="flex items-center justify-between text-[11px] text-muted"><span>شاخص کل</span><span className="rounded-md bg-up/15 px-1.5 py-0.5 text-up" dir="ltr">+{fa(1.2, 1)}٪</span></div>
+              <b className="num mt-1 text-lg">{fa(2148350)}</b>
+              <svg viewBox="0 0 120 36" className="mt-auto h-12 w-full text-up" preserveAspectRatio="none"><defs><linearGradient id="pvg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".3" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs><path d="M0 30 L15 26 L28 28 L42 20 L56 22 L70 14 L84 16 L98 8 L120 4 V36 H0Z" fill="url(#pvg)" /><path d="M0 30 L15 26 L28 28 L42 20 L56 22 L70 14 L84 16 L98 8 L120 4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+              <div className="mt-2 flex gap-1.5"><span className="flex-1 rounded-lg bg-brand py-1.5 text-center text-[11px] font-bold text-white">خرید</span><span className="flex-1 rounded-lg bg-surface2 py-1.5 text-center text-[11px] text-muted">جزئیات</span></div>
+            </div>
+            <div className="flex flex-col rounded-xl border border-line bg-surface p-3 dark:bg-card">
+              <div className="flex items-center justify-between text-[10px] text-muted"><span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-brand-light">تحلیل</span><span className="num">{fa(16)}:{fa(25)}</span></div>
+              <b className="mt-2 text-[13px] leading-6">رشد شاخص کل و ورود پول حقیقی</b>
+              <p className="mt-1 line-clamp-3 text-[11px] leading-5 text-muted">شاخص کل با رشد {fa(1.2, 1)} درصدی به {fa(2148350)} واحد رسید و ارزش معاملات خرد از {fa(9)} هزار میلیارد تومان گذشت.</p>
+            </div>
           </div>
         </div>
 
