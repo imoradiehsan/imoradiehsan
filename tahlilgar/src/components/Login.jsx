@@ -111,11 +111,11 @@ export default function Login({ onDone }) {
       </section>
 
       {/* brand side */}
-      <aside className="relative hidden w-[48%] max-w-[760px] overflow-hidden rounded-3xl bg-gradient-to-br from-[#2B3BA8] via-[#2B52E6] to-[#1A2470] p-10 text-white lg:flex lg:flex-col">
-        <Shapes />
+      <aside className="relative hidden w-[48%] max-w-[760px] overflow-hidden rounded-3xl bg-[#0A1FB8] p-10 text-white lg:flex lg:flex-col">
+        <img src="./login-hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#06127A]/70 via-transparent to-[#06127A]/80" />
         <div className="relative">
-          <img src="./logo.png" alt="" className="h-14 w-14 rounded-2xl bg-white p-1 shadow-xl" />
-          <h2 className="mt-6 text-3xl font-black">تحلیل‌گر بورس</h2>
+                    <h2 className="mt-6 text-3xl font-black">تحلیل‌گر بورس</h2>
           <p className="mt-2 text-lg"><b>تحلیل بازار</b> <span className="text-white/60">هیچ‌وقت این‌قدر</span> <b>ساده</b> <span className="text-white/60">نبوده است.</span></p>
         </div>
         <div className="relative mt-auto grid grid-cols-2 divide-x divide-x-reverse divide-white/20 text-sm">
