@@ -130,13 +130,13 @@ function Chat_({ u }) {
   const send = () => { if (!v.trim()) return; setMsgs([...msgs, { me: true, t: v.trim(), d: 'الان' }]); setV('') }
   return (
     <div className="flex h-full flex-col">
-      <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-3 border-b border-line px-6 pb-3">
+      <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 pb-3">
         <Avatar n={u} s={40} img={x.tone} /><span className="flex-1"><b className="block text-sm">{u}</b><span className="text-[11px] text-muted">آخرین بازدید {x.d}</span></span>
         <button onClick={() => setSt({ chat: null })} className="h-9 rounded-xl border border-line px-3 text-xs font-bold hover:bg-surface2">بستن گفت‌وگو</button>
       </div>
-      <div className="scroll-y min-h-0 flex-1"><div className="mx-auto max-w-3xl space-y-2 px-6 py-4">{msgs.map((m, i) => (
+      <div className="scroll-y min-h-0 flex-1"><div className="space-y-2 px-5 py-4">{msgs.map((m, i) => (
         <div key={i} className={`flex ${m.me ? 'justify-start' : 'justify-end'}`}><div className={`max-w-[70%] rounded-2xl px-3.5 py-2 text-sm leading-7 ${m.me ? 'rounded-bl-md bg-brand text-white' : 'rounded-br-md bg-surface2'}`}>{m.t}<span className="mt-0.5 block text-left text-[10px] opacity-60">{m.d}</span></div></div>))}</div></div>
-      <div className="mx-auto w-full max-w-3xl shrink-0 px-6 pb-5"><div className="flex items-center gap-2 rounded-xl border border-line bg-surface2/40 p-1.5 focus-within:border-brand">
+      <div className="shrink-0 px-5 pb-5"><div className="flex items-center gap-2 rounded-xl border border-line bg-surface2/40 p-1.5 focus-within:border-brand">
         <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="پیام خود را بنویسید…" className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted" />
         <button onClick={send} disabled={!v.trim()} className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white disabled:opacity-40">{ico(Send, 18)}</button></div></div>
     </div>
