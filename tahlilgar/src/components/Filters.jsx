@@ -5,6 +5,8 @@ import { Modal } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
 import { toast } from './Toast'
+import Tooltip from './Tooltip'
+import DragRow from './DragRow'
 import { Post as OpinionPost } from './Social'
 
 // Filter writing: my filters and the marketplace of top filters on the right, the chosen filter's details on the left.
@@ -113,7 +115,7 @@ export function FilterSide({ push }) {
             <section key={k} className="mb-4">
               <div className="mb-2 flex items-center justify-between px-3"><b className="text-[13px]">{t}</b>
                 <button onClick={() => push({ k: 'flist', sec: k, title: t })} className="flex items-center gap-0.5 text-[11px] text-muted hover:text-brand-light">بیشتر{I.back}</button></div>
-              <div className="flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none]">{ids.map((id) => <TopCard key={id} f={byId(id)} />)}</div>
+              <DragRow wheel={false} className="gap-2 px-3 pb-1">{ids.map((id) => <TopCard key={id} f={byId(id)} />)}</DragRow>
             </section>))}
         </div>
       )}
@@ -136,7 +138,7 @@ export function FilterView() {
   const [txt, setTxt] = useState('')
   const left = quota[f.id] ?? 10
   const [pick, setPick] = useState(false)
-  const [stars, setStars] = useState(0), [hover, setHover] = useState(0)
+  const [stars, setStars] = useState(0), [hover, setHover] = useState(0), [allC, setAllC] = useState(false)
   useEffect(() => { setStars(0); setHover(0) }, [f.id])
   const run = (d) => (left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
@@ -167,7 +169,7 @@ export function FilterView() {
         {!own && <>
           {/* validation */}
           <div className={`${card} flex items-center justify-between gap-4 p-4`}>
-            <div><b className="text-sm">اعتبارسنجی فیلتر</b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، فیلتر را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
+            <div><b className="flex items-center gap-1.5 text-sm">اعتبارسنجی فیلتر<span className="group relative grid h-5 w-5 cursor-help place-items-center rounded-full text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg><Tooltip title="اعتبارسنجی" text="خروجی فیلتر را در یک تاریخ گذشته ببینید تا قبل از خرید بدانید چه نمادهایی را پیدا می‌کرد. برای هر فیلتر حداکثر ۱۰ بار." wide /></span></b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، فیلتر را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
             <div className="relative shrink-0"><button onClick={() => (left > 0 ? setPick(!pick) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
               <AnimatePresence>{pick && <DatePicker value={back(1)} onPick={(j) => run(j)} close={() => setPick(false)} />}</AnimatePresence></div>
           </div>
@@ -181,15 +183,23 @@ export function FilterView() {
           </div>
           {/* comments */}
           <div className={`${card} p-4`}>
-            <b className="text-sm">نظرات <span className="num font-normal text-muted">({fa(comments.length)})</span></b>
+            <div className="flex items-center justify-between"><b className="text-sm">نظرات <span className="num font-normal text-muted">({fa(comments.length)})</span></b>
+              <button onClick={() => setAllC(true)} className="flex items-center gap-0.5 text-xs text-muted hover:text-brand-light">بیشتر<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button></div>
             <div className="mt-3 space-y-3">
-              {comments.length ? comments.map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={() => toast('گزینه‌های نظر')} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
+              {comments.length ? comments.slice(-2).map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={() => toast('گزینه‌های نظر')} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
             </div>
-            <form onSubmit={(e) => { e.preventDefault(); if (!txt.trim()) return; setSt({ extra: { ...extra, [f.id]: [...(extra[f.id] || []), { id: 'x' + Date.now(), u: 'علی_رضایی', t: txt.trim(), d: 'همین حالا', v: 1, up: 0, dn: 0, c: 0 }] } }); setTxt('') }} className="mt-3 flex gap-2">
+          </div>
+          <Modal side bare open={allC} onClose={() => setAllC(false)} title={`نظرات ${f.t}`}>
+            <div className="flex h-full flex-col">
+              <div className="scroll-y min-h-0 flex-1 space-y-3 p-5">{comments.length ? comments.map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={() => toast('گزینه‌های نظر')} />) : <div className="py-10 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}</div>
+              <div className="border-t border-line p-4">
+            <form onSubmit={(e) => { e.preventDefault(); if (!txt.trim()) return; setSt({ extra: { ...extra, [f.id]: [...(extra[f.id] || []), { id: 'x' + Date.now(), u: 'علی_رضایی', t: txt.trim(), d: 'همین حالا', v: 1, up: 0, dn: 0, c: 0 }] } }); setTxt('') }} className="flex gap-2">
               <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="نظر خود را بنویسید…" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" />
               <button className="h-10 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">ارسال</button>
             </form>
-          </div>
+              </div>
+            </div>
+          </Modal>
         </>}
       </div>
       <Modal side bare open={val?.id === f.id} onClose={() => setSt({ val: null })} title={`اعتبارسنجی ${f.t}`}>
