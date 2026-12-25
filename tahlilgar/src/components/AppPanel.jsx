@@ -9,7 +9,7 @@ import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
-import { MENUS, READY } from './SitePanel'
+import { MENUS, READY, menuIco } from './SitePanel'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
 import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile'
@@ -33,6 +33,7 @@ const TABS = [
 const MAX_PINS = 10
 const DEF_PINS = ['r:port', 'r:alert', 'r:ind', 'r:inbox']
 const SKIP = new Set(['watch', 'alert', 'vport'])   // already covered by the panel's own sections
+const HEAD_IC = (k) => function HeadIcon({ size = 20 }) { return menuIco(k, size) }   // same icons as the header menus
 const GROUPS = [
   ['بازار و شاخص‌ها', (k) => ['r:ind', 'map', 'indices', 'trend', 'optmap', 'bourse', 'option', 'crypto', 'forex', 'global'].includes(k)],
   ['پرتفوی، هشدار و فیلتر', (k) => ['r:port', 'r:alert', 'filter', 'strategy', 'holders'].includes(k)],
@@ -40,7 +41,7 @@ const GROUPS = [
   ['پیام، اجتماعی و پشتیبانی', () => true],
 ]
 const CATALOG = () => {
-  const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], x[3]]))]
+  const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], HEAD_IC(x[0])]))]
   const used = new Set()
   return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0]))]).filter((g) => g[1].length)
 }
@@ -328,13 +329,13 @@ function PinEditor({ open, close, pins, save }) {
             <div className="scroll-y min-h-0 flex-1 px-5 py-3">
               <p className="mb-2 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
               {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length; return (
-                <section key={t} className="mb-2">
+                <section key={t} className="mb-1.5">
                   <div className="mb-1.5 flex items-center gap-2"><b className="text-xs">{t}</b><span className="num text-[11px] text-muted">{fa(items.length)}</span>{n > 0 && <span className="num rounded-md bg-brand/15 px-1.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
                   <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1.5 [scrollbar-width:thin]">
                     {items.map(([k, name, I]) => { const on = pins.includes(k); return (
                       <button key={k} disabled={!on && full} onClick={(e) => add(k, I, e)} title={name}
-                        className={`relative flex h-[72px] w-[96px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] transition-colors ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line text-ink hover:border-brand/40 hover:bg-surface2'} disabled:opacity-30`}>
-                        <span data-ic className={`grid h-8 w-8 place-items-center rounded-xl ${on ? 'bg-brand text-white' : 'bg-surface2/70'}`}>{ic(I, 17)}</span>
+                        className={`group relative flex h-[76px] w-[100px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line bg-surface2/20 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
+                        <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
                         <span className="w-full truncate leading-4">{name}</span>
                         {on && <span className="absolute left-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-brand text-white"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg></span>}
                       </button>) })}
