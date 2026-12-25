@@ -375,15 +375,13 @@ function FilterEditor({ f }) {
   const [tfDlg, setTfDlg] = useState(false), [tfTmp, setTfTmp] = useState(m.tf), [mins, setMins] = useState(1)
   const [cal, setCal] = useState(false), [add, setAdd] = useState(false), [ren, setRen] = useState(false), [name, setName] = useState(f.t)
   const rename = () => { const t = name.trim() || f.t; setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, t } : x)) }); setRen(false) }
+  const [shift, setShift] = useState(null), [shiftV, setShiftV] = useState('0')
   const nextId = list.reduce((a, c) => Math.max(a, c.id), 0) + 1
   return (
     <div className="flex h-full flex-col">
       <div className="scroll-y min-h-0 flex-1 space-y-5 px-6 py-5">
         {/* title */}
-        <div className="flex items-center gap-2">
-          {ren ? <form onSubmit={(e) => { e.preventDefault(); rename() }} className="flex flex-1 gap-2"><input autoFocus value={name} onChange={(e) => setName(e.target.value)} onBlur={rename} className="h-10 flex-1 rounded-xl border border-brand bg-surface2/40 px-3 text-lg font-bold outline-none" /></form>
-            : <><h1 className="text-xl font-bold">{f.t.startsWith('فیلتر') ? f.t : `فیلتر ${f.t}`}</h1><button title="تغییر نام" onClick={() => { setName(f.t); setRen(true) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button></>}
-        </div>
+        <div className="flex items-center gap-2"><h1 className="text-xl font-bold">{f.t.startsWith('فیلتر') ? f.t : `فیلتر ${f.t}`}</h1><button title="تغییر نام" onClick={() => { setName(f.t); setRen(true) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button></div>
         {/* settings row */}
         <div className={`${card} flex flex-wrap items-center gap-4 p-3`}>
           <div className="flex flex-1 items-center gap-3"><span className="shrink-0 text-sm text-muted">تایم‌فریم</span>
@@ -403,9 +401,9 @@ function FilterEditor({ f }) {
             {list.map((c, i) => (
               <div key={c.id} className={`${card} flex items-stretch overflow-hidden`}>
                 <span className="grid w-12 shrink-0 place-items-center border-l border-line font-mono text-xs text-muted">r{i + 1}</span>
-                <div className="min-w-0 flex-1 px-4 py-3"><b className="block text-sm font-medium">{c.a}</b>{c.b && <span className="mt-0.5 block text-xs leading-6 text-muted">{c.b}</span>}</div>
+                <div className="min-w-0 flex-1 px-4 py-3"><b className="block text-sm font-medium">{c.a}</b>{c.b && <span className="mt-0.5 block text-xs leading-6 text-muted">{c.b}</span>}{c.s > 0 && <span className="num mt-1 inline-block rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-brand-light">شیفت {fa(c.s)} روز</span>}</div>
                 <div className="flex items-center gap-1 px-2">
-                  {c.e && <button title="ویرایش شرط" onClick={() => toast('ویرایش شرط به‌زودی')} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button>}
+                  {<button title="ویرایش روزهای شیفت" onClick={() => { setShift(c.id); setShiftV(String(c.s || 0)) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button>}
                   <button title="حذف شرط" onClick={() => setList(list.filter((x) => x.id !== c.id))} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{ICO(P_TRASH)}</button>
                 </div>
                 <span className={`group relative num grid w-12 shrink-0 cursor-help place-items-center border-r border-line text-sm font-bold ${c.c ? 'text-brand-light' : 'text-muted'}`}>{fa(c.c)}<Tooltip title="خروجی این شرط" text={`${fa(c.c)} نماد امروز این شرط را دارند`} /></span>
@@ -420,6 +418,18 @@ function FilterEditor({ f }) {
         <button title="اشتراک‌گذاری" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className="grid h-10 w-10 place-items-center rounded-xl border border-line text-muted hover:text-ink">{ICO(P_SHARE, 18)}</button>
         <button disabled={!list.length} onClick={() => { setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)) }); toast(`فیلتر «${f.t}» ذخیره و اجرا شد`) }} className="flex h-10 w-64 items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark disabled:opacity-40">{I.play}ذخیره و اجرای فیلتر</button>
       </div>
+      <Modal open={ren} onClose={() => setRen(false)} title="نام فیلتر" actions={<><button onClick={() => setRen(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={rename} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+        <form onSubmit={(e) => { e.preventDefault(); rename() }}><input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" /></form>
+      </Modal>
+      <Modal open={shift != null} onClose={() => setShift(null)} title="ویرایش روزهای شیفت" actions={<><button onClick={() => setShift(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const v = Math.max(0, Math.min(365, parseInt(String(shiftV).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 0)); setList(list.map((x) => (x.id === shift ? { ...x, s: v } : x))); setShift(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+        <p className="text-xs leading-6 text-muted">با تعیین شیفت می‌توانید شرط را در روزهای قبل اعمال کنید. مثلاً اگر شیفت را ۳ بگذارید، این شرط ۳ روز قبل بررسی می‌شود.</p>
+        <div className="mt-4 flex items-center justify-center gap-3 text-sm"><span>شیفت</span>
+          <div className="flex items-center rounded-xl border border-line bg-surface2/40">
+            <button onClick={() => setShiftV(String(Math.max(0, (+shiftV || 0) - 1)))} className="grid h-10 w-10 place-items-center text-lg text-muted hover:text-ink">−</button>
+            <input value={shiftV} onChange={(e) => setShiftV(e.target.value.replace(/[^0-9۰-۹]/g, ''))} inputMode="numeric" className="num h-10 w-14 bg-transparent text-center outline-none" />
+            <button onClick={() => setShiftV(String(Math.min(365, (+shiftV || 0) + 1)))} className="grid h-10 w-10 place-items-center text-lg text-muted hover:text-ink">+</button>
+          </div><span className="text-muted">روز</span></div>
+      </Modal>
       {/* timeframe dialog */}
       <Modal open={tfDlg} onClose={() => setTfDlg(false)} title="تایم‌فریم" actions={<><button onClick={() => setTfDlg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setM({ tf: tfTmp }); setTfDlg(false) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <p className="text-xs text-muted">تایم‌فریم فیلتر را انتخاب کنید.</p>
