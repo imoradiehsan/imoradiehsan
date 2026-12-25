@@ -40,6 +40,10 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   useEffect(() => { setAlertIntro?.(tab === 'alert' && alerts.length === 0) }, [tab, alerts.length])
   useEffect(() => { if (alertReq) { setDir(1); setTimeout(() => setStack([{ k: 'newAlert', title: 'هشدار جدید', a: alertReq.preset }]), 0) } }, [alertReq])
   const saveAlert = (a) => { setAlerts((al) => (al.some((b) => b.id === a.id) ? al.map((b) => (b.id === a.id ? a : b)) : [...al, a])); back() }
+  useEffect(() => {
+    const f = (e) => { window.dispatchEvent(new CustomEvent('open-page', { detail: 'social' })); setTimeout(() => { setDir(1); setStack([{ k: 'uprof', u: e.detail, title: e.detail }]) }, 60) }
+    window.addEventListener('open-user', f); return () => window.removeEventListener('open-user', f)
+  }, [])
   const push = (page) => { setDir(1); setStack((st) => [...st, page]) }
   const back = () => { setDir(-1); setStack((st) => st.slice(0, -1)) }
   const goTab = (k) => { setDir(1); setStack([]); setTab(k) }
