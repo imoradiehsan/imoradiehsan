@@ -269,6 +269,15 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           ))}
         </nav>
         <div className="flex-1" />
+        <div className="relative" {...hover('theme')}>
+          {(() => { const cur = !dark ? false : navy ? 'navy' : true; const T = [[false, 'روشن', <svg key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>], [true, 'تیره مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>], ['navy', 'تیره سرمه‌ای', <span key="n" className="h-3.5 w-3.5 rounded-full border-2 border-current bg-[#1B2A5C]" />]]; return <>
+          <button onClick={() => setMenu(menu === 'theme' ? null : 'theme')} title="پوسته" aria-label="پوسته" className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface2 hover:text-ink">{T.find((x) => x[0] === cur)[2]}</button>
+          <AnimatePresence>{menu === 'theme' && (
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-48 rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
+              <div className="px-2 pb-1 pt-0.5 text-[11px] text-muted">پوسته</div>
+              {T.map(([v, t, svg]) => <button key={t} onClick={() => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-[13px] transition-colors ${cur === v ? 'bg-brand/10 font-bold text-brand-light' : 'hover:bg-surface2/60'}`}><span className="grid w-5 place-items-center">{svg}</span><span className="flex-1 text-right">{t}</span>{cur === v && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4.5 4.5L19 7" /></svg>}</button>)}
+            </motion.div>)}</AnimatePresence></> })()}
+        </div>
         <div className="relative" {...hover('profile')}>
           <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ع<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
           <AnimatePresence>{menu === 'profile' && (
@@ -301,16 +310,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   <button key={k} onClick={() => { setMenu(null); k === 'rate' ? toast('از امتیاز شما سپاسگزاریم') : k === 'invite' ? setDlg('invite') : setPage(k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] transition-colors hover:bg-surface2/60"><span className="text-muted transition-colors group-hover:text-brand-light">{ico(I, 18)}</span><span className="flex-1 text-right">{t}</span><span className="text-muted opacity-0 transition-opacity group-hover:opacity-100"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg></span></button>
                 ))}
               </div>
-              {/* theme + logout */}
-              <div className="mx-2 mt-1 flex items-center justify-between border-t border-line pt-2.5">
-                <span className="text-[12px] text-muted">پوسته</span>
-                <div className="flex gap-1 rounded-lg bg-surface2/60 p-0.5">
-                  {[[false, 'روشن', <svg key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>], [true, 'مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>], ['navy', 'سرمه‌ای', <span key="n" className="h-3.5 w-3.5 rounded-full border-2 border-current bg-[#1B2A5C]" />]].map(([v, t, svg]) => {
-                    const cur = !dark ? false : navy ? 'navy' : true
-                    return <button key={t} title={t} aria-label={t} onClick={() => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} className={`flex h-7 items-center justify-center gap-1 rounded-md px-2 text-[11px] transition-colors ${cur === v ? 'bg-surface font-bold text-brand-light shadow-sm' : 'text-muted hover:text-ink'}`}>{svg}{cur === v && t}</button>
-                  })}
-                </div>
-              </div>
+              <div className="mx-2 mt-1 border-t border-line" />
               <button onClick={() => { setMenu(null); setDlg('logout') }} className="mx-2 mb-1 mt-2.5 flex w-[calc(100%-1rem)] items-center justify-center gap-2 rounded-lg border border-down/25 py-2 text-[12px] font-bold text-down transition-colors hover:bg-down/10"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
