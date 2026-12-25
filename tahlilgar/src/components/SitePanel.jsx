@@ -282,19 +282,15 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ع<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
-              {/* who: tap to open the profile */}
-              <button onClick={() => { setMenu(null); setPage('social') }} className="group flex w-full items-center gap-3 rounded-xl p-2 text-right transition-colors hover:bg-surface2/60">
-                <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#C9922E] to-[#F2C55C] p-[2px]"><span className="grid h-full w-full place-items-center rounded-full bg-surface text-sm font-bold text-[#E9B649]">ع</span></span>
-                <span className="min-w-0 flex-1"><b className="block truncate text-sm">علی رضایی</b><span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#E9B649]/15 px-2 py-0.5 text-[10px] font-bold text-[#E9B649]"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>اشتراک طلایی</span></span>
-                <span className="text-muted transition-transform group-hover:-translate-x-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg></span>
-              </button>
-              {/* subscription */}
-              <div className="mx-2 mt-1 flex items-center gap-3 rounded-xl border border-[#E9B649]/20 bg-[#E9B649]/[.06] px-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between text-[11px] text-muted"><span>زمان باقی‌مانده</span><span><b className="num text-[13px] text-ink">۶٬۹۷۵</b> روز</span></div>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface2"><i className="block h-full w-[92%] rounded-full bg-gradient-to-l from-[#F2C55C] to-[#C9922E]" /></div>
+              {/* account card: who, which plan, how long it lasts */}
+              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className="relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] px-3 pb-2.5 pt-3 text-white transition hover:brightness-105">
+                <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
+                <div className="relative flex items-center gap-2.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold ring-2 ring-white/40">ع</span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">علی رضایی</b><span className="mt-0.5 flex items-center gap-1 text-[11px] opacity-90"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">۶٬۹۷۵</b> روز</span></span>
+                  <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">تمدید</button>
                 </div>
-                <button onClick={() => { setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-gradient-to-br from-[#C9922E] to-[#F2C55C] px-3 py-1.5 text-[11px] font-bold text-[#2A1C00] transition hover:brightness-110">تمدید</button>
+                <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[92%] rounded-full bg-white" /></div>
               </div>
               {/* quick actions */}
               <div className="mx-2 mt-2 grid grid-cols-4 rounded-xl bg-surface2/40 p-1">
