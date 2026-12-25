@@ -235,6 +235,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const [srch, setSrch] = useState(false)
   useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSrch(true) } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])
   useEffect(() => { const f = (e) => setPage(e.detail); window.addEventListener('open-page', f); return () => window.removeEventListener('open-page', f) }, [])
+  useEffect(() => { window.__curPage = page === 'tools' ? 't:' + toolSt.tool : page; window.dispatchEvent(new CustomEvent('page-changed', { detail: window.__curPage })) }, [page, toolSt.tool])
   useEffect(() => { const f = ({ detail: k }) => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }; window.addEventListener('open-feature', f); return () => window.removeEventListener('open-feature', f) })
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
