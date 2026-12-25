@@ -1,5 +1,5 @@
 import Tooltip from './Tooltip'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { LineChart, Line, YAxis, ResponsiveContainer } from 'recharts'
@@ -41,9 +41,9 @@ const GROUPS = [
   ['پیام، اجتماعی و پشتیبانی', () => true],
 ]
 const CATALOG = () => {
-  const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => READY.has(x[0]) && !SKIP.has(x[0])).map((x) => [x[0], x[1], HEAD_IC(x[0])]))]
+  const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => !SKIP.has(x[0])).map((x) => [x[0], x[1], HEAD_IC(x[0]), !READY.has(x[0])]))]
   const used = new Set()
-  return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0]))]).filter((g) => g[1].length)
+  return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0])).sort((a, b) => !!a[3] - !!b[3])]).filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
 const PAGE_TABS = { filter: 'فیلترنویسی', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
@@ -328,18 +328,19 @@ function PinEditor({ open, close, pins, save }) {
             </div>
             <div className="scroll-y min-h-0 flex-1 px-5 py-3">
               <p className="mb-2 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p>
-              {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length; return (
+              {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length, ready = items.filter((x) => !x[3]).length; return (
                 <section key={t} className="mb-1.5">
-                  <div className="mb-1.5 flex items-center gap-2"><b className="text-xs">{t}</b><span className="num text-[11px] text-muted">{fa(items.length)}</span>{n > 0 && <span className="num rounded-md bg-brand/15 px-1.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
-                  <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1.5 [scrollbar-width:thin]">
-                    {items.map(([k, name, I]) => { const on = pins.includes(k); return (
-                      <button key={k} disabled={!on && full} onClick={(e) => add(k, I, e)} title={name}
+                  <div className="mb-1.5 flex items-center gap-2"><b className="text-xs">{t}</b><span className="num text-[11px] text-muted">{fa(ready)}{ready < items.length && <> · {fa(items.length - ready)} به‌زودی</>}</span>{n > 0 && <span className="num rounded-md bg-brand/15 px-1.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
+                  <DragRow>
+                    {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
+                      <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)} title={name}
                         className={`group relative flex h-[76px] w-[100px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center text-[11px] font-medium transition-all ${on ? 'border-brand/60 bg-brand/10 text-brand-light' : 'border-line bg-surface2/20 text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface2'} disabled:pointer-events-none disabled:opacity-30`}>
                         <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
                         <span className="w-full truncate leading-4">{name}</span>
+                        {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}
                         {on && <span className="absolute left-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-brand text-white"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg></span>}
                       </button>) })}
-                  </div>
+                  </DragRow>
                 </section>) })}
             </div>
           </div>
@@ -349,4 +350,19 @@ function PinEditor({ open, close, pins, save }) {
         </motion.div>
       </div>)}
     </AnimatePresence>, document.body)
+}
+
+// horizontal row without a scrollbar: drag with the mouse or use the wheel to move it
+function DragRow({ children }) {
+  const ref = useRef(null), drag = useRef(null)
+  useEffect(() => { const el = ref.current; const w = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft -= e.deltaY } }; el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w) }, [])
+  return (
+    <div ref={ref} className="-mx-5 flex cursor-grab select-none gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+      onPointerDown={(e) => { if (e.pointerType !== 'mouse') return; drag.current = { x: e.clientX, l: ref.current.scrollLeft, moved: false } }}
+      onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; ref.current.scrollLeft = d.l - dx }}
+      onPointerUp={() => { setTimeout(() => { drag.current = null }, 0) }} onPointerLeave={() => { drag.current = null }}
+      onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}>
+      {children}
+    </div>
+  )
 }
