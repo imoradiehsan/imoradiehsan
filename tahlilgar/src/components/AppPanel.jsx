@@ -10,7 +10,7 @@ import { Marquee } from './OverviewExtra'
 import Watchlist from './Watchlist'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
-import { ProfileSide, DmList, UserSearch, Blocked } from './Profile'
+import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile'
 import { LearnSide, LearnCat, FaqSide } from './Learn'
 import { ToolsList, TOOLS, useTools } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
@@ -97,7 +97,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page?.k === 'learnCat' ? <LearnCat k={page.c} />
             : page?.k === 'dm' ? <DmList />
-            : page?.k === 'usearch' ? <UserSearch />
+            : page?.k === 'usearch' ? <UserSearch push={push} />
+            : page?.k === 'uprof' ? <UserProfile u={page.u} tone={page.tone} />
             : page?.k === 'blocked' ? <Blocked />
             : page ? (
               <div className="p-4">

@@ -8,7 +8,7 @@ const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" /
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
 // shared: right panel picks a chat, left panel shows posts or that chat
-let st = { chat: null, me: { name: 'علی رضایی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
+let st = { chat: null, view: null, me: { name: 'علی رضایی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
@@ -83,7 +83,7 @@ export function DmList() {
   )
 }
 
-export function UserSearch() {
+export function UserSearch({ push }) {
   const [q, setQ] = useState('سهام'), [fol, setFol] = useState({})
   const list = USERS.filter((u) => !q.trim() || u.includes(q.trim()))
   return (
@@ -92,10 +92,34 @@ export function UserSearch() {
         {ico(Search, 18)}<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="نام کاربری را جستجو کنید…" className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" /></label></div>
       <div className="scroll-y min-h-0 flex-1 p-2">{list.map((u, i) => (
         <div key={u} className="flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-surface2">
-          <Avatar n={u} s={36} img={TONES[i % TONES.length]} /><b className="flex-1 truncate text-sm">{u}</b>
+          <button onClick={() => push({ k: 'uprof', u, tone: TONES[i % TONES.length], title: u })} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar n={u} s={36} img={TONES[i % TONES.length]} /><b className="flex-1 truncate text-sm">{u}</b></button>
           <button onClick={() => setFol({ ...fol, [u]: !fol[u] })} className={`h-8 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[u] ? 'border border-line text-muted' : 'bg-brand text-white'}`}>{fol[u] ? 'دنبال شده' : 'دنبال کردن'}</button>
         </div>))}
         {!list.length && <div className="grid h-32 place-items-center text-xs text-muted">کاربری پیدا نشد</div>}</div>
+    </div>
+  )
+}
+
+export function UserProfile({ u, tone }) {
+  const [fol, setFol] = useState(false)
+  const n = u.length * 37
+  useEffect(() => { setSt({ view: u }); return () => setSt({ view: null }) }, [u])
+  const stats = [['تحلیل شخصی', n % 40], ['تحلیل کلی', n % 7], ['دنبال‌کننده', n * 3 + (fol ? 1 : 0)], ['دنبال‌کرده', n % 90]]
+  return (
+    <div className="scroll-y h-full p-3">
+      <div className={`${card} overflow-hidden text-center`}>
+        <div className="relative h-20 overflow-hidden bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /></div>
+        <div className="relative -mt-10 px-4 pb-4">
+          <div className="mx-auto w-fit rounded-full bg-surface p-1 dark:bg-card"><Avatar n={u} s={76} img={tone} /></div>
+          <b className="mt-2 block text-base">{u}</b>
+          <p className="mt-1 text-xs text-muted">عضو جامعه تحلیل‌گر بورس</p>
+          <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (<div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button onClick={() => setFol(!fol)} className={`h-10 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
+            <button onClick={() => toast('در نسخه نهایی، گفت‌وگو با این کاربر باز می‌شود', 'info')} className="h-10 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">ارسال پیام</button>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -189,17 +213,17 @@ function Chat_({ u }) {
 }
 
 export function ProfileView() {
-  const { chat, me } = useSt()
+  const { chat, me, view } = useSt()
   const [tab, setTab] = useState('me')
   if (chat) return <Chat_ key={chat} u={chat} />
   return (
-    <div className="scroll-y h-full">
+    <div key={view || 'me'} className="scroll-y h-full">
       <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-bg px-5">
-        {[['me', 'شخصی', POSTS.length], ['pub', 'عمومی', 0], ['an', 'تحلیل', 0]].map(([k, t, n]) => (
+        {[['me', 'شخصی', view ? 6 : POSTS.length], ['pub', 'عمومی', 0], ['an', 'تحلیل', 0]].map(([k, t, n]) => (
           <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t} <span className="num text-xs text-muted">({fa(n)})</span>{tab === k && <i className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand" />}</button>))}
       </div>
       <div className="px-5 py-4">
-        {tab === 'me' ? <div className="grid grid-cols-4 gap-3">{POSTS.map((p) => <Post key={p.k} p={p} />)}</div>
+        {tab === 'me' ? <div className="grid grid-cols-4 gap-3">{(view ? POSTS.slice(0, 6) : POSTS).map((p) => <Post key={p.k} p={p} />)}</div>
           : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند</span></div></div>}
       </div>
     </div>
