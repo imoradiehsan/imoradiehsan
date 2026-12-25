@@ -213,17 +213,17 @@ export default function MarketMap({ openSym }) {
             {g.cells.map((d, i) => {
               const k = FONT.find((f) => f[0] === cfg.font)[2], fs = Math.max(cfg.allLabels ? 7 : 9, Math.min(26, Math.sqrt(d.w * d.h) / 5 * k))
               return (
-                <motion.button key={d.s + cfg.size + cfg.byInd} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: gi * .03 + i * .01, duration: .3 }}
+                <button key={d.s + cfg.size + cfg.byInd}
                   onMouseEnter={(e) => setHover({ d, x: d.x + d.w / 2, y: d.y })} onClick={() => (d.isInd ? update({ byInd: false, inds: [d.ind] }) : openSym(d.s))}
-                  className="absolute grid place-items-center overflow-hidden border border-bg text-white transition-[filter] hover:z-10 hover:brightness-125"
-                  style={{ left: d.x, top: d.y, width: d.w, height: d.h, background: color(d.c) }}>
+                  className="cell-in absolute grid place-items-center overflow-hidden border border-bg text-white transition-[filter] hover:z-10 hover:brightness-125"
+                  style={{ left: d.x, top: d.y, width: d.w, height: d.h, background: color(d.c), animationDelay: `${Math.min(600, gi * 30 + i * 10)}ms` }}>
                   {(cfg.allLabels ? d.w > 14 && d.h > 10 : d.w > 34 * k && d.h > 22 * k) && (
                     <span className="text-center leading-tight">
                       <b className="block" style={{ fontSize: fs }}>{d.s}</b>
                       {(cfg.allLabels || d.h > fs * 2.2) && <span className="num block opacity-90" style={{ fontSize: fs * .7 }} dir="ltr">{d.c >= 0 ? '+' : ''}{fa(d.c, 2)}٪</span>}
                     </span>
                   )}
-                </motion.button>
+                </button>
               )
             })}
           </div>

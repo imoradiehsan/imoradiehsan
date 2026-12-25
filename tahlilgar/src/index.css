@@ -82,5 +82,7 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 @media (prefers-reduced-motion: reduce) { .btn-flow:hover { animation: none; background-position: 50% 50%; } }
 
 /* shared tooltip entrance */
+@keyframes cell-in { from { opacity: 0; transform: scale(.9) } }
+.cell-in { animation: cell-in .3s ease-out both; }
 @keyframes tip-pop { from { transform: scale(.96) } to { transform: none } }
 .tip-pop { animation: tip-pop .14s ease-out; transition: opacity .14s }

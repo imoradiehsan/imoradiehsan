@@ -1,7 +1,7 @@
 import { FilterView } from './Filters'
 import { createPortal } from 'react-dom'
 import Tooltip, { HoverCard } from './Tooltip'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, startTransition } from 'react'
 import { toast } from './Toast'
 import { AlertIntro } from './Alerts'
 import MarketMap from './MarketMap'
@@ -173,7 +173,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     onMouseLeave: () => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu((m) => (m === t ? null : m)), 150) },
   })
   const [drawer, setDrawer] = useState(null)
-  const [page, setPage] = useState(null)
+  const [page, setPage_] = useState(null)
+  const setPage = (v) => startTransition(() => setPage_(v))
   // a tool row that stands for a symbol opens the regular symbol page instead of the tool page
   const symFromTool = page === 'tools' && toolSt.item?.mode === 'symbol'
   useEffect(() => { if (symFromTool) setSym(toolSt.item.sym) }, [symFromTool, toolSt.item])
@@ -236,7 +237,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSrch(true) } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])
   useEffect(() => { const f = (e) => setPage(e.detail); window.addEventListener('open-page', f); return () => window.removeEventListener('open-page', f) }, [])
   useEffect(() => { window.__curPage = page === 'tools' ? 't:' + toolSt.tool : page; window.dispatchEvent(new CustomEvent('page-changed', { detail: window.__curPage })) }, [page, toolSt.tool])
-  useEffect(() => { const f = ({ detail: k }) => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }; window.addEventListener('open-feature', f); return () => window.removeEventListener('open-feature', f) })
+  useEffect(() => { const f = ({ detail: k }) => { setMenu(null); if (k !== 'option') setDrawer(null); if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (k === 'option') { setPage(null); setDrawer('option') } else setPage(k) }; window.addEventListener('open-feature', f); return () => window.removeEventListener('open-feature', f) })
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
@@ -359,7 +360,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         </AnimatePresence>
 
         {/* Symbol tabs */}
-        <div ref={tabsBar} data-symtabs className="sticky top-0 z-20 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface/95 px-5 backdrop-blur">
+        <div ref={tabsBar} data-symtabs className="sticky top-0 z-20 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface px-5">
           {(onlyTabs || TABS).map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`relative flex h-12 shrink-0 items-center whitespace-nowrap px-3 text-sm transition-colors ${tab === t ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
               {t}{tab === t && <motion.span layoutId="sym-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand-light" />}
@@ -835,7 +836,7 @@ function Peers({ sym, openSym }) {
       </div>
       <div className="overflow-x-auto">
         <table className="num w-full min-w-[500px] text-[11px]">
-          <thead className="sticky top-0 z-10 bg-surface2/90 text-muted backdrop-blur">
+          <thead className="sticky top-0 z-10 bg-surface2 text-muted">
             <tr className="text-center">
               <th className="px-3 py-2.5 font-normal"><SortHead label="نماد" k="s" s={st} toggle={toggle} align="start" /></th>
               <th className="font-normal"><SortHead label="قیمت" k="p" s={st} toggle={toggle} /></th>
@@ -897,11 +898,16 @@ function SymSearch({ open, close, pick }) {
     </div>, document.body)
 }
 
+const MODAL_STACK = []
 export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false, side = false, bare = false }) {
   useScrollLock(open)
+  const closeRef = useRef(onClose); closeRef.current = onClose
   useEffect(() => {
     if (!open) return
-    const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
+    // only the top-most dialog reacts to Escape when dialogs are stacked
+    const id = {}; MODAL_STACK.push(id)
+    const k = (e) => { if (e.key === 'Escape' && MODAL_STACK[MODAL_STACK.length - 1] === id) { e.stopImmediatePropagation(); closeRef.current() } }
+    window.addEventListener('keydown', k); return () => { window.removeEventListener('keydown', k); MODAL_STACK.splice(MODAL_STACK.indexOf(id), 1) }
   }, [open])
   // one card: header (title + close) · body · footer actions — bottom sheet on phones, centered dialog on desktop
   return createPortal(
