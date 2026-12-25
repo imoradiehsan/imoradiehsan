@@ -37,7 +37,7 @@ export function ProfileSide({ push }) {
   return (
     <div className="scroll-y h-full space-y-3 p-3">
       <div className={`${card} overflow-hidden text-center`}>
-        <div className="relative h-20 bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /><i aria-hidden className="absolute right-10 top-8 h-16 w-16 rounded-full bg-white/10" /></div>
+        <div className="relative h-20 overflow-hidden bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /><i aria-hidden className="absolute right-10 top-8 h-16 w-16 rounded-full bg-white/10" /></div>
         <div className="relative -mt-10 px-4 pb-4">
           <div className="mx-auto w-fit rounded-full p-1 bg-surface dark:bg-card"><Avatar n={me.name} s={76} /></div>
           <b className="mt-2 flex items-center justify-center gap-1 text-base">{me.name}<svg width="16" height="16" viewBox="0 0 24 24" className="text-brand-light"><path fill="currentColor" d="m12 2 2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" /><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
