@@ -5,8 +5,8 @@ css = open(glob.glob(d + '*.css')[0]).read(); js = open(glob.glob(d + '*.js')[0]
 font = 'data:font/woff2;base64,' + base64.b64encode(open('public/fonts/IRANYekanX.woff2', 'rb').read()).decode()
 logo = 'data:image/png;base64,' + base64.b64encode(open('public/logo.png', 'rb').read()).decode()
 css = re.sub(r'url\([^)]*IRANYekanX[^)]*\.woff2\)', 'url(' + font + ')', css); assert font in css
-hero = 'data:image/webp;base64,' + base64.b64encode(open('public/login-hero.webp', 'rb').read()).decode()
-js = js.replace('./login-hero.webp', hero).replace('./logo.png', logo).replace('</script', '<\\/script')
+hero = 'data:image/jpeg;base64,' + base64.b64encode(open('public/login-hero.jpg', 'rb').read()).decode()
+js = js.replace('./login-hero.jpg', hero).replace('./logo.png', logo).replace('</script', '<\\/script')
 html = f'''<title>تحلیلگر بورس</title>
 <style>{css}
 :root{{color-scheme:dark}} html:not(.dark){{color-scheme:light}}
