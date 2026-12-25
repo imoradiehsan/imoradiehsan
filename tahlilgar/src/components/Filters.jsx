@@ -113,7 +113,7 @@ export function FilterSide({ push }) {
               </div>))}
             {!list.length && <div className="grid h-40 place-items-center text-xs text-muted">هنوز فیلتری نساخته‌اید</div>}
           </div>
-          <div className="flex shrink-0 gap-2 border-t border-line p-3">
+          <div className="flex h-[68px] shrink-0 items-center gap-2 border-t border-line px-3">
             <div className="relative flex-1">
               <button onClick={() => setNewMenu(!newMenu)} className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-white transition-colors ${newMenu ? 'bg-brand-dark' : 'bg-brand hover:bg-brand-dark'}`}><b className="text-lg leading-none">+</b>فیلتر جدید</button>
               <AnimatePresence>{newMenu && <>
@@ -240,10 +240,10 @@ export function FilterView() {
         {val?.id === f.id && <ValResult f={f} v={val.date} left={left} rerun={run} />}
       </Modal>
       {/* action bar */}
-      <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line px-6 py-3">
+      <div className="flex h-[68px] shrink-0 items-center justify-between gap-4 border-t border-line px-6">
         {own ? <span className="text-xs text-muted">آخرین ویرایش: <span className="num">{f.d}</span></span> : <b className={`text-base ${f.price ? 'num' : 'text-up'}`}>{price(f.price)}</b>}
         {has
-          ? <button onClick={() => toast(`فیلتر «${f.t}» اجرا شد`)} className="flex h-11 w-64 items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">{I.play}اجرای فیلتر</button>
+          ? <button onClick={() => toast(`فیلتر «${f.t}» اجرا شد`)} className="flex h-10 w-64 items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">{I.play}اجرای فیلتر</button>
           : <button onClick={() => { setSt({ bought: { ...bought, [f.id]: true } }); toast('فیلتر خریداری شد') }} className="h-11 w-64 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">خرید فیلتر</button>}
       </div>
     </div>
