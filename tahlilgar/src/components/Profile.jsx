@@ -36,13 +36,16 @@ export function ProfileSide({ push }) {
   const rows = [['dm', 'پیام‌های مستقیم', Chat, DMS.filter((x) => x.fresh).length], ['usearch', 'جستجوی کاربر', Search], ['blocked', 'کاربران مسدود شده', Danger]]
   return (
     <div className="scroll-y h-full space-y-3 p-3">
-      <div className={`${card} p-4 text-center`}>
-        <div className="mx-auto w-fit"><Avatar n={me.name} s={72} /></div>
-        <b className="mt-3 flex items-center justify-center gap-1 text-base">{me.name}<svg width="16" height="16" viewBox="0 0 24 24" className="text-brand-light"><path fill="currentColor" d="m12 2 2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" /><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
-        <p className="mt-1 text-xs leading-6 text-muted">{me.bio}</p>
-        <div className="mt-4 grid grid-cols-4 divide-x divide-x-reverse divide-line rounded-xl bg-surface2/40 py-2.5">{stats.map(([t, v]) => (
-          <div key={t}><b className="num block text-sm">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
-        <button onClick={() => { setDraft(me); setEdit(true) }} className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-line text-sm font-bold hover:bg-surface2">{ico(EditSquare, 16)}ویرایش پروفایل</button>
+      <div className={`${card} overflow-hidden text-center`}>
+        <div className="relative h-20 bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /><i aria-hidden className="absolute right-10 top-8 h-16 w-16 rounded-full bg-white/10" /></div>
+        <div className="relative -mt-10 px-4 pb-4">
+          <div className="mx-auto w-fit rounded-full p-1 bg-surface dark:bg-card"><Avatar n={me.name} s={76} /></div>
+          <b className="mt-2 flex items-center justify-center gap-1 text-base">{me.name}<svg width="16" height="16" viewBox="0 0 24 24" className="text-brand-light"><path fill="currentColor" d="m12 2 2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" /><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
+          <p className="mx-auto mt-1 max-w-[260px] text-xs leading-6 text-muted">{me.bio}</p>
+          <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (
+            <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
+          <button onClick={() => { setDraft(me); setEdit(true) }} className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand/10 text-sm font-bold text-brand-light transition-colors hover:bg-brand/20">{ico(EditSquare, 16)}ویرایش پروفایل</button>
+        </div>
       </div>
       <div className={`${card} p-1.5`}>{rows.map(([k, t, I, n]) => (
         <button key={k} onClick={() => push({ k, title: t })} className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm hover:bg-surface2">
@@ -112,8 +115,10 @@ const POSTS = [...MONTHS.map((m, i) => ({ k: 'p' + i, kind: 'cup', t: m, y: i < 
   { k: 'top', kind: 'promo', t: 'برترین‌های پیش‌بینی', s: 'برترین پیش‌بینی‌کنندگان بازار را در بخش پیش‌بینی ببینید.', d: '۰۳/۰۸/۲۰', up: 64, c: 2, v: 3100 }, { k: 'upd', kind: 'promo', t: 'به‌روزرسانی کنید', s: 'نسخه جدید تحلیل‌گر بورس منتشر شد؛ برنامه را به‌روزرسانی کنید.', d: '۰۳/۰۷/۰۵', up: 88, c: 5, v: 4200 }]
 
 function Post({ p }) {
+  const [open, setOpen] = useState(false)
   return (
-    <button className="group relative flex aspect-square flex-col items-start overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-brand-light to-brand-dark p-3 text-right text-white">
+    <>
+    <button onClick={() => setOpen(true)} className="group relative flex aspect-square flex-col items-start overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-brand-light to-brand-dark p-3 text-right text-white">
       <i aria-hidden className="absolute -left-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
       <span className="relative block text-[10px] opacity-80">{p.kind === 'cup' ? `سری مسابقات پیش‌بینی بازار ${p.y}` : 'تحلیل‌گر بورس'}</span>
       <b className={`relative mt-1 block ${p.kind === 'cup' ? 'text-2xl' : 'text-lg leading-7'}`}>{p.t}</b>
@@ -121,6 +126,45 @@ function Post({ p }) {
       <span className="num absolute bottom-3 right-3 flex items-center gap-1 text-[11px] opacity-90"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{fa(p.v / 1000, 1)}k</span>
       <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
     </button>
+      <PostSheet p={p} open={open} onClose={() => setOpen(false)} />
+    </>
+  )
+}
+
+const SEED_C = [['سهام‌یار', 'تبریک به برندگان 👏'], ['چارت‌خوان', 'مسابقه ماه بعد کی شروع میشه؟'], ['شاخص‌بین', 'عالی بود، ممنون از تحلیل‌گر بورس']]
+function PostSheet({ p, open, onClose }) {
+  const { me } = useSt()
+  const [liked, setLiked] = useState(false), [cs, setCs] = useState(SEED_C), [v, setV] = useState('')
+  const send = () => { if (!v.trim()) return; setCs([...cs, [me.name, v.trim()]]); setV('') }
+  const text = p.kind === 'cup'
+    ? `🎉 برندگان سری مسابقات پیش‌بینی بازار بورس، ${p.t} ${p.y} 🎉\nدر بازار پر افت و خیز بورس، در ماه گذشته برندگان مسابقه پیش‌بینی موفق به دریافت اشتراک برنزی ۱ ماهه رایگان شدند 🥈\nبرای اطلاعات بیشتر درباره شرکت در مسابقه به پست‌های قبلی پروفایل تحلیل‌گر بورس مراجعه کنید.\nمعاملات پرسودی را برایتان آرزومندیم 🌱`
+    : p.s
+  return (
+    <Modal side open={open} onClose={onClose} title="پست">
+      <div className="space-y-4 text-sm">
+        <div className="flex items-center gap-3"><Avatar n="ت" s={40} /><span className="flex-1"><b className="block">تحلیل‌گر بورس</b><span className="num text-xs text-muted">{p.d}</span></span></div>
+        <p className="whitespace-pre-line leading-7">{text}</p>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-brand-light to-brand-dark p-5 text-white">
+          <i aria-hidden className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+          <span className="relative block text-xs opacity-85">{p.kind === 'cup' ? `سری مسابقات پیش‌بینی بازار ${p.y}` : 'تحلیل‌گر بورس'}</span>
+          <b className="relative mt-1 block text-4xl">{p.t}</b>
+          {p.kind === 'cup' && <div className="relative mt-4 space-y-2 text-xs">{[['🥇 نفرات اول', '۷۵٪'], ['🥈 نفرات دوم', '۶۰٪'], ['🥉 نفرات سوم', '۵۰٪']].map(([t, x]) => (
+            <div key={t} className="rounded-lg bg-white/15 px-3 py-2"><b className="block text-amber-200">{t}</b><span className="opacity-85">کاربران موفق به پیش‌بینی صحیح بالای {x}</span></div>))}</div>}
+          <span className="absolute bottom-3 left-4 text-6xl drop-shadow-lg">{p.kind === 'cup' ? '🏆' : '📱'}</span>
+        </div>
+        <div className="flex items-center gap-5 border-y border-line py-2.5 text-xs text-muted">
+          <button onClick={() => setLiked(!liked)} className={`flex items-center gap-1 ${liked ? 'text-up' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(p.up + (liked ? 1 : 0))}</span></button>
+          <span className="num">{fa(cs.length)} نظر</span>
+          <span className="num mr-auto text-brand-light">{fa(p.v / 1000, 1)}k بازدید</span>
+        </div>
+        <div className="space-y-3">{cs.map(([u, t], i) => (
+          <div key={i} className="flex gap-2.5"><Avatar n={u} s={32} img={TONES[i % TONES.length]} /><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
+        <div className="sticky bottom-0 flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 focus-within:border-brand">
+          <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="نظر خود را بنویسید…" className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted" />
+          <button onClick={send} disabled={!v.trim()} className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white disabled:opacity-40">{ico(Send, 18)}</button>
+        </div>
+      </div>
+    </Modal>
   )
 }
 
