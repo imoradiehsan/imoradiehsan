@@ -40,7 +40,7 @@ export function ProfileSide({ push }) {
         <div className="relative h-20 overflow-hidden bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /><i aria-hidden className="absolute right-10 top-8 h-16 w-16 rounded-full bg-white/10" /></div>
         <div className="relative -mt-10 px-4 pb-4">
           <div className="mx-auto w-fit rounded-full p-1 bg-surface dark:bg-card"><Avatar n={me.name} s={76} /></div>
-          <b className="mt-2 flex items-center justify-center gap-1 text-base">{me.name}<svg width="16" height="16" viewBox="0 0 24 24" className="text-brand-light"><path fill="currentColor" d="m12 2 2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" /><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
+          <b className="mt-2 flex items-center justify-center gap-1 text-base">{me.name}<svg width="18" height="18" viewBox="0 0 24 24" aria-label="تأییدشده" className="shrink-0"><path fill="#3C7CFF" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z" /><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
           <p className="mx-auto mt-1 max-w-[260px] text-xs leading-6 text-muted">{me.bio}</p>
           <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (
             <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
