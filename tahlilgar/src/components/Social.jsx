@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 // نظرات نماد: استوری‌ها، تب‌های آخرین/برگزیده/تحلیل، کارت نظر با لایک/دیس‌لایک، منو، گزارش، نوشتن نظر
 import { toast } from './Toast'
 import CloseIcon from './CloseIcon'
@@ -46,20 +47,36 @@ const STORIES = [
   { u: 'تحلیلگر_ارشد', label: 'تحلیلگر ارشد', slides: [['ورود پول حقیقی امروز: +۱٬۲۰۰ میلیارد', '#065f46']], t: 'دیروز' },
 ]
 
-function MiniChart() {
-  const pts = [40, 46, 43, 52, 49, 58, 55, 66, 61, 74, 70, 82], W = 300, H = 120
+function ChartSvg({ cls }) {
+  const pts = [40, 46, 43, 52, 49, 58, 55, 66, 61, 74, 70, 82], W = 120, H = 120
   const line = pts.map((v, i) => `${i ? 'L' : 'M'}${i / (pts.length - 1) * W},${H - v}`).join('')
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-2 h-36 w-full max-w-md rounded-xl border border-line bg-surface2/40" style={{ direction: 'ltr' }}>
-      {[30, 60, 90].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} stroke="rgb(var(--line))" strokeDasharray="3 4" />)}
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={cls} style={{ direction: 'ltr' }}>
+      {[30, 60, 90].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} stroke="rgb(var(--line))" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />)}
       <line x1="0" x2={W} y1={H - 52} y2={H - 52} stroke="rgb(var(--up))" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       <line x1="0" x2={W} y1={H - 80} y2={H - 80} stroke="rgb(var(--down))" strokeWidth="1.5" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
       <path d={line} fill="none" stroke="#3C7CFF" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
+function MiniChart() {
+  const [big, setBig] = useState(false)
+  return (
+    <>
+      <button onClick={() => setBig(true)} title="بزرگ‌نمایی" className="group relative mt-2 block aspect-square w-44 overflow-hidden rounded-xl border border-line bg-surface2/40">
+        <ChartSvg cls="h-full w-full" />
+        <span className="absolute inset-0 grid place-items-center bg-black/0 opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg></span>
+      </button>
+      {big && createPortal(
+        <div onClick={() => setBig(false)} className="fixed inset-0 z-[80] grid place-items-center bg-black/80 p-8">
+          <button onClick={() => setBig(false)} aria-label="بستن" className="absolute left-6 top-6 grid h-10 w-10 place-items-center rounded-full text-2xl text-white hover:bg-white/10">×</button>
+          <div onClick={(e) => e.stopPropagation()} className="aspect-square w-[min(80vh,80vw)] rounded-2xl border border-line bg-surface p-4"><ChartSvg cls="h-full w-full" /></div>
+        </div>, document.body)}
+    </>
+  )
+}
 
-function Post({ p, me, onMenu, toggle }) {
+export function Post({ p, me, onMenu, toggle }) {
   const [open, setOpen] = useState(false)
   const long = p.t.length > 140 || p.t.split('\n').length > 4
   return (
