@@ -73,7 +73,7 @@ const MENU_PATHS = {
   't:option': 'M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5',
   't:news': 'M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3',
 }
-const menuIco = (k, s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={MENU_PATHS[k] || MENU_PATHS.about} /></svg>
+export const menuIco = (k, s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={MENU_PATHS[k] || MENU_PATHS.about} /></svg>
 // symbol avatar: a gradient tile whose hue comes from the symbol, with its first two letters
 export function SymTile({ s, size = 56 }) {
   const h = [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
