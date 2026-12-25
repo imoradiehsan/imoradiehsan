@@ -119,7 +119,7 @@ export default function Login({ onDone }) {
 
       {/* brand side */}
       <aside className="relative hidden w-[48%] max-w-[760px] overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#020B5A_0%,#010F60_45%,#012CBB_100%)] p-10 text-white lg:flex lg:flex-col">
-        <img src="./login-hero.webp" alt="" className="absolute inset-x-0 top-1/2 w-full -translate-y-1/2 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]" />
+        <img src="./login-hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
         <div className="relative">
                     <h2 className="mt-6 text-3xl font-black">تحلیل‌گر بورس</h2>
           <p className="mt-2 text-lg"><b>تحلیل بازار</b> <span className="text-white/60">هیچ‌وقت این‌قدر</span> <b>ساده</b> <span className="text-white/60">نبوده است.</span></p>
