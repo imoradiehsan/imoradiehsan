@@ -50,6 +50,7 @@ const PAGE_TABS = { filter: 'فیلترنویسی', tools: 'ابزارها', set
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   const [curPage, setCurPage] = useState(() => window.__curPage || null)
+  const [extOn, setExtOn] = useState(null)
   useEffect(() => { const f = (e) => setCurPage(e.detail); window.addEventListener('page-changed', f); return () => window.removeEventListener('page-changed', f) }, [])
   const [pins, setPins] = useState(() => { try { return JSON.parse(localStorage.getItem('rail-pins')) || DEF_PINS } catch { return DEF_PINS } })
   const [edit, setEdit] = useState(false)
@@ -82,10 +83,10 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
       {/* Side rail — like an app's nav bar, pinned to the screen edge */}
       <nav className="relative z-40 flex w-[60px] shrink-0 flex-col items-center gap-1 border-l border-line bg-surface py-3">
         {[TABS[0], ...pins.map((k) => (k.startsWith('r:') ? TABS.find((x) => x.k === k.slice(2)) : (() => { const f = findPin(k); return f && { k, t: f[1], I: f[2], ext: true } })())).filter(Boolean)].map(({ k, t, I, ext }) => (
-          <button key={k} onClick={() => { if (ext) return window.dispatchEvent(new CustomEvent('open-feature', { detail: k })); const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
-            {(ext ? curPage === k : tab === k && !collapsed) && <motion.span layoutId={ext ? 'tab-ext' : 'tab'} className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+          <button key={k} onClick={() => { if (ext) { setExtOn(k); return window.dispatchEvent(new CustomEvent('open-feature', { detail: k })) } setExtOn(null); const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
+            {(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) && <motion.span layoutId={ext ? 'tab-ext' : 'tab'} className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             {k === 'inbox' && unread > 0 && <span className="num absolute right-1.5 top-1.5 z-10 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white ring-2 ring-surface">{fa(unread)}</span>}
-            <span className={`relative ${(ext ? curPage === k : tab === k && !collapsed) ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}>{k === TABS[0].k
+            <span className={`relative ${(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}>{k === TABS[0].k
               ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" />{!collapsed && <path d="M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3z" fill="currentColor" fillOpacity=".25" stroke="none" />}<path d={collapsed ? 'M10.5 9.5 8 12l2.5 2.5' : 'M8 9.5 10.5 12 8 14.5'} /></svg>
               : <I set={tab === k && !collapsed ? 'bold' : 'light'} size={22} primaryColor="currentColor" />}</span>
             <Tooltip title={k === TABS[0].k ? (collapsed ? 'باز کردن پنل' : tab === k ? 'بستن پنل' : t) : t} side="left" />
