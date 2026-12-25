@@ -255,7 +255,7 @@ export function Support({ done }) {
   const shots = imgs.filter(Boolean)
   return (
     <div className="scroll-y h-full">
-      <div className="mx-auto max-w-2xl px-6 pb-10 pt-2">
+      <div className="px-6 pb-10 pt-2">
         <h1 className="text-xl font-bold">چطور می‌توانیم کمک کنیم؟</h1>
         <p className="mt-1.5 text-sm text-muted">پاسخ در صندوق پیام برایتان می‌آید؛ معمولاً کمتر از ۲۴ ساعت · شنبه تا چهارشنبه، ۸ تا ۲۰</p>
         <div className="mt-6 space-y-5">

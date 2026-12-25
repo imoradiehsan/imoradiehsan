@@ -68,7 +68,7 @@ function Appearance({ ui, setUi, dark, setDark }) {
 
   return (
     <div className="scroll-y h-full">
-      <div className="mx-auto max-w-2xl px-6 py-6">
+      <div className="px-6 py-6">
         <div className="mb-4 flex items-end justify-between">
           <div><h2 className="text-lg font-bold">ظاهر برنامه</h2><p className="mt-0.5 text-xs text-muted">تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند</p></div>
           {changed && <button onClick={reset} className="text-xs font-bold text-brand-light hover:underline">بازگشت به پیش‌فرض</button>}

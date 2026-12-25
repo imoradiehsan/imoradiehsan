@@ -148,7 +148,7 @@ export function LearnSide({ push }) {
 export function LearnView() {
   const a = ARTICLES[useSt().art]
   return (
-    <div className="scroll-y h-full"><div className="mx-auto max-w-3xl px-6 pb-10 pt-2">
+    <div className="scroll-y h-full"><div className="px-6 pb-10 pt-2">
       <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">{CATS.find((c) => c[0] === a.cat)[1]}</span>
       <h1 className="mt-3 text-xl font-bold leading-9">{a.t}</h1>
       <div className="mb-5 mt-1 flex gap-3 text-xs text-muted"><span className="num">{a.d}</span>{a.by && <span>نویسنده: {a.by}</span>}</div>
@@ -211,7 +211,7 @@ export function FaqSide() {
 export function FaqView() {
   const [t, a] = FAQ[useSt().faq]
   return (
-    <div className="scroll-y h-full"><div className="mx-auto max-w-3xl px-6 pb-10 pt-2">
+    <div className="scroll-y h-full"><div className="px-6 pb-10 pt-2">
       <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">سوالات متداول</span>
       <h1 className="mt-3 text-xl font-bold leading-9">{t}</h1>
       <div className="mt-4 space-y-3 text-sm leading-8 text-ink/90">{a.split('\n').map((x, i) => <p key={i}>{x}</p>)}</div>
