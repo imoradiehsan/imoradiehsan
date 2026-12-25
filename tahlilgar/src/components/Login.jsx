@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { fa } from '../data/market'
+import { AnimatePresence, motion } from 'framer-motion'
 
 // Full-screen sign in. Phone number + one-time code is the only way in.
 const toEn = (s) => s.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '')
@@ -95,9 +96,12 @@ export default function Login({ onDone }) {
               <button onClick={() => { setStep('phone'); setErr('') }} className="mx-auto mt-1 block text-xs font-bold text-brand-light hover:underline">ویرایش شماره</button>
               <div dir="ltr" className="mt-8 flex justify-center gap-2.5">
                 {code.map((c, i) => (
-                  <input key={i} ref={(el) => (boxes.current[i] = el)} value={c ? fa(c) : ''} inputMode="numeric" autoComplete="one-time-code"
+                  <span key={i} className="relative">
+                  <input ref={(el) => (boxes.current[i] = el)} value={c ? fa(c) : ''} inputMode="numeric" autoComplete="one-time-code"
                     onChange={(e) => put(i, e.target.value)} onKeyDown={(e) => { if (e.key === 'Backspace' && !code[i] && i) boxes.current[i - 1]?.focus(); if (e.key === 'Enter') verify() }}
-                    className={`num h-14 w-14 rounded-xl border bg-surface2/40 text-center text-xl font-bold outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15 ${err ? 'border-down' : c ? 'border-brand/60' : 'border-line'}`} />))}
+                    className={`num h-14 w-14 rounded-xl border bg-surface2/40 text-center text-xl font-bold outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15 ${err ? 'border-down' : c ? 'border-brand/60' : 'border-line'} text-transparent caret-brand-light`} />
+                  <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center"><AnimatePresence>{c && <motion.b key={c + i} initial={{ opacity: 0, y: 10, scale: .5 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: .6, transition: { duration: .1 } }} transition={{ type: 'spring', stiffness: 520, damping: 24 }} className="num absolute text-xl font-bold">{fa(c)}</motion.b>}</AnimatePresence></span>
+                  </span>))}
               </div>
               {err && <p className="mt-3 text-center text-xs text-down">{err}</p>}
               <div className="mt-5 text-center text-sm text-muted">
