@@ -1,6 +1,6 @@
 import Tooltip from './Tooltip'
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, Reorder } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { LineChart, Line, YAxis, ResponsiveContainer } from 'recharts'
 import { Search, Notification, Category, Chart, Wallet, Message, Plus, Delete, TimeCircle, InfoSquare } from 'react-iconly'
@@ -303,22 +303,21 @@ function PinEditor({ open, close, pins, save }) {
               <div className="group relative grid h-10 w-10 place-items-center rounded-xl bg-brand/15 text-brand-light">{ic(Category, 20)}
                 <span className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-muted opacity-0 shadow-lg transition-opacity group-hover:opacity-100">دیده‌بان · ثابت</span></div>
               <i className="my-0.5 h-px w-8 bg-line" />
-              <AnimatePresence initial={false}>
-                {pins.map((k, i) => { const f = findPin(k); if (!f) return null; return (
-                  <motion.div key={k} layout data-pin={k} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: fly?.k === k ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-                    className="group relative grid h-10 w-10 place-items-center rounded-xl text-muted hover:bg-surface2 hover:text-ink">
-                    {ic(f[2], 20)}
-                    <div className="absolute right-full top-1/2 z-10 mr-2 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-xl border border-line bg-surface p-1 opacity-0 shadow-xl transition-opacity before:absolute before:-right-2 before:inset-y-0 before:w-2 group-hover:pointer-events-auto group-hover:opacity-100 pointer-events-none">
-                      <span className="px-2 text-xs text-ink">{f[1]}</span>
-                      <button disabled={!i} onClick={() => mv(i, -1)} aria-label="بالا" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 15 6-6 6 6" /></svg></button>
-                      <button disabled={i === pins.length - 1} onClick={() => mv(i, 1)} aria-label="پایین" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>
-                      <button onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-                    </div>
-                  </motion.div>) })}
-              </AnimatePresence>
+              <Reorder.Group axis="y" values={pins} onReorder={save} className="flex flex-col items-center gap-1">
+                {pins.map((k) => { const f = findPin(k); if (!f) return null; return (
+                  <Reorder.Item key={k} value={k} data-pin={k} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: fly?.k === k ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }}
+                    whileDrag={{ scale: 1.12, zIndex: 20, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}
+                    className="group relative grid h-10 w-10 cursor-grab touch-none place-items-center rounded-xl bg-surface text-muted hover:bg-surface2 hover:text-ink active:cursor-grabbing">
+                    <span className="transition-opacity group-hover:opacity-0">{ic(f[2], 20)}</span>
+                    <svg className="absolute opacity-0 transition-opacity group-hover:opacity-100" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+                    <button onPointerDown={(e) => e.stopPropagation()} onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف"
+                      className="absolute -left-1.5 -top-1.5 z-10 grid h-5 w-5 scale-75 place-items-center rounded-full bg-down text-white opacity-0 shadow transition-all group-hover:scale-100 group-hover:opacity-100"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+                    <span className="pointer-events-none absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] opacity-0 shadow-lg transition-opacity group-hover:opacity-100">{f[1]}</span>
+                  </Reorder.Item>) })}
+              </Reorder.Group>
               {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-10 w-10 shrink-0 rounded-xl border border-dashed border-line/60" />)}
             </div>
-            <span className="mt-3 text-center text-[11px] leading-5 text-muted">برای جابه‌جایی یا حذف، نشانگر را روی هر آیکن ببرید</span>
+            <span className="mt-3 text-center text-[11px] leading-5 text-muted">برای جابه‌جایی آیکن را بکشید؛ برای حذف روی ضربدر گوشه آن بزنید</span>
           </div>
           {/* catalog */}
           <div className="flex min-w-0 flex-1 flex-col">
