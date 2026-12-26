@@ -636,7 +636,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
             <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>))}
       </div>
-      <div className="min-h-[214px]">
+      <div>
       {tab === 'min' ? (
         <div className="mt-4">
           <div className="flex items-center justify-center gap-4">
@@ -655,7 +655,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
             <span className="flex items-center justify-between"><b className={`text-sm ${lv === t ? 'text-brand-light' : ''}`}>{t}</b><span className={`grid h-4 w-4 place-items-center rounded-full border-2 ${lv === t ? 'border-brand' : 'border-line'}`}>{lv === t && <i className="h-2 w-2 rounded-full bg-brand" />}</span></span>
             <span className="mt-1 block text-[11px] text-muted">{LONG_HINT[t] || ''}</span>
           </button>))}
-          <p className="col-span-3 mt-2 flex items-start gap-2 rounded-xl bg-surface2/40 px-3 py-2.5 text-[11px] leading-5 text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="mt-0.5 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M12 11v5" /></svg>هر کندل در این تایم‌فریم، داده‌های همان بازه را خلاصه می‌کند. برای معاملات کوتاه‌مدت تایم‌فریم دقیقه‌ای و برای نگاه بلندمدت روزانه یا بالاتر مناسب‌تر است.</p>
+          <p className="col-span-3 mt-[12.5px] flex items-start gap-2 rounded-xl bg-surface2/40 px-3 py-2.5 text-[11px] leading-5 text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="mt-0.5 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M12 11v5" /></svg>هر کندل در این تایم‌فریم، داده‌های همان بازه را خلاصه می‌کند. برای معاملات کوتاه‌مدت تایم‌فریم دقیقه‌ای و برای نگاه بلندمدت روزانه یا بالاتر مناسب‌تر است.</p>
         </div>
       )}
       </div>
