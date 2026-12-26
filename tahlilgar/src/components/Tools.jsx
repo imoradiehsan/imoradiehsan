@@ -743,24 +743,18 @@ function Holders() {
     .sort((a, b) => (sort === 'name' ? a[0].localeCompare(b[0], 'fa') : sort === 'value' ? b[3] - a[3] : Math.abs(b[5]) - Math.abs(a[5])))
     .map(([s, m, h, val, vol, vp, oldV, oldP, newV, newP], i) => ({ key: 'ho' + s, s, m, h, val, vol, vp, oldV, oldP, newV, newP, base: 1500 + i * 2700, mode: 'plain', date: '۱۴۰۵/۰۹/۲۱',
       info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{big(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{big(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{big(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
+  useEffect(() => { setToolBar(<button onClick={() => setHelp(true)} title="راهنما" aria-label="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>); return () => setToolBar(null) }, [])
   return (
     <>
-      {/* toolbar: search with icon + help, then sort as underline tabs (no native select) */}
-      <div className="mb-2 flex gap-2">
+      {/* toolbar: one row — search, then a compact sort menu; help lives in the app bar */}
+      <div className="mb-3 flex gap-2">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
         </label>
-        <button onClick={() => setHelp(true)} aria-label="راهنما" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:text-ink">
-          <InfoSquare set="light" size={18} primaryColor="currentColor" />
-        </button>
-      </div>
-      <div className="mb-3 flex items-center gap-1 text-xs">
-        <span className="ml-1 text-muted">ترتیب:</span>
-        {[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']].map(([k, t]) => (
-          <button key={k} onClick={() => setSort(k)} className={`h-7 rounded-lg px-2.5 transition-colors ${sort === k ? 'bg-brand/15 font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>{t}</button>
-        ))}
+        <div className="shrink-0"><Dropdown align="left" value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
+          icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
