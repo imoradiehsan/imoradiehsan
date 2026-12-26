@@ -533,20 +533,35 @@ function Growth() {
   )
 }
 
+// app-bar search: a search icon that opens a field in the app bar itself
+function BarSearch({ q, setQ, ph, extra = null }) {
+  const [open, setOpen] = useState(!!q)
+  useEffect(() => {
+    setToolBar(open ? (
+      <div className="flex items-center gap-1">
+        <label className="flex h-9 w-44 items-center gap-1.5 rounded-xl border border-brand/60 bg-surface2/40 px-2.5">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && (setQ(''), setOpen(false))} placeholder={ph} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        </label>
+        <button onClick={() => { setQ(''); setOpen(false) }} title="بستن جستجو" aria-label="بستن جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">×</button>
+      </div>
+    ) : (<>
+      <button onClick={() => setOpen(true)} title="جستجو" aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+      {extra}</>))
+  }, [open, q, ph, extra])
+  useEffect(() => () => setToolBar(null), [])
+  return null
+}
+
 function Capital() {
   const [type, setType] = useState(0), [q, setQ] = useState('')
   const items = useMemo(() => CAP.filter(([s, n, ti]) => (!type || ti === type) && (!q.trim() || s.includes(q.trim()) || n.includes(q.trim())))
     .map(([s, n, ti, t, d], i) => ({ key: 'cp' + s + t, s, name: n, base: 2000 + i * 3100, mode: 'plain', date: `${d} · ${t}`, ti, note: <Hi t={CAP_TYPES[ti]} /> })), [type, q])
   return (
     <>
-      {/* one row: live symbol search + a compact notice-type filter */}
-      <div className="mb-3 flex gap-2">
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="نماد یا نام شرکت" title="جستجوی نماد یا نام شرکت" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
-        </label>
-        <div className="w-28 shrink-0"><Dropdown full wide align="left" value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])}
+      <BarSearch q={q} setQ={setQ} ph="نماد یا نام شرکت" />
+      <div className="mb-3">
+        <div><Dropdown full value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])}
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
@@ -745,17 +760,12 @@ function Holders() {
     .sort((a, b) => (sort === 'name' ? a[0].localeCompare(b[0], 'fa') : sort === 'value' ? b[3] - a[3] : Math.abs(b[5]) - Math.abs(a[5])))
     .map(([s, m, h, val, vol, vp, oldV, oldP, newV, newP], i) => ({ key: 'ho' + s, s, m, h, val, vol, vp, oldV, oldP, newV, newP, base: 1500 + i * 2700, mode: 'plain', date: '۱۴۰۵/۰۹/۲۱',
       info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{big(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{big(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{big(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
-  useEffect(() => { setToolBar(<button onClick={() => setHelp(true)} title="راهنما" aria-label="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>); return () => setToolBar(null) }, [])
+  const helpBtn = useMemo(() => <button onClick={() => setHelp(true)} title="راهنما" aria-label="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>, [])
   return (
     <>
-      {/* toolbar: one row — search, then a compact sort menu; help lives in the app bar */}
-      <div className="mb-3 flex gap-2">
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="نماد، شرکت یا سهامدار" title="جستجوی نماد، نام شرکت یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
-        </label>
-        <div className="w-28 shrink-0"><Dropdown full wide align="left" value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
+      <BarSearch q={q} setQ={setQ} ph="نماد، شرکت یا سهامدار" extra={helpBtn} />
+      <div className="mb-3">
+        <div><Dropdown full value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
