@@ -125,9 +125,9 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
   return (
     <Modal side open={open} title={<>نظر <bdi>{p.u}</bdi></>} onClose={onClose}
       actions={<div className="w-full">
-        {to && <div className="mb-2 flex items-center gap-3 border-r-2 border-brand pr-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-brand-light"><path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 5 5v1" /></svg>
-          <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">پاسخ به <bdi>{to.u}</bdi></b><span className="block truncate text-xs text-muted">{to.t}</span></span>
+        {to && <div className="mb-2.5 flex items-center gap-3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-brand-light"><path d="M10 5 3 12l7 7v-4.2c5 0 8.3 1.6 11 5.2-1-5.1-4-10.1-11-11.1z" /></svg>
+          <span className="min-w-0 flex-1 border-r-2 border-brand pr-3"><b className="block text-xs text-brand-light">پاسخ به <bdi>{to.u}</bdi></b><span className="block truncate text-xs text-muted">{to.t}</span></span>
           <button onClick={() => setTo(null)} aria-label="لغو پاسخ" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </div>}
         <div className="flex items-center gap-2">
