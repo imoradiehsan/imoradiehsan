@@ -911,7 +911,7 @@ const AGM = `تعتما|فرابورس پایه|۰۹/۲۱|عادی فوق‌ال
 پدرخش|بورس|۱۰/۰۷|عمومی فوق‌العاده|افزایش سرمایه|11.39|880|1
 کسرام|بورس|۱۰/۲۰|عادی فوق‌العاده|انتخاب هیئت مدیره|18.83|1303|1`.split('\n').map((l) => l.split('|'))
 function Agm() {
-  const [q, setQ] = useState(''), [find, setFind] = useState(false)
+  const [q, setQ] = useState('')
   const items = useMemo(() => AGM.filter((r) => !q || r[0].includes(q) || r[4].includes(q)).map(([s, m, dt, type, ag, pe, eps, up], i) => {
     const p = 1000 + (s.charCodeAt(0) * 97 + i * 131) % 9000, c = (up === '1' ? 1 : -1) * +(((s.length * 7 + i) % 40) / 10 + .3).toFixed(2)
     return { key: 'agm' + i, s, m, dt: '۱۴۰۵/' + dt, type, ag, pe, eps, up: up === '1', mode: 'symbol', sym: { s, n: s, p, c, ind: m, mk: m, pe: pe === '-' ? undefined : +pe, mc: `${fa(5 + (s.charCodeAt(0) * 13) % 180)} همت` } }
@@ -919,13 +919,7 @@ function Agm() {
   const n = (v) => v === '-' ? '-' : fa(+v, v.includes('.') ? 2 : 0)
   return (
     <>
-      <div className="mb-3 flex items-center gap-2">
-        {find ? <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا دستور جلسه..." className="h-9 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60" />
-          : <span className="flex-1" />}
-        <button onClick={() => { setFind(!find); setQ('') }} aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:text-ink">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{find ? <path d="M6 6l12 12M18 6 6 18" /> : <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>}</svg>
-        </button>
-      </div>
+      <BarSearch q={q} setQ={setQ} ph="نماد یا دستور جلسه" />
       <List items={items} render={(x) => (
         <div>
           <div className="flex items-center justify-between gap-2">
