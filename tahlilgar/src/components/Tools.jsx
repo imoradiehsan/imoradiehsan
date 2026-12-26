@@ -991,10 +991,10 @@ function NewsList() {
           ))}
         </div>
         <div className="my-4 h-px bg-line" />
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-3 py-3 text-sm">
+        <button type="button" role="switch" aria-checked={draft.sum} onClick={() => setDraft({ ...draft, sum: !draft.sum })} className="flex w-full items-center justify-between rounded-xl border border-line px-3 py-3 text-sm hover:bg-surface2/50">
           <span>نمایش خلاصه خبر در فهرست</span>
-          <input type="checkbox" checked={draft.sum} onChange={(e) => setDraft({ ...draft, sum: e.target.checked })} className="h-4 w-4 accent-[#2E62FF]" />
-        </label>
+          <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${draft.sum ? 'bg-brand' : 'bg-line'}`}><span className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${draft.sum ? '-translate-x-5' : ''}`} /></span>
+        </button>
       </Modal>
     </>
   )
