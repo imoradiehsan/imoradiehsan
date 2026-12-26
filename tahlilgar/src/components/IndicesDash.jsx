@@ -97,13 +97,14 @@ export default function IndicesDash({ setSym, openIndustry }) {
             <button onClick={() => toast(`تحلیل تکنیکال ${INDEX[sel].name} به‌زودی`, 'info')} className="btn !h-8"><Ico k="tech" s={15} />تکنیکال</button>
           </div>
         </div>
+        <div className="flex h-[300px] flex-col">
         {isEq && (
-          <button onClick={() => setHelp(true)} className="mt-3 flex items-center gap-2 self-start rounded-xl bg-amber-400/10 px-3 py-1.5 text-xs text-amber-400 hover:bg-amber-400/15">
+          <button onClick={() => setHelp(true)} className="mt-3 flex shrink-0 items-center gap-2 self-start rounded-xl bg-amber-400/10 px-3 py-1.5 text-xs text-amber-400 hover:bg-amber-400/15">
             در ۵ دقیقه اخیر تغییری در روند عرضه و تقاضا مشاهده نشده
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></svg>
           </button>
         )}
-        <div className="h-[260px] pt-3" dir="ltr">
+        <div className="min-h-0 flex-1 pt-3" dir="ltr">
           <AnimatePresence mode="wait">
             <motion.div key={sel + range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="h-full">
               <ResponsiveContainer>
@@ -122,8 +123,9 @@ export default function IndicesDash({ setSym, openIndustry }) {
           </AnimatePresence>
         </div>
         {isEq && range === 'd' && (
-          <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">{DEMAND.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{t}</span>)}</div>
+          <div className="mt-2 flex shrink-0 flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">{DEMAND.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{t}</span>)}</div>
         )}
+        </div>
         {/* key market stats under the chart */}
         <div className="-mx-4 -mb-4 mt-3 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-px overflow-hidden rounded-b-2xl border-t border-line bg-surface">
           {[['ارزش معاملات', big(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', big(base.vol)]].map(([k, v]) => (
