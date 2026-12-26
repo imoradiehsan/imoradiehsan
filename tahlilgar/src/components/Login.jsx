@@ -65,8 +65,8 @@ export default function Login({ onDone }) {
           <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-brand/10 ring-8 ring-brand/5">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-lg shadow-brand/30">
               {step === 'phone'
-                ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" strokeLinecap="round" /></svg>
-                : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" strokeLinecap="round" /></svg>}
+                ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" strokeLinecap="round" /></svg>
+                : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" strokeLinecap="round" /></svg>}
             </span>
           </div>
 
@@ -78,7 +78,7 @@ export default function Login({ onDone }) {
               <div className="relative mt-2">
                 <input autoFocus inputMode="numeric" dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value.slice(0, 13)); setErr('') }} placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
                   className={`${input} num pl-12 pr-4 text-left tracking-wider ${err ? '!border-down' : ''}`} />
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" strokeLinecap="round" /></svg></span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" strokeLinecap="round" /></svg></span>
               </div>
               {err && <p className="mt-2 text-xs text-down">{err}</p>}
               <label className="mt-5 flex cursor-pointer items-center gap-2 text-sm text-muted">

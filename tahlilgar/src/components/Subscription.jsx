@@ -23,7 +23,7 @@ export const REF = 'AAIAWPJ8'
 export const CURRENT = { k: 'gold', days: 6975, expires: '۱۴۲۴/۱۰/۲۲' }
 const price = (pl, per) => { const [, , m, off] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
 const T = (n) => fa(n) + ' تومان'
-const Check = ({ c = 'text-up' }) => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+const Check = ({ c = 'text-up' }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 
 /* plan under the pointer, shown in the app panel's «اشتراک من» view */
 let hov = null
@@ -143,7 +143,7 @@ function Extras({ k, close }) {
             <li key={t} className="flex items-center gap-3 text-xs"><span className="num grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-bold text-brand-light">{fa(i + 1)}</span>{t}</li>))}
         </ol>
         <details className="group rounded-xl border border-line px-3 py-2 text-xs">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-muted hover:text-ink group-open:text-ink [&::-webkit-details-marker]:hidden">نمونه محاسبه<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-brand-light transition-transform duration-200 group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg></summary>
+          <summary className="flex cursor-pointer list-none items-center justify-between text-muted hover:text-ink group-open:text-ink [&::-webkit-details-marker]:hidden">نمونه محاسبه<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-brand-light transition-transform duration-200 group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg></summary>
           <p className="mt-2 leading-6 text-muted">دوستتان ۳ ماه نقره‌ای می‌خرد، پس شما ۹ روز نقره‌ای می‌گیرید. اگر اشتراک شما برنزی باشد، این مدت به ۱۸ روز برنزی تبدیل می‌شود.</p>
         </details></div>,
       act: <button onClick={() => { navigator.share ? navigator.share({ text: `با کد ${REF} در تحلیل‌گر بورس ۳۰٪ تخفیف بگیر` }).catch(() => {}) : copy() }} className={primary}>ارسال کد برای دوستان</button> },
@@ -203,7 +203,7 @@ export function CompareTable() {
             <div key={g} className="border-b border-line last:border-0">
               <button onClick={() => toggle(g)} className="flex w-full items-center justify-between bg-surface2/30 px-3 py-2.5 text-right hover:bg-surface2/60">
                 <b className="text-xs text-brand-light">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
-                <motion.span animate={{ rotate: on ? 180 : 0 }} className="text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg></motion.span>
+                <motion.span animate={{ rotate: on ? 180 : 0 }} className="text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m6 9 6 6 6-6" /></svg></motion.span>
               </button>
               <AnimatePresence initial={false}>{on && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .2 }} className="overflow-hidden">
@@ -263,7 +263,7 @@ export default function Subscription() {
                 className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
                 <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
                 <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="text-xs text-muted">{d}</span></span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted transition-transform group-hover:-translate-x-1"><path d="m15 6-6 6 6 6" /></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-muted transition-transform group-hover:-translate-x-1"><path d="m15 6-6 6 6 6" /></svg>
               </button>
             ))}
           </div>

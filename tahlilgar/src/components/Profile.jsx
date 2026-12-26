@@ -131,9 +131,9 @@ export function UserProfile({ u, tone, back }) {
 
       <Modal open={menu} onClose={() => setMenu(false)} title={u}>
         <div className="-mx-1 divide-y divide-line overflow-hidden rounded-xl border border-line">
-          <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
+          <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
           <button className={row + ' text-down'} onClick={() => { setMenu(false); isBlocked ? (setSt({ blocked: blocked.filter((x) => x !== u) }), toast('کاربر از حالت مسدود خارج شد')) : setAsk(true) }}>{isBlocked ? 'رفع مسدودی' : 'مسدود کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></svg></button>
-          <button className={row + ' text-down'} onClick={() => { setMenu(false); toast('گزارش شما ثبت شد و بررسی می‌شود') }}>گزارش کاربر<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.5 1.5M19.5 6 18 7.5" /></svg></button>
+          <button className={row + ' text-down'} onClick={() => { setMenu(false); toast('گزارش شما ثبت شد و بررسی می‌شود') }}>گزارش کاربر<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.5 1.5M19.5 6 18 7.5" /></svg></button>
         </div>
       </Modal>
 
@@ -256,7 +256,7 @@ function TextFeed({ u, tab }) {
   }))
   const [menu, setMenu] = useState(null)
   useEffect(() => { if (!menu) return; const f = () => setMenu(null); window.addEventListener('scroll', f, true); window.addEventListener('resize', f); return () => { window.removeEventListener('scroll', f, true); window.removeEventListener('resize', f) } }, [menu])
-  const I = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+  const I = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
   const items = [
     ['پروفایل', I(<><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="2.5" /><path d="M8.5 17a3.5 3.5 0 0 1 7 0" /></>), () => openUser(menu.p.u)()],
     ['کپی', I(<><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" /></>), () => { navigator.clipboard?.writeText(menu.p.t).catch(() => {}); toast('متن کپی شد') }],

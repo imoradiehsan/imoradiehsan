@@ -79,7 +79,7 @@ function Empty({ t = 'اخیراً نمادی ثبت نشده است!', d = 'ب�
   return (
     <div ref={ref} style={{ paddingTop: pad }} className="flex flex-col items-center pb-8 text-center">
       <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface2/40 text-muted dark:bg-card">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2M8.5 11h5" /></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2M8.5 11h5" /></svg>
       </span>
       <b className="mt-3.5 text-sm">{t}</b>
       <span className="mt-1 max-w-[240px] text-xs leading-5 text-muted">{d}</span>
@@ -392,7 +392,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
         </>}>
         {post === 'sent' ? (
           <div className="py-6 text-center">
-            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-up/15 text-up"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="m5 12 5 5 9-10" /></svg></div>
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-up/15 text-up"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 12 5 5 9-10" /></svg></div>
             <b>تحلیل ارسال شد</b>
             <p className="mt-1 text-xs text-muted">پس از تایید ناظر نمایش داده می‌شود.</p>
           </div>
@@ -757,7 +757,7 @@ function Holders() {
       {/* toolbar: search with icon + help, then sort as underline tabs (no native select) */}
       <div className="mb-2 flex gap-2">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
         </label>
@@ -792,7 +792,7 @@ function Holders() {
         <div className="space-y-2">{HOLD_HELP.map(([t, b], i) => (
           <div key={t} className="rounded-xl border border-line">
             <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-right text-sm font-bold">
-              {t}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-muted transition-transform ${open === i ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+              {t}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={`shrink-0 text-muted transition-transform ${open === i ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
             </button>
             {open === i && <p className="whitespace-pre-line px-4 pb-3 text-xs leading-6 text-muted">{b}</p>}
           </div>

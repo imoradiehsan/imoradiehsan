@@ -88,7 +88,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             {(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) && <motion.span layoutId={ext ? 'tab-ext' : 'tab'} className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             {k === 'inbox' && unread > 0 && <span className="num pointer-events-none absolute right-[3px] top-[3px] z-10 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 pt-px text-[9px] font-bold leading-none text-white ring-[2.5px] ring-surface">{fa(unread)}</span>}
             <span className={`relative ${(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}>{k === TABS[0].k
-              ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" />{!collapsed && <path d="M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3z" fill="currentColor" fillOpacity=".25" stroke="none" />}<path d={collapsed ? 'M10.5 9.5 8 12l2.5 2.5' : 'M8 9.5 10.5 12 8 14.5'} /></svg>
+              ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" />{!collapsed && <path d="M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3z" fill="currentColor" fillOpacity=".25" stroke="none" />}<path d={collapsed ? 'M10.5 9.5 8 12l2.5 2.5' : 'M8 9.5 10.5 12 8 14.5'} /></svg>
               : <I set={tab === k && !collapsed ? 'bold' : 'light'} size={22} primaryColor="currentColor" />}</span>
             <Tooltip title={k === TABS[0].k ? (collapsed ? 'باز کردن پنل' : tab === k ? 'بستن پنل' : t) : t} side="left" />
           </button>
@@ -97,7 +97,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         <PinEditor open={edit} close={() => setEdit(false)} pins={pins} save={savePins} />
         <div className="flex-1" />
         <button title="ویرایش منو" aria-label="ویرایش منو" onClick={() => setEdit(true)} className="grid h-11 w-11 place-items-center rounded-xl text-muted transition-colors hover:bg-surface2 hover:text-ink">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" /></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" /></svg>
         </button>
       </nav>
 
@@ -108,7 +108,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             {stack.length > 0 && (
               <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 40 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }}
                 className="grid h-10 shrink-0 place-items-center overflow-hidden rounded-xl text-ink hover:bg-surface2 active:scale-90">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </motion.button>
             )}
           </AnimatePresence>

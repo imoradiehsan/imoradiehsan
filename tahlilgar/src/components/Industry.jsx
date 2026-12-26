@@ -37,7 +37,7 @@ const ICONS = {
   tech: <path d="M6 4v16M6 8h-2v6h2M12 4v16M12 6h-2v8h2M18 4v16M18 10h-2v6h2" />,
   list: <path d="M4 6h16M4 12h16M4 18h10" />,
 }
-export const Ico = ({ k, s = 14 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONS[k]}</svg>
+export const Ico = ({ k, s = 14 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONS[k]}</svg>
 // search ignores spaces/half-spaces and Arabic ي/ك so «سرمایه گذاری» finds «سرمایه‌گذاری»
 const norm = (t) => t.replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک')
 const maxFlow = Math.max(...INDUSTRIES.map((i) => Math.abs(i[1])))
@@ -51,7 +51,7 @@ export function IndustryList({ active, onPick }) {
     <div className="flex h-full flex-col">
       <div className="shrink-0 space-y-2 border-b border-line p-3">
         <label className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 text-sm transition-colors focus-within:border-brand/60">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setQ('')} placeholder="جستجوی صنعت…" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted hover:bg-surface2 hover:text-ink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>}
           {q && <span className="num shrink-0 text-[11px] text-muted">{fa(list.length)}</span>}
@@ -74,7 +74,7 @@ export function IndustryList({ active, onPick }) {
               className={`mb-2 cursor-pointer rounded-2xl border p-3 transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>
               <div className="flex items-start gap-2">
                 <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl ${v >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{v >= 0 ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />}</svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{v >= 0 ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />}</svg>
                 </span>
                 <div className="min-w-0 flex-1">
                   <b className={`block truncate text-sm ${on ? 'text-brand-light' : ''}`}>{name}</b>
