@@ -716,7 +716,7 @@ function Rights() {
       info: [['قیمت حق تقدم', fa(rp)], ['قیمت سهم', fa(sp)], ['حاشیه سود', mg == null ? '-' : <>{fa(mg)} <span className="text-xs text-up">({fa(mp, 2)}٪)</span></>], ['بازار', MK[m]]] })), [sort])
   useAuto(rows)
   return (
-    <div className="overflow-hidden rounded-2xl border border-line">
+    <div className="-mx-3 -mt-3">
       <table className="w-full text-xs">
         <thead className="bg-surface2/50 text-[11px] text-muted"><tr>{cols.map(([t, k]) => (
           <th key={t} onClick={() => setSort((s) => ({ k, d: s.k === k ? -s.d : 1 }))} className="cursor-pointer select-none px-2 py-2.5 text-right font-medium hover:text-ink">

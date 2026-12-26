@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import EmptyState from './Empty'
+import ActionMenu, { MI } from './ActionMenu'
 
 const COLORS = ['#2E62FF', '#14B8A6', '#F59E0B', '#A855F7', '#EC4899', '#22C55E', '#0EA5E9']
 const Avatar = ({ name, size = 40, ring }) => (
@@ -131,8 +132,8 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
           <button onClick={() => setTo(null)} aria-label="لغو پاسخ" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </div>}
         <div className="flex items-center gap-2">
+          <button onClick={send} disabled={!txt.trim()} aria-label="ارسال" title="ارسال" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-white transition-colors hover:bg-brand-dark disabled:opacity-40"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 3.5 3 10.2l7.2 2.6 2.6 7.2z" /><path d="m10.2 12.8 4.3-4.3" /></svg></button>
           <input ref={inp} value={txt} onChange={(e) => setTxt(e.target.value.slice(0, 500))} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="ثبت پاسخ…" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" />
-          <button onClick={send} disabled={!txt.trim()} aria-label="ارسال" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-white hover:bg-brand-dark disabled:opacity-40"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="-scale-x-100"><path d="M4 12 20 4l-4 16-4-7z" /><path d="m12 13 8-9" /></svg></button>
         </div>
       </div>}>
       <Post p={p} me={me} onMenu={onMenu} toggle={toggle} inThread />
@@ -155,18 +156,16 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
                 <button onClick={() => vote(r.id, 'up')} className={`flex items-center gap-1 ${v === 'up' ? 'text-up' : 'hover:text-ink'}`}>{Ico.up(v === 'up')}<span className="num">{fa(r.up + (v === 'up' ? 1 : 0))}</span></button>
                 <button onClick={() => vote(r.id, 'dn')} className={`flex items-center gap-1 ${v === 'dn' ? 'text-down' : 'hover:text-ink'}`}><span className="rotate-180">{Ico.up(v === 'dn')}</span><span className="num">{fa(r.dn + (v === 'dn' ? 1 : 0))}</span></button>
                 <button onClick={() => { setTo(r); inp.current?.focus() }} aria-label="پاسخ" title="پاسخ" className="hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 5 5v1" /></svg></button>
-                <span className="relative">
-                  <button onClick={() => setMenu(menu === r.id ? null : r.id)} aria-label="گزینه‌ها" className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 hover:text-ink">{Ico.more}</button>
-                  {menu === r.id && <div className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-xl">
-                    {[['پروفایل', () => window.dispatchEvent(new CustomEvent('open-user', { detail: r.u }))], ['کپی', () => { navigator.clipboard?.writeText(r.t); toast('کپی شد') }], ['گزارش', () => toast('گزارش ثبت شد')]].map(([t, f]) => (
-                      <button key={t} onClick={() => { setMenu(null); f() }} className={`flex w-full items-center rounded-lg px-3 py-2 text-right text-xs hover:bg-surface2 ${t === 'گزارش' ? 'text-down' : ''}`}>{t}</button>))}
-                  </div>}
-                </span>
+                <button onClick={(e) => setMenu({ r, rect: e.currentTarget.getBoundingClientRect() })} aria-label="گزینه‌ها" className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 hover:text-ink">{Ico.more}</button>
                 <span className="num mr-auto">{r.d}</span>
               </div>
             </div>)
         })}</div> : <EmptyState compact icon="chat" t="هنوز پاسخی ثبت نشده" d="اولین نفری باشید که پاسخ می‌دهد" />)}
       </div>
+      <ActionMenu rect={menu?.rect} onClose={() => setMenu(null)} items={menu ? [
+        ['پروفایل', MI.profile, () => window.dispatchEvent(new CustomEvent('open-user', { detail: menu.r.u }))],
+        ['کپی', MI.copy, () => { navigator.clipboard?.writeText(menu.r.t); toast('متن کپی شد') }],
+        ['گزارش', MI.report, () => toast('گزارش شما ثبت شد و بررسی می‌شود'), true]] : []} />
     </Modal>
   )
 }
@@ -371,22 +370,11 @@ export default function Opinions({ sym }) {
       </div>
 
       {/* post menu */}
-      <AnimatePresence>{menu && (
-        <div className="fixed inset-0 z-[65]" onClick={() => setMenu(null)}>
-          <motion.div onClick={(e) => e.stopPropagation()} initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, scale: .92 }} transition={{ duration: .14 }}
-            style={{ top: Math.min(innerHeight - 220, menu.rect.bottom + 6), left: Math.max(8, menu.rect.left) }} className="fixed w-48 overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
-            {[['profile', 'پروفایل', Ico.user], ['copy', 'کپی', Ico.copy], ['share', 'اشتراک', Ico.share], ['report', 'گزارش', Ico.flag]].map(([k, t, ic]) => (
-              <button key={k} onClick={() => {
-                const p = menu.p; setMenu(null)
-                if (k === 'copy') navigator.clipboard?.writeText(p.t).then(() => say('متن کپی شد'), () => say('کپی انجام نشد'))
-                if (k === 'share') say('لینک نظر کپی شد')
-                if (k === 'profile') say(`پروفایل ${p.u}`)
-                if (k === 'report') setSheet('report')
-              }} className={`flex w-full items-center justify-between border-b border-line/60 px-4 py-3 text-sm last:border-0 hover:bg-surface2 ${k === 'report' ? 'text-down' : ''}`}>{t}{ic}</button>
-            ))}
-          </motion.div>
-        </div>
-      )}</AnimatePresence>
+      <ActionMenu rect={menu?.rect} onClose={() => setMenu(null)} items={menu ? [
+        ['پروفایل', MI.profile, () => window.dispatchEvent(new CustomEvent('open-user', { detail: menu.p.u }))],
+        ['کپی', MI.copy, () => navigator.clipboard?.writeText(menu.p.t).then(() => say('متن کپی شد'), () => say('کپی انجام نشد'))],
+        ['اشتراک', MI.share, () => say('لینک نظر کپی شد')],
+        ['گزارش', MI.report, () => setSheet('report'), true]] : []} />
 
       <Modal side open={sheet === 'report'} title="گزارش نظر" onClose={() => setSheet(null)}>
         <p className="mb-3 text-xs leading-6 text-muted">دلیل گزارش این نظر را انتخاب کنید. گزارش شما ناشناس بررسی می‌شود.</p>
