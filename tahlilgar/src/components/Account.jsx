@@ -1,5 +1,5 @@
-import { FAB_TEXT } from './Fab'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
+import { useEffect, useMemo, useState, useSyncExternalStore , useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, digits } from '../data/market'
 import { Modal } from './SitePanel'
@@ -168,10 +168,7 @@ export function InboxList({ openMsg, openSupport }) {
         {!items.length && <p className="py-12 text-center text-sm text-muted">پیامی ندارید</p>}
       </div>
       {/* FAB: new message to support */}
-      <motion.button onClick={openSupport} initial={{ scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileHover={{ y: -2 }} whileTap={{ scale: .94 }}
-        className={`${FAB_TEXT} absolute bottom-5 left-5 z-10`}>
-        <Ico s={20} d={<path d="M4 5h16v11H8l-4 4V5ZM12 8v5M9.5 10.5h5" />} />پیام به پشتیبانی
-      </motion.button>
+      <InboxFab onClick={openSupport} />
     </div>
   )
 }
@@ -286,4 +283,9 @@ export function Support({ done }) {
       </div>
     </div>
   )
+}
+
+function InboxFab({ onClick }) {
+  const ref = useRef(null), hidden = useFabHidden(ref)
+  return <span ref={ref} className="contents"><FabBar hidden={hidden} className="left-5"><button onClick={onClick} className={FAB_TEXT}><Ico s={18} d={<path d="M4 5h16v11H8l-4 4V5ZM12 8v5M9.5 10.5h5" />} />پیام به پشتیبانی</button></FabBar></span>
 }
