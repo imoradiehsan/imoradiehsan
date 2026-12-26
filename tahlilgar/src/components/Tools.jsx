@@ -543,10 +543,10 @@ function Capital() {
       <div className="mb-3 flex gap-2">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نام سهم" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="نماد یا نام شرکت" title="جستجوی نماد یا نام شرکت" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
         </label>
-        <div className="w-36 shrink-0"><Dropdown full wide align="left" value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])}
+        <div className="w-28 shrink-0"><Dropdown full wide align="left" value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])}
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
@@ -752,10 +752,10 @@ function Holders() {
       <div className="mb-3 flex gap-2">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نام سهم یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="نماد، شرکت یا سهامدار" title="جستجوی نماد، نام شرکت یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
         </label>
-        <div className="w-36 shrink-0"><Dropdown full wide align="left" value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
+        <div className="w-28 shrink-0"><Dropdown full wide align="left" value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
