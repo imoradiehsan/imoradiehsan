@@ -461,14 +461,7 @@ function FilterEditor({ f }) {
           <p className="mt-4 rounded-xl bg-surface2/40 px-3 py-2 text-xs leading-6 text-muted"><b className="text-ink">{c.a}</b> {condText({ ...c, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) })}</p></> })()}
       </Modal>
       {/* timeframe dialog */}
-      <Modal open={tfDlg} onClose={() => setTfDlg(false)} title="تایم‌فریم" actions={<><button onClick={() => setTfDlg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setM({ tf: tfTmp }); setTfDlg(false) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
-        <p className="text-xs text-muted">تایم‌فریم فیلتر را انتخاب کنید.</p>
-        <div className="mt-3 rounded-2xl border border-line p-4">
-          <div className="flex items-center justify-between text-xs text-muted"><span className="num">۱</span><span className="num rounded-full border border-line px-3 py-1 text-ink">{fa(mins)} دقیقه</span><span className="num">۶۰</span></div>
-          <input type="range" min="1" max="60" value={mins} onChange={(e) => { setMins(+e.target.value); setTfTmp(`${fa(+e.target.value)} دقیقه`) }} className="mt-3 w-full accent-[rgb(var(--brand,59_111_255))]" style={{ direction: 'ltr' }} />
-        </div>
-        <div className="mt-3 grid grid-cols-5 gap-1.5">{TF_CHIPS.map((t) => <button key={t} onClick={() => setTfTmp(t)} className={`h-9 rounded-xl border text-xs transition-colors ${tfTmp === t ? 'border-brand bg-brand text-white' : 'border-line text-muted hover:text-ink'}`}>{t}</button>)}</div>
-      </Modal>
+      <TfDialog open={tfDlg} value={m.tf} long={TF_CHIPS} onClose={() => setTfDlg(false)} onSave={(v) => { setM({ tf: v }); setTfDlg(false) }} />
       <ConditionWizard open={add} close={() => setAdd(false)} onAdd={(c) => { setList([...list, { id: nextId, s: 0, ...c }]); setAdd(false); toast('شرط اضافه شد') }} />
     </div>
   )
@@ -618,14 +611,54 @@ function LiveStart({ id, close, onStart }) {
       {mode === 'every' && <div className="mt-1 flex items-center justify-between gap-3 pr-8"><span className="text-sm text-muted">تناوب اجرا</span>
         <div className="flex h-10 w-40 items-center rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand"><input autoFocus value={every} onChange={(e) => setEvery(e.target.value.replace(/[^0-9۰-۹]/g, '').slice(0, 4))} inputMode="numeric" className="num w-full bg-transparent text-center text-sm outline-none" /><span className="text-xs text-muted">دقیقه</span></div></div>}
       {(mode === 'close' || every) && <div className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs leading-6 ${ok ? 'bg-brand/10 text-brand-light' : 'bg-down/10 text-down'}`}>{ICO('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M12 11v5', 15)}<span>{mode === 'close' ? `این فیلتر زنده پس از هر بار بسته شدن کندل ${tf} اجرا می‌شود.` : ok ? `این فیلتر زنده هر ${fa(n)} دقیقه در تایم‌فریم ${tf} اجرا می‌شود.` : 'تناوب باید بین ۱ تا ۱۴۴۰ دقیقه باشد.'}</span></div>}
-      <Modal open={tfDlg} onClose={() => setTfDlg(false)} title="تایم‌فریم" actions={<><button onClick={() => setTfDlg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setTf(tmp); setTfDlg(false) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
-        <p className="text-xs text-muted">تایم‌فریم خود را انتخاب کنید.</p>
-        <div className="mt-3 rounded-2xl border border-line p-4">
-          <div className="flex items-center justify-between text-xs text-muted"><span className="num">۱</span><span className="num rounded-full border border-line px-3 py-1 text-ink">{fa(mins)} دقیقه</span><span className="num">۶۰</span></div>
-          <input type="range" min="1" max="60" value={mins} onChange={(e) => { setMins(+e.target.value); setTmp(`${fa(+e.target.value)} دقیقه`) }} className="mt-3 w-full accent-brand" />
+      <TfDialog open={tfDlg} value={tf} long={['۱ ساعت', '۲ ساعت', 'روزانه']} onClose={() => setTfDlg(false)} onSave={(v) => { setTf(v); setTfDlg(false) }} />
+    </Modal>
+  )
+}
+
+// ---- shared timeframe picker: minute presets + slider, or hourly and longer ----
+const MIN_PRESETS = [1, 5, 15, 30, 45, 60]
+const LONG_HINT = { '۱ ساعت': 'هر ساعت', '۲ ساعت': 'هر دو ساعت', 'روزانه': 'پایان هر روز', 'هفتگی': 'پایان هر هفته', 'ماهانه': 'پایان هر ماه' }
+function TfDialog({ open, value, long, onClose, onSave }) {
+  const [tab, setTab] = useState('min'), [mins, setMins] = useState(15), [lv, setLv] = useState(long[0])
+  useEffect(() => {
+    if (!open) return
+    if (String(value).includes('دقیقه')) { setTab('min'); setMins(Math.min(60, Math.max(1, toNum(value) || 15))) } else { setTab('long'); setLv(long.includes(value) ? value : long[0]) }
+  }, [open])
+  const out = tab === 'min' ? `${fa(mins)} دقیقه` : lv
+  const pct = ((mins - 1) / 59) * 100
+  return (
+    <Modal open={open} onClose={onClose} title="تایم‌فریم" actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => onSave(out)} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره <span className="font-normal opacity-80">({out})</span></button></>}>
+      <div className="seg !h-10 w-full">
+        {[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']].map(([k, t]) => (
+          <button key={k} onClick={() => setTab(k)} className="seg-item flex-1 justify-center !text-sm">
+            {tab === k && <motion.span layoutId="tf-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
+          </button>))}
+      </div>
+      <div className="min-h-[214px]">
+      {tab === 'min' ? (
+        <div className="mt-4">
+          <div className="flex items-center justify-center gap-4">
+            <button onClick={() => setMins(Math.max(1, mins - 1))} aria-label="کمتر" className="grid h-10 w-10 place-items-center rounded-xl border border-line text-lg text-muted hover:border-brand/50 hover:text-ink">−</button>
+            <div className="w-28 text-center"><b className="num block text-3xl font-black leading-none">{fa(mins)}</b><span className="mt-1 block text-xs text-muted">دقیقه</span></div>
+            <button onClick={() => setMins(Math.min(60, mins + 1))} aria-label="بیشتر" className="grid h-10 w-10 place-items-center rounded-xl border border-line text-lg text-muted hover:border-brand/50 hover:text-ink">+</button>
+          </div>
+          <input type="range" min="1" max="60" value={mins} onChange={(e) => setMins(+e.target.value)} className="tf-range mt-5 w-full" style={{ '--p': `${pct}%` }} />
+          <div className="mt-1 flex justify-between text-[10px] text-muted"><span className="num">۱</span><span className="num">۶۰</span></div>
+          <div className="mt-4 grid grid-cols-6 gap-1.5">{MIN_PRESETS.map((n) => (
+            <button key={n} onClick={() => setMins(n)} className={`num h-9 rounded-xl border text-xs transition-colors ${mins === n ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{fa(n)}′</button>))}</div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-1.5">{['۱ ساعت', '۲ ساعت', 'روزانه'].map((t) => <button key={t} onClick={() => setTmp(t)} className={`h-9 rounded-xl border text-xs transition-colors ${tmp === t ? 'border-brand bg-brand text-white' : 'border-line text-muted hover:text-ink'}`}>{t}</button>)}</div>
-      </Modal>
+      ) : (
+        <div className="mt-4 grid grid-cols-3 gap-2">{long.map((t) => (
+          <button key={t} onClick={() => setLv(t)} className={`rounded-2xl border p-3 text-right transition-colors ${lv === t ? 'border-brand bg-brand/10' : 'border-line hover:border-brand/40'}`}>
+            <span className="flex items-center justify-between"><b className={`text-sm ${lv === t ? 'text-brand-light' : ''}`}>{t}</b><span className={`grid h-4 w-4 place-items-center rounded-full border-2 ${lv === t ? 'border-brand' : 'border-line'}`}>{lv === t && <i className="h-2 w-2 rounded-full bg-brand" />}</span></span>
+            <span className="mt-1 block text-[11px] text-muted">{LONG_HINT[t] || ''}</span>
+          </button>))}
+          <p className="col-span-3 mt-2 flex items-start gap-2 rounded-xl bg-surface2/40 px-3 py-2.5 text-[11px] leading-5 text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="mt-0.5 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M12 11v5" /></svg>هر کندل در این تایم‌فریم، داده‌های همان بازه را خلاصه می‌کند. برای معاملات کوتاه‌مدت تایم‌فریم دقیقه‌ای و برای نگاه بلندمدت روزانه یا بالاتر مناسب‌تر است.</p>
+        </div>
+      )}
+      </div>
     </Modal>
   )
 }
