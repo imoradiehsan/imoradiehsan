@@ -6,6 +6,7 @@ import { Modal } from './SitePanel'
 import { Post as OpinionPost } from './Social'
 import { toast } from './Toast'
 import EmptyState from './Empty'
+import ActionMenu from './ActionMenu'
 import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
 import { motion } from 'framer-motion'
 
@@ -265,12 +266,7 @@ function TextFeed({ u, tab }) {
   return (
     <div className="space-y-3">
       {ps.map((p) => <OpinionPost key={p.id} p={p} me="" toggle={toggle} onMenu={(p, r) => setMenu({ p, r })} />)}
-      {menu && createPortal(<>
-        <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
-        <div style={{ left: Math.max(8, menu.r.left), ...(menu.r.bottom + 200 > innerHeight ? { bottom: innerHeight - menu.r.top + 6 } : { top: menu.r.bottom + 6 }) }} className="fixed z-[71] w-52 overflow-hidden rounded-xl border border-line bg-surface shadow-2xl">
-          {items.map(([t, ic, f, red]) => (
-            <button key={t} onClick={() => { f(); setMenu(null) }} className={`flex h-11 w-full items-center justify-between border-b border-line px-4 text-sm last:border-0 hover:bg-surface2 ${red ? 'text-down' : ''}`}>{t}<span className={red ? '' : 'text-muted'}>{ic}</span></button>))}
-        </div></>, document.body)}
+      <ActionMenu rect={menu?.r} onClose={() => setMenu(null)} items={items.map(([t, ic, f, red]) => [t, ic, f, red])} />
     </div>
   )
 }
