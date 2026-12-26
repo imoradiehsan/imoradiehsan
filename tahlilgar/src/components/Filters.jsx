@@ -56,8 +56,8 @@ const byId = (id) => all().find((f) => f.id === id)
 const price = (p) => (p ? `${fa(p)} تومان` : 'رایگان')
 
 const I = {
-  play: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke="none" /></svg>,
-  del: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>,
+  play: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M10.2 8.8v6.4l5-3.2z" /></svg>,
+  del: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>,
   list: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>,
   star: (on = true, s = 14) => <svg width={s} height={s} viewBox="0 0 24 24" fill={on ? '#F5A524' : 'none'} stroke={on ? '#F5A524' : 'currentColor'} strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" /></svg>,
   copy: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>,
@@ -113,7 +113,7 @@ export function FilterSide({ push }) {
               <div role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.n)} شرط</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
-                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
+                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
                 <button title="اجرا" onClick={(e) => { e.stopPropagation(); setSt({ run: f.id, sel: f.id, runs: st.runs - 1 }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('فیلتر حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
@@ -121,7 +121,7 @@ export function FilterSide({ push }) {
                 <div key={r.id} className={`flex h-11 items-center gap-2 border border-line bg-surface2/30 px-3 text-xs ${i === 0 ? 'rounded-b-xl border-t-0' : 'rounded-xl'}`}>
                   <span className="text-muted">تایم‌فریم: <b className="font-bold text-ink">{r.tf}</b></span>
                   {r.mode !== 'close' && <><i className="h-3.5 w-px bg-line" /><span className="text-muted">تناوب: <b className="num font-bold text-ink">{fa(r.every)} دقیقه</b></span></>}
-                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('فیلتر زنده متوقف شد') }} className="mr-auto grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><rect x="9" y="9" width="6" height="6" rx="1.2" /></svg></button>
+                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('فیلتر زنده متوقف شد') }} className="mr-auto grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1" /></svg></button>
                   <span className="flex items-center gap-1 text-[11px] text-down/70"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down/80" />زنده</span>
                 </div>))}</div>}
             </div>))}
@@ -129,7 +129,7 @@ export function FilterSide({ push }) {
           </div>
           <FabBar hidden={sideHidden && !newMenu && !runMenu} className="left-5 flex-row-reverse [&>*]:pointer-events-auto">
             <div className="relative">
-              <button title="فیلتر جدید" aria-label="فیلتر جدید" onClick={() => setNewMenu(!newMenu)} className={`${FAB_TEXT} transition-all ${newMenu ? '!bg-brand-dark' : ''}`}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`transition-transform ${newMenu ? 'rotate-45' : ''}`}><path d="M12 5v14M5 12h14" /></svg>فیلتر جدید</button>
+              <button title="فیلتر جدید" aria-label="فیلتر جدید" onClick={() => setNewMenu(!newMenu)} className={`${FAB_TEXT} transition-all ${newMenu ? '!bg-brand-dark' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`transition-transform ${newMenu ? 'rotate-45' : ''}`}><path d="M12 5v14M5 12h14" /></svg>فیلتر جدید</button>
               <AnimatePresence>{newMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
@@ -142,7 +142,7 @@ export function FilterSide({ push }) {
                 </motion.div></>}</AnimatePresence>
             </div>
             <div className="relative">
-              <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB_GHOST} ${runMenu ? '!border-brand !text-brand-light' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.5v13l10-6.5z" /><path d="M5 7v10" strokeLinecap="round" /></svg></button>
+              <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB_GHOST} ${runMenu ? '!border-brand !text-brand-light' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6.5v11l8.5-5.5z" /><path d="M5.5 7v10" /></svg></button>
               <AnimatePresence>{runMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setRunMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
@@ -381,8 +381,8 @@ const condText = (c) => (c.t || '').replace(/\{(\w+)\}/g, (_, k) => fa(c.v?.[k] 
 const toNum = (x) => parseFloat(String(x).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g, '')) || 0
 const PRESETS = [{ a: 'آخرین قیمت', t: 'بیشتر از میانگین متحرک {n} روزه باشد', f: [['n', 'تعداد روز']], v: { n: 20 } }, { a: 'نسبت حجم معاملات', t: 'به میانگین (۳۰، حجم معاملات) بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: 2, hi: 10 } }, { a: 'RSI (14,close)', t: 'کمتر از {n} باشد', f: [['n', 'مقدار']], v: { n: 30 } }, { a: 'RSI (14,close)', ...TR('صعودی'), v: { d: 3, acc: 100 } }, { a: 'کندل هیکین‌آشی صعودی' }, { a: 'MACD', t: 'خط سیگنال را به سمت بالا قطع کند' }]
 const TF_CHIPS = ['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی', 'ماهانه']
-const ICO = (d, w = 16) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-const P_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', P_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', P_SHARE = 'M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'
+const ICO = (d, w = 18) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const P_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', P_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', P_SHARE = 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'
 
 function FilterEditor({ f }) {
   const { conds, meta, mine } = useSt()
@@ -436,7 +436,7 @@ function FilterEditor({ f }) {
       </div>
       {/* floating actions */}
       <FabBar hidden={fabHidden} className="left-5">
-        <button title="اشتراک‌گذاری کد فیلتر" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className={FAB_GHOST}>{ICO(P_SHARE, 18)}</button>
+        <button title="اشتراک‌گذاری کد فیلتر" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className={FAB_GHOST}>{ICO(P_SHARE, 20)}</button>
         {!f.bought && <button disabled={!list.length} onClick={() => { setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)), run: f.id, runs: st.runs - 1 }) }} className={FAB_TEXT}>{I.play}ذخیره و اجرای فیلتر</button>}
         {f.bought && <button onClick={() => setSt({ run: f.id, runs: st.runs - 1 })} className={FAB_TEXT}>{I.play}اجرای فیلتر</button>}
       </FabBar>
