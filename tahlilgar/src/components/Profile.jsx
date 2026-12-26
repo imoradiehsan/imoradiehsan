@@ -319,13 +319,13 @@ function NewPost({ open, onClose, onPost }) {
     <Modal side open={open} onClose={onClose} title="پست جدید"
       actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!img} onClick={() => onPost({ k: 'n' + Date.now(), kind: 'img', img, t: cap, d: 'اکنون', up: 0, c: 0, v: 0 })} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">انتشار</button></>}>
       <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}
-        className={`relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${img ? 'border-transparent' : 'border-line hover:border-brand/50'}`}>
+        className={`relative mx-auto grid aspect-square w-56 cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${img ? 'border-transparent' : 'border-line hover:border-brand/50'}`}>
         <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files[0])} />
         {img ? <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-3 left-3 rounded-lg bg-black/60 px-2.5 py-1 text-xs text-white">تغییر تصویر</span></>
-          : <div className="text-center text-muted"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-3 block text-sm text-ink">تصویر را انتخاب کنید</b><span className="mt-1 block text-xs">یا اینجا رها کنید · تصویر مربعی بهتر دیده می‌شود</span></div>}
+          : <div className="text-center text-muted"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-2 block text-sm text-ink">انتخاب تصویر</b><span className="mt-1 block px-4 text-[11px] leading-5">یا اینجا رها کنید<br />تصویر مربعی بهتر دیده می‌شود</span></div>}
       </label>
-      <textarea value={cap} onChange={(e) => setCap(e.target.value.slice(0, 300))} rows={3} placeholder="توضیح پست (اختیاری)" className="mt-4 w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm outline-none focus:border-brand" />
-      <span className="num mt-1 block text-left text-[11px] text-muted">{fa(cap.length)}/۳۰۰</span>
+      <textarea value={cap} onChange={(e) => setCap(e.target.value.slice(0, 1000))} rows={8} placeholder="توضیح پست (اختیاری)" className="mt-4 w-full resize-none leading-6 rounded-xl border border-line bg-surface2/40 p-3 text-sm outline-none focus:border-brand" />
+      <span className="num mt-1 block text-left text-[11px] text-muted">{fa(cap.length)}/۱۰۰۰</span>
     </Modal>
   )
 }
