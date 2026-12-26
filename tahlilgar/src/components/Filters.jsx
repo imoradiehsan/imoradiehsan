@@ -632,7 +632,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
       <div className="seg !h-10 w-full">
         {[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']].map(([k, t]) => (
           <button key={k} onClick={() => setTab(k)} className="seg-item flex-1 justify-center !text-sm">
-            {tab === k && <span className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {tab === k && <span className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>))}
       </div>

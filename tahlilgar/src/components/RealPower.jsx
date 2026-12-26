@@ -14,7 +14,7 @@ function Seg({ items, value, set, id }) {
   return (
     <div className="seg">{items.map(([k, t]) => (
       <button key={t} onClick={() => set(k)} className="seg-item">
-        {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+        {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
         <span className={`relative ${value === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
       </button>
     ))}</div>

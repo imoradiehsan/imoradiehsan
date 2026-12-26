@@ -1485,7 +1485,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
         {filter}
         <div className="seg">{[['line', 'خطی'], ['candle', 'شمعی']].map(([k, t]) => (
           <button key={k} onClick={() => setType(k)} className="seg-item">
-            {type === k && <motion.span layoutId="hc-type" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {type === k && <motion.span layoutId="hc-type" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative flex items-center gap-1 ${type === k ? 'font-bold text-brand-light' : ''}`}>{icon(k)}{t}</span>
           </button>
         ))}</div>

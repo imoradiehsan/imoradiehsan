@@ -108,7 +108,7 @@ function Industries({ setSym }) {
         <span>{fa(list.length)} صنعت</span>
         <div className="seg !h-7">{[['in', 'بیشترین ورود'], ['out', 'بیشترین خروج']].map(([k, t]) => (
           <button key={k} onClick={() => setSort(k)} className="seg-item !px-2.5">
-            {sort === k && <motion.span layoutId="ind-sort" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {sort === k && <motion.span layoutId="ind-sort" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative ${sort === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>
         ))}</div>

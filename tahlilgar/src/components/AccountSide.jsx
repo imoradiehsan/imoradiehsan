@@ -24,7 +24,7 @@ export function CreditSide() {
         </div>
         <div className="seg !h-9 w-full">{[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']].map(([k, t]) => (
           <button key={k} onClick={() => setF(k)} className="seg-item flex-1 justify-center">
-            {f === k && <motion.span layoutId="cr-f" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {f === k && <motion.span layoutId="cr-f" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative ${f === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>
         ))}</div>

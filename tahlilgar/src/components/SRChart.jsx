@@ -63,7 +63,7 @@ export default function SRChart({ sym, dark }) {
   const Seg = ({ items, value, set, id }) => (
     <div className="seg">{items.map(([k, t, icon]) => (
       <button key={t} onClick={() => set(k)} className="seg-item">
-        {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+        {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
         <span className={`relative flex items-center gap-1 ${value === k ? 'font-bold text-brand-light' : ''}`}>{icon}{t}</span>
       </button>
     ))}</div>

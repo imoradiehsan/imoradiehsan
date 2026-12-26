@@ -83,7 +83,7 @@ function Checkout({ plan, per, setPer, close }) {
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید · ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
       <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
         <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
-          {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-[10px] bg-brand shadow-glow" />}
+          {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
           <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className="num mr-1 text-[10px] text-up">٪{fa(off)}−</span> : null}</span>
         </button>
       ))}</div>
@@ -245,7 +245,7 @@ export default function Subscription() {
             <p className="mt-1 flex items-center gap-1 text-[11px] text-muted"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p></div>
           <div className="seg !h-11">{PERIODS.map(([k, t, , off]) => (
             <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
-              {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-[10px] bg-brand shadow-glow" />}
+              {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
               <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num rounded-md px-1.5 text-[10px] font-bold ${per === k ? 'bg-white/20 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
             </button>
           ))}</div>
