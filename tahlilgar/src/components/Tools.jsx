@@ -736,8 +736,8 @@ function Rights() {
     <div className="-mx-3 -mt-3">
       <table className="w-full text-xs">
         <thead className="bg-surface2/50 text-[11px] text-muted"><tr>{cols.map(([t, k]) => (
-          <th key={t} onClick={() => setSort((s) => ({ k, d: s.k === k ? -s.d : 1 }))} className="cursor-pointer select-none px-2 py-2.5 text-right font-medium hover:text-ink">
-            {t} <span className={sort.k === k ? 'text-brand-light' : 'opacity-40'}>{sort.k === k && sort.d < 0 ? '▼' : '▲'}</span>
+          <th key={t} onClick={() => setSort((s) => ({ k, d: s.k === k ? -s.d : 1 }))} className="cursor-pointer select-none whitespace-nowrap px-2 py-2.5 text-right font-medium hover:text-ink">
+            <span className={`inline-flex items-center gap-1 ${sort.k === k ? 'font-bold text-brand-light' : ''}`}>{t}<svg width="8" height="12" viewBox="0 0 8 12" className="shrink-0"><path d="M4 1 7 4.5H1Z" fill="currentColor" opacity={sort.k === k && sort.d > 0 ? 1 : .3} /><path d="M4 11 1 7.5h6Z" fill="currentColor" opacity={sort.k === k && sort.d < 0 ? 1 : .3} /></svg></span>
           </th>
         ))}</tr></thead>
         <tbody>{rows.map((r) => (
