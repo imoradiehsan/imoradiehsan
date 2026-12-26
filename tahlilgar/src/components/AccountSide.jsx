@@ -66,11 +66,18 @@ const FAQ = [
 export function SupportSide({ openInbox }) {
   const { list } = useInbox()
   const tickets = list.filter((m) => m.box === 'me' && m.q)
-  const [open, setOpen] = useState(null)
+  const [open, setOpen] = useState(null), [tab, setTab] = useState('req')
   return (
-    <div className="scroll-y h-full space-y-4 p-3">
-      <div>
-        <H extra={<span className="num font-normal">{fa(tickets.length)} مورد</span>}>درخواست‌های من</H>
+    <div className="flex h-full flex-col">
+      <div className="grid shrink-0 grid-cols-2 border-b border-line">
+        {[['req', 'درخواست‌های من', tickets.length], ['faq', 'سوالات پرتکرار', FAQ.length]].map(([k, t, n]) => (
+          <button key={k} onClick={() => setTab(k)} className={`relative flex items-center justify-center gap-1.5 py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
+            {t}<span className={`num grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] ${tab === k ? 'bg-brand/15' : 'bg-surface2'}`}>{fa(n)}</span>
+            {tab === k && <motion.span layoutId="sup-tab" className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand" />}
+          </button>))}
+      </div>
+      <div className="scroll-y min-h-0 flex-1 p-3">
+      {tab === 'req' ? <div>
         {tickets.map((m) => (
           <button key={m.id} onClick={() => openInbox(m.id)} className="mb-1.5 flex w-full items-center gap-3 rounded-xl border border-line p-3 text-right hover:border-brand/40">
             <span className="min-w-0 flex-1"><b className="block truncate text-xs">{m.q}</b><span className="num text-[10px] text-muted">{m.d}</span></span>
@@ -78,9 +85,7 @@ export function SupportSide({ openInbox }) {
           </button>
         ))}
         {!tickets.length && <p className="py-6 text-center text-xs text-muted">هنوز درخواستی ثبت نکرده‌اید</p>}
-      </div>
-      <div>
-        <H>سوالات پرتکرار</H>
+      </div> : <div>
         {FAQ.map(([q, a], i) => (
           <div key={q} className="mb-1.5 overflow-hidden rounded-xl bg-surface2/40">
             <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-2 p-3 text-right text-xs font-bold">{q}
@@ -92,6 +97,7 @@ export function SupportSide({ openInbox }) {
             )}</AnimatePresence>
           </div>
         ))}
+      </div>}
       </div>
     </div>
   )
