@@ -1,10 +1,11 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, Chat, Danger, EditSquare, ArrowLeft, Send } from 'react-iconly'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { Post as OpinionPost } from './Social'
 import { toast } from './Toast'
+import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
 import { motion } from 'framer-motion'
 
 const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
@@ -173,10 +174,11 @@ function Post({ p }) {
   return (
     <>
     <button onClick={() => setOpen(true)} className="group relative flex aspect-square flex-col items-start overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-brand-light to-brand-dark p-3 text-right text-white">
+      {p.img && <img src={p.img} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <i aria-hidden className="absolute -left-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
-      <span className="relative block text-[10px] opacity-80">{p.kind === 'cup' ? `سری مسابقات پیش‌بینی بازار ${p.y}` : 'تحلیل‌گر بورس'}</span>
-      <b className={`relative mt-1 block ${p.kind === 'cup' ? 'text-2xl' : 'text-lg leading-7'}`}>{p.t}</b>
-      <span className="absolute bottom-2 left-3 text-5xl drop-shadow-lg">{p.kind === 'cup' ? '🏆' : '📱'}</span>
+      {!p.img && <span className="relative block text-[10px] opacity-80">{p.kind === 'cup' ? `سری مسابقات پیش‌بینی بازار ${p.y}` : 'تحلیل‌گر بورس'}</span>}
+      {!p.img && <b className={`relative mt-1 block ${p.kind === 'cup' ? 'text-2xl' : 'text-lg leading-7'}`}>{p.t}</b>}
+      {!p.img && <span className="absolute bottom-2 left-3 text-5xl drop-shadow-lg">{p.kind === 'cup' ? '🏆' : '📱'}</span>}
       <span className="num absolute bottom-3 right-3 flex items-center gap-1 text-[11px] opacity-90"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{fa(p.v / 1000, 1)}k</span>
       <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
     </button>
@@ -285,8 +287,11 @@ export function ProfileView() {
 function Feed() {
   const { me, view, blocked } = useSt()
   const [tab, setTab] = useState(() => (st.view ? 'pub' : 'me'))
+  const [mine, setMine] = useState([]), [compose, setCompose] = useState(false)
+  const ref = useRef(null), fabHidden = useFabHidden(ref)
   return (
-    <div className="scroll-y h-full">
+    <div className="relative h-full">
+    <div ref={ref} className="scroll-y h-full">
       <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-surface">
         {[['me', 'شخصی', view ? 0 : POSTS.length], ['pub', 'عمومی', view ? TXT.pub.length : 0], ['an', 'تحلیل', view ? TXT.an.length : 0]].map(([k, t, n]) => (
           <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
@@ -296,9 +301,31 @@ function Feed() {
       <div className="px-5 py-4">
         {view && blocked.includes(view) ? <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">این کاربر را مسدود کرده‌اید</b><span className="mt-1 block text-xs text-muted">برای دیدن پست‌ها، او را از حالت مسدود خارج کنید</span></div></div>
           : view && tab !== 'me' ? <TextFeed key={tab} u={view} tab={tab} />
-          : tab === 'me' && !view ? <div className="grid grid-cols-4 gap-3">{POSTS.map((p) => <Post key={p.k} p={p} />)}</div>
+          : tab === 'me' && !view ? <div className="grid grid-cols-4 gap-3 pb-20">{[...mine, ...POSTS].map((p) => <Post key={p.k} p={p} />)}</div>
           : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">{view ? 'این کاربر هنوز در این بخش پستی ندارد' : 'پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند'}</span></div></div>}
       </div>
     </div>
+    {tab === 'me' && !view && <FabBar hidden={fabHidden} className="left-5"><button onClick={() => setCompose(true)} className={FAB_TEXT}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>پست جدید</button></FabBar>}
+    <NewPost open={compose} onClose={() => setCompose(false)} onPost={(x) => { setMine([x, ...mine]); setCompose(false); toast('پست منتشر شد') }} />
+    </div>
+  )
+}
+
+function NewPost({ open, onClose, onPost }) {
+  const [img, setImg] = useState(null), [cap, setCap] = useState('')
+  useEffect(() => { if (open) { setImg(null); setCap('') } }, [open])
+  const pick = (f) => { if (!f) return; const r = new FileReader(); r.onload = () => setImg(r.result); r.readAsDataURL(f) }
+  return (
+    <Modal side open={open} onClose={onClose} title="پست جدید"
+      actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!img} onClick={() => onPost({ k: 'n' + Date.now(), kind: 'img', img, t: cap, d: 'اکنون', up: 0, c: 0, v: 0 })} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">انتشار</button></>}>
+      <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}
+        className={`relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${img ? 'border-transparent' : 'border-line hover:border-brand/50'}`}>
+        <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files[0])} />
+        {img ? <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-3 left-3 rounded-lg bg-black/60 px-2.5 py-1 text-xs text-white">تغییر تصویر</span></>
+          : <div className="text-center text-muted"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-3 block text-sm text-ink">تصویر را انتخاب کنید</b><span className="mt-1 block text-xs">یا اینجا رها کنید · تصویر مربعی بهتر دیده می‌شود</span></div>}
+      </label>
+      <textarea value={cap} onChange={(e) => setCap(e.target.value.slice(0, 300))} rows={3} placeholder="توضیح پست (اختیاری)" className="mt-4 w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm outline-none focus:border-brand" />
+      <span className="num mt-1 block text-left text-[11px] text-muted">{fa(cap.length)}/۳۰۰</span>
+    </Modal>
   )
 }
