@@ -303,7 +303,7 @@ export default function Opinions({ sym }) {
       <div className="pointer-events-none sticky bottom-0 z-20 h-0">
         <motion.button animate={{ y: fabHidden ? 120 : 0, opacity: fabHidden ? 0 : 1 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }} whileHover={{ scale: 1.06 }} whileTap={{ scale: .92 }}
           onClick={() => { setDraft({ t: '', kind: tab === 'analysis' ? 'تحلیل' : 'نظر' }); setSheet('write') }} aria-label="نوشتن نظر"
-          className={`${FAB_TEXT} absolute bottom-5 right-5`}><span className="grid [&>svg]:h-[18px] [&>svg]:w-[18px]">{Ico.pen}</span>{tab === 'analysis' ? 'نوشتن تحلیل' : 'نوشتن نظر'}</motion.button>
+          className={`${FAB_TEXT} absolute bottom-5 left-5`}><span className="grid [&>svg]:h-[18px] [&>svg]:w-[18px]">{Ico.pen}</span>{tab === 'analysis' ? 'نوشتن تحلیل' : 'نوشتن نظر'}</motion.button>
       </div>
 
       {/* post menu */}

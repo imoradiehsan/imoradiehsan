@@ -127,9 +127,9 @@ export function FilterSide({ push }) {
             </div>))}
             {!list.length && <div className="grid h-40 place-items-center text-xs text-muted">هنوز فیلتری نساخته‌اید</div>}
           </div>
-          <FabBar hidden={sideHidden && !newMenu && !runMenu} className="left-4 flex-row-reverse [&>*]:pointer-events-auto">
+          <FabBar hidden={sideHidden && !newMenu && !runMenu} className="left-5 flex-row-reverse [&>*]:pointer-events-auto">
             <div className="relative">
-              <button title="فیلتر جدید" aria-label="فیلتر جدید" onClick={() => setNewMenu(!newMenu)} className={`${FAB} transition-all ${newMenu ? '!bg-brand-dark' : ''}`}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`transition-transform ${newMenu ? 'rotate-45' : ''}`}><path d="M12 5v14M5 12h14" /></svg></button>
+              <button title="فیلتر جدید" aria-label="فیلتر جدید" onClick={() => setNewMenu(!newMenu)} className={`${FAB_TEXT} transition-all ${newMenu ? '!bg-brand-dark' : ''}`}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`transition-transform ${newMenu ? 'rotate-45' : ''}`}><path d="M12 5v14M5 12h14" /></svg>فیلتر جدید</button>
               <AnimatePresence>{newMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
@@ -142,7 +142,7 @@ export function FilterSide({ push }) {
                 </motion.div></>}</AnimatePresence>
             </div>
             <div className="relative">
-              <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB} ${runMenu ? '!bg-brand-dark' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.5v13l10-6.5z" /><path d="M5 7v10" strokeLinecap="round" /></svg></button>
+              <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB_GHOST} ${runMenu ? '!border-brand !text-brand-light' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.5v13l10-6.5z" /><path d="M5 7v10" strokeLinecap="round" /></svg></button>
               <AnimatePresence>{runMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setRunMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
@@ -435,7 +435,7 @@ function FilterEditor({ f }) {
         </>}
       </div>
       {/* floating actions */}
-      <FabBar hidden={fabHidden} className="left-6">
+      <FabBar hidden={fabHidden} className="left-5">
         <button title="اشتراک‌گذاری کد فیلتر" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className={FAB_GHOST}>{ICO(P_SHARE, 18)}</button>
         {!f.bought && <button disabled={!list.length} onClick={() => { setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)), run: f.id, runs: st.runs - 1 }) }} className={FAB_TEXT}>{I.play}ذخیره و اجرای فیلتر</button>}
         {f.bought && <button onClick={() => setSt({ run: f.id, runs: st.runs - 1 })} className={FAB_TEXT}>{I.play}اجرای فیلتر</button>}
