@@ -39,7 +39,7 @@ function seedPosts(sym) {
     { id: 2, u: 'Warren_Investor', d: '۰۵/۰۶/۰۴', t: `مدیر صندوقی که در ${sym.s} سهامداره کارش رو بلده؛ از شاگردان قدیمی بازار سرمایه است و کار درست انجام میده.`, v: 307, up: 4, dn: 1, c: 0, kind: 'نظر', best: true },
     { id: 3, u: 'mohammadasgari', d: '۰۵/۰۴/۰۱', edited: true, t: `چهار سهامدار عمده ۳۱ خرداد با هم خروج زدن، حدود ۱۲ میلیون برگ سهم.`, v: 582, up: 0, dn: 0, c: 2, kind: 'نظر' },
     { id: 4, u: 'فراستا', d: '۰۴/۱۰/۲۸', t: 'بخر که موقعشه', v: 966, up: 1, dn: 0, c: 0, kind: 'نظر' },
-    { id: 5, u: 'SMT95', d: '۰۵/۰۴/۱۷', t: `سلام و عرض ادب\nحمایت مهم ${f(.95)} الی ${f(.93)}\nدر صورت واکنش مثبت و تثبیت، هدف اول ${f(1.12)}\nحد ضرر ${f(.86)} رعایت گردد.\nموفق و پرسود باشید.`, v: 1900, up: 1, dn: 0, c: 0, kind: 'تحلیل', chart: true, best: true },
+    { id: 5, u: 'SMT95', d: '۰۵/۰۴/۱۷', t: `سلام و عرض ادب\nحمایت مهم ${f(.95)} الی ${f(.93)}\nدر صورت واکنش مثبت و تثبیت، هدف اول ${f(1.12)}\nحد ضرر ${f(.86)} رعایت گردد.\nموفق و پرسود باشید.`, v: 1900, up: 1, dn: 0, c: 10, kind: 'تحلیل', chart: true, best: true },
     { id: 6, u: 'mohammadasgari', d: '۰۴/۱۰/۲۸', t: `دو سه مرتبه به سقف حمله کرده و نتونسته از مقاومت ${f(1.04)} عبور کنه؛ خرید در صورت شکست و عبور از مقاومت با حجم مناسب.`, v: 2500, up: 3, dn: 0, c: 0, kind: 'تحلیل' },
   ]
 }
@@ -111,11 +111,11 @@ export function Post({ p, me, onMenu, toggle, inThread }) {
 }
 
 // replies to one comment: opens as a left drawer with the comment on top, a folding reply list and a composer
-const R_NAMES = ['سرو_سبز', 'نوسان‌گیر', 'ماهی_طلایی', 'رهگذر۹۸', 'سهامدار_صبور', 'بازارباز']
-const R_TEXT = ['موافقم، حجم خوبی هم داره 👌', 'به نظرم فعلاً صبر کنیم بهتره', 'ممنون از تحلیل 🌹', 'حمایت بعدی کجاست؟', 'دیروز هم همین رو گفتی 😄', 'منم خریدم، ببینیم چی میشه']
+const R_NAMES = ['سرو_سبز', 'نوسان‌گیر', 'ماهی_طلایی', 'رهگذر۹۸', 'سهامدار_صبور', 'بازارباز', 'کندل_سبز', 'آرش_تریدر', 'صبح_بورسی', 'نیلوفر۷']
+const R_TEXT = ['موافقم، حجم خوبی هم داره 👌', 'به نظرم فعلاً صبر کنیم بهتره', 'ممنون از تحلیل 🌹', 'حمایت بعدی کجاست؟', 'دیروز هم همین رو گفتی 😄', 'منم خریدم، ببینیم چی میشه', 'حد ضرر رو دقیق رعایت کنید 🙏', 'هدف دوم رو هم بگید لطفاً', 'صف خرید داره سنگین میشه', 'عالی بود، دمت گرم 👏']
 function seedReplies(p) {
-  const n = Math.min(p.c || 0, 6)
-  return Array.from({ length: n }, (_, i) => ({ id: p.id + '-' + i, u: R_NAMES[(i + String(p.id).length) % 6], t: R_TEXT[i % 6], d: fa(i + 1) + ' ساعت پیش', up: (i * 3) % 5, dn: i % 2, q: i === 3 ? { u: R_NAMES[0], t: R_TEXT[0] } : null }))
+  const n = Math.min(p.c || 0, 10)
+  return Array.from({ length: n }, (_, i) => ({ id: p.id + '-' + i, u: R_NAMES[(i + String(p.id).length) % 10], t: R_TEXT[i % 10], d: fa(i + 1) + ' ساعت پیش', up: (i * 3) % 5, dn: i % 2, q: i === 3 ? { u: R_NAMES[1], t: R_TEXT[0] } : i === 7 ? { u: R_NAMES[5], t: R_TEXT[3] } : null }))
 }
 function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
   const [list, setList] = useState(() => seedReplies(p)), [fold, setFold] = useState(false), [to, setTo] = useState(null), [txt, setTxt] = useState(''), [menu, setMenu] = useState(null), [votes, setVotes] = useState({})
