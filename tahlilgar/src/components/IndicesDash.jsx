@@ -8,6 +8,7 @@ import { toast } from './Toast'
 import { Modal } from './SitePanel'
 import { Ico } from './Industry'
 import Opinions from './Social'
+import TVChart from './TVChart'
 
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 const KEYS = ['bourse', 'fara', 'eq']
@@ -36,7 +37,7 @@ function Spark({ d, up, className = 'h-8 w-full' }) {
 }
 
 export default function IndicesDash({ setSym, openIndustry }) {
-  const [cm, setCm] = useState(false)
+  const [cm, setCm] = useState(false), [tech, setTech] = useState(false)
   const [sel, setSel] = useState('bourse'), [range, setRange] = useState('d'), [flow, setFlow] = useState('in'), [help, setHelp] = useState(false)
   const stats = useMemo(() => Object.fromEntries(KEYS.map((k) => [k, stat(k)])), [])
   const data = useMemo(() => rangeSeries(sel, range), [sel, range])
@@ -96,7 +97,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
               </button>
             ))}</div>
             <button onClick={() => setCm(true)} className="btn !h-8"><Ico k="comments" s={15} />نظرات</button>
-            <button onClick={() => toast(`تحلیل تکنیکال ${INDEX[sel].name} به‌زودی`, 'info')} className="btn !h-8"><Ico k="tech" s={15} />تکنیکال</button>
+            <button onClick={() => setTech(true)} className="btn !h-8"><Ico k="tech" s={15} />تکنیکال</button>
           </div>
         </div>
         <div className="flex h-[300px] flex-col">
@@ -172,6 +173,9 @@ export default function IndicesDash({ setSym, openIndustry }) {
 
       <Modal side bare visible open={cm} onClose={() => setCm(false)} title={`نظرات ${INDEX[sel].name}`}>
         <div className="scroll-y relative min-h-0 flex-1 px-5 pt-4">{cm && <Opinions sym={{ s: INDEX[sel].name, n: INDEX[sel].name, p: 3000000, c: 0.8 }} />}</div>
+      </Modal>
+      <Modal side bare visible open={tech} onClose={() => setTech(false)} title={`تکنیکال ${INDEX[sel].name}`}>
+        <div className="min-h-0 flex-1 p-4" data-chart><div className="h-full overflow-hidden rounded-2xl border border-line">{tech && <TVChart sym={{ s: INDEX[sel].name, n: INDEX[sel].name, p: 3000000, c: 0.8 }} dark={document.documentElement.classList.contains('dark')} technical />}</div></div>
       </Modal>
       <Modal side open={help} onClose={() => setHelp(false)} title="نمایش روند تقاضای خرید و فروش"
         actions={<button onClick={() => setHelp(false)} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white">فهمیدم</button>}>
