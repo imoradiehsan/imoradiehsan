@@ -78,8 +78,8 @@ function MiniChart() {
   )
 }
 
-export function Post({ p, me, onMenu, toggle }) {
-  const [open, setOpen] = useState(false)
+export function Post({ p, me, onMenu, toggle, inThread }) {
+  const [open, setOpen] = useState(inThread), [thread, setThread] = useState(false), [extra, setExtra] = useState(0)
   const long = p.t.length > 140 || p.t.split('\n').length > 4
   return (
     <motion.article initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4">
@@ -101,11 +101,73 @@ export function Post({ p, me, onMenu, toggle }) {
       <div className="mt-2 flex items-center gap-5 border-t border-line/60 pt-3 text-xs text-muted">
         <motion.button whileTap={{ scale: 1.25 }} onClick={() => toggle(p.id, 'liked')} className={`flex items-center gap-1 ${p.liked ? 'text-up' : 'hover:text-ink'}`}>{Ico.up(p.liked)}<span className="num">{fa(p.up + (p.liked ? 1 : 0))}</span></motion.button>
         {p.kind === 'نظر' && <motion.button whileTap={{ scale: 1.25 }} onClick={() => toggle(p.id, 'disliked')} className={`flex items-center gap-1 ${p.disliked ? 'text-down' : 'hover:text-ink'}`}><span className="rotate-180">{Ico.up(p.disliked)}</span><span className="num">{fa(p.dn + (p.disliked ? 1 : 0))}</span></motion.button>}
-        <button className="flex items-center gap-1 hover:text-ink">{Ico.chat}{p.c > 0 && <span className="num">{fa(p.c)}</span>}</button>
+        <button onClick={() => !inThread && setThread(true)} aria-label="پاسخ‌ها" className="flex items-center gap-1 hover:text-ink">{Ico.chat}{p.c + extra > 0 && <span className="num">{fa(p.c + extra)}</span>}</button>
         <span className="flex-1" />
         <button onClick={(e) => onMenu(p, e.currentTarget.getBoundingClientRect())} aria-label="گزینه‌ها" className="grid h-8 w-8 place-items-center rounded-lg hover:bg-surface2 hover:text-ink">{Ico.more}</button>
       </div>
+      {!inThread && <Thread open={thread} p={p} me={me} onMenu={onMenu} toggle={toggle} onClose={() => setThread(false)} onAdd={() => setExtra((x) => x + 1)} />}
     </motion.article>
+  )
+}
+
+// replies to one comment: opens as a left drawer with the comment on top, a folding reply list and a composer
+const R_NAMES = ['سرو_سبز', 'نوسان‌گیر', 'ماهی_طلایی', 'رهگذر۹۸', 'سهامدار_صبور', 'بازارباز']
+const R_TEXT = ['موافقم، حجم خوبی هم داره 👌', 'به نظرم فعلاً صبر کنیم بهتره', 'ممنون از تحلیل 🌹', 'حمایت بعدی کجاست؟', 'دیروز هم همین رو گفتی 😄', 'منم خریدم، ببینیم چی میشه']
+function seedReplies(p) {
+  const n = Math.min(p.c || 0, 6)
+  return Array.from({ length: n }, (_, i) => ({ id: p.id + '-' + i, u: R_NAMES[(i + String(p.id).length) % 6], t: R_TEXT[i % 6], d: fa(i + 1) + ' ساعت پیش', up: (i * 3) % 5, dn: i % 2, q: i === 3 ? { u: R_NAMES[0], t: R_TEXT[0] } : null }))
+}
+function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
+  const [list, setList] = useState(() => seedReplies(p)), [fold, setFold] = useState(false), [to, setTo] = useState(null), [txt, setTxt] = useState(''), [menu, setMenu] = useState(null), [votes, setVotes] = useState({})
+  const inp = useRef(null)
+  const send = () => { const t = txt.trim(); if (!t) return; setList((l) => [...l, { id: Date.now(), u: me || 'شما', t, d: 'همین حالا', up: 0, dn: 0, q: to && { u: to.u, t: to.t } }]); setTxt(''); setTo(null); setFold(false); onAdd() }
+  const vote = (id, k) => setVotes((v) => ({ ...v, [id]: v[id] === k ? null : k }))
+  return (
+    <Modal side open={open} title={<>نظر <bdi>{p.u}</bdi></>} onClose={onClose}
+      actions={<div className="w-full">
+        {to && <div className="mb-2 flex items-center gap-3 border-r-2 border-brand pr-3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-brand-light"><path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 5 5v1" /></svg>
+          <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">پاسخ به <bdi>{to.u}</bdi></b><span className="block truncate text-xs text-muted">{to.t}</span></span>
+          <button onClick={() => setTo(null)} aria-label="لغو پاسخ" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        </div>}
+        <div className="flex items-center gap-2">
+          <input ref={inp} value={txt} onChange={(e) => setTxt(e.target.value.slice(0, 500))} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="ثبت پاسخ…" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" />
+          <button onClick={send} disabled={!txt.trim()} aria-label="ارسال" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-white hover:bg-brand-dark disabled:opacity-40"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="-scale-x-100"><path d="M4 12 20 4l-4 16-4-7z" /><path d="m12 13 8-9" /></svg></button>
+        </div>
+      </div>}>
+      <Post p={p} me={me} onMenu={onMenu} toggle={toggle} inThread />
+      <div className="mt-3 rounded-2xl border border-line bg-surface2/25 dark:bg-card">
+        <button onClick={() => setFold(!fold)} className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-bold">پاسخ‌ها<span className="num mr-1.5 font-normal text-muted">({fa(list.length)})</span><span className="flex-1" />
+          <motion.svg animate={{ rotate: fold ? 0 : 180 }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-muted"><path d="m6 9 6 6 6-6" /></motion.svg></button>
+        {!fold && (list.length ? <div className="divide-y divide-line/60 border-t border-line/60">{list.map((r) => {
+          const v = votes[r.id]
+          return (
+            <div key={r.id} className="px-4 py-3.5">
+              <div className="flex items-start gap-3">
+                <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: r.u }))} title="مشاهده پروفایل"><Avatar name={r.u} /></button>
+                <div className="min-w-0 flex-1">
+                  <b className="block text-sm"><bdi>{r.u}</bdi></b>
+                  {r.q && <div className="mt-1.5 truncate rounded-lg bg-surface2/60 px-2.5 py-1.5 text-xs text-muted"><b className="text-ink/80"><bdi>{r.q.u}</bdi>:</b> {r.q.t}</div>}
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-6">{r.t}</p>
+                </div>
+              </div>
+              <div className="mt-2 flex items-center gap-5 pr-12 text-xs text-muted">
+                <button onClick={() => vote(r.id, 'up')} className={`flex items-center gap-1 ${v === 'up' ? 'text-up' : 'hover:text-ink'}`}>{Ico.up(v === 'up')}<span className="num">{fa(r.up + (v === 'up' ? 1 : 0))}</span></button>
+                <button onClick={() => vote(r.id, 'dn')} className={`flex items-center gap-1 ${v === 'dn' ? 'text-down' : 'hover:text-ink'}`}><span className="rotate-180">{Ico.up(v === 'dn')}</span><span className="num">{fa(r.dn + (v === 'dn' ? 1 : 0))}</span></button>
+                <button onClick={() => { setTo(r); inp.current?.focus() }} aria-label="پاسخ" title="پاسخ" className="hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 5 5v1" /></svg></button>
+                <span className="relative">
+                  <button onClick={() => setMenu(menu === r.id ? null : r.id)} aria-label="گزینه‌ها" className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 hover:text-ink">{Ico.more}</button>
+                  {menu === r.id && <div className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-xl">
+                    {[['پروفایل', () => window.dispatchEvent(new CustomEvent('open-user', { detail: r.u }))], ['کپی', () => { navigator.clipboard?.writeText(r.t); toast('کپی شد') }], ['گزارش', () => toast('گزارش ثبت شد')]].map(([t, f]) => (
+                      <button key={t} onClick={() => { setMenu(null); f() }} className={`flex w-full items-center rounded-lg px-3 py-2 text-right text-xs hover:bg-surface2 ${t === 'گزارش' ? 'text-down' : ''}`}>{t}</button>))}
+                  </div>}
+                </span>
+                <span className="num mr-auto">{r.d}</span>
+              </div>
+            </div>)
+        })}</div> : <EmptyState compact icon="chat" t="هنوز پاسخی ثبت نشده" d="اولین نفری باشید که پاسخ می‌دهد" />)}
+      </div>
+    </Modal>
   )
 }
 
