@@ -95,7 +95,7 @@ function SettingsPanel({ cfg, set, all, close }) {
       data-overlay className="fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
         <b>تنظیمات نقشه بازار</b>
-        <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
+        <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
       </div>
       <div className="scroll-y min-h-0 flex-1">
         {sec('نوع نقشه', <div className="seg !h-9 w-full">{[[false, 'نمادها'], [true, 'صنایع']].map(([k, t]) => (
@@ -177,7 +177,7 @@ export default function MarketMap({ openSym }) {
           </button>
         ))}</div>
         <button onClick={() => setSetOpen(!setOpen)} className={`btn !h-8 ${setOpen ? 'btn-on' : ''}`}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>تنظیمات
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>تنظیمات
         </button>
         {/* active settings as clear, clickable chips (each opens the settings drawer) */}
         <div className="flex flex-wrap items-center gap-1.5">

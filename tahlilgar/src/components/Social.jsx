@@ -23,7 +23,7 @@ const Ico = {
   copy: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>,
   share: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" /></svg>,
   flag: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 18v-6a6 6 0 0 1 12 0v6M4 18h16M12 3v2M4.5 6.5l1.4 1.4M19.5 6.5l-1.4 1.4" /></svg>,
-  pen: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>,
+  pen: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>,
   cam: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>,
   poll: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 20h16M6 16V9M11 16V5M16 16v-4" /></svg>,
   q: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1V13M12 16h.01" /></svg>,
@@ -168,7 +168,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
       <motion.div data-overlay className="fixed inset-0 z-[70] flex items-center justify-center gap-6 bg-[#0c0c0d]/95 px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }}>
         <button onClick={onClose} aria-label="بستن" className="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full text-2xl text-white hover:bg-white/10"><CloseIcon /></button>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden">{[idx - 2, idx - 1].filter((k) => k >= 0).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
-        {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button> : <span className="w-9" />}
+        {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button> : <span className="w-9" />}
 
         <motion.div key={story.u} initial={{ scale: .94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative flex h-[min(94vh,820px)] w-[min(94vw,440px)] shrink-0 flex-col overflow-hidden rounded-2xl bg-black shadow-2xl">
           <div className="absolute inset-x-3 top-3 z-10 flex gap-1" dir="ltr">
@@ -179,8 +179,8 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
             {story.u !== ME && <button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="mr-1 h-7 shrink-0 whitespace-nowrap rounded-full bg-white/15 px-3 text-[11px] font-bold backdrop-blur hover:bg-white/25">مشاهده پروفایل</button>}
             <span className="flex-1" />
             <button onClick={() => setMuted(!muted)} title={muted ? 'صدا' : 'بی‌صدا'} className={btn}>{muted
-              ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM22 9l-6 6M16 9l6 6" /></svg>
-              : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>}</button>
+              ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM22 9l-6 6M16 9l6 6" /></svg>
+              : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>}</button>
             <button onClick={() => setPaused(!paused)} title={paused ? 'پخش' : 'توقف'} className={btn}>{paused
               ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8Z" /></svg>
               : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>}</button>
@@ -206,11 +206,11 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
           <form onSubmit={(e) => { e.preventDefault(); if (msg.trim()) { say(`پیام برای ${story.label} ارسال شد`); setMsg('') } }} className="flex items-center gap-2 bg-black p-3">
             <input value={msg} onChange={(e) => setMsg(e.target.value)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} placeholder={`پاسخ به ${story.label}…`} className="h-11 flex-1 rounded-full border border-white/40 bg-transparent px-4 text-sm text-white outline-none placeholder:text-white/60 focus:border-white" />
             <motion.button type="button" whileTap={{ scale: 1.3 }} onClick={() => setLiked(!liked)} aria-label="پسندیدن" className={`grid h-10 w-10 place-items-center ${liked ? 'text-down' : 'text-white'}`}><svg width="24" height="24" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11Z" /></svg></motion.button>
-            <button aria-label="ارسال" className="grid h-10 w-10 place-items-center text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2Z" /></svg></button>
+            <button aria-label="ارسال" className="grid h-10 w-10 place-items-center text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2Z" /></svg></button>
           </form>
         </motion.div>
 
-        {idx < stories.length - 1 ? <button onClick={() => setIdx(idx + 1)} aria-label="بعدی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button> : <span className="w-9" />}
+        {idx < stories.length - 1 ? <button onClick={() => setIdx(idx + 1)} aria-label="بعدی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button> : <span className="w-9" />}
         <div className="flex min-w-0 flex-1 items-center justify-start gap-4 overflow-hidden">{[idx + 1, idx + 2].filter((k) => k < stories.length).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
       </motion.div>
     )}</AnimatePresence>

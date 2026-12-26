@@ -50,7 +50,7 @@ const faDate = (t, withTime) => new Date(t * 1000).toLocaleString('fa-IR-u-ca-pe
 const css = (n) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim().replace(/ /g, ',')})`
 const cssa = (n, a) => css(n).replace('rgb(', 'rgba(').replace(')', `,${a})`)
 
-function Icon({ children, size = 20 }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{children}</svg> }
+function Icon({ children, size = 20 }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg> }
 
 function Menu({ label, open, setOpen, children, w = 'w-52' }) {
   return (

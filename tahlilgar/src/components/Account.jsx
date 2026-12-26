@@ -107,7 +107,7 @@ export function Credit({ openSub }) {
             <span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${pick === i ? 'border-brand' : 'border-muted'}`}>{pick === i && <i className="h-2.5 w-2.5 rounded-full bg-brand" />}</span>
             <b className="flex-1 text-right">{t}</b><span className="num text-muted">{T(pr)}</span>
           </button>))}</div>
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-light"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>به مبالغ فوق ۱۰٪ مالیات بر ارزش افزوده اضافه می‌گردد.</p>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>به مبالغ فوق ۱۰٪ مالیات بر ارزش افزوده اضافه می‌گردد.</p>
       </Modal>
     </div>
   )
