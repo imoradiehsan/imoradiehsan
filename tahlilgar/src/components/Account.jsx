@@ -5,6 +5,7 @@ import { fa, digits } from '../data/market'
 import { Modal } from './SitePanel'
 import { Dialog } from './Watchlist'
 import { toast } from './Toast'
+import EmptyState from './Empty'
 
 const faD = digits
 const T = (n) => fa(n) + ' تومان'
@@ -165,7 +166,7 @@ export function InboxList({ openMsg, openSupport }) {
             </button>
           )
         })}
-        {!items.length && <p className="py-12 text-center text-sm text-muted">پیامی ندارید</p>}
+        {!items.length && <EmptyState icon="inbox" t="پیامی ندارید" d="پیام‌های عمومی و پاسخ‌های پشتیبانی اینجا نمایش داده می‌شوند" />}
       </div>
       {/* FAB: new message to support */}
       <InboxFab onClick={openSupport} />

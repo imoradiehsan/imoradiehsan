@@ -6,6 +6,7 @@ import { fa } from '../data/market'
 import { TX, TxRow, useInbox } from './Account'
 import { PLANS, CURRENT, useHoverPlan, CompareTable } from './Subscription'
 import { toast } from './Toast'
+import EmptyState from './Empty'
 
 const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const H = ({ children, extra }) => <div className="mb-2 mt-1 flex items-center justify-between px-1 text-xs font-bold text-muted">{children}{extra}</div>
@@ -84,7 +85,7 @@ export function SupportSide({ openInbox }) {
             <span className="rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] text-up">پاسخ داده شد</span>
           </button>
         ))}
-        {!tickets.length && <p className="py-6 text-center text-xs text-muted">هنوز درخواستی ثبت نکرده‌اید</p>}
+        {!tickets.length && <EmptyState icon="chat" t="هنوز درخواستی ثبت نکرده‌اید" d="با دکمه «پیام به پشتیبانی» سوالتان را بپرسید" />}
       </div> : <div>
         {FAQ.map(([q, a], i) => (
           <div key={q} className="mb-1.5 overflow-hidden rounded-xl bg-surface2/40">

@@ -8,6 +8,7 @@ import { useSort, SortHead } from './sort'
 import Opinions from './Social'
 import TVChart from './TVChart'
 import MarketTrend from './MarketTrend'
+import EmptyState from './Empty'
 
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 // sample symbols per industry (RAW from the market map, plus lists for industries it doesn't cover)
@@ -96,7 +97,7 @@ export function IndustryList({ active, onPick }) {
             </div>
           )
         })}
-        {!list.length && <p className="py-10 text-center text-xs text-muted">صنعتی پیدا نشد</p>}
+        {!list.length && <EmptyState t="صنعتی پیدا نشد" d="عبارت دیگری را جستجو کنید" />}
       </div>
     </div>
   )

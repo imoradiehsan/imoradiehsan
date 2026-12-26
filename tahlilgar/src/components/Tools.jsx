@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa } from '../data/market'
 import { useSort, SortHead } from './sort'
+import EmptyState from './Empty'
 
 /* «ابزارها»: market screens. Tools with a spec have a page; the rest are disabled until specified. */
 export const TOOLS = [
@@ -74,17 +75,7 @@ const IndChips = () => {
 // empty state: icon, title, hint. Its top is set so the content sits at the same height in
 // both panels, whatever is above it.
 function Empty({ t = 'اخیراً نمادی ثبت نشده است!', d = 'به‌محض ثبت مورد جدید، اینجا نمایش داده می‌شود' }) {
-  const ref = useRef(null), [pad, setPad] = useState(32)
-  useEffect(() => { const f = () => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY - (parseFloat(el.style.paddingTop) || 0); setPad(Math.max(24, window.innerHeight * .36 - top)) }; f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
-  return (
-    <div ref={ref} style={{ paddingTop: pad }} className="flex flex-col items-center pb-8 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface2/40 text-muted dark:bg-card">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2M8.5 11h5" /></svg>
-      </span>
-      <b className="mt-3.5 text-sm">{t}</b>
-      <span className="mt-1 max-w-[240px] text-xs leading-5 text-muted">{d}</span>
-    </div>
-  )
+  return <EmptyState t={t} d={d} />
 }
 const MK = ['بورس', 'فرابورس', 'فرابورس پایه']
 

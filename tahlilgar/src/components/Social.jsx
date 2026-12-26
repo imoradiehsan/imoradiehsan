@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { Modal } from './SitePanel'
+import EmptyState from './Empty'
 
 const COLORS = ['#2E62FF', '#14B8A6', '#F59E0B', '#A855F7', '#EC4899', '#22C55E', '#0EA5E9']
 const Avatar = ({ name, size = 40, ring }) => (
@@ -93,6 +94,7 @@ export function Post({ p, me, onMenu, toggle }) {
         {p.u !== me && <motion.button whileTap={{ scale: .94 }} onClick={() => toggle(p.id, 'follow')} className={`btn !h-8 !px-4 ${p.follow ? 'btn-on' : ''}`}>{p.follow ? 'دنبال‌شده' : 'دنبال'}</motion.button>}
       </div>
       <p className={`mt-3 whitespace-pre-line text-sm leading-7 ${!open && long ? 'line-clamp-4' : ''}`}>{p.t}</p>
+      {p.img && <img src={p.img} alt="" className="mt-3 aspect-square w-40 rounded-xl border border-line object-cover" />}
       {long && <button onClick={() => setOpen(!open)} className="text-xs text-brand-light hover:underline">{open ? 'کمتر' : 'ادامه…'}</button>}
       {p.chart && <MiniChart />}
       <div className="num mt-2 flex items-center gap-1 text-[11px] text-brand-light">{Ico.eye}{p.v >= 1000 ? fa(p.v / 1000, 1) + ' k' : fa(p.v)}</div>
@@ -297,7 +299,7 @@ export default function Opinions({ sym }) {
       </div>
       <div className="space-y-3 p-5">
         <AnimatePresence initial={false}>{list.map((p) => <Post key={p.id} p={p} me={ME} toggle={toggle} onMenu={(p, rect) => setMenu({ p, rect })} />)}</AnimatePresence>
-        {!list.length && <p className="py-12 text-center text-sm text-muted">هنوز موردی ثبت نشده است.</p>}
+        {!list.length && <EmptyState icon="chat" t="هنوز موردی ثبت نشده است" d="اولین نفری باشید که نظرش را می‌نویسد" />}
       </div>
       {/* compose */}
       <div className="pointer-events-none sticky bottom-0 z-20 h-0">
@@ -341,13 +343,18 @@ export default function Opinions({ sym }) {
         </div>
       </Modal>
       <Modal side open={sheet === 'write'} title={`نوشتن ${draft.kind} درباره ${sym.s}`} onClose={() => setSheet(null)}
-        actions={<motion.button whileTap={{ scale: .97 }} disabled={!draft.t.trim()} onClick={() => {
-          setPosts((ps) => [{ id: Date.now(), u: ME, d: 'همین حالا', t: draft.t.trim(), v: 0, up: 0, dn: 0, c: 0, kind: draft.kind }, ...ps]); setTab(draft.kind === 'تحلیل' ? 'analysis' : 'latest'); setSheet(null); say('منتشر شد')
-        }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40">انتشار</motion.button>}>
-        <div className="mb-3 flex gap-2">{['نظر', 'تحلیل'].map((k) => <button key={k} onClick={() => setDraft({ ...draft, kind: k })} className={`btn ${draft.kind === k ? 'btn-on' : ''}`}>{k}</button>)}</div>
-        <textarea autoFocus rows={5} maxLength={1000} value={draft.t} onChange={(e) => setDraft({ ...draft, t: e.target.value })} placeholder={draft.kind === 'تحلیل' ? 'حمایت، مقاومت، هدف و حد ضرر را بنویسید…' : 'نظرت درباره این نماد…'}
-          className="min-h-[160px] w-full flex-1 resize-none rounded-xl border border-line bg-surface2/50 p-3 text-sm leading-7 outline-none focus:border-brand/60" />
-        <div className="mt-2 flex shrink-0 justify-between text-[11px] text-muted"><span>{draft.kind === 'تحلیل' ? 'تحلیل‌ها پس از تایید ناظر منتشر می‌شوند.' : 'از توهین و انتشار لینک یا شماره خودداری کنید.'}</span><span className="num">{draft.t.length.toLocaleString('fa-IR')} / ۱۰۰۰</span></div>
+        actions={<><button onClick={() => setSheet(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!draft.t.trim()} onClick={() => {
+          setPosts((ps) => [{ id: Date.now(), u: ME, d: 'همین حالا', t: draft.t.trim(), img: draft.img, v: 0, up: 0, dn: 0, c: 0, kind: draft.kind }, ...ps]); setTab(draft.kind === 'تحلیل' ? 'analysis' : 'latest'); setSheet(null); say('منتشر شد')
+        }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">انتشار</button></>}>
+        <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { const r = new FileReader(); r.onload = () => setDraft((d) => ({ ...d, img: r.result })); r.readAsDataURL(f) } }}
+          className={`relative mx-auto grid aspect-square w-56 cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${draft.img ? 'border-transparent' : 'border-line hover:border-brand/50'}`}>
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files[0]; if (f) { const r = new FileReader(); r.onload = () => setDraft((d) => ({ ...d, img: r.result })); r.readAsDataURL(f) } }} />
+          {draft.img ? <><img src={draft.img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-3 left-3 rounded-lg bg-black/60 px-2.5 py-1 text-xs text-white">تغییر تصویر</span></>
+            : <div className="text-center text-muted"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-2 block text-sm text-ink">افزودن تصویر</b><span className="mt-1 block px-4 text-[11px] leading-5">اختیاری · مثلاً تصویر چارت<br />یا اینجا رها کنید</span></div>}
+        </label>
+        <textarea autoFocus rows={8} maxLength={1000} value={draft.t} onChange={(e) => setDraft({ ...draft, t: e.target.value })} placeholder={draft.kind === 'تحلیل' ? 'حمایت، مقاومت، هدف و حد ضرر را بنویسید…' : 'نظرت درباره این نماد…'}
+          className="mt-4 w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm leading-6 outline-none focus:border-brand" />
+        <div className="mt-1 flex justify-between gap-3 text-[11px] text-muted"><span>{draft.kind === 'تحلیل' ? 'تحلیل‌ها پس از تایید ناظر منتشر می‌شوند' : 'از توهین و انتشار لینک یا شماره خودداری کنید'}</span><span className="num shrink-0">{fa(draft.t.length)}/۱۰۰۰</span></div>
       </Modal>
 
       <StoryViewer stories={stories} idx={view} setIdx={openStory} onClose={() => setView(null)} say={say} />

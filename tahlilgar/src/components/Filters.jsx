@@ -5,6 +5,7 @@ import { Modal, Dropdown } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
 import { toast } from './Toast'
+import EmptyState from './Empty'
 import Tooltip from './Tooltip'
 import DragRow from './DragRow'
 import { FAB, FAB_TEXT, FAB_GHOST, FabBar, useFabHidden } from './Fab'
@@ -588,7 +589,7 @@ function RunResult() {
                 <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => { setWatch({ ...watch, [x.s]: !watch[x.s] }); toast(watch[x.s] ? 'از دیده‌بان حذف شد' : 'به دیده‌بان اضافه شد') }} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
               </tr>))}</tbody>
           </table>
-          {!rows.length && <div className="grid h-60 place-items-center text-center text-xs leading-6 text-muted"><div><div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-surface2/60">{ICO('M3 5h18l-7 8v6l-4 2v-8L3 5z', 22)}</div>امروز هیچ نمادی شرط‌های این فیلتر را نداشت.<br />تاریخ یا شرط‌ها را تغییر دهید.</div></div>}
+          {!rows.length && <EmptyState icon="filter" t="امروز هیچ نمادی شرط‌های این فیلتر را نداشت" d="تاریخ یا شرط‌ها را تغییر دهید" />}
         </div>
       </div>}
     </Modal>

@@ -8,6 +8,7 @@ import { SYMBOLS, fa } from '../data/market'
 import { symbolData } from '../data/symbol'
 import { useSort, SortHead } from './sort'
 import { Modal, Dropdown } from './SitePanel'
+import EmptyState from './Empty'
 
 const big = (n) => (n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 1) + ' K' : fa(n))
 const sgn = (v, d = 2) => `${v >= 0 ? '+' : '−'}${fa(Math.abs(v), d)}٪`
@@ -223,7 +224,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
       {reorder
         ? <Reorder.Group axis="y" values={items} onReorder={setItems} className="select-none">{items.map((s) => { const x = rows.find((r) => r.s === s); return x && <PortRow key={s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} /> })}</Reorder.Group>
         : sorted.map((x) => <PortRow key={x.s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} />)}
-      {!rows.length && <p className="px-4 py-10 text-center text-sm text-muted">این پرتفوی هنوز نمادی ندارد.</p>}
+      {!rows.length && <EmptyState icon="list" t="این پرتفوی هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
     </>
   )
 }
@@ -316,7 +317,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
                 ) : sorted.map((r) => <Row key={r.s} r={r} cols={cols} active={sym.s === r.s} onPick={setSym} />)}
               </>
             )}
-            {!rows.length && <p className="px-4 py-10 text-center text-sm text-muted">این دیده‌بان هنوز نمادی ندارد.</p>}
+            {!rows.length && <EmptyState icon="list" t="این دیده‌بان هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
             <div className="flex justify-center py-3">
               <button onClick={() => setSheet('add')} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-brand-light hover:bg-brand/10">{I.plus} افزودن نماد</button>
             </div>
