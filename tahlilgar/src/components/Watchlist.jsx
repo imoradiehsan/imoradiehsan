@@ -367,20 +367,22 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
           editField={<input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') { e.stopPropagation(); setEdit(null) } }} onBlur={saveEdit} className={field} />}
           onEdit={() => { setEdit(l.id); setName(l.name) }} onDelete={() => setDelId(l.id)} />)}
       </Reorder.Group>
+      <div className="relative mt-2 h-[52px]">
       <AnimatePresence initial={false}>
         {adding ? (
-          <motion.div key="new" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="mt-2 flex items-center gap-2 rounded-xl border border-brand/50 bg-brand/5 px-3 py-2">
+          <motion.div key="new" initial={{ opacity: 0, scale: .98 }} animate={{ opacity: 1, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .15 }} className="absolute inset-0 flex items-center gap-2 rounded-xl border border-brand/50 bg-brand/5 px-3">
             <input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveNew(); if (e.key === 'Escape') { e.stopPropagation(); setAdding(false); setNewName('') } }} placeholder={`نام ${kind} جدید`} className={field} />
             <button onClick={saveNew} disabled={!newName.trim()} className="btn btn-on !h-9 disabled:opacity-40">افزودن</button>
             <button onClick={() => { setAdding(false); setNewName('') }} aria-label="انصراف" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button>
           </motion.div>
         ) : (
-          <motion.button key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => setAdding(true)}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-line py-3 text-sm text-muted transition-colors hover:border-brand/60 hover:text-brand-light">
+          <motion.button key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .15 }} onClick={() => setAdding(true)}
+            className="absolute inset-0 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-line text-sm text-muted transition-colors hover:border-brand/60 hover:text-brand-light">
             {I.plus} {kind === 'پرتفوی' ? 'پرتفوی جدید' : 'دیده‌بان جدید'}
           </motion.button>
         )}
       </AnimatePresence>
+      </div>
       {extra}
       <Dialog open={!!delId} title={`حذف ${kind}`} text={`آیا از حذف ${kind} «${lists.find((l) => l.id === delId)?.name ?? ''}» مطمئن هستید؟`} okText="حذف" danger onOk={confirmDel} onCancel={() => setDelId(null)} />
     </Modal>
