@@ -623,7 +623,6 @@ function Filters() {
   useEffect(() => { if (!f) pick(null) }, [f])
   if (f) return (
     <>
-      <div className="mb-3 flex items-center gap-2">
         <button onClick={() => setF(null)} title="همه فیلترها" aria-label="همه فیلترها" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted transition-colors hover:border-brand/50 hover:text-ink"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 6 6 6-6 6" /></svg></button>
         <FilterMenu f={f} set={setF} />
 
