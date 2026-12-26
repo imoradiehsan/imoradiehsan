@@ -160,7 +160,7 @@ export function AlertHelp({ open, close }) {
     </div>
   )
   return (
-    <Modal open={open} onClose={close} title="هشدارها به دستم نمی‌رسد"
+    <Modal side open={open} onClose={close} title="هشدارها به دستم نمی‌رسد"
       actions={<button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm font-medium hover:bg-surface2">متوجه شدم</button>}>
       <p className="mb-4 text-sm leading-7 text-muted">بعضی گوشی‌ها برنامه‌های بسته‌شده را متوقف می‌کنند. این سه قدم را انجام دهید:</p>
       <div className="space-y-2.5">

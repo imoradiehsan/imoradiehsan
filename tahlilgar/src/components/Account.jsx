@@ -69,11 +69,11 @@ export function Credit({ openSub }) {
         </div>
       </div>
 
-      <Modal open={m === 'tx'} onClose={() => setM(null)} title="همه تراکنش‌ها">
+      <Modal side open={m === 'tx'} onClose={() => setM(null)} title="همه تراکنش‌ها">
         <div className="seg mb-3">{[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']].map(([k, t]) => <button key={k} onClick={() => setTxf(k)} className={`seg-item flex-1 ${txf === k ? 'btn-on' : ''}`}>{t}</button>)}</div>
         <div className="scroll-y max-h-[55vh] divide-y divide-line/60 pl-1">{TX.filter((x) => txf === 'all' || (txf === 'in' ? x.a > 0 : x.a < 0)).map((x, i) => <TxRow key={i} x={x} />)}</div>
       </Modal>
-      <Modal open={m === 'topup'} onClose={() => setM(null)} title="افزایش اعتبار"
+      <Modal side open={m === 'topup'} onClose={() => setM(null)} title="افزایش اعتبار"
         actions={<button disabled={amt < 10000} onClick={() => { setBal((b) => b + amt); setM(null); toast(`اعتبار ${T(amt)} افزایش یافت`) }} className={primary}>پرداخت {T(amt)}</button>}>
         <div className="grid grid-cols-2 gap-2">{AMOUNTS.map((a) => (
           <button key={a} onClick={() => setAmt(a)} className={`num h-12 rounded-xl border text-sm transition-colors ${amt === a ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line hover:border-brand/40'}`}>{T(a)}</button>
@@ -82,11 +82,11 @@ export function Credit({ openSub }) {
         <input value={amt ? faD(amt.toLocaleString('en-US')) : ''} onChange={(e) => setAmt(+e.target.value.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '') || 0)} inputMode="numeric" dir="ltr" className={field + ' num mt-1 text-center'} />
         {amt > 0 && amt < 10000 && <span className="mt-1 block text-[11px] text-down">حداقل مبلغ ۱۰٬۰۰۰ تومان است</span>}
       </Modal>
-      <Modal open={m === 'pending'} onClose={() => setM(null)} title="تکمیل پرداخت قبلی"
+      <Modal side open={m === 'pending'} onClose={() => setM(null)} title="تکمیل پرداخت قبلی"
         actions={<><button onClick={() => setM(null)} className={ghost}>خیر</button><button onClick={() => { setM(null); toast('در حال بررسی تراکنش… نتیجه را اعلان می‌کنیم', 'info') }} className={primary}>بله</button></>}>
         <p className="text-sm leading-7">این گزینه فقط زمانی کاربرد دارد که مبلغ از حساب شما کسر شده ولی اعتبارتان افزایش نیافته است. اگر پیام «پرداخت قبلی وجود ندارد» را دیدید، حداکثر تا ۷۲ ساعت مبلغ به حسابتان بازمی‌گردد.</p>
       </Modal>
-      <Modal open={m === 'settle'} onClose={() => setM(null)} title="تسویه حساب"
+      <Modal side open={m === 'settle'} onClose={() => setM(null)} title="تسویه حساب"
         actions={<><button disabled={!okSheba || !who.n || who.c.length !== 10 || !who.b} onClick={() => { setM(null); toast('درخواست تسویه ثبت شد') }} className={primary}>تسویه حساب</button><button onClick={() => setM(null)} className={ghost}>انصراف</button></>}>
         <div className="space-y-3 text-sm">
           <p className="leading-7 text-muted">در صورتی که میزان اعتبار شما به ۱۰۰ هزار تومان رسیده باشد می‌توانید با وارد کردن اطلاعات زیر، درخواست تسویه ارسال کنید.</p>
@@ -99,7 +99,7 @@ export function Credit({ openSub }) {
             {iban && !okSheba && <span className="mt-1 block text-[11px] text-down">شماره شبا باید ۲۴ رقم باشد</span>}</div>
         </div>
       </Modal>
-      <Modal open={m === 'subc'} onClose={() => setM(null)} title="خرید اشتراک با اعتبار"
+      <Modal side open={m === 'subc'} onClose={() => setM(null)} title="خرید اشتراک با اعتبار"
         actions={<><button onClick={() => { const pl = SUBC[pick]; if (bal < pl[1]) { toast('اعتبار شما کافی نیست', 'info'); return } setBal((v) => v - pl[1]); setM(null); toast(`${pl[0]} فعال شد`) }} className={primary}>خرید اشتراک</button><button onClick={() => setM(null)} className={ghost}>انصراف</button></>}>
         <p className="mb-3 text-sm text-muted">اشتراک مورد نظر خود را انتخاب نمایید:</p>
         <div className="space-y-2">{SUBC.map(([t, pr], i) => (

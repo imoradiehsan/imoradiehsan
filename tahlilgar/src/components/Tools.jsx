@@ -788,7 +788,7 @@ function Holders() {
           </span>
         </div>
       </>)} /> : <Empty t="نتیجه‌ای پیدا نشد" />}
-      <Modal open={help} onClose={() => setHelp(false)} title="راهنما" closeText="متوجه شدم">
+      <Modal side open={help} onClose={() => setHelp(false)} title="راهنما" closeText="متوجه شدم">
         <div className="space-y-2">{HOLD_HELP.map(([t, b], i) => (
           <div key={t} className="rounded-xl border border-line">
             <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-right text-sm font-bold">
@@ -988,7 +988,7 @@ function NewsList() {
           <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
         </>
       )} />
-      <Modal open={open} onClose={() => setOpen(false)} title="تنظیمات اخبار"
+      <Modal side open={open} onClose={() => setOpen(false)} title="تنظیمات اخبار"
         actions={<>
           <button disabled={!draft.src.length} onClick={() => { setCfg(draft); setOpen(false) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white transition-opacity disabled:opacity-40">تایید</button>
           <button onClick={() => setOpen(false)} className="h-11 flex-1 rounded-xl border border-line bg-surface2/50 font-bold hover:border-brand/40">انصراف</button>
@@ -1099,7 +1099,7 @@ function Crypto() {
           </div>
         </div>
       )} />
-      <Modal open={hours} onClose={() => setHours(false)} title="ساعات بازار فارکس">
+      <Modal side open={hours} onClose={() => setHours(false)} title="ساعات بازار فارکس">
         <table className="w-full overflow-hidden rounded-xl text-sm">
           <thead className="bg-surface2/60 text-xs text-muted"><tr>{['شهر', 'شروع', 'پایان', 'وضعیت'].map((h) => <th key={h} className="px-3 py-2.5 text-right font-medium">{h}</th>)}</tr></thead>
           <tbody>{FX_HOURS.map(([c, a, b]) => (
