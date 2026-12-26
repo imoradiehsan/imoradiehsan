@@ -86,3 +86,10 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 .cell-in { animation: cell-in .3s ease-out both; }
 @keyframes tip-pop { from { transform: scale(.96) } to { transform: none } }
 .tip-pop { animation: tip-pop .14s ease-out; transition: opacity .14s }
+
+/* timeframe slider: brand fill grows from the right (RTL) */
+.tf-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; direction: rtl; cursor: pointer;
+  background: linear-gradient(to left, rgb(var(--brand, 59 111 255)) var(--p), rgb(var(--line)) var(--p)); }
+.tf-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 4px rgb(59 111 255 / .35), 0 2px 6px rgba(0,0,0,.4); transition: box-shadow .15s; }
+.tf-range:active::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgb(59 111 255 / .3), 0 2px 6px rgba(0,0,0,.4); }
+.tf-range::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 4px rgb(59 111 255 / .35); }
