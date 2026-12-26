@@ -4,6 +4,7 @@ import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { COMPARE, TIERS } from '../data/compare'
 import { toast } from './Toast'
+import EmptyState from './Empty'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
 export const PLANS = [
@@ -218,7 +219,7 @@ export function CompareTable() {
             </div>
           )
         })}
-        {!groups.length && <p className="py-10 text-center text-sm text-muted">امکانی پیدا نشد</p>}
+        {!groups.length && <EmptyState t="امکانی پیدا نشد" d="عبارت دیگری را جستجو کنید" />}
       </div>
     </section>
   )

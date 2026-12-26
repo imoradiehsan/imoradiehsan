@@ -5,6 +5,7 @@ import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { Post as OpinionPost } from './Social'
 import { toast } from './Toast'
+import EmptyState from './Empty'
 import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
 import { motion } from 'framer-motion'
 
@@ -156,11 +157,7 @@ export function Blocked() {
       </div>))}</div>
   )
   return (
-    <div className="grid h-full place-items-center p-6 text-center">
-      <div><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface2/40 text-muted dark:bg-card">{ico(Danger, 24)}</span>
-        <b className="mt-3.5 block text-sm">کاربر مسدود شده‌ای وجود ندارد</b>
-        <span className="mt-1 block text-xs text-muted">کاربرانی که مسدود کنید اینجا نمایش داده می‌شوند</span></div>
-    </div>
+    <EmptyState icon="user" t="کاربر مسدود شده‌ای وجود ندارد" d="کاربرانی که مسدود کنید اینجا نمایش داده می‌شوند" />
   )
 }
 
@@ -299,10 +296,10 @@ function Feed() {
           </button>))}
       </div>
       <div className="px-5 py-4">
-        {view && blocked.includes(view) ? <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">این کاربر را مسدود کرده‌اید</b><span className="mt-1 block text-xs text-muted">برای دیدن پست‌ها، او را از حالت مسدود خارج کنید</span></div></div>
+        {view && blocked.includes(view) ? <EmptyState icon="user" t="این کاربر را مسدود کرده‌اید" d="برای دیدن پست‌ها، او را از فهرست مسدودها خارج کنید" />
           : view && tab !== 'me' ? <TextFeed key={tab} u={view} tab={tab} />
           : tab === 'me' && !view ? <div className="grid grid-cols-4 gap-3 pb-20">{[...mine, ...POSTS].map((p) => <Post key={p.k} p={p} />)}</div>
-          : <div className="grid h-64 place-items-center text-center"><div><b className="block text-sm">هنوز {tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است</b><span className="mt-1 block text-xs text-muted">{view ? 'این کاربر هنوز در این بخش پستی ندارد' : 'پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند'}</span></div></div>}
+          : <EmptyState icon={tab === 'an' ? 'chart' : 'post'} t={`هنوز ${tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است`} d={view ? 'این کاربر هنوز در این بخش پستی ندارد' : 'پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند'} />}
       </div>
     </div>
     {tab === 'me' && !view && <FabBar hidden={fabHidden} className="left-5"><button onClick={() => setCompose(true)} className={FAB_TEXT}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>پست جدید</button></FabBar>}

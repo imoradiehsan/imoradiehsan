@@ -26,6 +26,7 @@ import { Intraday, RealLegal, Returns, Compare, Poll, Marquee } from './Overview
 import { Change } from './Count'
 import { fa, SYMBOLS } from '../data/market'
 import { symbolData } from '../data/symbol'
+import EmptyState from './Empty'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
@@ -893,7 +894,7 @@ function SymSearch({ open, close, pick }) {
               <span className="min-w-0 flex-1"><b className="block text-sm">{x.s}</b><span className="block truncate text-xs text-muted">{x.n}</span></span>
               <span className="num text-left text-sm" dir="ltr"><b className="block">{fa(x.p)}</b><span className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span></span>
             </button>
-          )) : <div className="py-10 text-center text-sm text-muted">نمادی پیدا نشد</div>}
+          )) : <EmptyState t="نمادی پیدا نشد" d="نام یا نماد دیگری را جستجو کنید" />}
         </div>
       </div>
     </div>, document.body)
@@ -1234,11 +1235,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
     </div>
   )
 }
-const Empty = ({ text }) => (
-  <div className="flex flex-col items-center gap-2 py-16 text-center text-sm text-muted">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 7h18v12H3z" /><path d="M8 7V5h8v2M3 12h18" /></svg>{text}
-  </div>
-)
+const Empty = ({ text }) => <EmptyState icon="list" t={text} />
 
 function Holders({ sym, close, openSym }) {
   const { list, sum, float } = useMemo(() => holdersData(sym), [sym])
@@ -1625,7 +1622,7 @@ function MajorHolders({ close, openSym }) {
                 <span className="text-[11px] text-muted">{x.ind}</span>
               </motion.button>
             ))}
-            {!list.length && <p className="col-span-full py-10 text-center text-sm text-muted">نمادی پیدا نشد.</p>}
+            {!list.length && <div className="col-span-full"><EmptyState t="نمادی پیدا نشد" d="نام یا نماد دیگری را جستجو کنید" /></div>}
           </div>
         </div>
       </div>
