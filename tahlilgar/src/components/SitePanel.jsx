@@ -303,6 +303,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   <button key={k} onClick={() => { setMenu(null); setPage(k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-[13px] transition-colors hover:bg-surface2/60">
                     <span className="grid h-7 w-7 place-items-center rounded-lg text-muted transition-colors group-hover:text-brand-light">{svg}</span><span className="flex-1 text-right">{t}</span>
                     {badge && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{badge}</span>}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted/70 transition-transform group-hover:-translate-x-0.5 group-hover:text-ink"><path d="m15 6-6 6 6 6" /></svg>
                   </button>
                 ))}
               </div>
