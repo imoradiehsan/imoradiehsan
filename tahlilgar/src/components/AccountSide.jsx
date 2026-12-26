@@ -1,9 +1,9 @@
 // Right-panel companions for the account pages (credit, subscription, support):
 // each site-panel page gets a matching app-panel view.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
-import { TX, TxRow, useInbox } from './Account'
+import { TX, TxRow, useInbox, useSupSel, setSupSel } from './Account'
 import { PLANS, CURRENT, useHoverPlan, CompareTable } from './Subscription'
 import { toast } from './Toast'
 import EmptyState from './Empty'
@@ -67,7 +67,9 @@ const FAQ = [
 export function SupportSide({ openInbox }) {
   const { list } = useInbox()
   const tickets = list.filter((m) => m.box === 'me' && m.q)
-  const [open, setOpen] = useState(null), [tab, setTab] = useState('req')
+  const [open, setOpen] = useState(null), [tab, setTabRaw] = useState('req'), sel = useSupSel()
+  const setTab = (k) => { setTabRaw(k); setSupSel(k === 'req' && tickets[0] ? tickets[0].id : null) }
+  useEffect(() => { if (sel == null && tickets[0]) setSupSel(tickets[0].id); return () => setSupSel(null) }, [])
   return (
     <div className="flex h-full flex-col">
       <div className="grid shrink-0 grid-cols-2 border-b border-line">
@@ -80,7 +82,7 @@ export function SupportSide({ openInbox }) {
       <div className="scroll-y min-h-0 flex-1 p-3">
       {tab === 'req' ? <div>
         {tickets.map((m) => (
-          <button key={m.id} onClick={() => openInbox(m.id)} className="mb-1.5 flex w-full items-center gap-3 rounded-xl border border-line p-3 text-right hover:border-brand/40">
+          <button key={m.id} onClick={() => setSupSel(m.id)} className={`mb-1.5 flex w-full items-center gap-3 rounded-xl border p-3 text-right transition-colors ${sel === m.id ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
             <span className="min-w-0 flex-1"><b className="block truncate text-xs">{m.q}</b><span className="num text-[10px] text-muted">{m.d}</span></span>
             <span className="rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] text-up">پاسخ داده شد</span>
           </button>

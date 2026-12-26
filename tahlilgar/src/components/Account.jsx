@@ -134,6 +134,10 @@ const subs = new Set()
 const setIb = (f) => { ib = { ...ib, ...(typeof f === 'function' ? f(ib) : f) }; subs.forEach((l) => l()) }
 export const useInbox = () => useSyncExternalStore((l) => (subs.add(l), () => subs.delete(l)), () => ib)
 export const selectInboxMsg = (id) => setIb((s) => ({ box: s.list.find((m) => m.id === id)?.box || s.box, sel: id }))
+// support page: which of my requests is open in the left panel (null = the new-request form)
+let supSel = null; const supSubs = new Set()
+export const setSupSel = (id) => { supSel = id; if (id != null) selectInboxMsg(id); supSubs.forEach((l) => l()) }
+export const useSupSel = () => useSyncExternalStore((l) => (supSubs.add(l), () => supSubs.delete(l)), () => supSel)
 export const inboxUnread = (st) => st.list.filter((m) => m.fresh).length
 
 /* right panel: tabs + message list */
@@ -240,6 +244,19 @@ export function InboxView({ openSupport }) {
 
 /* ================= Support ================= */
 export function Support({ done }) {
+  const sel = useSupSel()
+  if (sel != null) return (
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-center justify-between border-b border-line px-8 py-3">
+        <b className="text-sm text-muted">درخواست‌های من</b>
+        <button onClick={() => setSupSel(null)} className="btn !h-9"><Ico s={16} d={<path d="M12 5v14M5 12h14" />} />درخواست جدید</button>
+      </div>
+      <div className="min-h-0 flex-1"><InboxView openSupport={() => setSupSel(null)} /></div>
+    </div>
+  )
+  return <SupportForm done={done} />
+}
+function SupportForm({ done }) {
   const [f, setF] = useState({ name: '', phone: '', msg: '' }), [imgs, setImgs] = useState([null, null, null]), [sending, setSending] = useState(false), [touched, setTouched] = useState({})
   const phone = f.phone.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '')
   const errs = { name: f.name.trim().length < 3 && 'نام را کامل وارد کنید', phone: !/^09\d{9}$/.test(phone) && 'شماره موبایل ۱۱ رقمی و با ۰۹ شروع شود', msg: f.msg.trim().length < 10 && 'پیام حداقل ۱۰ حرف باشد' }
