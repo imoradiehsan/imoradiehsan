@@ -157,7 +157,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-export const READY = new Set(['filter', 'social', 'learn', 'faq', 'support', 'indices', 'map', 'alert', 'watch', 'holders', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
+export const READY = new Set(['filter', 'social', 'learn', 'faq', 'support', 'indices', 'map', 'alert', 'watch', 'option', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
 // hover-intent timer for header menus (short delays avoid flicker while moving between items)
 let hoverT
