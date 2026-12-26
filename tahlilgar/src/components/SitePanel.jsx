@@ -792,7 +792,7 @@ function peerRows(sym) {
   })
 }
 // the one dropdown of the app: bordered trigger, chevron, surface2 panel with a check on the chosen item
-export function Dropdown({ value, options, onChange, up = false, full = false, small = false, icon = null, align = 'right' }) {
+export function Dropdown({ value, options, onChange, up = false, full = false, small = false, icon = null, align = 'right', wide = false }) {
   const [open, setOpen] = useState(false), ref = useRef(null)
   useEffect(() => {
     if (!open) return
@@ -808,7 +808,7 @@ export function Dropdown({ value, options, onChange, up = false, full = false, s
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <div className={`scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full w-max max-w-[18rem]`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+        <div className={`scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full && !wide ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full ${wide ? 'w-72' : 'w-max max-w-[18rem]'}`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
           {options.map(([k, t]) => (
             <button type="button" key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-right ${full ? 'text-sm' : 'text-xs'} transition-colors hover:bg-surface ${k === value ? 'font-bold text-brand-light' : 'text-ink'}`}>
               <span className="min-w-0 flex-1 whitespace-normal leading-5">{t}</span>{k === value && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" className="shrink-0"><path d="m5 12 5 5 9-10" /></svg>}

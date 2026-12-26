@@ -6,7 +6,7 @@ import { Modal, SymTile, Dropdown } from './SitePanel'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
-import { fa } from '../data/market'
+import { fa, SYMBOLS } from '../data/market'
 import { useSort, SortHead } from './sort'
 import EmptyState from './Empty'
 
@@ -534,17 +534,20 @@ function Growth() {
 }
 
 function Capital() {
-  const [type, setType] = useState(0), [q, setQ] = useState(''), [applied, setApplied] = useState({ type: 0, q: '' })
-  const items = useMemo(() => CAP.filter(([s, , ti]) => (!applied.type || ti === applied.type) && (!applied.q || s.includes(applied.q.trim())))
-    .map(([s, n, ti, t, d], i) => ({ key: 'cp' + s + t, s, name: n, base: 2000 + i * 3100, mode: 'plain', date: `${d} · ${t}`, ti, note: <Hi t={CAP_TYPES[ti]} /> })), [applied])
+  const [type, setType] = useState(0), [q, setQ] = useState('')
+  const items = useMemo(() => CAP.filter(([s, n, ti]) => (!type || ti === type) && (!q.trim() || s.includes(q.trim()) || n.includes(q.trim())))
+    .map(([s, n, ti, t, d], i) => ({ key: 'cp' + s + t, s, name: n, base: 2000 + i * 3100, mode: 'plain', date: `${d} · ${t}`, ti, note: <Hi t={CAP_TYPES[ti]} /> })), [type, q])
   return (
     <>
-      <div className="mb-3 space-y-2">
-        <Dropdown full value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])} />
-        <div className="flex gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && setApplied({ type, q })} placeholder="نماد" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-center text-sm outline-none focus:border-brand/60" />
-          <button onClick={() => setApplied({ type, q })} className="h-10 rounded-xl bg-brand/15 px-5 text-sm font-bold text-brand-light hover:bg-brand/25">جستجو</button>
-        </div>
+      {/* one row: live symbol search + a compact notice-type filter */}
+      <div className="mb-3 flex gap-2">
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نام سهم" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
+        </label>
+        <div className="w-36 shrink-0"><Dropdown full wide align="left" value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])}
+          icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
         <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate"><b className="text-brand-light">{x.s}</b> <span className="text-muted">({x.name})</span></span></div>
@@ -739,7 +742,7 @@ function Rights() {
 const big = (v) => { const a = Math.abs(v); return a >= 1e9 ? `${fa(v / 1e9, 1)} B` : a >= 1e6 ? `${fa(v / 1e6, 1)} M` : fa(v) }
 function Holders() {
   const [sort, setSort] = useState('name'), [q, setQ] = useState(''), [help, setHelp] = useState(false), [open, setOpen] = useState(0)
-  const items = useMemo(() => HOLD.filter(([s, , h]) => !q.trim() || s.includes(q.trim()) || h.includes(q.trim()))
+  const items = useMemo(() => HOLD.filter(([s, , h]) => !q.trim() || s.includes(q.trim()) || h.includes(q.trim()) || (SYMBOLS.find((x) => x.s === s)?.n || '').includes(q.trim()))
     .sort((a, b) => (sort === 'name' ? a[0].localeCompare(b[0], 'fa') : sort === 'value' ? b[3] - a[3] : Math.abs(b[5]) - Math.abs(a[5])))
     .map(([s, m, h, val, vol, vp, oldV, oldP, newV, newP], i) => ({ key: 'ho' + s, s, m, h, val, vol, vp, oldV, oldP, newV, newP, base: 1500 + i * 2700, mode: 'plain', date: '۱۴۰۵/۰۹/۲۱',
       info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{big(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{big(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{big(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
@@ -750,10 +753,10 @@ function Holders() {
       <div className="mb-3 flex gap-2">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نام سهم یا سهامدار" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">×</button>}
         </label>
-        <div className="shrink-0"><Dropdown align="left" value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
+        <div className="w-36 shrink-0"><Dropdown full wide align="left" value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
