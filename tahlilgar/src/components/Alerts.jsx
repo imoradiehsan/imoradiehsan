@@ -106,7 +106,7 @@ export function AlertForm({ init, onSave, onCancel }) {
             <span className="text-sm font-bold">نوع هشدار</span>
             <div className="seg">{[['general', 'کلی'], ['value', 'مقادیر']].map(([k, t]) => (
               <button key={k} onClick={() => setType(k)} className="seg-item !px-4">
-                {type === k && <motion.span layoutId="al-type" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+                {type === k && <motion.span layoutId="al-type" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
                 <span className={`relative ${type === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
               </button>
             ))}</div>

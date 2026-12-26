@@ -51,7 +51,7 @@ const Sym = ({ s, m }) => <span className="inline-flex items-baseline gap-1.5"><
 const Seg = ({ opts, v, set, id }) => (
   <div className="seg !h-9 w-full">{opts.map(([k, t]) => (
     <button key={k} onClick={() => set(k)} className="seg-item flex-1 justify-center">
-      {v === k && <motion.span layoutId={id} className="absolute inset-0 rounded-[10px] bg-brand shadow-glow" />}
+      {v === k && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
       <span className={`relative ${v === k ? 'font-bold text-white' : ''}`}>{t}</span>
     </button>
   ))}</div>

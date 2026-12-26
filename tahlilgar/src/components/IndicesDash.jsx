@@ -89,7 +89,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
           <div className="flex flex-wrap items-center gap-2">
             <div className="seg !h-8">{RANGES.map(([k, t]) => (
               <button key={k} onClick={() => setRange(k)} className="seg-item !px-3">
-                {range === k && <motion.span layoutId="mt-range" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+                {range === k && <motion.span layoutId="mt-range" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
                 <span className={`relative ${range === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
               </button>
             ))}</div>
@@ -148,7 +148,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         <Card title="جریان پول حقیقی صنایع" aside={
           <div className="seg !h-7">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
             <button key={k} onClick={() => setFlow(k)} className="seg-item !px-2.5">
-              {flow === k && <motion.span layoutId="mt-flow" className={`absolute inset-0 rounded-[10px] ring-1 ${k === 'in' ? 'bg-up/15 ring-up/50' : 'bg-down/15 ring-down/50'}`} />}
+              {flow === k && <motion.span layoutId="mt-flow" className={`absolute inset-0 rounded-lg ring-1 ${k === 'in' ? 'bg-up/15 ring-up/50' : 'bg-down/15 ring-down/50'}`} />}
               <span className={`relative ${flow === k ? (k === 'in' ? 'font-bold text-up' : 'font-bold text-down') : ''}`}>{t}</span>
             </button>
           ))}</div>}>

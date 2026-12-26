@@ -100,7 +100,7 @@ function SettingsPanel({ cfg, set, all, close }) {
       <div className="scroll-y min-h-0 flex-1">
         {sec('نوع نقشه', <div className="seg !h-9 w-full">{[[false, 'نمادها'], [true, 'صنایع']].map(([k, t]) => (
           <button key={t} onClick={() => set({ byInd: k })} className="seg-item flex-1 justify-center">
-            {cfg.byInd === k && <motion.span layoutId="mm-type" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {cfg.byInd === k && <motion.span layoutId="mm-type" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative ${cfg.byInd === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>
         ))}</div>)}
@@ -172,7 +172,7 @@ export default function MarketMap({ openSym }) {
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5 text-xs">
         <div className="seg !h-8">{[['all', 'همه'], ['up', 'مثبت‌ها'], ['down', 'منفی‌ها']].map(([k, t]) => (
           <button key={k} onClick={() => setMode(k)} className="seg-item !px-3">
-            {mode === k && <motion.span layoutId="mm-mode" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {mode === k && <motion.span layoutId="mm-mode" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative ${mode === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>
         ))}</div>

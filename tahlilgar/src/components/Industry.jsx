@@ -60,7 +60,7 @@ export function IndustryList({ active, onPick }) {
           <span className="text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(net))}</b></span>
           <div className="seg !h-7">{[['in', 'بیشترین ورود'], ['out', 'بیشترین خروج']].map(([k, t]) => (
             <button key={k} onClick={() => setSort(k)} className="seg-item !px-2">
-              {sort === k && <motion.span layoutId="il-sort" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+              {sort === k && <motion.span layoutId="il-sort" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
               <span className={`relative ${sort === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
             </button>
           ))}</div>
@@ -123,7 +123,7 @@ export function IndustryView({ view, setView, pick, dark }) {
         </div>
         <div className="seg !h-9">{MODES.map(([k, t]) => (
           <button key={k} onClick={() => setView({ name, mode: k })} className="seg-item !px-3">
-            {mode === k && <motion.span layoutId="iv-mode" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {mode === k && <motion.span layoutId="iv-mode" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative flex items-center gap-1.5 ${mode === k ? 'font-bold text-brand-light' : ''}`}><Ico k={k} s={13} />{t}</span>
           </button>
         ))}</div>

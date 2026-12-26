@@ -43,7 +43,7 @@ function Seg({ items, value, onChange, id, icons = {} }) {
     <div className="seg">
       {items.map((t) => (
         <button key={t} onClick={() => onChange(t)} className="seg-item">
-          {value === t && <motion.span layoutId={id} className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+          {value === t && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
           <span className={`relative flex items-center gap-1 ${value === t ? 'font-bold text-brand-light' : ''}`}>{icons[t]}{t}</span>
         </button>
       ))}
