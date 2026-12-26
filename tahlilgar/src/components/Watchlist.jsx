@@ -62,26 +62,14 @@ function Toggle({ on, set, label }) {
 }
 
 /* ---------------- small centered dialog for name prompts and confirmations ---------------- */
-export function Dialog({ open, title, text, input, value, setValue, placeholder, okText = 'ذخیره', danger, onOk, onCancel }) {
+// confirm dialog: the app's standard centered warning (same as logout)
+export function Dialog({ open, title, text, okText = 'حذف', danger = true, onOk, onCancel }) {
   return (
-    <AnimatePresence>{open && (
-      <div className="fixed inset-0 z-[80] grid place-items-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onCancel} className="absolute inset-0 bg-black/50" />
-        <motion.div data-overlay role="alertdialog" aria-label={title} initial={{ scale: .92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ pointerEvents: 'none', scale: .92, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="relative w-full max-w-xs overflow-hidden rounded-2xl border border-line bg-surface text-center shadow-2xl">
-          <div className="space-y-3 px-5 pb-4 pt-5">
-            <h4 className="font-bold">{title}</h4>
-            {text && <p className="text-sm text-muted">{text}</p>}
-            {input && <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && value.trim() && onOk()} placeholder={placeholder}
-              className="h-11 w-full rounded-xl border border-line bg-surface2/60 px-3 text-sm outline-none focus:border-brand/60" />}
-          </div>
-          <div className="grid grid-cols-2 border-t border-line text-sm font-semibold">
-            <button onClick={onOk} disabled={input && !value.trim()} className={`border-l border-line py-3 transition-colors hover:bg-surface2 disabled:opacity-40 ${danger ? 'text-down' : 'text-brand-light'}`}>{okText}</button>
-            <button onClick={onCancel} className="py-3 transition-colors hover:bg-surface2">انصراف</button>
-          </div>
-        </motion.div>
-      </div>
-    )}</AnimatePresence>
+    <Modal open={open} onClose={onCancel} title={title} actions={<>
+      <button onClick={onOk} className={`h-11 flex-1 rounded-xl font-bold text-white ${danger ? 'bg-down' : 'bg-brand'}`}>{okText}</button>
+      <button onClick={onCancel} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
+      <p className="text-sm leading-7 text-muted">{text}</p>
+    </Modal>
   )
 }
 
