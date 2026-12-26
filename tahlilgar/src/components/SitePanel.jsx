@@ -316,7 +316,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
       </Modal>
-      <Modal open={dlg === 'invite'} onClose={() => setDlg(null)} title="معرفی به دوستان" actions={<button onClick={() => { navigator.clipboard?.writeText('https://tahlilgar.app/r/AR2481'); toast('لینک دعوت کپی شد'); setDlg(null) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white">کپی لینک دعوت</button>}>
+      <Modal side open={dlg === 'invite'} onClose={() => setDlg(null)} title="معرفی به دوستان" actions={<button onClick={() => { navigator.clipboard?.writeText('https://tahlilgar.app/r/AR2481'); toast('لینک دعوت کپی شد'); setDlg(null) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white">کپی لینک دعوت</button>}>
         <p className="text-sm leading-7 text-muted">با هر دوستی که با لینک شما اشتراک بخرد، <b className="text-ink">۷ روز اشتراک هدیه</b> می‌گیرید.</p>
         <div className="mt-3 flex h-11 items-center justify-between rounded-xl border border-dashed border-line bg-surface2/40 px-3 text-sm"><span className="text-muted">کد معرف</span><b className="num tracking-widest">AR2481</b></div>
       </Modal>
@@ -1307,7 +1307,7 @@ function HoldersHelp({ items = HOLDERS_HELP }) {
   return (
     <>
       <button onClick={() => setOpen(true)} title="راهنما" aria-label="راهنما" className="btn-icon"><InfoSquare set="light" size={18} primaryColor="currentColor" /></button>
-      <Modal open={open} title="راهنما" onClose={() => setOpen(false)} closeText="متوجه شدم" primary>
+      <Modal side open={open} title="راهنما" onClose={() => setOpen(false)} closeText="متوجه شدم" primary>
         <div className="space-y-2">
           {items.map(([q, a], i) => (
             <div key={q} className={`overflow-hidden rounded-2xl border ${acc === i ? 'border-brand/40' : 'border-line'}`}>
@@ -1435,7 +1435,7 @@ function HolderHistory({ sym, close, openSym }) {
             : <Empty text="با این فیلترها معامله‌ای پیدا نشد." />)}
         </motion.div>
       </AnimatePresence>
-      <Modal open={sheet} visible title="فیلتر سهامداران عمده" onClose={() => setSheet(false)}
+      <Modal side open={sheet} visible title="فیلتر سهامداران عمده" onClose={() => setSheet(false)}
         actions={<>
           <button onClick={() => setDraft({ name: 'all', pct: 'all', type: 'all' })} disabled={!Object.values(draft).some((v) => v !== 'all')} className="h-11 rounded-xl border border-line px-5 text-sm font-semibold text-muted transition-colors hover:text-ink disabled:opacity-40">پاک کردن</button>
           <motion.button whileTap={{ scale: .97 }} onClick={() => { setF(draft); setSheet(false) }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">اعمال فیلتر</motion.button>

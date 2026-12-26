@@ -92,7 +92,7 @@ export function FilterSide({ push }) {
       <CommonRun mode={common} list={list} close={() => setCommon(null)} />
       <RunResult />
       <LiveStart id={liveDlg} close={() => setLiveDlg(null)} onStart={(r) => { setSt({ live: { ...live, [liveDlg]: [...(live[liveDlg] || []), { id: Date.now(), ...r }] } }); setLiveDlg(null); toast('فیلتر زنده شروع شد') }} />
-      <Modal open={codeDlg} onClose={() => setCodeDlg(false)} title="ثبت کد فیلتر اشتراکی">
+      <Modal side open={codeDlg} onClose={() => setCodeDlg(false)} title="ثبت کد فیلتر اشتراکی">
         <form onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!c) return; const id = 'c' + Date.now(); setSt({ mine: [{ id, t: `فیلتر ${c}`, n: 3, code: c }, ...list], sel: id }); setCode(''); setCodeDlg(false); toast('فیلتر به فیلترهای من اضافه شد') }}>
           <p className="text-xs leading-6 text-muted">کد فیلتری را که با شما به اشتراک گذاشته شده وارد کنید تا به فیلترهای شما اضافه شود.</p>
           <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" placeholder="مثلاً FVIL98" className="mt-3 h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-center font-mono text-sm tracking-widest outline-none placeholder:font-sans placeholder:tracking-normal focus:border-brand" />
@@ -440,10 +440,10 @@ function FilterEditor({ f }) {
         {!f.bought && <button disabled={!list.length} onClick={() => { setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)), run: f.id, runs: st.runs - 1 }) }} className={FAB_TEXT}>{I.play}ذخیره و اجرای فیلتر</button>}
         {f.bought && <button onClick={() => setSt({ run: f.id, runs: st.runs - 1 })} className={FAB_TEXT}>{I.play}اجرای فیلتر</button>}
       </FabBar>
-      <Modal open={ren} onClose={() => setRen(false)} title="نام فیلتر" actions={<><button onClick={() => setRen(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={rename} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={ren} onClose={() => setRen(false)} title="نام فیلتر" actions={<><button onClick={() => setRen(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={rename} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <form onSubmit={(e) => { e.preventDefault(); rename() }}><input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" /></form>
       </Modal>
-      <Modal open={shift != null} onClose={() => setShift(null)} title="ویرایش روزهای شیفت" actions={<><button onClick={() => setShift(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const v = Math.max(0, Math.min(365, parseInt(String(shiftV).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 0)); setList(list.map((x) => (x.id === shift ? { ...x, s: v } : x))); setShift(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={shift != null} onClose={() => setShift(null)} title="ویرایش روزهای شیفت" actions={<><button onClick={() => setShift(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const v = Math.max(0, Math.min(365, parseInt(String(shiftV).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 0)); setList(list.map((x) => (x.id === shift ? { ...x, s: v } : x))); setShift(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <p className="text-xs leading-6 text-muted">با تعیین شیفت می‌توانید شرط را در روزهای قبل اعمال کنید. مثلاً اگر شیفت را ۳ بگذارید، این شرط ۳ روز قبل بررسی می‌شود.</p>
         <div className="mt-4 flex items-center justify-center gap-3 text-sm"><span>شیفت</span>
           <div className="flex items-center rounded-xl border border-line bg-surface2/40">
@@ -452,7 +452,7 @@ function FilterEditor({ f }) {
             <button onClick={() => setShiftV(String(Math.min(365, (+shiftV || 0) + 1)))} className="grid h-10 w-10 place-items-center text-lg text-muted hover:text-ink">+</button>
           </div><span className="text-muted">روز</span></div>
       </Modal>
-      <Modal open={edit != null} onClose={() => setEdit(null)} title="ویرایش شرط" actions={<><button onClick={() => setEdit(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setList(list.map((x) => (x.id === edit ? { ...x, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) } : x))); setEdit(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={edit != null} onClose={() => setEdit(null)} title="ویرایش شرط" actions={<><button onClick={() => setEdit(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setList(list.map((x) => (x.id === edit ? { ...x, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) } : x))); setEdit(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         {(() => { const c = list.find((x) => x.id === edit); if (!c) return null; return <>
           <p className="text-xs text-muted">{c.a}</p>
           <div className="mt-3 space-y-2.5">{c.f.map(([k, label]) => (
@@ -552,7 +552,7 @@ function ConditionWizard({ open, close, onAdd }) {
           <button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button>
         </div>
       </div>
-      <Modal open={!!cfg} onClose={() => setCfg(null)} title={cfg ? `تنظیمات ${cfg.fam.t}` : ''} actions={<><button onClick={() => setCfg(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const lab = indLabel(cfg.name, cfg.p); const fn = cfg.apply; setCfg(null); fn(lab) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={!!cfg} onClose={() => setCfg(null)} title={cfg ? `تنظیمات ${cfg.fam.t}` : ''} actions={<><button onClick={() => setCfg(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const lab = indLabel(cfg.name, cfg.p); const fn = cfg.apply; setCfg(null); fn(lab) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         {cfg && <div className="space-y-2.5" dir="ltr">{cfg.fam.f.map(([lab], i) => (
           <label key={lab} className="flex items-center justify-between gap-4"><span className="text-sm">{lab}</span><input value={cfg.p.v[i]} onChange={(e) => { const v = [...cfg.p.v]; v[i] = e.target.value.replace(/[^0-9.]/g, ''); setCfg({ ...cfg, p: { ...cfg.p, v } }) }} inputMode="decimal" className="h-10 w-28 rounded-xl border border-line bg-surface2/40 text-center text-sm outline-none focus:border-brand" /></label>))}
           {cfg.p.src && <div className="pt-1"><span className="text-sm">Source</span><div className="mt-2 grid grid-cols-4 gap-1.5">{SRC.map((x) => <button key={x} onClick={() => setCfg({ ...cfg, p: { ...cfg.p, src: x } })} className={`h-9 rounded-lg border text-xs transition-colors ${cfg.p.src === x ? 'border-brand bg-brand text-white' : 'border-line text-muted hover:text-ink'}`}>{x}</button>)}</div></div>}
@@ -603,7 +603,7 @@ function LiveStart({ id, close, onStart }) {
   const ok = mode === 'close' || (n >= 1 && n <= 1440)
   const Radio = ({ v, t }) => <button onClick={() => setMode(v)} className="flex w-full items-center gap-3 py-2 text-right text-sm"><span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${mode === v ? 'border-brand' : 'border-line'}`}>{mode === v && <i className="h-2.5 w-2.5 rounded-full bg-brand" />}</span>{t}</button>
   return (
-    <Modal open={!!id} onClose={close} title="شروع فیلتر زنده" actions={<><button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!ok} onClick={() => onStart({ tf, mode, every: n })} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">تأیید</button></>}>
+    <Modal side open={!!id} onClose={close} title="شروع فیلتر زنده" actions={<><button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!ok} onClick={() => onStart({ tf, mode, every: n })} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">تأیید</button></>}>
       <p className="text-xs leading-6 text-muted">با اجرای فیلتر زنده در ساعت بازار، به محض ورود نماد جدید به فیلتر از آن مطلع می‌شوید.</p>
       <div className="mt-4 flex items-center justify-between gap-3"><span className="text-sm">تایم‌فریم</span>
         <button onClick={() => { setTmp(tf); setTfDlg(true) }} className="flex h-10 w-40 items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50"><span>{tf}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button></div>
@@ -628,7 +628,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
   const out = tab === 'min' ? `${fa(mins)} دقیقه` : lv
   const pct = ((mins - 1) / 59) * 100
   return (
-    <Modal open={open} onClose={onClose} title="تایم‌فریم" actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => onSave(out)} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره <span className="font-normal opacity-80">({out})</span></button></>}>
+    <Modal side open={open} onClose={onClose} title="تایم‌فریم" actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => onSave(out)} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره <span className="font-normal opacity-80">({out})</span></button></>}>
       <div className="seg !h-10 w-full">
         {[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']].map(([k, t]) => (
           <button key={k} onClick={() => setTab(k)} className="seg-item flex-1 justify-center !text-sm">

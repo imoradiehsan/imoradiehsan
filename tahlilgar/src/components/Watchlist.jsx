@@ -348,7 +348,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
         onOk={() => { setItems(list.items.filter((x) => x !== del)); say(`نماد ${del} از ${list.name} حذف شد`); setDel(null) }} onCancel={() => setDel(null)} />
       <StrategySheet open={sheet === 'strategy'} close={() => setSheet(null)} target={sub === 'watch' ? list : plist} onRun={(name, n) => say(`استراتژی «${name}» روی ${fa(n)} نماد اجرا شد`)} />
       <AddSheet open={sheet === 'add'} close={() => setSheet(null)} items={list.items} setItems={setItems} name={list.name} say={say} />
-      <Modal open={sheet === 'settings'} title="تنظیمات دیده‌بان" onClose={() => setSheet(null)} closeText="تایید" primary>
+      <Modal side open={sheet === 'settings'} title="تنظیمات دیده‌بان" onClose={() => setSheet(null)} closeText="تایید" primary>
         <div className="space-y-3">
           {[['vol', 'نمایش ستون حجم معامله'], ['chart', 'نمایش نمودار ۱ ماهه']].map(([k, t]) => (
             <div key={k} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm"><span>{t}</span><Toggle on={opts[k]} set={(v) => setOpts({ ...opts, [k]: v })} label="" /></div>
@@ -371,7 +371,7 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
   const confirmDel = () => { const rest = lists.filter((l) => l.id !== delId); setLists(rest); if (pick === delId) setPick(rest[0].id); if (cur === delId) setCur(rest[0].id); setDelId(null) }
   const field = 'h-9 min-w-0 flex-1 rounded-lg border border-brand/50 bg-surface2 px-3 text-sm outline-none'
   return (
-    <Modal open={open} title={kind === 'پرتفوی' ? 'پرتفوی‌ها' : 'دیده‌بان‌ها'} onClose={close}
+    <Modal side open={open} title={kind === 'پرتفوی' ? 'پرتفوی‌ها' : 'دیده‌بان‌ها'} onClose={close}
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { setCur(pick); close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">تایید</motion.button>}>
       <Reorder.Group axis="y" values={lists} onReorder={setLists} className="select-none space-y-2">
         {lists.map((l) => <ListRow key={l.id} l={l} on={pick === l.id} pick={() => setPick(l.id)} editing={edit === l.id}
@@ -426,7 +426,7 @@ function AddSheet({ open, close, items, setItems, name, say }) {
   const [q, setQ] = useState('')
   const found = SYMBOLS.filter((x) => x.s.includes(q) || x.n.includes(q))
   return (
-    <Modal open={open} title={`افزودن نماد به «${name}»`} onClose={close} closeText="تایید" primary>
+    <Modal side open={open} title={`افزودن نماد به «${name}»`} onClose={close} closeText="تایید" primary>
       <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد..." className="mb-3 h-11 w-full rounded-xl border border-line bg-surface2/50 px-4 text-sm outline-none focus:border-brand/60" />
       <div className="space-y-1">
         {found.map((x) => { const on = items.includes(x.s); return (
@@ -465,7 +465,7 @@ function StrategySheet({ open, close, target, onRun }) {
   const [pick, setPick] = useState('breakout')
   const cur = STRATS.find((x) => x[0] === pick)
   return (
-    <Modal open={open} title="اجرای استراتژی" onClose={close}
+    <Modal side open={open} title="اجرای استراتژی" onClose={close}
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { onRun(cur[1], target.items.length); close() }} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">{I.play} اجرا روی «{target.name}» ({fa(target.items.length)} نماد)</motion.button>}>
       <div className="space-y-2">
         {STRATS.map(([k, t, d]) => (

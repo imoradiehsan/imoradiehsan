@@ -60,7 +60,7 @@ export function ProfileSide({ push }) {
           <span className="text-muted">{ico(ArrowLeft, 16)}</span>
         </button>))}</div>
 
-      <Modal open={edit} onClose={() => setEdit(false)} title="ویرایش پروفایل"
+      <Modal side open={edit} onClose={() => setEdit(false)} title="ویرایش پروفایل"
         actions={<><button disabled={!okName} onClick={() => { setSt({ me: draft }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button><button onClick={() => setEdit(false)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">بستن</button></>}>
         <div className="space-y-4 text-sm">
           <div className="flex items-center gap-3"><Avatar n={draft.name || '؟'} s={56} /><button onClick={() => toast('در نسخه نهایی، انتخاب تصویر باز می‌شود', 'info')} className="text-sm font-bold text-brand-light">تغییر تصویر پروفایل</button></div>
@@ -130,7 +130,7 @@ export function UserProfile({ u, tone, back }) {
         </div>
       </div>
 
-      <Modal open={menu} onClose={() => setMenu(false)} title={u}>
+      <Modal side open={menu} onClose={() => setMenu(false)} title={u}>
         <div className="-mx-1 divide-y divide-line overflow-hidden rounded-xl border border-line">
           <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
           <button className={row + ' text-down'} onClick={() => { setMenu(false); isBlocked ? (setSt({ blocked: blocked.filter((x) => x !== u) }), toast('کاربر از حالت مسدود خارج شد')) : setAsk(true) }}>{isBlocked ? 'رفع مسدودی' : 'مسدود کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></svg></button>

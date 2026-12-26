@@ -75,11 +75,11 @@ function PlanCard({ pl, per, onBuy, i }) {
 
 function Checkout({ plan, per, setPer, close }) {
   const [code, setCode] = useState(''), [applied, setApplied] = useState(0)
-  if (!plan) return <Modal open={false} onClose={close} />
+  if (!plan) return <Modal side open={false} onClose={close} />
   const p = price(plan, per), disc = Math.round(p.pay * applied / 100), tax = Math.round((p.pay - disc) * .1), total = p.pay - disc + tax
   const row = (k, v, cls = '') => <div className="flex items-center justify-between py-1.5 text-sm"><span className="text-muted">{k}</span><b className={`num ${cls}`}>{v}</b></div>
   return (
-    <Modal open={!!plan} onClose={close} title={`خرید اشتراک ${plan.t}`}
+    <Modal side open={!!plan} onClose={close} title={`خرید اشتراک ${plan.t}`}
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید · ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
       <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
         <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
@@ -164,7 +164,7 @@ function Extras({ k, close }) {
       act: <button disabled={nid.length !== 10} onClick={() => { close(); toast('درخواست فعال‌سازی ثبت شد') }} className={primary}>ثبت</button> },
   }
   const m = k && M[k]
-  return <Modal open={!!m} onClose={close} title={m?.t} actions={m?.act}>{m?.body}</Modal>
+  return <Modal side open={!!m} onClose={close} title={m?.t} actions={m?.act}>{m?.body}</Modal>
 }
 
 /* full plan comparison: sticky tier header, collapsible categories */
