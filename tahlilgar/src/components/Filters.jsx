@@ -117,12 +117,12 @@ export function FilterSide({ push }) {
                 <button title="اجرا" onClick={(e) => { e.stopPropagation(); setSt({ run: f.id, sel: f.id, runs: st.runs - 1 }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('فیلتر حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
-              {(live[f.id] || []).length > 0 && <div className="relative mr-5 mt-1 space-y-1 border-r-2 border-down/30 pr-3">{(live[f.id] || []).map((r) => (
-                <div key={r.id} className="relative flex items-center gap-2 rounded-xl border border-down/20 bg-down/5 px-3 py-2 text-[11px] before:absolute before:-right-3 before:top-1/2 before:h-0.5 before:w-3 before:bg-down/30">
-                  <span className="text-muted">تایم‌فریم: <b className="text-ink">{r.tf}</b></span><i className="h-3 w-px bg-line" />
-                  <span className="text-muted">{r.mode === 'close' ? 'پس از بسته شدن کندل' : <>تناوب: <b className="num text-ink">{fa(r.every)} دقیقه</b></>}</span>
-                  <span className="mr-auto flex items-center gap-1 font-bold text-down"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />زنده</span>
-                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('فیلتر زنده متوقف شد') }} className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" /></svg></button>
+              {(live[f.id] || []).length > 0 && <div className="mx-2.5 -mt-px space-y-1">{(live[f.id] || []).map((r, i) => (
+                <div key={r.id} className={`flex h-11 items-center gap-2 border border-line bg-surface2/30 px-3 text-xs ${i === 0 ? 'rounded-b-xl border-t-0' : 'rounded-xl'}`}>
+                  <span className="text-muted">تایم‌فریم: <b className="font-bold text-ink">{r.tf}</b></span>
+                  {r.mode !== 'close' && <><i className="h-3.5 w-px bg-line" /><span className="text-muted">تناوب: <b className="num font-bold text-ink">{fa(r.every)} دقیقه</b></span></>}
+                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('فیلتر زنده متوقف شد') }} className="mr-auto grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><rect x="9" y="9" width="6" height="6" rx="1.2" /></svg></button>
+                  <span className="flex items-center gap-1 text-[11px] text-down/70"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down/80" />زنده</span>
                 </div>))}</div>}
             </div>))}
             {!list.length && <div className="grid h-40 place-items-center text-xs text-muted">هنوز فیلتری نساخته‌اید</div>}
@@ -632,7 +632,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
       <div className="seg !h-10 w-full">
         {[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']].map(([k, t]) => (
           <button key={k} onClick={() => setTab(k)} className="seg-item flex-1 justify-center !text-sm">
-            {tab === k && <motion.span layoutId="tf-tab" className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
+            {tab === k && <span className="absolute inset-0 rounded-[10px] bg-brand/15 ring-1 ring-brand/50" />}
             <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
           </button>))}
       </div>
