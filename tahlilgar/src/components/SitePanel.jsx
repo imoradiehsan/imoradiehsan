@@ -1585,7 +1585,7 @@ function PageBar({ title, close, group, children }) {
   )
 }
 function SoonPage({ k, close }) {
-  const m = MENU_ITEMS[k]
+  const m = MENU_ITEMS[k] || { label: 'این بخش', g: '' }
   return (
     <>
       <PageBar title={m.label} group={m.g} close={close} />
