@@ -14,7 +14,7 @@ const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" /
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
 // shared: right panel picks a chat, left panel shows posts or that chat
-let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'علی رضایی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
+let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'احسان مرادی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 

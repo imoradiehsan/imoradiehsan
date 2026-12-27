@@ -279,15 +279,15 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         </nav>
         <div className="flex-1" />
         <div className="relative" {...hover('profile')}>
-          <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ع<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
+          <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
               <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className="relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] px-3 pb-2.5 pt-3 text-white transition hover:brightness-105">
                 <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
                 <div className="relative flex items-center gap-2.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold ring-2 ring-white/40">ع</span>
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">علی رضایی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">۲۴</b> روز</span></span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold ring-2 ring-white/40">ا</span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">۲۴</b> روز</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">تمدید</button>
                 </div>
                 <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[80%] rounded-full bg-white" /></div>
