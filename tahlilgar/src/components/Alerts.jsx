@@ -39,9 +39,9 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
             const n = SYMBOLS.find((x) => x.s === a.s)?.n
             return (
               <motion.div key={a.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: -30 }} onClick={() => pick(a.s)}
-                className={`relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border p-3 pr-4 transition-colors ${sym?.s === a.s ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/30 hover:border-brand/40'}`}>
+                className={`group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border p-3 pr-4 transition-colors ${sym?.s === a.s ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/30 hover:border-brand/40'}`}>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm"><b className="text-brand-light">{a.s}</b>{n && <span className="mr-1 text-[11px] text-muted">({n})</span>}</div>
+                  <div className="text-sm"><b className="text-ink transition-colors group-hover:text-brand-light">{a.s}</b>{n && <span className="mr-1 text-[11px] text-muted">({n})</span>}</div>
                   <div className="mt-1.5 text-xs">{describe(a)}</div>
                 </div>
                 <button onClick={(e) => { e.stopPropagation(); edit(i) }} title="ویرایش" className="btn-icon">{ic(EditSquare, 16)}</button>

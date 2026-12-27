@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { motion } from 'framer-motion'
 import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
-import { NEWS, TOOLS } from './Tools'
+import { NEWS, TOOLS, CAP, CRYPTO, FOREX, GOODS, AGM, CoinIcon, PairIcon, Disc, goodsSvg } from './Tools'
+import { ChartTip } from './Tooltip'
 
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 const go = (k) => window.dispatchEvent(new CustomEvent('open-feature', { detail: k }))
@@ -44,6 +46,155 @@ const FEATURES = [
   ['social', 'شبکه اجتماعی', 'نظر و تحلیل کاربران', Chat, 'from-cyan-500 to-sky-500'],
   ['learn', 'آموزش', 'از پایه تا حرفه‌ای', Paper, 'from-lime-500 to-emerald-500'],
 ]
+
+// ---- big index chart ----
+const IDX = [['شاخص کل', 3184520, 1.24], ['شاخص هم‌وزن', 924310, .68], ['شاخص فرابورس', 41260, -.31], ['شاخص قیمت', 1052300, .92]]
+const RANGES = [['d', '۱ روز', 40], ['w', '۱ هفته', 35], ['m', '۱ ماه', 30], ['y', '۱ سال', 52]]
+const idxSeries = (base, c, n, seed) => {
+  const w = walk(seed, n, c >= 0 ? .6 : -.6), last = w[w.length - 1]
+  return w.map((v, i) => ({ i, v: Math.round(base * (1 + (v - last) / 900)) }))
+}
+const LABELS = { d: (i) => `${fa(9 + Math.floor(i / 12))}:${fa((i % 12) * 5).padStart(2, '۰')}`, w: (i) => ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'][Math.floor(i / 7) % 5], m: (i) => `${fa(i + 1)} آذر`, y: (i) => ['دی', 'بهمن', 'اسفند', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.floor(i / 4.4) % 12] }
+function IndexChart() {
+  const [k, setK] = useState(0), [r, setR] = useState('d')
+  const [t, base, c] = IDX[k], n = RANGES.find((x) => x[0] === r)[2]
+  const data = useMemo(() => idxSeries(base, c * (r === 'y' ? 8 : r === 'm' ? 3 : 1), n, k * 7 + n), [k, r])
+  const first = data[0].v, ch = (base - first) / first * 100, upc = ch >= 0, col = upc ? 'rgb(var(--up))' : 'rgb(var(--down))'
+  return (
+    <div className={`${card} p-4`}>
+      <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
+        {IDX.map(([n2, v, cc], i) => (
+          <button key={n2} onClick={() => setK(i)} className={`flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${k === i ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
+            <span><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm">{fa(v)}</b></span>{pct(cc)}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><span className="text-xs text-muted">{t}</span><div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}</div></div>
+        <div className="seg !h-8 shrink-0">{RANGES.map(([kk, tt]) => (
+          <button key={kk} onClick={() => setR(kk)} className="seg-item !px-2.5 whitespace-nowrap">
+            {r === kk && <motion.span layoutId="home-rng" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative ${r === kk ? 'font-bold text-brand-light' : ''}`}>{tt}</span>
+          </button>))}
+        </div>
+      </div>
+      <div className="mt-3 h-56" dir="ltr">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+            <defs><linearGradient id="hix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".3" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
+            <XAxis dataKey="i" tickFormatter={LABELS[r]} interval={Math.floor(n / 5)} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
+            <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={(v) => fa(v)} width={70} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={({ active, payload }) => active && payload?.length ? <ChartTip title={LABELS[r](payload[0].payload.i)} rows={[[t, fa(payload[0].value)]]} /> : null} />
+            <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
+
+// ---- global markets ----
+const GTABS = [['fx', 'ارز و طلا'], ['crypto', 'کریپتو'], ['forex', 'فارکس']]
+const gRows = (k) => k === 'crypto' ? CRYPTO.slice(0, 6).map(([s, n, p, , c]) => ({ k: s, icon: <CoinIcon s={s} size={28} />, t: s, sub: n, p: '$' + fa(p, p < 10 ? 4 : 2), c, go: 't:crypto' }))
+  : k === 'forex' ? FOREX.slice(0, 6).map(([s, p, , c]) => ({ k: s, icon: <PairIcon s={s} size={28} />, t: s.slice(0, 3) + '/' + s.slice(3), sub: 'فارکس', p: fa(p, 4), c, go: 't:crypto' }))
+  : [...GOODS.cur.slice(0, 2), ...GOODS.coin.slice(0, 2), ...GOODS.gold.slice(0, 2)].map(([n, p, , c]) => ({ k: n, icon: goodsSvg(n) ? <Disc svg={goodsSvg(n)} size={28} /> : <span className="h-7 w-7 rounded-full bg-surface2" />, t: n, sub: 'ریال', p: fa(Math.round(p / 10)), c, go: 't:fx' }))
+function Global() {
+  const [k, setK] = useState('fx')
+  const rows = useMemo(() => gRows(k), [k])
+  return (
+    <div className={`${card} flex flex-col p-4`}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="font-bold">بازارهای جهانی</h3>
+        <div className="seg !h-8 shrink-0">{GTABS.map(([kk, tt]) => (
+          <button key={kk} onClick={() => setK(kk)} className="seg-item !px-2.5 whitespace-nowrap">
+            {k === kk && <motion.span layoutId="home-gl" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative ${k === kk ? 'font-bold text-brand-light' : ''}`}>{tt}</span>
+          </button>))}
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col justify-between divide-y divide-line">
+        {rows.map((x) => (
+          <button key={x.k} onClick={() => go(x.go)} className="group flex items-center gap-3 py-2 text-right">
+            {x.icon}
+            <span className="min-w-0 flex-1"><b className="block truncate text-sm transition-colors group-hover:text-brand-light">{x.t}</b><span className="block truncate text-[11px] text-muted">{x.sub}</span></span>
+            <span className="text-left"><b className="num block text-sm" dir="ltr">{x.p}</b><span className="text-[11px]">{pct(x.c)}</span></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ---- mini heatmap ----
+function Heat({ openSym }) {
+  const list = [...SYMBOLS].sort((a, b) => parseFloat(b.mc) - parseFloat(a.mc))
+  const bg = (c) => c >= 3 ? 'bg-up' : c >= 1 ? 'bg-up/70' : c >= 0 ? 'bg-up/40' : c > -1 ? 'bg-down/40' : c > -3 ? 'bg-down/70' : 'bg-down'
+  return (
+    <div className={`${card} flex flex-col p-4`}>
+      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">نقشه بازار</h3><button onClick={() => go('map')} className="flex items-center text-[11px] text-muted hover:text-brand-light">نقشه کامل<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
+      <div className="grid flex-1 auto-rows-fr grid-cols-4 gap-1.5">
+        {list.map((x, i) => (
+          <motion.button key={x.s} whileHover={{ scale: 1.04 }} onClick={() => openSym(x)} className={`${bg(x.c)} ${i < 2 ? 'col-span-2' : ''} flex min-h-[54px] flex-col items-center justify-center rounded-lg text-white`}>
+            <b className="text-xs">{x.s}</b><span dir="ltr" className="num text-[10px] opacity-90">{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span>
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ---- upcoming events ----
+const EVENTS = [
+  ...AGM.slice(0, 4).map(([s, , d, t, ag]) => { return { s, d, t: 'مجمع ' + t, sub: ag, c: 'bg-brand', go: 't:agm' } }),
+  ...CAP.slice(0, 2).map(([s, n, pc]) => ({ s, d: '۰۹/۲۴', t: 'افزایش سرمایه', sub: n + ' · ' + fa(pc) + ' مرحله', c: 'bg-up', go: 't:capital' })),
+].sort((a, b) => a.d.localeCompare(b.d))
+function Events() {
+  return (
+    <div className={`${card} flex flex-col p-4`}>
+      <div className="mb-2 flex items-center justify-between"><h3 className="font-bold">رویدادهای پیش رو</h3><button onClick={() => go('t:agm')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه مجامع<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
+      <div className="flex flex-1 flex-col justify-between divide-y divide-line">
+        {EVENTS.map((e, i) => { const [m, day] = e.d.split('/'); return (
+          <button key={i} onClick={() => go(e.go)} className="group flex items-center gap-3 py-2 text-right">
+            <span className="grid w-11 shrink-0 place-items-center rounded-xl bg-surface2/60 py-1 leading-4"><b className="num text-sm">{day}</b><span className="text-[9px] text-muted">{m === '۰۹' ? 'آذر' : 'دی'}</span></span>
+            <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5"><b className="text-sm transition-colors group-hover:text-brand-light">{e.s}</b><span className={`h-1.5 w-1.5 rounded-full ${e.c}`} /><span className="text-[11px] text-muted">{e.t}</span></span><span className="block truncate text-[11px] text-muted">{e.sub}</span></span>
+          </button>) })}
+      </div>
+    </div>
+  )
+}
+
+// ---- community ideas ----
+const IDEAS = [
+  ['فولاد', 'نوسان‌گیر', 'شکست مقاومت ۶۳۰۰ با حجم بالا', 1, 142, '۲ ساعت پیش'],
+  ['شستا', 'سرو_سبز', 'تشکیل الگوی کف دوقلو در تایم روزانه', 1, 98, '۴ ساعت پیش'],
+  ['خودرو', 'ماهی_طلایی', 'خروج پول حقیقی؛ احتیاط تا حمایت ۲۷۰۰', -1, 76, '۵ ساعت پیش'],
+  ['فملی', 'تحلیل‌چی', 'واگرایی مثبت MACD و آماده برگشت', 1, 64, 'دیروز'],
+]
+function Ideas() {
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ایده‌های برتر کاربران</h3><button onClick={() => go('social')} className="flex items-center text-[11px] text-muted hover:text-brand-light">شبکه اجتماعی<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {IDEAS.map(([s, u, t, d, likes, when], i) => (
+          <motion.button key={s} whileHover={{ y: -3 }} onClick={() => go('social')} className={`${card} group overflow-hidden text-right transition-colors hover:border-brand/40`}>
+            <div className={`relative h-24 bg-surface2/40 px-2 pt-3 ${d > 0 ? 'text-up' : 'text-down'}`}>
+              <Spark data={walk(i * 5 + 11, 30, d * 1.2)} up={d > 0} />
+              <span className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${d > 0 ? 'bg-up' : 'bg-down'}`}>{s} · {d > 0 ? 'خرید' : 'فروش'}</span>
+            </div>
+            <div className="p-3">
+              <b className="line-clamp-2 text-xs leading-5 transition-colors group-hover:text-brand-light">{t}</b>
+              <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
+                <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-[9px] font-bold text-white">{u[0]}</span>{u}</span>
+                <span className="num">♥ {fa(likes)} · {when}</span>
+              </div>
+            </div>
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const QUICK = ['pullback', 'pdiffUp', 'pdiffDn', 'sr', 'vol', 'qbuy', 'agm', 'capital']
 
 export default function MarketHome({ openSym }) {
@@ -53,6 +204,7 @@ export default function MarketHome({ openSym }) {
     const l = [...SYMBOLS]
     if (mv === 'up') return l.sort((a, b) => b.c - a.c).slice(0, 6)
     if (mv === 'down') return l.sort((a, b) => a.c - b.c).slice(0, 6)
+    if (mv === 'vola') return l.sort((a, b) => Math.abs(b.c) - Math.abs(a.c)).slice(0, 6)
     return l.sort((a, b) => parseInt(b.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) - parseInt(a.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))).slice(0, 6)
   }, [mv])
   const inds = useMemo(() => {
@@ -77,16 +229,7 @@ export default function MarketHome({ openSym }) {
           </span>
         </motion.div>
 
-        {/* indices */}
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {INDICES.map(([t, v, c, k], i) => (
-            <motion.button key={t} {...rise(i + 1)} onClick={() => go(k)} className={`${card} group p-4 text-right transition-colors hover:border-brand/40`}>
-              <div className="flex items-center justify-between text-xs text-muted"><span className="transition-colors group-hover:text-brand-light">{t}</span>{pct(c)}</div>
-              <b className="num mt-1.5 block text-lg">{typeof v === 'number' ? fa(v) : v}</b>
-              <div className={`mt-2 ${c >= 0 ? 'text-up' : 'text-down'}`}><Spark data={walk(i + 3, 28, c >= 0 ? .9 : -.9)} up={c >= 0} /></div>
-            </motion.button>
-          ))}
-        </div>
+        <motion.div {...rise(1)}><IndexChart /></motion.div>
 
         <div className="grid gap-3 lg:grid-cols-2">
           {/* breadth */}
@@ -128,7 +271,7 @@ export default function MarketHome({ openSym }) {
           <motion.div {...rise(7)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="font-bold">نمادهای برتر</h3>
-              <div className="seg !h-8 shrink-0">{[['up', 'بیشترین رشد'], ['down', 'بیشترین افت'], ['vol', 'پرحجم']].map(([k, t]) => (
+              <div className="seg !h-8 shrink-0">{[['up', 'بیشترین رشد'], ['down', 'بیشترین افت'], ['vola', 'پرنوسان'], ['vol', 'پرحجم']].map(([k, t]) => (
                 <button key={k} onClick={() => setMv(k)} className="seg-item !px-2.5 whitespace-nowrap">
                   {mv === k && <motion.span layoutId="home-mv" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
                   <span className={`relative ${mv === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
@@ -164,15 +307,7 @@ export default function MarketHome({ openSym }) {
           </motion.div>
         </div>
 
-        {/* assets */}
-        <motion.div {...rise(9)} className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {ASSETS.map(([t, v, c]) => (
-            <button key={t} onClick={() => go(t === 'بیت‌کوین' ? 't:crypto' : 't:fx')} className={`${card} group flex items-center justify-between gap-2 px-4 py-3 text-right transition-colors hover:border-brand/40`}>
-              <span className="text-xs text-muted transition-colors group-hover:text-brand-light">{t}</span>
-              <span className="text-left"><b className="num block text-sm" dir="ltr">{v}</b><span className="text-[11px]">{pct(c)}</span></span>
-            </button>
-          ))}
-        </motion.div>
+        <motion.div {...rise(9)} className="grid gap-3 lg:grid-cols-[1.4fr_1fr]"><Global /><Heat openSym={openSym} /></motion.div>
 
         {/* features */}
         <motion.div {...rise(10)}>
@@ -188,11 +323,10 @@ export default function MarketHome({ openSym }) {
           </div>
         </motion.div>
 
-        <div className="grid gap-3 lg:grid-cols-2">
-          {/* tools today */}
+        {/* tools today */}
           <motion.div {...rise(11)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
-            <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
               {tools.map((t) => (
                 <button key={t.k} onClick={() => go('t:' + t.k)} className="group flex items-center gap-2.5 rounded-xl bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:bg-brand/10">
                   <span className={`h-8 w-1 shrink-0 rounded-full ${t.c}`} />
@@ -202,11 +336,21 @@ export default function MarketHome({ openSym }) {
               ))}
             </div>
           </motion.div>
+
+        <motion.div {...rise(11)}><Ideas /></motion.div>
+
+        <div className="grid gap-3 lg:grid-cols-2">
+          <motion.div {...rise(11)} className="flex"><div className="flex-1"><Events /></div></motion.div>
           {/* news */}
           <motion.div {...rise(12)} className={`${card} flex flex-col p-4`}>
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">آخرین اخبار</h3><button onClick={() => go('t:news')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه اخبار<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
             <div className="flex flex-1 flex-col justify-between divide-y divide-line">
-              {NEWS.slice(0, 5).map((n) => (
+              <button onClick={() => go('t:news')} className="group block w-full pb-3 text-right">
+                <span className="mb-1.5 inline-block rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">خبر برتر</span>
+                <b className="line-clamp-2 text-sm leading-6 transition-colors group-hover:text-brand-light">{NEWS[0].t}</b>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted">{NEWS[0].body}</p>
+              </button>
+              {NEWS.slice(1, 5).map((n) => (
                 <button key={n.key} onClick={() => go('t:news')} className="group block w-full py-2.5 text-right">
                   <b className="line-clamp-1 text-xs leading-6 transition-colors group-hover:text-brand-light">{n.t}</b>
                   <span className="num text-[10px] text-muted">{n.src} · {n.h}</span>
