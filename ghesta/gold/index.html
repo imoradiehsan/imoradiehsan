@@ -228,6 +228,16 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 .specs b{font-weight:900;font-size:17px}
 @media(max-width:1000px){.hcard{grid-template-columns:minmax(0,1fr);padding:32px 24px 80px;text-align:center}.hcard .hart{order:-1;min-height:200px}.hcard .lead{margin-inline:auto}.hcard .cta{justify-content:center}.specs{width:calc(100% - 32px);grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}.specs li:nth-child(3){border:0}}
 @media(max-width:600px){.hcard .hart img{width:180px}.hcard .cta .btn{flex:1 1 100%}.specs li{flex-direction:column;text-align:center;font-size:13px;gap:6px}.specs b{font-size:15px}}
+
+.art .intro{font-size:17px;color:#18181b}
+.art ul{margin:0;padding-inline-start:20px;color:var(--ink2);display:grid;gap:6px;line-height:1.9}
+.tw{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.tw table{width:100%;border-collapse:collapse;font-size:15px}
+.tw th{background:#f2f6ff;color:#0a2557;font-weight:700;text-align:start;padding:12px 16px}
+.tw td{padding:12px 16px;border-top:1px solid var(--line);color:#18181b}
+.tw tbody tr:nth-child(even) td{background:#fafbfe}
+.tw td:first-child{font-weight:600;color:#0a2557}
+@media(max-width:600px){.tw table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;background:none!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2);font-weight:500}}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;gap:20px;height:72px}
 .hd .act{margin-inline-start:auto;display:flex;gap:6px}
@@ -445,18 +455,35 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
 </div></section>
 
 <section id="guide"><div class="w">
-  <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">راهنمای کامل</span><h2>هر آنچه قبل از خرید طلای قسطی باید بدانید</h2><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
+  <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">راهنمای کامل</span><h2>هر آنچه قبل از خرید طلای قسطی باید بدانید</h2><p>شرایط، اقساط، هزینه‌ها و نحوهٔ خرید قسطی طلا در قسطا</p><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
   <article class="art rv">
-    <h3>خرید اقساطی طلا چیست؟</h3>
-    <p>خرید اقساطی طلا یعنی امروز طلا می‌خرید و پول آن را در چند قسط می‌پردازید. در قسطا، طلای ۱۸ عیار به‌صورت دیجیتال و به مبلغ ۱۰ تا ۱۰۰ میلیون تومان خریداری می‌شود و هزینهٔ آن در ۳ قسط برابر پرداخت می‌شود. قسط اول همان روز خرید پرداخت می‌شود و خود طلا ضمانت پرداخت است؛ بنابراین برای خرید طلای قسطی نیازی به چک یا ضامن ندارید.</p>
-    <h3>طلای قسطی به نام چه کسی ثبت می‌شود؟</h3>
-    <p>از لحظهٔ پرداخت قسط اول، طلا به نام خود شما ثبت می‌شود. تا تسویهٔ کامل اقساط، طلا به‌عنوان وثیقه قفل است و نمی‌توانید آن را بفروشید یا منتقل کنید. پس از پرداخت قسط سوم، قفل برداشته می‌شود و می‌توانید طلا را نگه دارید یا همه یا بخشی از آن را بفروشید.</p>
-    <h3>هزینه‌های خرید قسطی طلا چقدر است؟</h3>
-    <p>هزینهٔ خرید قسطی طلا شامل هزینهٔ عملیات و هزینهٔ اعتبار است و همهٔ آن پیش از خرید به شما نشان داده می‌شود. برای مثال، در خرید ۶۰ میلیون تومانی، کل هزینهٔ قسطی خریدن حدود ۱۰٫۵٪ مبلغ خرید است. هزینهٔ عملیات جدا از اقساط و زودتر از همه پرداخت می‌شود و اگر خرید انجام نشود، پس از کسر هزینهٔ استعلام‌ها به کیف پول شما برمی‌گردد.</p>
+    <p class="intro">خرید طلا یکی از رایج‌ترین روش‌های حفظ ارزش پول است، اما تهیهٔ کل مبلغ به‌صورت یکجا همیشه ساده نیست. با خرید قسطی طلا در قسطا، طلای ۱۸ عیار را امروز با قیمت روز می‌خرید و هزینه‌اش را در سه قسط برابر می‌پردازید؛ بدون چک، بدون ضامن و کاملاً آنلاین.</p>
+    <h3>خرید اقساطی طلا در قسطا چیست؟</h3>
+    <p>در این طرح، مبلغی بین ۱۰ تا ۱۰۰ میلیون تومان را انتخاب می‌کنید. قسط اول همان روز خرید پرداخت می‌شود و طلا با قیمت روز خریده و به نام شما ثبت می‌شود. خود طلا ضمانت پرداخت است و تا تسویهٔ کامل قفل می‌ماند. بعد از قسط سوم، طلا آزاد می‌شود و می‌توانید آن را نگه دارید یا بفروشید.</p>
+    <h3>جزئیات طرح خرید قسطی طلا</h3>
+    <div class="tw"><table><thead><tr><th>جزئیات طرح</th><th>شرایط</th></tr></thead><tbody>
+      <tr><td>مبلغ خرید</td><td>۱۰ تا ۱۰۰ میلیون تومان</td></tr>
+      <tr><td>نوع طلا</td><td>طلای ۱۸ عیار، به‌صورت دیجیتال</td></tr>
+      <tr><td>تعداد اقساط</td><td>۳ قسط برابر؛ قسط اول همان روز خرید</td></tr>
+      <tr><td>سررسید اقساط</td><td>روز اول هر ماه</td></tr>
+      <tr><td>ضمانت</td><td>خود طلا؛ بدون چک و ضامن</td></tr>
+      <tr><td>مبنای خرید</td><td>قیمت روز طلا هنگام پرداخت قسط اول</td></tr>
+      <tr><td>هزینهٔ عملیات</td><td>جدا از اقساط و پیش از احراز هویت</td></tr>
+      <tr><td>مالکیت طلا</td><td>از قسط اول به نام خریدار</td></tr>
+    </tbody></table></div>
+    <h3>شرایط خرید طلای قسطی</h3>
+    <ul><li>شماره موبایل، کد ملی و کارت بانکی به نام خود متقاضی باشد.</li><li>احراز هویت آنلاین در اپ قسطا تکمیل شود.</li><li>خرید اقساطی باز دیگری نداشته باشید.</li><li>قرارداد و قوانین خرید قسطی طلا را بپذیرید.</li></ul>
+    <h3>نمونهٔ اقساط برای مبالغ مختلف</h3>
+    <div class="tw"><table class="stack"><thead><tr><th>مبلغ خرید</th><th>هر قسط</th><th>هزینهٔ عملیات</th><th>کل پرداختی</th><th>طلای تقریبی</th></tr></thead><tbody>
+      <tr><td>۲۰ میلیون تومان</td><td>۷٬۲۱۰٬۱۶۶</td><td>۴۷۰٬۰۰۰</td><td>۲۲٬۱۰۰٬۴۹۸</td><td>۰٫۸۰۱ گرم</td></tr>
+      <tr><td>۶۰ میلیون تومان</td><td>۲۱٬۶۳۰٬۴۹۸</td><td>۱٬۴۱۰٬۰۰۰</td><td>۶۶٬۳۰۱٬۴۹۴</td><td>۲٫۴۰۴ گرم</td></tr>
+      <tr><td>۱۰۰ میلیون تومان</td><td>۳۶٬۰۵۰٬۸۳۰</td><td>۲٬۳۵۰٬۰۰۰</td><td>۱۱۰٬۵۰۲٬۴۹۰</td><td>۴٫۰۰۷ گرم</td></tr>
+    </tbody></table></div>
+    <p class="note">ارقام به تومان و نمونه‌اند؛ با قیمت هر گرم ۲۴٬۹۵۶٬۴۶۲ تومان و نرخ‌های مثال محاسبه شده‌اند. مبلغ دقیق هنگام خرید و با قیمت روز نمایش داده می‌شود.</p>
     <h3>اگر قیمت طلا تغییر کند، قسط‌ها چه می‌شوند؟</h3>
-    <p>مبلغ اقساط از روز خرید ثابت است. اگر قیمت طلا بالا برود، سود آن برای شماست و اگر پایین بیاید، زیانش هم با شماست. به همین دلیل، خرید طلای قسطی وقتی به‌صرفه است که رشد ارزش طلا از هزینهٔ قسطی خریدن بیشتر شود.</p>
-    <h3>اگر قسطم را دیر بپردازم چه اتفاقی می‌افتد؟</h3>
-    <p>سررسید هر قسط روز اول ماه است و تا روز پنجم بدون جریمه می‌توانید پرداخت کنید. پس از آن، جریمه روزی ۰٫۳٪ مبلغ قسط است و از روز اول حساب می‌شود. اگر تا روز دهم پرداخت نشود، فقط به اندازهٔ بدهی همان قسط از طلا فروخته می‌شود و قرارداد ادامه پیدا می‌کند.</p>
+    <p>مبلغ اقساط از روز خرید ثابت است. اگر قیمت طلا بالا برود، سودش برای شماست و اگر پایین بیاید، زیانش هم با شماست. خرید قسطی وقتی به‌صرفه است که رشد ارزش طلا از هزینهٔ قسطی خریدن بیشتر شود؛ در مثال ۶۰ میلیونی، این هزینه حدود ۱۰٫۵٪ است.</p>
+    <h3>در صورت تأخیر در پرداخت قسط چه می‌شود؟</h3>
+    <p>سررسید هر قسط روز اول ماه است و تا روز پنجم بدون جریمه می‌توانید پرداخت کنید. پس از آن، جریمه روزی ۰٫۳٪ مبلغ قسط است و از روز اول حساب می‌شود. اگر تا روز دهم پرداخت نشود، فقط به اندازهٔ بدهی همان قسط از طلا فروخته می‌شود و قرارداد ادامه پیدا می‌کند؛ نه کل طلا از دست می‌رود و نه قرارداد فسخ می‌شود.</p>
     <div class="late">
       <div>
         <div class="amt"><label for="day">روز پرداخت قسط در ماه</label><output id="dayOut" for="day">روز ۱</output></div>
@@ -467,11 +494,20 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
       </div>
       <div class="state s0" id="state" aria-live="polite"></div>
     </div>
-    <h3>چه کسانی می‌توانند طلا را قسطی بخرند؟</h3>
-    <p>هر کسی که شماره موبایل، کد ملی و کارت بانکی‌اش به نام خودش باشد، می‌تواند در اپ قسطا طلای قسطی بخرد. احراز هویت آنلاین است و در کمتر از ۵ دقیقه انجام می‌شود. هر کاربر در هر زمان فقط یک خرید اقساطی باز دارد و خرید بعدی پس از تسویهٔ کامل فعال می‌شود.</p>
-    <h3>تفاوت خرید طلای قسطی با خرید طلای فیزیکی</h3>
-    <p>در خرید طلای دیجیتال قسطی، اجرت ساخت و هزینهٔ نگهداری طلای فیزیکی را ندارید و می‌توانید با مبلغ کم شروع کنید. در این نسخه، طلا به‌صورت دیجیتال نگهداری می‌شود و تحویل فیزیکی طلا برای نسخه‌های بعدی در نظر گرفته شده است.</p>
-  </article>
+    <h3>خرید طلا قسطی یا نقدی؟</h3>
+    <div class="tw"><table class="stack"><thead><tr><th>معیار</th><th>خرید نقدی</th><th>خرید قسطی در قسطا</th></tr></thead><tbody>
+      <tr><td>مبلغ اولیه</td><td>کل مبلغ، یکجا</td><td>فقط قسط اول و هزینهٔ عملیات</td></tr>
+      <tr><td>هزینهٔ نهایی</td><td>کمتر</td><td>کمی بیشتر، شفاف و از پیش معلوم</td></tr>
+      <tr><td>نقدینگی</td><td>یکجا صرف می‌شود</td><td>بخش بزرگی از آن حفظ می‌شود</td></tr>
+      <tr><td>آزاد شدن طلا</td><td>بلافاصله</td><td>بعد از قسط سوم</td></tr>
+      <tr><td>چک و ضامن</td><td>لازم نیست</td><td>لازم نیست</td></tr>
+    </tbody></table></div>
+    <p>اگر پول یکجا دارید، خرید نقدی هزینهٔ کمتری دارد. اما اگر سرمایهٔ کافی ندارید، خرید قسطی کمک می‌کند همین امروز وارد بازار طلا شوید و از رشد احتمالی قیمت جا نمانید.</p>
+    <h3>چرا خرید قسطی طلا از قسطا قابل اعتماد است؟</h3>
+    <ul><li>قسطا از سال ۱۳۹۷ فعال است و بیش از ۲ میلیون کاربر دارد.</li><li>بیش از ۷ مجوز و تأییدیهٔ رسمی دارد.</li><li>خرید، ثبت و نگهداری طلا با همکاری داریک انجام می‌شود.</li><li>اقساط، ماندهٔ بدهی، سررسیدها و تراکنش‌ها همیشه در اپ قابل پیگیری‌اند.</li><li>پول فروش طلا فقط به حساب خود شما واریز می‌شود.</li></ul>
+    <h3>طلا را امروز بخرید، در سه قسط بپردازید</h3>
+    <p>خرید قسطی طلا در قسطا راهی ساده برای ورود به بازار طلاست: قیمت روز، اقساط ثابت و هزینه‌ای که از اول می‌دانید. برای شروع، وارد اپ قسطا شوید و با چند کلیک خرید طلای قسطی خود را آغاز کنید.</p>
+</article>
 </div></section>
 
 <section><div class="w">
@@ -566,6 +602,7 @@ function late(){
   s.className='state '+c;s.innerHTML=h;
 }
 day.addEventListener('input',late);late();
+document.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]))});
 const CMP=[["طلا",[38,165,410]],["دلار",[30,140,330]],["بورس",[22,120,300]],["سکه",[36,160,400]],["سپرده بانکی",[23,80,150]]];
 const bars=$('bars'),seg=[...document.querySelectorAll('.seg button')];
 function cmp(p){const mx=Math.max(...CMP.map(c=>c[1][p]));bars.innerHTML=CMP.map(([n,v])=>`<div class="br${n==='طلا'?' gold':''}"><span>${n}</span><div class="tr"><i style="width:0"></i></div><b>${fa(v[p])}٪</b></div>`).join('');requestAnimationFrame(()=>requestAnimationFrame(()=>[...bars.querySelectorAll('i')].forEach((e,i)=>e.style.width=(CMP[i][1][p]/mx*100)+'%')));seg.forEach(b=>b.setAttribute('aria-selected',+b.dataset.p===p))}
