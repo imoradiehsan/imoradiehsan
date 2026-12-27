@@ -166,6 +166,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const toolSt = useTools()
   const [tab, setTab] = useState('نمای کلی')
   const [menu, setMenu] = useState(null)
+  useEffect(() => { const f = (e) => setMenu(e.detail); addEventListener('open-menu', f); return () => removeEventListener('open-menu', f) }, [])
   const [navy, setNavy] = useState(() => document.documentElement.classList.contains('navy'))
   const [dlg, setDlg] = useState(null)
   // hover-intent: open after a short pause, close shortly after the pointer leaves trigger+dropdown
@@ -328,7 +329,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <AnimatePresence mode="wait">
           <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5 pt-4">
             <div className="flex items-center gap-1.5 text-xs text-muted">
-              <button className="hover:text-brand-light">بازار</button><span>/</span><button className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
+              <button onClick={() => { setPage(null); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
               <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
               <i className="mx-1 h-4 w-px bg-line" /><div className="flex items-center gap-0.5">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
@@ -1574,7 +1575,7 @@ function PageBar({ title, close, group, children }) {
     <div className="flex h-12 shrink-0 items-center gap-2 px-5">
       <nav className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted">
         <button onClick={close} className="hover:text-brand-light">بازار</button>
-        {group && <><span>/</span><span>{group}</span></>}
+        {group && <><span>/</span><button onClick={() => window.dispatchEvent(new CustomEvent('open-menu', { detail: group === 'حساب کاربری' ? 'profile' : group === 'شبکه اجتماعی' ? 'سایر' : group }))} title={`منوی ${group}`} className="hover:text-brand-light">{group}</button></>}
         <span>/</span><b className="truncate text-ink">{title}</b>
       </nav>
       {children}
