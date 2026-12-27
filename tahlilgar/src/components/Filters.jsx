@@ -612,7 +612,7 @@ function LiveStart({ id, close, onStart }) {
       {mode === 'every' && <div className="mt-1 flex items-center justify-between gap-3 pr-8"><span className="text-sm text-muted">تناوب اجرا</span>
         <div className="flex h-10 w-40 items-center rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand"><input autoFocus value={every} onChange={(e) => setEvery(e.target.value.replace(/[^0-9۰-۹]/g, '').slice(0, 4))} inputMode="numeric" className="num w-full bg-transparent text-center text-sm outline-none" /><span className="text-xs text-muted">دقیقه</span></div></div>}
       {(mode === 'close' || every) && <div className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs leading-6 ${ok ? 'bg-brand/10 text-brand-light' : 'bg-down/10 text-down'}`}>{ICO('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M12 11v5', 15)}<span>{mode === 'close' ? `این فیلتر زنده پس از هر بار بسته شدن کندل ${tf} اجرا می‌شود.` : ok ? `این فیلتر زنده هر ${fa(n)} دقیقه در تایم‌فریم ${tf} اجرا می‌شود.` : 'تناوب باید بین ۱ تا ۱۴۴۰ دقیقه باشد.'}</span></div>}
-      <TfDialog open={tfDlg} value={tf} long={['۱ ساعت', '۲ ساعت', 'روزانه']} onClose={() => setTfDlg(false)} onSave={(v) => { setTf(v); setTfDlg(false) }} />
+      <TfDialog open={tfDlg} value={tf} long={['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی']} onClose={() => setTfDlg(false)} onSave={(v) => { setTf(v); setTfDlg(false) }} />
     </Modal>
   )
 }
