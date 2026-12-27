@@ -16,6 +16,7 @@ import { SettingsNav } from './Settings'
 import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile'
 import { LearnSide, LearnCat, FaqSide } from './Learn'
 import { FilterSide, FilterList } from './Filters'
+import { StrategySide, StrategyList } from './Strategies'
 import { ToolsList, TOOLS, useTools } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
 import { selectInboxMsg } from './Account'
@@ -47,7 +48,7 @@ const CATALOG = () => {
   return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0])).sort((a, b) => !!a[3] - !!b[3])]).filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
-const PAGE_TABS = { filter: 'فیلترنویسی', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
+const PAGE_TABS = { filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   const [curPage, setCurPage] = useState(() => window.__curPage || null)
@@ -137,6 +138,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             : page?.k === 'uprof' ? <UserProfile u={page.u} tone={page.tone} />
             : page?.k === 'blocked' ? <Blocked />
             : page?.k === 'flist' ? <FilterList sec={page.sec} />
+            : page?.k === 'slist' ? <StrategyList sec={page.sec} />
             : page ? (
               <div className="p-4">
                 {page.k === 'symbol' && <SymbolPage x={page.x} nav={nav} />}
@@ -155,6 +157,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} />
             ) : tab === 'filter' ? (
               <FilterSide push={push} />
+            ) : tab === 'strategy' ? (
+              <StrategySide push={push} />
             ) : tab === 'social' ? (
               <ProfileSide push={push} />
             ) : tab === 'learn' ? (
