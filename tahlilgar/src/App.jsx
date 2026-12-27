@@ -71,7 +71,7 @@ export default function App() {
   if (!authed) return <><Login onDone={({ keep }) => { try { keep && localStorage.setItem('auth', '1') } catch {} setAuthed(true) }} /><Toaster /><GlobalTip /><SegFit /></>
   return (
     <div ref={root} className="flex flex-col bg-bg lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
-      <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x) => { setSym(x); window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
+      <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x, silent) => { setSym(x); if (!silent) window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
 
       {/* Splitter: hover → blue, drag → resize, double-click → reset, arrows for keyboard */}
       <div

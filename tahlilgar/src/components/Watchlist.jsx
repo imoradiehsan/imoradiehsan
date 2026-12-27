@@ -242,7 +242,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   useEffect(() => {
     const code = (sub === 'port' ? plist : list).items[0]
     const x = SYMBOLS.find((y) => y.s === code)
-    if (x) setSym(x)
+    if (x) setSym(x, true)   // silent: switching tabs keeps the market summary open
   }, [sub, cur, pcur])
   const rows = useMemo(() => list.items.map((s) => SYMBOLS.find((x) => x.s === s)).filter(Boolean).map(rowData), [list.items])
   const [sorted, st, toggle] = useSort(rows, { s: (r) => r.s, p: (r) => r.c, v: (r) => r.vol, m: (r) => r.m1 })
