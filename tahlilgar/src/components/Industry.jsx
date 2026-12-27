@@ -57,9 +57,9 @@ export function IndustryList({ active, onPick }) {
           {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted hover:bg-surface2 hover:text-ink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>}
           {q && <span className="num shrink-0 text-[11px] text-muted">{fa(list.length)}</span>}
         </label>
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(net))}</b></span>
-          <div className="seg !h-7">{[['in', 'بیشترین ورود'], ['out', 'بیشترین خروج']].map(([k, t]) => (
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <span className="min-w-0 truncate whitespace-nowrap text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(net))}</b></span>
+          <div className="seg !h-7 shrink-0">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
             <button key={k} onClick={() => setSort(k)} className="seg-item !px-2">
               {sort === k && <motion.span layoutId="il-sort" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
               <span className={`relative ${sort === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>

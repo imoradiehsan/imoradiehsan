@@ -28,6 +28,7 @@ import { Change } from './Count'
 import { fa, SYMBOLS } from '../data/market'
 import { symbolData } from '../data/symbol'
 import EmptyState from './Empty'
+import MarketHome from './Home'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
@@ -176,7 +177,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     onMouseLeave: () => { clearTimeout(hoverT); hoverT = setTimeout(() => setMenu((m) => (m === t ? null : m)), 150) },
   })
   const [drawer, setDrawer] = useState(null)
-  const [page, setPage_] = useState(null)
+  const [page, setPage_] = useState('home')
+  // a symbol picked in the watchlist leaves the market summary
+  useEffect(() => { const f = () => setPage_((p) => (p === 'home' ? null : p)); window.addEventListener('sym-picked', f); return () => window.removeEventListener('sym-picked', f) }, [])
   const setPage = (v) => startTransition(() => setPage_(v))
   // a tool row that stands for a symbol opens the regular symbol page instead of the tool page
   const symFromTool = page === 'tools' && toolSt.item?.mode === 'symbol'
@@ -190,7 +193,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     else if (Object.values(PAGE_APP).includes(appTab)) openApp('watch')
   }, [page])
   // and the reverse: switching the app panel to another tab closes the page that belonged to the old one
-  useEffect(() => { if (PAGE_APP[page] && appTab !== PAGE_APP[page]) setPage(null) }, [appTab])
+  useEffect(() => { if ((PAGE_APP[page] && appTab !== PAGE_APP[page]) || (page === 'home' && !['watch', 'port'].includes(appTab))) setPage(null) }, [appTab])
   // no empty tools page: leaving the tool list (back in the right panel) closes it
   useEffect(() => { if (page === 'tools' && !toolSt.tool) setPage(null) }, [page, toolSt.tool])
   const [indBack, setIndBack] = useState(null)
@@ -245,7 +248,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
       <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
-        <button onClick={() => { setMenu(null); setPage(null); openApp?.('watch') }} title="صفحه اصلی" className="shrink-0 rounded-lg transition-transform hover:scale-105"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg" /></button>
+        <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="shrink-0 rounded-lg transition-transform hover:scale-105"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg" /></button>
         {wideH && <span className="whitespace-nowrap font-bold">تحلیل‌گر بورس</span>}
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
         <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 ${midH ? '!w-56 !px-3' : ''}`}>
@@ -330,7 +333,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <AnimatePresence mode="wait">
           <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5 pt-4">
             <div className="flex items-center gap-1.5 text-xs text-muted">
-              <button onClick={() => { setPage(null); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
+              <button onClick={() => setPage('home')} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
               <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
               <i className="mx-1 h-4 w-px bg-line" /><div className="flex items-center gap-0.5">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
@@ -408,7 +411,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       )}</AnimatePresence>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {page === 'settings'
+          {page === 'home'
+            ? <MarketHome openSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} />
+            : page === 'settings'
             ? <><PageBar title="تنظیمات" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Settings ui={ui} setUi={setUi} dark={dark} setDark={setDark} /></div></>
             : page === 'support'
             ? <><PageBar title="پشتیبانی" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Support done={() => setPage('inbox')} /></div></>
