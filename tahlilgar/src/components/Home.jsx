@@ -70,7 +70,9 @@ function IndexChart() {
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 xl:grid-cols-4">
           {IDX.map(([n2, v, cc], i) => (
           <button key={n2} onClick={() => setK(i)} className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${k === i ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
-            <span><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm">{fa(v)}</b></span>{pct(cc)}
+            <span className="min-w-0"><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm">{fa(v)}</b>
+              <span dir="ltr" className={`num block text-[10px] ${cc >= 0 ? 'text-up' : 'text-down'}`}>{cc >= 0 ? '+' : '−'}{fa(Math.round(Math.abs(v * cc / (100 + cc))))}</span></span>
+            <span className="flex flex-col items-end gap-1">{pct(cc)}<span className={`block w-14 [&_svg]:h-5 ${cc >= 0 ? "text-up" : "text-down"}`}><Spark up={cc >= 0} data={walk(i * 11 + 3, 20, cc)} h={20} /></span></span>
           </button>
         ))}
         </div>
