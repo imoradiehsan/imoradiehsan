@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft } from 'react-iconly'
@@ -77,6 +77,35 @@ const FEATURES = [
   ['social', 'شبکه اجتماعی', 'نظر و تحلیل کاربران', Chat, 'from-cyan-500 to-sky-500'],
   ['learn', 'آموزش', 'از پایه تا حرفه‌ای', Paper, 'from-lime-500 to-emerald-500'],
 ]
+
+// ---- features: horizontal rail (wheel, drag, arrows) ----
+function FeatureRail() {
+  const ref = useRef(null), drag = useRef(null), [edge, setEdge] = useState([false, true])
+  const upd = () => { const e = ref.current; if (!e) return; const x = Math.abs(e.scrollLeft), m = e.scrollWidth - e.clientWidth; setEdge([x > 4, x < m - 4]) }
+  useEffect(() => { upd(); const e = ref.current; const w = (ev) => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && e.scrollWidth > e.clientWidth) { const m = e.scrollWidth - e.clientWidth, x = Math.abs(e.scrollLeft); if ((ev.deltaY > 0 && x < m - 1) || (ev.deltaY < 0 && x > 1)) { ev.preventDefault(); e.scrollLeft -= ev.deltaY } } }; e.addEventListener('wheel', w, { passive: false }); return () => e.removeEventListener('wheel', w) }, [])
+  const by = (d) => ref.current?.scrollBy({ left: d * 300, behavior: 'smooth' })
+  const down = (e) => { drag.current = { x: e.clientX, l: ref.current.scrollLeft, moved: false } }
+  const move = (e) => { const d = drag.current; if (!d || !(e.buttons & 1)) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; ref.current.scrollLeft = d.l - dx }
+  const arrow = (show, d, side) => <AnimatePresence>{show && <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => by(d)} aria-label={d > 0 ? 'بعدی' : 'قبلی'} className={`absolute ${side} top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-card shadow-lg hover:text-brand-light`}><ChevronLeft set="light" size={18} primaryColor="currentColor" style={{ transform: d > 0 ? 'scaleX(-1)' : 'none' }} /></motion.button>}</AnimatePresence>
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">امکانات تحلیل‌گر</h3><span className="text-[11px] text-muted">برای دیدن بقیه بکشید یا اسکرول کنید</span></div>
+      <div className="relative">
+        {arrow(edge[0], 1, '-right-3')}{arrow(edge[1], -1, '-left-3')}
+        <div ref={ref} onScroll={upd} onPointerDown={down} onPointerMove={move} onPointerUp={() => setTimeout(() => (drag.current = null))} onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}
+          className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ cursor: 'grab' }}>
+          {FEATURES.map(([k, t, d, I, g]) => (
+            <motion.button key={k} whileHover={{ y: -3 }} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 snap-start select-none p-4 text-right transition-colors hover:border-brand/40`}>
+              <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{ico(I)}</span>
+              <b className="mt-3 block text-sm transition-colors group-hover:text-brand-light">{t}</b>
+              <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 // ---- big index chart ----
 const IDX = [['شاخص کل', 3184520, 1.24], ['شاخص هم‌وزن', 924310, .68], ['شاخص فرابورس', 41260, -.31], ['شاخص قیمت', 1052300, .92]]
@@ -441,16 +470,7 @@ export default function MarketHome({ openSym }) {
 
         {/* features */}
         <motion.div {...rise(10)}>
-          <h3 className="mb-3 font-bold">امکانات تحلیل‌گر</h3>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {FEATURES.map(([k, t, d, I, g]) => (
-              <motion.button key={k} whileHover={{ y: -3 }} whileTap={{ scale: .97 }} onClick={() => go(k)} className={`${card} group p-4 text-right transition-colors hover:border-brand/40`}>
-                <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{ico(I)}</span>
-                <b className="mt-3 block text-sm transition-colors group-hover:text-brand-light">{t}</b>
-                <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>
-              </motion.button>
-            ))}
-          </div>
+          <FeatureRail />
         </motion.div>
 
         {/* tools today */}
