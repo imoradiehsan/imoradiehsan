@@ -256,6 +256,18 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 .inv{background:var(--bg2);border-radius:14px;padding:8px 18px}
 .inv .amt{margin:4px 0}.inv output{font-size:18px}
 @media(max-width:700px){.cctl{grid-template-columns:minmax(0,1fr)}.cctl .seg{margin:0 auto}#chart{height:260px}.res2{width:100%;justify-content:center}}
+
+#compare{background:radial-gradient(800px 400px at 90% 0%,#1d69fc55,transparent 60%),linear-gradient(180deg,#0a2557,#0a1f5c);color:#fff}
+#compare .fxsh h2{color:#fff!important}#compare .fxsh p{color:#c9d6f5!important}
+#compare .fxsh .fxpill{background:rgba(255,255,255,.12);color:#fff}
+#compare .cmp{border:0;box-shadow:0 30px 60px -30px #000c}
+.fxsh{position:relative;isolation:isolate}
+.fxsh::before{content:"";position:absolute;z-index:-1;left:50%;top:40%;width:520px;max-width:120%;height:200px;border-radius:50%;background:radial-gradient(closest-side,#f5d27a40,#f5d27a14 55%,transparent);transform:translate(-50%,calc(-50% + var(--hy,0px)));filter:blur(8px);pointer-events:none;transition:transform .4s linear}
+.hcard{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27120%27%3E%3Cpath%20d%3D%27M0%20100%20C40%2090%2060%2060%20100%2070%20S160%2030%20240%2020%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-opacity%3D%27.07%27%20stroke-width%3D%272%27/%3E%3Cpath%20d%3D%27M0%20115%20C50%20105%2080%2085%20120%2090%20S190%2060%20240%2055%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-opacity%3D%27.05%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E") repeat 0 0/480px 240px,radial-gradient(600px 380px at 0% 0%,#3b82ff55,transparent 60%),linear-gradient(135deg,#0d3aa8,#0a2557 60%,#0a1f5c)}
+.band{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27120%27%3E%3Cpath%20d%3D%27M0%20100%20C40%2090%2060%2060%20100%2070%20S160%2030%20240%2020%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-opacity%3D%27.07%27%20stroke-width%3D%272%27/%3E%3Cpath%20d%3D%27M0%20115%20C50%20105%2080%2085%20120%2090%20S190%2060%20240%2055%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-opacity%3D%27.05%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E") repeat 0 0/480px 240px,linear-gradient(120deg,#0a2557,#1d69fc)}
+#calcSec{--t:.5;background:linear-gradient(180deg,#fff,color-mix(in srgb,#fbf2dc calc(var(--t)*100%),#f2f6ff))}
+#calcSec .gram{background:color-mix(in srgb,#f5d27a calc(var(--t)*45%),#fbf2dc)}
+@media(prefers-reduced-motion:reduce){.fxsh::before{transform:translate(-50%,-50%)}}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;gap:20px;height:72px}
 .hd .act{margin-inline-start:auto;display:flex;gap:6px}
@@ -601,7 +613,7 @@ document.getElementById('faqList').innerHTML=FAQ.map(([q,a],i)=>`<details${i?'':
 const amount=$('amount'),presets=[...document.querySelectorAll('.presets button')];
 function calc(bump){
   const m=+amount.value,A=m*1e6,inst=A*K/3,fee=A*F,total=inst*3+fee,g=A/P;
-  amount.style.setProperty('--v',((m-10)/90*100)+'%');
+  amount.style.setProperty('--v',((m-10)/90*100)+'%');document.getElementById('calcSec')?.style.setProperty('--t',((m-10)/90).toFixed(2));
   $('amtOut').innerHTML=fa(m)+' <small>میلیون تومان</small>';
   $('grams').textContent=g.toLocaleString('fa-IR',{minimumFractionDigits:3,maximumFractionDigits:3})+' گرم';
   $('bar').style.transform=`scale(${0.7+m/200})`;
@@ -650,7 +662,10 @@ function draw(){const W=svg.clientWidth,H=svg.clientHeight,pl=12,pr=78,pt=16,pb=
 svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),W=b.width;const i=Math.round((e.clientX-b.left-12)/(W-90)*(D-1));hov=Math.max(0,Math.min(D-1,i));draw()});
 svg.addEventListener('pointerleave',()=>{hov=-1;draw()});
 segB.forEach(b=>b.addEventListener('click',()=>{D=+b.dataset.d;hov=-1;segB.forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
-inv.addEventListener('input',draw);const ro=new ResizeObserver(draw);ro.observe(svg);
+inv.addEventListener('input',draw);
+const hs=[...document.querySelectorAll('.fxsh')];let tk=0;
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const vh=innerHeight;hs.forEach(h=>{const r=h.getBoundingClientRect();if(r.bottom>0&&r.top<vh)h.style.setProperty('--hy',((r.top+r.height/2-vh/2)*-.12).toFixed(1)+'px')})})},{passive:true});
+const ro=new ResizeObserver(draw);ro.observe(svg);
 const bd=$('badges');document.querySelectorAll('.fx-ft .bdg img').forEach(i=>bd.appendChild(i.cloneNode()));
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
