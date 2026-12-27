@@ -1,7 +1,7 @@
 import { toast } from './Toast'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Tooltip2, { ChartTip } from './Tooltip'
-import { InfoSquare, Setting } from 'react-iconly'
+import { InfoSquare, Setting, CloseSquare, Search } from 'react-iconly'
 import { Modal, SymTile, Dropdown } from './SitePanel'
 import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -543,10 +543,10 @@ function BarSearch({ q, setQ, ph, extra = null }) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && (setQ(''), setOpen(false))} placeholder={ph} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
         </label>
-        <button onClick={() => { setQ(''); setOpen(false) }} title="بستن جستجو" aria-label="بستن جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <button onClick={() => { setQ(''); setOpen(false) }} title="بستن جستجو" aria-label="بستن جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><CloseSquare set="light" size={20} primaryColor="currentColor" /></button>
       </div>
     ) : (<>
-      <button onClick={() => setOpen(true)} title="جستجو" aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+      <button onClick={() => setOpen(true)} title="جستجو" aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Search set="light" size={20} primaryColor="currentColor" /></button>
       {extra}</>))
   }, [open, q, ph, extra])
   useEffect(() => () => setToolBar(null), [])
