@@ -258,6 +258,22 @@ function MarketStatus() {
   )
 }
 
+
+// ---- ad banner: fixed 6:1 slot (design at 1200×200). Set BANNER to the image path once it is ready.
+const BANNER = null
+function Banner() {
+  return (
+    <div className="relative aspect-[6/1] w-full overflow-hidden rounded-2xl">
+      {BANNER
+        ? <img src={BANNER} alt="" className="h-full w-full object-cover" />
+        : <div className="grid h-full w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface2/20 text-center text-muted">
+            <span><b className="block text-sm text-ink/80">محل بنر تبلیغاتی</b><span className="num text-[11px]">اندازه ۱۲۰۰ × ۲۰۰ پیکسل (نسبت ۶ به ۱)</span></span>
+          </div>}
+      <span className="absolute left-2 top-2 rounded-md bg-black/40 px-1.5 py-0.5 text-[9px] text-white/80">تبلیغ</span>
+    </div>
+  )
+}
+
 const QUICK = ['pullback', 'pdiffUp', 'pdiffDn', 'sr', 'vol', 'qbuy', 'agm', 'capital']
 
 export default function MarketHome({ openSym }) {
@@ -290,6 +306,7 @@ export default function MarketHome({ openSym }) {
         </motion.div>
 
         <motion.div {...rise(1)}><IndexChart /></motion.div>
+        <motion.div {...rise(2)}><Banner /></motion.div>
 
         <div className="grid gap-3 lg:grid-cols-2">
           {/* breadth */}
