@@ -230,21 +230,17 @@ export default function Subscription() {
   return (
     <div className="scroll-y h-full">
       <div className="w-full space-y-6 p-6">
-        {/* current plan */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-gradient-to-l from-[#F2C55C]/10 to-transparent p-5">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs text-muted">اشتراک فعلی شما</div>
-            <b className="text-lg">طلایی</b> <span className="text-sm text-muted">· انقضا <span className="num">{CURRENT.expires}</span></span>
-          </div>
-          <div className="text-left"><div className="num text-2xl font-black text-brand-light">{fa(CURRENT.days)}</div><div className="text-[11px] text-muted">روز باقی‌مانده</div></div>
-        </motion.div>
+        {/* current plan: one slim line */}
+        <div className="flex items-center gap-3 rounded-2xl border border-[#F2C55C]/25 bg-[#F2C55C]/5 px-4 py-3">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
+          <span className="min-w-0 flex-1 truncate text-sm">اشتراک <b>طلایی</b> <span className="text-xs text-muted">· تا <span className="num">{CURRENT.expires}</span></span></span>
+          <span className="shrink-0 text-xs text-muted"><b className="num text-sm text-ink">{fa(CURRENT.days)}</b> روز مانده</span>
+        </div>
 
         {/* billing period */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="text-xl font-black">پلن مناسب خود را انتخاب کنید</h2><p className="mt-1 text-sm text-muted">هر چه دوره طولانی‌تر، تخفیف بیشتر.</p>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p></div>
-          <div className="seg !h-11">{PERIODS.map(([k, t, , off]) => (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-black">انتخاب پلن</h2>
+          <div className="seg !h-10">{PERIODS.map(([k, t, , off]) => (
             <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
               {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
               <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num rounded-md px-1.5 text-[10px] font-bold ${per === k ? 'bg-white/20 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
@@ -254,6 +250,7 @@ export default function Subscription() {
 
         {/* plans */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
+        <p className="-mt-2 flex items-center justify-center gap-1 text-[11px] text-muted"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
 
         {/* other options */}
         <div>
