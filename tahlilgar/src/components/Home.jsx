@@ -224,8 +224,8 @@ function MarketStatus() {
         <motion.div initial={{ opacity: 0, y: -6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .97 }} transition={{ duration: .15 }}
           className="absolute left-0 top-full z-50 mt-2 w-80 origin-top-left rounded-2xl border border-line bg-surface p-4 shadow-2xl">
           <div className="flex items-center gap-2.5">
-            <span className={`grid h-7 w-7 place-items-center rounded-lg ${open ? 'bg-up/15 text-up' : 'bg-surface2 text-muted'}`}>
-              {open ? <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-up" /> : <span className="h-0.5 w-3 rounded-full bg-current" />}
+            <span className={`grid h-8 w-8 place-items-center rounded-xl ${open ? 'bg-up/15 text-up' : 'bg-surface2 text-muted'}`}>
+              {ico(open ? Activity : TimeCircle, 18)}
             </span>
             <b className="text-base">{open ? 'بازار باز است' : 'بازار بسته است'}</b>
           </div>
