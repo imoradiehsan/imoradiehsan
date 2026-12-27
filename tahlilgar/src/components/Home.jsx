@@ -259,17 +259,47 @@ function MarketStatus() {
 }
 
 
-// ---- ad banner: fixed 6:1 slot (design at 1200×200). Set BANNER to the image path once it is ready.
-const BANNER = null
-function Banner() {
+// ---- top promo grid: ad carousel (right, fixed 15:8 — design at 1200×640) + two in-app promo cards (left)
+// Put image paths in BANNERS once they are ready; with more than one, it rotates every 5 seconds.
+const BANNERS = []
+function AdCarousel() {
+  const [i, setI] = useState(0), n = BANNERS.length
+  useEffect(() => { if (n < 2) return; const id = setInterval(() => setI((v) => (v + 1) % n), 5000); return () => clearInterval(id) }, [n])
   return (
-    <div className="relative aspect-[6/1] w-full overflow-hidden rounded-2xl">
-      {BANNER
-        ? <img src={BANNER} alt="" className="h-full w-full object-cover" />
-        : <div className="grid h-full w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface2/20 text-center text-muted">
-            <span><b className="block text-sm text-ink/80">محل بنر تبلیغاتی</b><span className="num text-[11px]">اندازه ۱۲۰۰ × ۲۰۰ پیکسل (نسبت ۶ به ۱)</span></span>
+    <div className="relative aspect-[15/8] w-full overflow-hidden rounded-3xl">
+      {n ? <AnimatePresence initial={false}>
+          <motion.img key={i} src={BANNERS[i]} alt="" initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: .5 }} className="absolute inset-0 h-full w-full object-cover" />
+        </AnimatePresence>
+        : <div className="grid h-full w-full place-items-center rounded-3xl border-2 border-dashed border-line bg-surface2/20 text-center text-muted">
+            <span><b className="block text-sm text-ink/80">محل بنر تبلیغاتی</b><span className="num text-[11px]">اندازه ۱۲۰۰ × ۶۴۰ پیکسل (نسبت ۱۵ به ۸)</span></span>
           </div>}
-      <span className="absolute left-2 top-2 rounded-md bg-black/40 px-1.5 py-0.5 text-[9px] text-white/80">تبلیغ</span>
+      {n > 1 && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5" dir="ltr">{BANNERS.map((_, k) => (
+        <button key={k} onClick={() => setI(k)} aria-label={`بنر ${fa(k + 1)}`} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`} />))}</div>}
+      <span className="absolute left-3 top-3 rounded-md bg-black/40 px-1.5 py-0.5 text-[9px] text-white/80">تبلیغ</span>
+    </div>
+  )
+}
+function Promo({ t, d, cta, k, g, art }) {
+  return (
+    <motion.button whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`group relative flex flex-1 overflow-hidden rounded-3xl bg-gradient-to-br ${g} p-5 text-right text-white`}>
+      <span className="pointer-events-none absolute -left-5 -top-5 opacity-40 transition-transform duration-300 group-hover:scale-110">{art}</span>
+      <span className="relative mt-auto flex w-full items-end justify-between gap-3">
+        <span><b className="block text-lg leading-7">{t}</b><span className="text-xs text-white/80">{d}</span></span>
+        <span className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-white px-4 text-xs font-bold text-[#14161c] shadow-lg transition-transform group-hover:-translate-x-1">{cta}<ChevronLeft set="light" size={14} primaryColor="currentColor" /></span>
+      </span>
+    </motion.button>
+  )
+}
+const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="m4 9 3.5 3L12 6l4.5 6L20 9l-1.5 9h-13z" fill="white" fillOpacity=".85" /><path d="M5.5 18h13" stroke="white" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" /></svg>
+const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M5 16l4-4 3 3 6-7" stroke="white" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="18" cy="8" r="1.6" fill="white" /><path d="M5 19h14" stroke="white" strokeOpacity=".5" strokeWidth="1.2" strokeLinecap="round" /></svg>
+function TopPromos() {
+  return (
+    <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr]">
+      <AdCarousel />
+      <div className="flex flex-col gap-3">
+        <Promo k="sub" t="اشتراک طلایی" d="همه ابزارها و فیلترها، بدون محدودیت" cta="ارتقا" g="from-[#F5A524] via-[#E8890C] to-[#B45309]" art={ART_CROWN} />
+        <Promo k="strategy" t="استراتژی خودت را بساز" d="شرط خرید و فروش با اعتبارسنجی" cta="شروع" g="from-brand-light via-brand to-indigo-700" art={ART_STRAT} />
+      </div>
     </div>
   )
 }
@@ -305,8 +335,8 @@ export default function MarketHome({ openSym }) {
           <MarketStatus />
         </motion.div>
 
+        <motion.div {...rise(1)}><TopPromos /></motion.div>
         <motion.div {...rise(1)}><IndexChart /></motion.div>
-        <motion.div {...rise(2)}><Banner /></motion.div>
 
         <div className="grid gap-3 lg:grid-cols-2">
           {/* breadth */}
