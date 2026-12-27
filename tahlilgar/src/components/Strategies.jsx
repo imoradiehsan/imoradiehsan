@@ -190,23 +190,22 @@ export function StrategyView() {
   return (
     <div className="flex h-full flex-col">
       <div className="scroll-y min-h-0 flex-1 space-y-3 px-6 py-5">
-        {/* info */}
-        <div className={`${card} p-5`}>
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-sm font-bold text-white">{(own ? 'علی رضایی' : f.u)[0]}</span>
-            <div className="min-w-0 flex-1"><b className="block truncate text-sm">{own ? 'علی رضایی' : f.u}</b><span className="num text-[11px] text-muted">{f.d}</span></div>
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${has ? 'bg-up/10 text-up' : 'bg-[#F5A524]/10 text-[#F5A524]'}`}>{has ? 'قابل مشاهده' : 'پنهان'}</span>
+        {/* info: one compact card */}
+        <div className={`${card} p-4`}>
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">{(own ? 'علی رضایی' : f.u)[0]}</span>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-lg font-bold leading-7">{f.t}</h1>
+              <span className="text-[11px] text-muted">{own ? 'علی رضایی' : f.u} · <span className="num">{f.d}</span></span>
+            </div>
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${has ? 'bg-up/10 text-up' : 'bg-[#F5A524]/10 text-[#F5A524]'}`}>{has ? 'قابل مشاهده' : 'پنهان'}</span>
           </div>
-          <h1 className="mt-4 text-xl font-bold leading-9">{f.t}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+          {f.desc && f.desc !== f.t && <p className="mt-3 text-sm leading-7 text-ink/90">{f.desc}</p>}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
             {!own && <span className="flex items-center gap-1 rounded-lg bg-surface2/50 px-2 py-1"><Rating f={f} /></span>}
             {!own && <span className="flex items-center gap-1 rounded-lg bg-surface2/50 px-2 py-1 text-muted">{I.play}<span className="num">{f.runs} اجرا</span></span>}
             <span className="num rounded-lg bg-surface2/50 px-2 py-1 text-muted">{fa(f.buy ?? f.n)} شرط خرید · {fa(f.sell ?? 0)} شرط فروش</span>
-          </div>
-          <p className="mt-4 text-sm leading-7 text-ink/90">{f.desc}</p>
-          <div className="mt-4 flex items-center justify-between rounded-xl bg-surface2/40 px-3 py-2 text-xs">
-            <span className="text-muted">کد استراتژی</span>
-            <button onClick={() => { navigator.clipboard?.writeText(code); toast('کد استراتژی کپی شد') }} title="کپی کد" className="flex items-center gap-2 text-ink hover:text-brand-light"><b dir="ltr" className="font-mono tracking-wider">{code}</b>{I.copy}</button>
+            <span className="mr-auto flex items-center gap-1.5 rounded-lg bg-surface2/50 px-2 py-0.5 text-muted">کد <button onClick={() => { navigator.clipboard?.writeText(code); toast('کد استراتژی کپی شد') }} title="کپی کد" className="flex items-center gap-2 text-ink hover:text-brand-light"><b dir="ltr" className="font-mono tracking-wider">{code}</b>{I.copy}</button></span>
           </div>
         </div>
         {!own && <>

@@ -1279,8 +1279,8 @@ function Holders({ sym, close, openSym }) {
               <div className="space-y-2">
                 {hlist.map((h, i) => (
                   <motion.button key={h.n} onClick={() => { setHist(false); setSel(list.indexOf(h)) }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }} whileTap={{ scale: .98 }}
-                    className="grid w-full grid-cols-[1fr_80px_64px] items-center gap-2 rounded-2xl border border-line bg-surface2/25 dark:bg-card px-3 py-3 text-right text-sm transition-colors hover:border-brand/40">
-                    <span className="min-w-0 font-medium text-brand-light"><Marquee>{h.n}</Marquee></span>
+                    className="group grid w-full grid-cols-[1fr_80px_64px] items-center gap-2 rounded-2xl border border-line bg-surface2/25 dark:bg-card px-3 py-3 text-right text-sm transition-colors hover:border-brand/40">
+                    <span className="min-w-0 font-medium text-ink transition-colors group-hover:text-brand-light"><Marquee>{h.n}</Marquee></span>
                     <span className="num text-center text-xs" dir="ltr">{bigN(h.v)}</span>
                     <span className="num text-left text-xs font-bold" dir="ltr">{fa(h.p, 3)}٪</span>
                   </motion.button>
@@ -1330,9 +1330,9 @@ function HoldersHelp({ items = HOLDERS_HELP }) {
 function TradeCard({ t, title, onClick, i = 0 }) {
   const up = t.dP >= 0, col = up ? 'text-up' : 'text-down'
   return (
-                  <motion.div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} whileTap={{ scale: .98 }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }} className="num cursor-pointer space-y-3 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 text-xs transition-colors hover:border-brand/50">
+                  <motion.div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} whileTap={{ scale: .98 }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }} className="group num cursor-pointer space-y-3 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 text-xs transition-colors hover:border-brand/50">
                     <div className="flex items-center justify-between gap-3">
-                      <b className="min-w-0 text-sm text-brand-light"><Marquee>{title}</Marquee></b>
+                      <b className="min-w-0 text-sm text-ink transition-colors group-hover:text-brand-light"><Marquee>{title}</Marquee></b>
                       <span className="flex items-center gap-2">
                         {t.tag && <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${t.tag === 'خروج کامل' ? 'bg-down/15 text-down' : 'bg-up/15 text-up'}`}>{t.tag}</span>}
                         <span className="text-muted">{t.d}</span>
