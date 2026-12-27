@@ -27,7 +27,7 @@
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
-html{background:#fff;overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 IRANYekanXVF,Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+html{background:#fff}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 IRANYekanXVF,Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 h1,h2,h3{margin:0;line-height:1.35}
 h2{font-size:clamp(24px,3.4vw,34px);font-weight:800}
@@ -251,7 +251,7 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 #chart .lb{font-weight:800;font-size:13px}
 .tip{position:absolute;top:12px;pointer-events:none;background:#0a2557;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.8;white-space:nowrap;transform:translateX(-50%)}
 .tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
-.cctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-top:16px;align-items:center}
+.cctl{display:flex;justify-content:center;gap:16px;margin-top:16px;align-items:center}
 .cctl .seg{margin:0}
 .inv{background:var(--bg2);border-radius:14px;padding:8px 18px}
 .inv .amt{margin:4px 0}.inv output{font-size:18px}
@@ -485,7 +485,7 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
   <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">مقایسه بازدهی</span><h2>بازدهی طلا در مقایسه با بقیه</h2><p>ببینید ارزش پولتان در طلا، دلار و سپردهٔ بانکی در بازه‌های مختلف چطور تغییر کرده است.</p><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
   <div class="cmp rv">
     <div class="ctop">
-      <div><h3>اگر سال گذشته طلا خریده بودید، الان چقدر داشتید؟</h3><p class="note">مبلغ و بازه را انتخاب کنید و رشد طلا را با دلار و سپردهٔ بانکی مقایسه کنید.</p></div>
+      <div><h3>اگر سال گذشته طلا خریده بودید، الان چقدر داشتید؟</h3><p class="note">با ۵۰ میلیون تومان سرمایه؛ بازه را انتخاب کنید و رشد طلا را با دلار و سپردهٔ بانکی مقایسه کنید.</p></div>
       <div class="res2"><b id="cPct">+۰٪</b><span id="cVal"></span></div>
     </div>
     <div class="chart"><svg id="chart" direction="ltr" role="img" aria-label="نمودار رشد ارزش سرمایه"></svg><div class="tip" id="tip" hidden></div></div>
@@ -493,7 +493,7 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
       <div class="seg" role="tablist" aria-label="بازه زمانی">
         <button type="button" role="tab" data-d="365" aria-selected="true">یک ساله</button><button type="button" role="tab" data-d="180" aria-selected="false">شش ماهه</button><button type="button" role="tab" data-d="90" aria-selected="false">سه ماهه</button>
       </div>
-      <div class="inv"><div class="amt"><label for="inv">مبلغ سرمایه‌گذاری</label><output id="invOut" for="inv"></output></div><input type="range" id="inv" min="10" max="100" step="5" value="50" aria-label="مبلغ سرمایه‌گذاری به میلیون تومان"></div>
+      <input type="hidden" id="inv" value="50">
     </div>
     <p class="note">نمودار و اعداد نمونه و فقط برای نمایش طراحی‌اند و باید با دادهٔ واقعی قیمت جایگزین شوند. بازدهی گذشته تضمینی برای آینده نیست.</p>
   </div>
@@ -679,7 +679,7 @@ function draw(){const W=svg.clientWidth,H=svg.clientHeight,pl=12,pr=78,pt=16,pb=
   g+=`<text class="lb" x="${W-pr+8}" y="${Y(s[D-1])+4}" fill="${a.c}" style="fill:${a.c}">${a.n}</text>`});
  if(hov>=0){const x=X(hov);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="#0a2557" stroke-opacity=".3"/>`+S.map((s,j)=>`<circle cx="${x}" cy="${Y(s[hov])}" r="5" fill="#fff" stroke="${AS[j].c}" stroke-width="3"/>`).join('');
   tip.hidden=false;tip.style.left=Math.min(Math.max(x,90),W-90)+'px';tip.innerHTML=AS.map((a,j)=>`<div><i style="background:${a.c}"></i>${a.n}: ${money(amt*S[j][hov])}</div>`).join('')}else tip.hidden=true;
- svg.innerHTML=g;const r=S[0][D-1];$('cPct').textContent=(r>=1?'+':'')+fa(((r-1)*100).toFixed(1))+'٪';$('cVal').textContent=money(amt*r);$('invOut').innerHTML=fa(+inv.value)+' <small>میلیون تومان</small>';inv.style.setProperty('--v',((inv.value-10)/90*100)+'%')}
+ svg.innerHTML=g;const r=S[0][D-1];$('cPct').textContent=(r>=1?'+':'')+fa(((r-1)*100).toFixed(1))+'٪';$('cVal').textContent=money(amt*r);}
 svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),W=b.width;const i=Math.round((e.clientX-b.left-12)/(W-90)*(D-1));hov=Math.max(0,Math.min(D-1,i));draw()});
 svg.addEventListener('pointerleave',()=>{hov=-1;draw()});
 segB.forEach(b=>b.addEventListener('click',()=>{D=+b.dataset.d;hov=-1;segB.forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
