@@ -58,7 +58,11 @@ const LABELS = { d: (i) => `${fa(9 + Math.floor(i / 12))}:${fa((i % 12) * 5).pad
 function IndexChart() {
   const [k, setK] = useState(0), [r, setR] = useState('d')
   const [t, base, c] = IDX[k], n = RANGES.find((x) => x[0] === r)[2]
-  const data = useMemo(() => idxSeries(base, c * (r === 'y' ? 8 : r === 'm' ? 3 : 1), n, k * 7 + n), [k, r])
+  const data = useMemo(() => {
+    const raw = idxSeries(base, c, n, k * 7 + n), want = c * (r === 'y' ? 8 : r === 'm' ? 3 : r === 'w' ? 1.6 : 1) / 100
+    const f0 = raw[0].v, start = base / (1 + want)
+    return raw.map((d, i) => ({ ...d, v: Math.round(base - (base - d.v) * ((base - start) / (base - f0 || 1))) }))
+  }, [k, r])
   const first = data[0].v, ch = (base - first) / first * 100, upc = ch >= 0, col = upc ? 'rgb(var(--up))' : 'rgb(var(--down))'
   return (
     <div className={`${card} p-4`}>
@@ -77,12 +81,13 @@ function IndexChart() {
           </button>))}
         </div>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><span className="text-xs text-muted">{t}</span><div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}</div></div>
-        <div className="flex gap-2 text-[11px]">
-          {[['بیشترین', fa(Math.max(...data.map((d) => d.v))), 'text-up'], ['کمترین', fa(Math.min(...data.map((d) => d.v))), 'text-down'], ['تغییر', (base - first >= 0 ? '+' : '−') + fa(Math.abs(base - first)), upc ? 'text-up' : 'text-down'], ['ارزش معاملات (همت)', '۱۱٫۴', 'text-ink']].map(([l, v, c]) => (
-            <span key={l} className="rounded-xl bg-surface2/40 px-3 py-1.5"><span className="block text-muted">{l}</span><b dir="ltr" className={`num text-xs ${c}`}>{v}</b></span>
-          ))}
+      <div>
+        <span className="text-xs text-muted">{t}</span>
+        <div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}</div>
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
+          <span>بیشترین <b className="num text-ink">{fa(Math.max(...data.map((d) => d.v)))}</b></span>
+          <span>کمترین <b className="num text-ink">{fa(Math.min(...data.map((d) => d.v)))}</b></span>
+          <span>ارزش معاملات <b className="num text-ink">۱۱٫۴</b> همت</span>
         </div>
       </div>
       <div className="mt-3 h-56" dir="ltr">
