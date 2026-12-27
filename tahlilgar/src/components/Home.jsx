@@ -62,15 +62,14 @@ function IndexChart() {
   const first = data[0].v, ch = (base - first) / first * 100, upc = ch >= 0, col = upc ? 'rgb(var(--up))' : 'rgb(var(--down))'
   return (
     <div className={`${card} p-4`}>
-      <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
-        {IDX.map(([n2, v, cc], i) => (
+      <div className="mb-3 flex items-center gap-3">
+        <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 pb-1">
+          {IDX.map(([n2, v, cc], i) => (
           <button key={n2} onClick={() => setK(i)} className={`flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${k === i ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
             <span><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm">{fa(v)}</b></span>{pct(cc)}
           </button>
         ))}
-      </div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><span className="text-xs text-muted">{t}</span><div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}</div></div>
+        </div>
         <div className="seg !h-8 shrink-0">{RANGES.map(([kk, tt]) => (
           <button key={kk} onClick={() => setR(kk)} className="seg-item !px-2.5 whitespace-nowrap">
             {r === kk && <motion.span layoutId="home-rng" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
@@ -78,11 +77,19 @@ function IndexChart() {
           </button>))}
         </div>
       </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><span className="text-xs text-muted">{t}</span><div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}</div></div>
+        <div className="flex gap-2 text-[11px]">
+          {[['بیشترین', fa(Math.max(...data.map((d) => d.v))), 'text-up'], ['کمترین', fa(Math.min(...data.map((d) => d.v))), 'text-down'], ['تغییر', (base - first >= 0 ? '+' : '−') + fa(Math.abs(base - first)), upc ? 'text-up' : 'text-down'], ['ارزش معاملات (همت)', '۱۱٫۴', 'text-ink']].map(([l, v, c]) => (
+            <span key={l} className="rounded-xl bg-surface2/40 px-3 py-1.5"><span className="block text-muted">{l}</span><b dir="ltr" className={`num text-xs ${c}`}>{v}</b></span>
+          ))}
+        </div>
+      </div>
       <div className="mt-3 h-56" dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <defs><linearGradient id="hix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".3" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
-            <XAxis dataKey="i" tickFormatter={LABELS[r]} interval={Math.floor(n / 5)} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="i" tickFormatter={LABELS[r]} interval={Math.floor(n / 5)} padding={{ left: 14, right: 6 }} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={(v) => fa(v)} width={70} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={({ active, payload }) => active && payload?.length ? <ChartTip title={LABELS[r](payload[0].payload.i)} rows={[[t, fa(payload[0].value)]]} /> : null} />
             <Area key={k + r} type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" isAnimationActive animationDuration={700} animationEasing="ease-out" />
