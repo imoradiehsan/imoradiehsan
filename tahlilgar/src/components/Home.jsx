@@ -10,6 +10,37 @@ const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 const go = (k) => window.dispatchEvent(new CustomEvent('open-feature', { detail: k }))
 const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
 
+// ---- live simulation: one shared tick every 3s while the page is visible
+let tick = 0; const subs = new Set()
+setInterval(() => { if (document.hidden) return; tick++; subs.forEach((f) => f(tick)) }, 3000)
+function useTick() { const [t, setT] = useState(tick); useEffect(() => { subs.add(setT); return () => subs.delete(setT) }, []); return t }
+const jit = (seed, t, amp) => { const x = Math.sin(seed * 12.9898 + t * 78.233) * 43758.5453; return (x - Math.floor(x) - .5) * 2 * amp }
+// value that flashes green/red when it moves
+function Live({ v, fmt = fa, className = '' }) {
+  const [prev, setPrev] = useState(v), [dir, setDir] = useState(0)
+  useEffect(() => { if (v !== prev) { setDir(v > prev ? 1 : -1); setPrev(v); const id = setTimeout(() => setDir(0), 900); return () => clearTimeout(id) } }, [v])
+  return <span className={`rounded px-0.5 transition-colors duration-700 ${dir > 0 ? 'bg-up/20' : dir < 0 ? 'bg-down/20' : 'bg-transparent'} ${className}`}>{fmt(v)}</span>
+}
+// count up from zero on first show
+function CountUp({ to, fmt = fa, dur = 900 }) {
+  const [v, setV] = useState(0)
+  useEffect(() => { let raf, t0; const step = (t) => { t0 ??= t; const p = Math.min(1, (t - t0) / dur); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf) }, [to])
+  return fmt(v)
+}
+// scrolling ticker
+function Ticker() {
+  const t = useTick()
+  const items = SYMBOLS.slice(0, 14).map((x, i) => { const c = +(x.c ?? x.chg ?? 0) + jit(i, t, .15); return { s: x.s, p: Math.round((x.p ?? x.price ?? 1000) * (1 + jit(i + 50, t, .002))), c } })
+  const row = items.map((x) => (
+    <span key={x.s} className="flex shrink-0 items-center gap-2 px-4 text-xs"><b>{x.s}</b><span className="num"><Live v={x.p} /></span><span dir="ltr" className={`num ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span></span>))
+  return (
+    <div className={`${card} group relative overflow-hidden py-2`} dir="ltr">
+      <div className="flex w-max animate-[ticker_45s_linear_infinite] group-hover:[animation-play-state:paused]" dir="rtl">{row}{row}</div>
+      <span className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-bg to-transparent" /><span className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-bg to-transparent" />
+    </div>
+  )
+}
+
 // deterministic little walk for sparklines
 const walk = (seed, n = 28, drift = 0) => {
   let v = 50, x = seed * 9301 + 49297
@@ -49,17 +80,17 @@ const FEATURES = [
 
 // ---- big index chart ----
 const IDX = [['شاخص کل', 3184520, 1.24], ['شاخص هم‌وزن', 924310, .68], ['شاخص فرابورس', 41260, -.31], ['شاخص قیمت', 1052300, .92]]
-const RANGES = [['d', '۱ روز', 40], ['w', '۱ هفته', 35], ['m', '۱ ماه', 30], ['y', '۱ سال', 52]]
+const RANGES = [['d', '۱ روز', 40], ['w', '۱ هفته', 35], ['m', '۱ ماه', 30], ['y', '۱ سال', 52], ['h', '۶ ماه', 26]]
 const idxSeries = (base, c, n, seed) => {
   const w = walk(seed, n, c >= 0 ? .6 : -.6), last = w[w.length - 1]
   return w.map((v, i) => ({ i, v: Math.round(base * (1 + (v - last) / 900)) }))
 }
-const LABELS = { d: (i) => `${fa(9 + Math.floor(i / 12))}:${fa((i % 12) * 5).padStart(2, '۰')}`, w: (i) => ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'][Math.floor(i / 7) % 5], m: (i) => `${fa(i + 1)} آذر`, y: (i) => ['دی', 'بهمن', 'اسفند', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.floor(i / 4.4) % 12] }
+const LABELS = { h: (i) => ['تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.min(5, Math.floor(i / 4.4))], d: (i) => `${fa(9 + Math.floor(i / 12))}:${fa((i % 12) * 5).padStart(2, '۰')}`, w: (i) => ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'][Math.floor(i / 7) % 5], m: (i) => `${fa(i + 1)} آذر`, y: (i) => ['دی', 'بهمن', 'اسفند', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.floor(i / 4.4) % 12] }
 function IndexChart() {
-  const [k, setK] = useState(0), r = 'm'
+  const [k, setK] = useState(0), r = 'h', tk = useTick()
   const [t, base, c] = IDX[k], n = RANGES.find((x) => x[0] === r)[2]
   const data = useMemo(() => {
-    const raw = idxSeries(base, c, n, k * 7 + n), want = c * (r === 'y' ? 8 : r === 'm' ? 3 : r === 'w' ? 1.6 : 1) / 100
+    const raw = idxSeries(base, c, n, k * 7 + n), want = c * (r === 'y' ? 8 : r === 'h' ? 5 : r === 'm' ? 3 : r === 'w' ? 1.6 : 1) / 100
     const f0 = raw[0].v, start = base / (1 + want)
     return raw.map((d, i) => ({ ...d, v: Math.round(base - (base - d.v) * ((base - start) / (base - f0 || 1))) }))
   }, [k, r])
@@ -70,7 +101,7 @@ function IndexChart() {
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 xl:grid-cols-4">
           {IDX.map(([n2, v, cc], i) => (
           <button key={n2} onClick={() => setK(i)} className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${k === i ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
-            <span className="min-w-0"><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm">{fa(v)}</b>
+            <span className="min-w-0"><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm"><Live v={Math.round(v * (1 + jit(i, tk, .0004)))} /></b>
               <span dir="ltr" className={`num block text-[10px] ${cc >= 0 ? 'text-up' : 'text-down'}`}>{cc >= 0 ? '+' : '−'}{fa(Math.round(Math.abs(v * cc / (100 + cc))))}</span></span>
             <span className="flex flex-col items-end gap-1">{pct(cc)}<span className={`block w-14 [&_svg]:h-5 ${cc >= 0 ? "text-up" : "text-down"}`}><Spark up={cc >= 0} data={walk(i * 11 + 3, 20, cc)} h={20} /></span></span>
           </button>
@@ -79,7 +110,7 @@ function IndexChart() {
       </div>
       <div>
         <span className="text-xs text-muted">{t}</span>
-        <div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}<span className="text-[11px] text-muted">در ۱ ماه اخیر</span></div>
+        <div className="flex items-baseline gap-2"><b className="num text-2xl"><CountUp key={k} to={base} /></b>{pct(ch)}<span className="text-[11px] text-muted">در ۶ ماه اخیر</span></div>
       </div>
       <div className="mt-3 h-56" dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
@@ -98,12 +129,12 @@ function IndexChart() {
 
 // ---- global markets ----
 const GTABS = [['fx', 'ارز و طلا'], ['crypto', 'کریپتو'], ['forex', 'فارکس']]
-const gRows = (k) => k === 'crypto' ? CRYPTO.slice(0, 6).map(([s, n, p, , c]) => ({ k: s, icon: <CoinIcon s={s} size={28} />, t: s, sub: n, p: '$' + fa(p, p < 10 ? 4 : 2), c, go: 't:crypto' }))
-  : k === 'forex' ? FOREX.slice(0, 6).map(([s, p, , c]) => ({ k: s, icon: <PairIcon s={s} size={28} />, t: s.slice(0, 3) + '/' + s.slice(3), sub: 'فارکس', p: fa(p, 4), c, go: 't:crypto' }))
-  : [...GOODS.cur.slice(0, 2), ...GOODS.coin.slice(0, 2), ...GOODS.gold.slice(0, 2)].map(([n, p, , c]) => ({ k: n, icon: goodsSvg(n) ? <Disc svg={goodsSvg(n)} size={28} /> : <span className="h-7 w-7 rounded-full bg-surface2" />, t: n, sub: 'ریال', p: fa(Math.round(p / 10)), c, go: 't:fx' }))
+const gRows = (k) => k === 'crypto' ? CRYPTO.slice(0, 6).map(([s, n, p, , c]) => ({ k: s, icon: <CoinIcon s={s} size={28} />, t: s, sub: n, p, f: (v) => '$' + fa(v, p < 10 ? 4 : 2), c, go: 't:crypto' }))
+  : k === 'forex' ? FOREX.slice(0, 6).map(([s, p, , c]) => ({ k: s, icon: <PairIcon s={s} size={28} />, t: s.slice(0, 3) + '/' + s.slice(3), sub: 'فارکس', p, f: (v) => fa(v, 4), c, go: 't:crypto' }))
+  : [...GOODS.cur.slice(0, 2), ...GOODS.coin.slice(0, 2), ...GOODS.gold.slice(0, 2)].map(([n, p, , c]) => ({ k: n, icon: goodsSvg(n) ? <Disc svg={goodsSvg(n)} size={28} /> : <span className="h-7 w-7 rounded-full bg-surface2" />, t: n, sub: 'ریال', p: p / 10, f: (v) => fa(Math.round(v)), c, go: 't:fx' }))
 function Global() {
   const [k, setK] = useState('fx')
-  const rows = useMemo(() => gRows(k), [k])
+  const rows = useMemo(() => gRows(k), [k]), t = useTick()
   return (
     <div className={`${card} flex flex-col p-4`}>
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -116,11 +147,11 @@ function Global() {
         </div>
       </div>
       <div className="flex flex-1 flex-col justify-between divide-y divide-line">
-        {rows.map((x) => (
+        {rows.map((x, j) => (
           <button key={x.k} onClick={() => go(x.go)} className="group flex items-center gap-3 py-2 text-right">
             {x.icon}
             <span className="min-w-0 flex-1"><b className="block truncate text-sm transition-colors group-hover:text-brand-light">{x.t}</b><span className="block truncate text-[11px] text-muted">{x.sub}</span></span>
-            <span className="text-left"><b className="num block text-sm" dir="ltr">{x.p}</b><span className="text-[11px]">{pct(x.c)}</span></span>
+            <span className="text-left"><b className="num block text-sm" dir="ltr"><Live v={x.p * (1 + jit(j + 30, t, .0015))} fmt={x.f} /></b><span className="text-[11px]">{pct(x.c + jit(j + 70, t, .05))}</span></span>
           </button>
         ))}
       </div>
@@ -312,7 +343,7 @@ export default function MarketHome({ openSym }) {
   }, [])
   const up = 412, down = 238, flat = 54, maxF = Math.max(...FLOW.map((x) => Math.abs(x[1])))
   const tools = QUICK.map((k) => TOOLS.find((t) => t.k === k)).filter(Boolean)
-  const rise = (i) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * .04, duration: .25 } })
+  const rise = (i) => i < 2 ? { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * .05, duration: .3 } } : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .15 }, transition: { duration: .45, ease: [.22, 1, .36, 1] } }
 
   return (
     <div className="scroll-y h-full">
@@ -326,6 +357,7 @@ export default function MarketHome({ openSym }) {
           <MarketStatus />
         </motion.div>
 
+        <motion.div {...rise(1)}><Ticker /></motion.div>
         <motion.div {...rise(1)}><TopPromos /></motion.div>
         <motion.div {...rise(1)}><IndexChart /></motion.div>
 
@@ -347,7 +379,7 @@ export default function MarketHome({ openSym }) {
           {/* real money */}
           <motion.button {...rise(6)} onClick={() => go('trend')} className={`${card} group p-4 text-right transition-colors hover:border-brand/40`}>
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">ورود پول حقیقی</h3><span className="text-[11px] text-muted transition-colors group-hover:text-brand-light">۵ روز اخیر</span></div>
-            <b className="num text-lg text-up">+{fa(842)} <span className="text-xs font-medium">میلیارد تومان</span></b>
+            <b className="num text-lg text-up">+<CountUp to={842} /> <span className="text-xs font-medium">میلیارد تومان</span></b>
             <div className="mt-3 flex h-24 items-center gap-3">
               {FLOW.map(([d, v], i) => (
                 <div key={d} className="flex h-full flex-1 flex-col items-center gap-1">
