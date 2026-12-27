@@ -312,7 +312,7 @@ const back = (n) => { const d = new Date(TODAY); d.setDate(d.getDate() - n); whi
 const QUICK = [['۱ هفته پیش', 7], ['۱ ماه پیش', 30], ['۳ ماه پیش', 91], ['۶ ماه پیش', 182], ['۱ سال پیش', 365]]
 
 // shared output of several of my filters: pick up to 5, a timeframe and a date, then see the symbols they all return
-const TFS = ['روزانه', 'هفتگی', 'ماهانه', '۱ ساعته', '۴ ساعته'].map((x) => [x, x])
+const TFS = ['روزانه', 'هفتگی', '۱ ساعته', '۴ ساعته'].map((x) => [x, x])
 function CommonRun({ mode, list, close }) {
   const [tf, setTf] = useState('روزانه'), [tfs, setTfs] = useState({}), [date, setDate] = useState(null), [cal, setCal] = useState(false), [picked, setPicked] = useState([]), [res, setRes] = useState(null)
   useEffect(() => { if (mode) { setPicked([]); setRes(null); setDate(null); setTfs({}) } }, [mode])
@@ -382,7 +382,7 @@ const SEED_CONDS = {
 const condText = (c) => (c.t || '').replace(/\{(\w+)\}/g, (_, k) => fa(c.v?.[k] ?? 0))
 const toNum = (x) => parseFloat(String(x).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g, '')) || 0
 const PRESETS = [{ a: 'آخرین قیمت', t: 'بیشتر از میانگین متحرک {n} روزه باشد', f: [['n', 'تعداد روز']], v: { n: 20 } }, { a: 'نسبت حجم معاملات', t: 'به میانگین (۳۰، حجم معاملات) بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: 2, hi: 10 } }, { a: 'RSI (14,close)', t: 'کمتر از {n} باشد', f: [['n', 'مقدار']], v: { n: 30 } }, { a: 'RSI (14,close)', ...TR('صعودی'), v: { d: 3, acc: 100 } }, { a: 'کندل هیکین‌آشی صعودی' }, { a: 'MACD', t: 'خط سیگنال را به سمت بالا قطع کند' }]
-const TF_CHIPS = ['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی', 'ماهانه']
+const TF_CHIPS = ['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی']
 const ICO = (d, w = 18) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const P_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', P_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', P_SHARE = 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'
 
