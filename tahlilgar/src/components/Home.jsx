@@ -56,7 +56,7 @@ const idxSeries = (base, c, n, seed) => {
 }
 const LABELS = { d: (i) => `${fa(9 + Math.floor(i / 12))}:${fa((i % 12) * 5).padStart(2, '۰')}`, w: (i) => ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'][Math.floor(i / 7) % 5], m: (i) => `${fa(i + 1)} آذر`, y: (i) => ['دی', 'بهمن', 'اسفند', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.floor(i / 4.4) % 12] }
 function IndexChart() {
-  const [k, setK] = useState(0), [r, setR] = useState('d')
+  const [k, setK] = useState(0), r = 'm'
   const [t, base, c] = IDX[k], n = RANGES.find((x) => x[0] === r)[2]
   const data = useMemo(() => {
     const raw = idxSeries(base, c, n, k * 7 + n), want = c * (r === 'y' ? 8 : r === 'm' ? 3 : r === 'w' ? 1.6 : 1) / 100
@@ -67,28 +67,17 @@ function IndexChart() {
   return (
     <div className={`${card} p-4`}>
       <div className="mb-3 flex items-center gap-3">
-        <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 pb-1">
+        <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 xl:grid-cols-4">
           {IDX.map(([n2, v, cc], i) => (
-          <button key={n2} onClick={() => setK(i)} className={`flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${k === i ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
+          <button key={n2} onClick={() => setK(i)} className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${k === i ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40'}`}>
             <span><span className={`block text-[11px] ${k === i ? 'text-brand-light' : 'text-muted'}`}>{n2}</span><b className="num text-sm">{fa(v)}</b></span>{pct(cc)}
           </button>
         ))}
         </div>
-        <div className="seg !h-8 shrink-0">{RANGES.map(([kk, tt]) => (
-          <button key={kk} onClick={() => setR(kk)} className="seg-item !px-2.5 whitespace-nowrap">
-            {r === kk && <motion.span layoutId="home-rng" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${r === kk ? 'font-bold text-brand-light' : ''}`}>{tt}</span>
-          </button>))}
-        </div>
       </div>
       <div>
         <span className="text-xs text-muted">{t}</span>
-        <div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}</div>
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
-          <span>بیشترین <b className="num text-ink">{fa(Math.max(...data.map((d) => d.v)))}</b></span>
-          <span>کمترین <b className="num text-ink">{fa(Math.min(...data.map((d) => d.v)))}</b></span>
-          <span>ارزش معاملات <b className="num text-ink">۱۱٫۴</b> همت</span>
-        </div>
+        <div className="flex items-baseline gap-2"><b className="num text-2xl">{fa(base)}</b>{pct(ch)}<span className="text-[11px] text-muted">در ۱ ماه اخیر</span></div>
       </div>
       <div className="mt-3 h-56" dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
