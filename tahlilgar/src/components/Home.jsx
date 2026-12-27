@@ -44,20 +44,20 @@ const FEATURES = [
   ['social', 'شبکه اجتماعی', 'نظر و تحلیل کاربران', Chat, 'from-cyan-500 to-sky-500'],
   ['learn', 'آموزش', 'از پایه تا حرفه‌ای', Paper, 'from-lime-500 to-emerald-500'],
 ]
-const QUICK = ['pullback', 'pdiffUp', 'qtom', 'sr', 'agm', 'capital']
+const QUICK = ['pullback', 'pdiffUp', 'pdiffDn', 'sr', 'vol', 'qbuy', 'agm', 'capital']
 
 export default function MarketHome({ openSym }) {
   const [mv, setMv] = useState('up')
   const now = new Date(), open = now.getDay() !== 4 && now.getDay() !== 5
   const movers = useMemo(() => {
     const l = [...SYMBOLS]
-    if (mv === 'up') return l.sort((a, b) => b.c - a.c).slice(0, 5)
-    if (mv === 'down') return l.sort((a, b) => a.c - b.c).slice(0, 5)
-    return l.sort((a, b) => parseInt(b.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) - parseInt(a.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))).slice(0, 5)
+    if (mv === 'up') return l.sort((a, b) => b.c - a.c).slice(0, 6)
+    if (mv === 'down') return l.sort((a, b) => a.c - b.c).slice(0, 6)
+    return l.sort((a, b) => parseInt(b.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) - parseInt(a.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))).slice(0, 6)
   }, [mv])
   const inds = useMemo(() => {
     const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x.c) })
-    return Object.entries(m).map(([n, cs]) => [n, cs.reduce((a, b) => a + b, 0) / cs.length]).sort((a, b) => b[1] - a[1])
+    return Object.entries(m).map(([n, cs], i) => { const c = cs.reduce((a, b) => a + b, 0) / cs.length; return [n, c, Math.round(c * 190 + ((i * 53) % 70) - 30), cs.length] }).sort((a, b) => b[1] - a[1])
   }, [])
   const up = 412, down = 238, flat = 54, maxF = Math.max(...FLOW.map((x) => Math.abs(x[1])))
   const tools = QUICK.map((k) => TOOLS.find((t) => t.k === k)).filter(Boolean)
@@ -125,7 +125,7 @@ export default function MarketHome({ openSym }) {
 
         <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]">
           {/* movers */}
-          <motion.div {...rise(7)} className={`${card} p-4`}>
+          <motion.div {...rise(7)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="font-bold">نمادهای برتر</h3>
               <div className="seg !h-8 shrink-0">{[['up', 'بیشترین رشد'], ['down', 'بیشترین افت'], ['vol', 'پرحجم']].map(([k, t]) => (
@@ -135,7 +135,7 @@ export default function MarketHome({ openSym }) {
                 </button>))}
               </div>
             </div>
-            <div className="divide-y divide-line">
+            <div className="flex flex-1 flex-col justify-between divide-y divide-line">
               {movers.map((x) => (
                 <button key={x.s} onClick={() => openSym(x)} className="group flex w-full items-center gap-3 py-2.5 text-right">
                   <span className="min-w-0 flex-1"><b className="block text-sm transition-colors group-hover:text-brand-light">{x.s}</b><span className="block truncate text-[11px] text-muted">{x.n}</span></span>
@@ -146,17 +146,19 @@ export default function MarketHome({ openSym }) {
             </div>
           </motion.div>
           {/* industries */}
-          <motion.div {...rise(8)} className={`${card} p-4`}>
+          <motion.div {...rise(8)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">صنایع امروز</h3><button onClick={() => go('map')} className="flex items-center text-[11px] text-muted hover:text-brand-light">نقشه بازار<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
-            <div className="space-y-2.5">
-              {inds.map(([n, c]) => (
-                <div key={n} className="flex items-center gap-3 text-xs">
-                  <span className="w-28 shrink-0 truncate">{n}</span>
+            <div className="mb-1 flex px-0.5 text-[10px] text-muted"><span className="flex-1">صنعت</span><span className="w-20 whitespace-nowrap text-center">پول حقیقی (م.ت)</span><span className="w-14 text-left">تغییر</span></div>
+            <div className="flex flex-1 flex-col justify-between">
+              {inds.map(([n, c, f, k]) => (
+                <button key={n} onClick={() => go('map')} className="group flex items-center gap-3 rounded-lg px-0.5 py-1.5 text-xs transition-colors hover:bg-surface2/40">
+                  <span className="w-28 shrink-0 truncate text-right transition-colors group-hover:text-brand-light">{n}<span className="num mr-1 text-[10px] text-muted">({fa(k)})</span></span>
                   <div className="relative h-2 flex-1 rounded-full bg-surface2">
                     <motion.span initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.abs(c) / 4.5 * 100)}%` }} transition={{ duration: .5 }} className={`absolute inset-y-0 right-0 rounded-full ${c >= 0 ? 'bg-up' : 'bg-down'}`} />
                   </div>
+                  <span className={`num w-20 whitespace-nowrap text-center text-[11px] ${f >= 0 ? 'text-up' : 'text-down'}`}>{f >= 0 ? 'ورود' : 'خروج'} {fa(Math.abs(f))}</span>
                   <span className="w-14 text-left">{pct(c)}</span>
-                </div>
+                </button>
               ))}
             </div>
           </motion.div>
@@ -188,23 +190,23 @@ export default function MarketHome({ openSym }) {
 
         <div className="grid gap-3 lg:grid-cols-2">
           {/* tools today */}
-          <motion.div {...rise(11)} className={`${card} p-4`}>
+          <motion.div {...rise(11)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2">
               {tools.map((t) => (
                 <button key={t.k} onClick={() => go('t:' + t.k)} className="group flex items-center gap-2.5 rounded-xl bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:bg-brand/10">
                   <span className={`h-8 w-1 shrink-0 rounded-full ${t.c}`} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-xs transition-colors group-hover:text-brand-light">{t.t}</b><span className="block truncate text-[10px] text-muted">{t.d}</span></span>
-                  {t.n != null && <b className="num shrink-0 text-sm">{fa(t.n)}</b>}
+                  {t.n != null && <span className="shrink-0 text-left"><b className="num block text-sm leading-5">{fa(t.n)}</b><span className="text-[9px] text-muted">نماد</span></span>}
                 </button>
               ))}
             </div>
           </motion.div>
           {/* news */}
-          <motion.div {...rise(12)} className={`${card} p-4`}>
+          <motion.div {...rise(12)} className={`${card} flex flex-col p-4`}>
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">آخرین اخبار</h3><button onClick={() => go('t:news')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه اخبار<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
-            <div className="divide-y divide-line">
-              {NEWS.slice(0, 4).map((n) => (
+            <div className="flex flex-1 flex-col justify-between divide-y divide-line">
+              {NEWS.slice(0, 5).map((n) => (
                 <button key={n.key} onClick={() => go('t:news')} className="group block w-full py-2.5 text-right">
                   <b className="line-clamp-1 text-xs leading-6 transition-colors group-hover:text-brand-light">{n.t}</b>
                   <span className="num text-[10px] text-muted">{n.src} · {n.h}</span>
