@@ -451,7 +451,7 @@ function Overview({ sym, d, open, dark }) {
     <>
       <div className="flex flex-wrap gap-1.5">
         {LINKS.map(([k, t, I]) => (
-          <button key={k} onClick={() => open(k)} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
+          <button key={k} onClick={() => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : open(k))} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
         ))}
       </div>
 
