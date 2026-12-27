@@ -1,3 +1,4 @@
+import SegFit from './components/SegFit'
 import { Toaster } from './components/Toast'
 import GlobalTip from './components/GlobalTip'
 import { prefs } from './data/market'
@@ -67,7 +68,7 @@ export default function App() {
 
   const nudge = (d) => setRightW((w) => clamp(w + d))
 
-  if (!authed) return <><Login onDone={({ keep }) => { try { keep && localStorage.setItem('auth', '1') } catch {} setAuthed(true) }} /><Toaster /><GlobalTip /></>
+  if (!authed) return <><Login onDone={({ keep }) => { try { keep && localStorage.setItem('auth', '1') } catch {} setAuthed(true) }} /><Toaster /><GlobalTip /><SegFit /></>
   return (
     <div ref={root} className="flex flex-col bg-bg lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
       <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x) => { setSym(x); window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
@@ -95,7 +96,7 @@ export default function App() {
       </div>
 
       <SitePanel pageReq={pageReq} ui={ui} setUi={setUi} appTab={tab} indView={indView} setIndView={setIndView} openIndustry={(name, mode) => { setIndView({ name, mode }); setTab('ind'); setCollapsed(false) }} sym={sym} dark={dark} setDark={setDark} setSym={setSym} openApp={(t) => { setTab(t); setCollapsed(false) }} alertIntro={alertIntro} newAlert={(preset) => { setTab('alert'); setCollapsed(false); setAlertReq({ preset, n: Date.now() }) }} />
-      <Toaster /><GlobalTip />
+      <Toaster /><GlobalTip /><SegFit />
     </div>
   )
 }

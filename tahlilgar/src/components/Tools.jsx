@@ -48,7 +48,7 @@ export const setToolBar = (bar) => set({ bar })
 export const useTools = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
 // card title: the symbol is the strongest text on every tool card; market and details stay small
-const Sym = ({ s, m }) => <span className="inline-flex items-baseline gap-1.5"><b className="text-[15px] font-extrabold text-brand-light">{s}</b><span className="text-[11px] text-muted">{m}</span></span>
+const Sym = ({ s, m }) => <span className="inline-flex items-baseline gap-1.5"><b className="text-[15px] font-extrabold text-ink transition-colors group-hover:text-brand-light">{s}</b><span className="text-[11px] text-muted">{m}</span></span>
 const Seg = ({ opts, v, set, id }) => (
   <div className="seg !h-9 w-full">{opts.map(([k, t]) => (
     <button key={k} onClick={() => set(k)} className="seg-item flex-1 justify-center">
@@ -97,7 +97,7 @@ const DIV = {
 }
 const GROW = { hammer: [], maru: [], div: [['وپخش', 0, '۱ ماه']] }
 const CAP_TYPES = ['همه اطلاعیه‌ها', 'زمان تشکیل جلسه هیئت‌مدیره در خصوص افزایش سرمایه', 'تصمیمات هیئت‌مدیره در خصوص افزایش سرمایه', 'مهلت استفاده از حق تقدم خرید سهام', 'اعلامیه پذیره‌نویسی عمومی', 'آگهی ثبت افزایش سرمایه', 'مدارک و مستندات درخواست افزایش سرمایه', 'اطلاعیه تکمیلی صدور مجوز افزایش سرمایه', 'پیشنهاد هیئت مدیره به مجمع عمومی فوق‌العاده در خصوص افزایش سرمایه', 'گزارش توجیهی افزایش سرمایه', 'تمدید مهلت استفاده از مجوز افزایش سرمایه']
-const CAP = [['بزندگی', 'بیمه زندگی آگاه', 3, '۰۹:۴۵:۳۵', '۱۴۰۵/۰۹/۲۱'], ['کباده', 'تهیه و تولید خاک نسوز استقلال آباده', 6, '۰۹:۲۲:۴۱', '۱۴۰۵/۰۹/۲۱'], ['خزر', 'فنرسازی زر', 6, '۰۸:۲۰:۱۱', '۱۴۰۵/۰۹/۲۱'], ['فولای', 'صنایع فولاد آلیاژی یزد', 6, '۰۸:۱۹:۵۹', '۱۴۰۵/۰۹/۲۱'], ['دسبحان', 'سبحان دارو', 6, '۰۸:۱۹:۲۶', '۱۴۰۵/۰۹/۲۱'], ['ولقمان', 'گروه سرمایه‌گذاری لقمان', 6, '۰۸:۱۹:۰۹', '۱۴۰۵/۰۹/۲۱'], ['بکابل', 'سیم و کابل ابهر', 6, '۰۸:۱۹:۰۰', '۱۴۰۵/۰۹/۲۱'], ['شیراز', 'پتروشیمی شیراز', 8, '۱۹:۳۵:۳۴', '۱۴۰۵/۰۹/۱۹']]
+export const CAP = [['بزندگی', 'بیمه زندگی آگاه', 3, '۰۹:۴۵:۳۵', '۱۴۰۵/۰۹/۲۱'], ['کباده', 'تهیه و تولید خاک نسوز استقلال آباده', 6, '۰۹:۲۲:۴۱', '۱۴۰۵/۰۹/۲۱'], ['خزر', 'فنرسازی زر', 6, '۰۸:۲۰:۱۱', '۱۴۰۵/۰۹/۲۱'], ['فولای', 'صنایع فولاد آلیاژی یزد', 6, '۰۸:۱۹:۵۹', '۱۴۰۵/۰۹/۲۱'], ['دسبحان', 'سبحان دارو', 6, '۰۸:۱۹:۲۶', '۱۴۰۵/۰۹/۲۱'], ['ولقمان', 'گروه سرمایه‌گذاری لقمان', 6, '۰۸:۱۹:۰۹', '۱۴۰۵/۰۹/۲۱'], ['بکابل', 'سیم و کابل ابهر', 6, '۰۸:۱۹:۰۰', '۱۴۰۵/۰۹/۲۱'], ['شیراز', 'پتروشیمی شیراز', 8, '۱۹:۳۵:۳۴', '۱۴۰۵/۰۹/۱۹']]
 
 const SR_SUP = [['فولاد', 0, 5850], ['خدیزل', 1, 2242], ['دسبحا', 0, 11089], ['حگهر', 1, 3724], ['کفرا', 0, 6656], ['قصفها', 0, 3001], ['لسرما', 0, 10095], ['کروی', 2, 8741]]
 const SR_RES = [['فلوله', 0, 3812], ['خبرنا', 1, 14124], ['غدشت', 0, 6657], ['آ س پ', 1, 21593], ['وسرضوی', 0, 689], ['وکغدیر', 0, 10315], ['زفجر', 1, 75787], ['تبرک', 1, 34276]]
@@ -166,7 +166,7 @@ function DiffBar({ now, next }) {
 
 /* ---------- list plumbing ---------- */
 const pctS = (v) => `${v > 0 ? '+' : ''}${fa(v, 2)}٪`
-const SymM = ({ s, m }) => (m < 0 || m == null ? <b className="text-[15px] font-extrabold text-brand-light">{s}</b> : <Sym s={s} m={MK[m]} />)
+const SymM = ({ s, m }) => (m < 0 || m == null ? <b className="text-[15px] font-extrabold text-ink transition-colors group-hover:text-brand-light">{s}</b> : <Sym s={s} m={MK[m]} />)
 const Pc = ({ v }) => <span className={`num ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">({pctS(v)})</span>
 
 // keep a row selected: the first one when the tool opens or the current row leaves the list
@@ -177,7 +177,7 @@ function useAuto(items) {
 function Item({ it, children }) {
   const { item } = useTools(), on = item?.key === it.key
   return (
-    <button onClick={() => pick(it)} className={`block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{children}</button>
+    <button onClick={() => pick(it)} className={`group block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{children}</button>
   )
 }
 const Head = ({ s, m, t }) => <div className="flex items-center justify-between gap-2 text-xs"><SymM s={s} m={m} /><span className="num shrink-0 text-[11px] text-muted">{t}</span></div>
@@ -565,7 +565,7 @@ function Capital() {
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
-        <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate"><b className="text-brand-light">{x.s}</b> <span className="text-muted">({x.name})</span></span></div>
+        <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate"><b className="text-ink transition-colors group-hover:text-brand-light">{x.s}</b> <span className="text-muted">({x.name})</span></span></div>
         <div className="num mt-1 text-[11px] text-muted">{x.date}</div>
         <p className="mt-1.5 text-sm leading-6"><Hi t={CAP_TYPES[x.ti]} /></p>
       </>)} /> : <Empty t="اطلاعیه‌ای با این شرایط پیدا نشد" />}
@@ -800,8 +800,8 @@ function Holders() {
 }
 
 /* ---------- کریپتو و فارکس ---------- */
-const CRYPTO = [['BTC', 'Bitcoin', 48231.45, 606, 1.27], ['ETH', 'Ethereum', 1485.74, 27, 1.88], ['XRP', 'XRP', 0.7868, 0.009, 1.18], ['SOL', 'Solana', 57.91, 0.8, 1.4], ['BNB', 'BNB', 453.17, 3, 0.75], ['DOGE', 'Dogecoin', 0.04877, 0.001, 2.5], ['ADA', 'Cardano', 0.1249, 0.001, 1.13], ['TRX', 'TRON', 0.2755, 0.003, 0.99], ['AVAX', 'Avalanche', 5.843, 0.124, 2.17], ['LINK', 'Chainlink', 7.236, 0.108, 1.52], ['SHIB', 'Shiba Inu', 0.00000326, 0.00000004, 1.24], ['TON', 'Toncoin', 1.6, 0, 0], ['SUI', 'Sui', 0.5874, 0.009, 1.52], ['DOT', 'Polkadot', 0.557, 0.018, 3.34], ['XLM', 'Stellar', 0.1259, 0.003, 2.27], ['HBAR', 'Hedera', 0.04795, 0.001, 2.26], ['BCH', 'Bitcoin Cash', 187.4, 2, 0.81], ['UNI', 'Uniswap', 3.985, 0.198, 5.23], ['PEPE', 'Pepe', 0.00000362, 0.00000009, 2.55], ['LTC', 'Litecoin', 40.55, 0.71, 1.78], ['NEAR', 'NEAR', 2.51, 0.035, 1.41], ['APT', 'Aptos', 0.3409, 0.004, 1.22], ['ICP', 'Internet Computer', 1.521, 0.027, 1.81], ['AAVE', 'Aave', 90.72, 2, 1.81], ['POL', 'Polygon', 0.06287, 0.0009, 1.44], ['ETC', 'Ethereum Classic', 4.85, 0.21, 4.53], ['RENDER', 'Render', 1.067, 0.014, 1.33], ['VET', 'VeChain', 0.004002, 0.00008, 2.04], ['FET', 'Fetch.ai', 0.0856, 0.0005, 0.59], ['TAO', 'Bittensor', 150.3, 3, 1.69], ['ARB', 'Arbitrum', 0.0997, 0.002, 2.15], ['FIL', 'Filecoin', 0.4019, 0.01, 2.58], ['OM', 'MANTRA', 0.0622, 0, 0], ['ATOM', 'Cosmos', 0.998, 0.001, 0.1], ['ALGO', 'Algorand', 0.0924, -0.0003, -0.32], ['STX', 'Stacks', 0.2022, 0.005, 2.28], ['IMX', 'Immutable', 0.0702, 0.0005, 0.72], ['OP', 'Optimism', 0.0623, 0.001, 1.96], ['FLOKI', 'Floki', 0.00001418, 0.00000007, 0.5], ['SAND', 'The Sandbox', 0.02812, 0.0005, 1.74], ['GALA', 'Gala', 0.001141, 0.00003, 2.52], ['EOS', 'EOS', 0.7799, 0, 0], ['NEO', 'Neo', 1.369, 0.023, 1.71], ['MANA', 'Decentraland', 0.05, 0.0004, 0.81]]
-const FOREX = [['EURUSD', 1.07836, 0.002, 0.18], ['GBPUSD', 1.29186, 0.0007, 0.06], ['USDJPY', 161.384, -0.259, -0.16], ['USDCHF', 0.86272, -0.003, -0.3], ['USDCAD', 1.43826, -0.002, -0.12], ['AUDUSD', 0.65245, 0.002, 0.31], ['NZDUSD', 0.53832, 0.003, 0.52]]
+export const CRYPTO = [['BTC', 'Bitcoin', 48231.45, 606, 1.27], ['ETH', 'Ethereum', 1485.74, 27, 1.88], ['XRP', 'XRP', 0.7868, 0.009, 1.18], ['SOL', 'Solana', 57.91, 0.8, 1.4], ['BNB', 'BNB', 453.17, 3, 0.75], ['DOGE', 'Dogecoin', 0.04877, 0.001, 2.5], ['ADA', 'Cardano', 0.1249, 0.001, 1.13], ['TRX', 'TRON', 0.2755, 0.003, 0.99], ['AVAX', 'Avalanche', 5.843, 0.124, 2.17], ['LINK', 'Chainlink', 7.236, 0.108, 1.52], ['SHIB', 'Shiba Inu', 0.00000326, 0.00000004, 1.24], ['TON', 'Toncoin', 1.6, 0, 0], ['SUI', 'Sui', 0.5874, 0.009, 1.52], ['DOT', 'Polkadot', 0.557, 0.018, 3.34], ['XLM', 'Stellar', 0.1259, 0.003, 2.27], ['HBAR', 'Hedera', 0.04795, 0.001, 2.26], ['BCH', 'Bitcoin Cash', 187.4, 2, 0.81], ['UNI', 'Uniswap', 3.985, 0.198, 5.23], ['PEPE', 'Pepe', 0.00000362, 0.00000009, 2.55], ['LTC', 'Litecoin', 40.55, 0.71, 1.78], ['NEAR', 'NEAR', 2.51, 0.035, 1.41], ['APT', 'Aptos', 0.3409, 0.004, 1.22], ['ICP', 'Internet Computer', 1.521, 0.027, 1.81], ['AAVE', 'Aave', 90.72, 2, 1.81], ['POL', 'Polygon', 0.06287, 0.0009, 1.44], ['ETC', 'Ethereum Classic', 4.85, 0.21, 4.53], ['RENDER', 'Render', 1.067, 0.014, 1.33], ['VET', 'VeChain', 0.004002, 0.00008, 2.04], ['FET', 'Fetch.ai', 0.0856, 0.0005, 0.59], ['TAO', 'Bittensor', 150.3, 3, 1.69], ['ARB', 'Arbitrum', 0.0997, 0.002, 2.15], ['FIL', 'Filecoin', 0.4019, 0.01, 2.58], ['OM', 'MANTRA', 0.0622, 0, 0], ['ATOM', 'Cosmos', 0.998, 0.001, 0.1], ['ALGO', 'Algorand', 0.0924, -0.0003, -0.32], ['STX', 'Stacks', 0.2022, 0.005, 2.28], ['IMX', 'Immutable', 0.0702, 0.0005, 0.72], ['OP', 'Optimism', 0.0623, 0.001, 1.96], ['FLOKI', 'Floki', 0.00001418, 0.00000007, 0.5], ['SAND', 'The Sandbox', 0.02812, 0.0005, 1.74], ['GALA', 'Gala', 0.001141, 0.00003, 2.52], ['EOS', 'EOS', 0.7799, 0, 0], ['NEO', 'Neo', 1.369, 0.023, 1.71], ['MANA', 'Decentraland', 0.05, 0.0004, 0.81]]
+export const FOREX = [['EURUSD', 1.07836, 0.002, 0.18], ['GBPUSD', 1.29186, 0.0007, 0.06], ['USDJPY', 161.384, -0.259, -0.16], ['USDCHF', 0.86272, -0.003, -0.3], ['USDCAD', 1.43826, -0.002, -0.12], ['AUDUSD', 0.65245, 0.002, 0.31], ['NZDUSD', 0.53832, 0.003, 0.52]]
 const CUR_FLAG = { EUR: 'EU', USD: 'US', GBP: 'GB', JPY: 'JP', CHF: 'CH', CAD: 'CA', AUD: 'AU', NZD: 'NZ' }
 const FX_HOURS = [['سیدنی', 'دوشنبه ۰۰:۳۰', 'دوشنبه ۰۹:۳۰'], ['توکیو', 'دوشنبه ۰۲:۳۰', 'دوشنبه ۱۱:۳۰'], ['لندن', 'دوشنبه ۱۰:۳۰', 'دوشنبه ۱۹:۳۰'], ['نیویورک', 'دوشنبه ۱۵:۳۰', 'سه‌شنبه ۰۰:۳۰']]
 const dec = (v) => { const t = String(v); return t.includes('e') ? 8 : (t.split('.')[1] || '').length }
@@ -809,17 +809,17 @@ const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
 // logos sit on a white disc with a hairline ring, so dark marks (XLM) and light ones both read in either theme
 // a logo drawn only in white (HBAR) gets a dark disc instead
 const whiteOnly = (svg) => { const f = [...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1].toLowerCase()).filter((c) => c !== 'none'); return f.length > 0 && f.every((c) => c === '#fff' || c === '#ffffff' || c === 'white') }
-const Disc = ({ svg, size }) => (
+export const Disc = ({ svg, size }) => (
   <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-line ${whiteOnly(svg) ? 'bg-[#222]' : 'bg-white'}`} style={{ width: size, height: size }}>
     <img src={svgUri(svg)} alt="" width={size} height={size} className="h-full w-full rounded-full object-cover" />
   </span>
 )
-function CoinIcon({ s, size = 32 }) {
+export function CoinIcon({ s, size = 32 }) {
   const svg = COIN_ICONS[s]
   return svg ? <Disc svg={svg} size={size} />
     : <span className="grid shrink-0 place-items-center rounded-full bg-surface2 text-[10px] font-bold text-muted" style={{ width: size, height: size }}>{s.slice(0, 3)}</span>
 }
-function PairIcon({ s, size = 32 }) {
+export function PairIcon({ s, size = 32 }) {
   const a = FLAGS[CUR_FLAG[s.slice(0, 3)]], b = FLAGS[CUR_FLAG[s.slice(3)]], k = size * .7
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
@@ -835,7 +835,7 @@ const Chg = ({ c, p, d }) => (
 )
 
 const cs = (s, n, p, c, pc, mk, img) => ({ s, n, p, c: pc, chg: c, dp: dec(p), cdp: dec(c), ind: mk, mk, img, tabs: ['تکنیکال', 'نظرات و تحلیل‌ها'] })
-const GOODS = {
+export const GOODS = {
   cur: [['دلار', 2895000, 25600, 0.89, '۱۳:۳۲:۵۸'], ['تتر', 2580970, 0, 0, '۱۰:۵۲:۴۸', '۱۴۰۵/۰۷/۲۱'], ['یورو', 3178100, 45200, 1.44, '۱۳:۳۲:۵۵'], ['پوند', 3801800, 54200, 1.45, '۱۳:۳۲:۵۶'], ['درهم', 802150, 11430, 1.45, '۱۳:۳۲:۵۶'], ['یوان', 440400, 6200, 1.43, '۱۳:۲۷:۳۴'], ['لیر', 57400, 800, 1.41, '۱۳:۳۲:۳۲']],
   coin: [['سکه امامی', 2599600128, 27900160, 1.08, '۱۳:۳۲:۵۷'], ['سکه بهار آزادی', 2529700096, 5950208, 0.24, '۱۳:۳۲:۵۸'], ['نیم سکه', 1364899968, 4999936, 0.37, '۱۲:۴۴:۱۷'], ['ربع سکه', 744400000, 17200000, 2.37, '۱۳:۲۹:۲۷']],
   gold: [['طلای ۲۴ عیار', 344976992, 3637984, 1.07, '۱۳:۳۲:۵۰'], ['طلای ۱۸ عیار', 258735008, 2728000, 1.07, '۱۳:۳۲:۵۰'], ['انس طلا', 3729.88, 47, 1.27, '۱۳:۳۲:۴۲']],
@@ -843,7 +843,7 @@ const GOODS = {
   oil: [['نفت برنت', 86.244, -5, -5.78, '۱۳:۳۲:۵۵'], ['نفت سبک', 77.309, -4, -5.49, '۱۳:۳۲:۵۲'], ['گاز طبیعی', 3.773, -0.017, -0.45, '۱۳:۳۲:۳۹'], ['اتانول', 2.175, 0, 0, '۰۱:۲۸:۰۹', '۱۴۰۵/۰۸/۱۲']],
 }
 const GOODS_T = [['cur', 'ارز'], ['coin', 'سکه'], ['gold', 'طلا'], ['metal', 'فلزات'], ['oil', 'نفت']]
-const goodsSvg = (n) => GOODS_ICONS[n] || (GOODS_FLAG[n] ? FLAGS[GOODS_FLAG[n]] : n === 'تتر' ? COIN_ICONS.USDT : null)
+export const goodsSvg = (n) => GOODS_ICONS[n] || (GOODS_FLAG[n] ? FLAGS[GOODS_FLAG[n]] : n === 'تتر' ? COIN_ICONS.USDT : null)
 function GoodsIcon({ n, size = 32 }) {
   const svg = goodsSvg(n)
   return svg ? <Disc svg={svg} size={size} /> : <span className="h-8 w-8 shrink-0 rounded-full bg-surface2" />
@@ -859,7 +859,7 @@ function Commodities() {
         <div className="flex items-center gap-3">
           <GoodsIcon n={x.name} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time} · {x.date}</span></div>
+            <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink transition-colors group-hover:text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time} · {x.date}</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
           </div>
         </div>
@@ -868,7 +868,7 @@ function Commodities() {
   )
 }
 
-const AGM = `تعتما|فرابورس پایه|۰۹/۲۱|عادی فوق‌العاده|تصویب صورت‌های مالی و انتخاب هیئت مدیره|-|-52|0
+export const AGM = `تعتما|فرابورس پایه|۰۹/۲۱|عادی فوق‌العاده|تصویب صورت‌های مالی و انتخاب هیئت مدیره|-|-52|0
 دکوثر|بورس|۰۹/۲۱|عمومی فوق‌العاده|افزایش سرمایه|13.12|2117|0
 ومعلم|فرابورس پایه|۰۹/۲۱|عمومی فوق‌العاده|افزایش سرمایه|5.96|1002|0
 دعبید|بورس|۰۹/۲۱|عمومی فوق‌العاده|افزایش سرمایه|12.82|2006|0
@@ -923,7 +923,7 @@ function Agm() {
       <List items={items} render={(x) => (
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${x.up ? 'bg-up' : 'bg-down'}`} /><b className="text-sm text-brand-light">{x.s}</b><span className="text-[11px] text-muted">{x.m}</span></span>
+            <span className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${x.up ? 'bg-up' : 'bg-down'}`} /><b className="text-sm text-ink transition-colors group-hover:text-brand-light">{x.s}</b><span className="text-[11px] text-muted">{x.m}</span></span>
             <span className="num text-xs text-muted">{x.dt}</span>
           </div>
           <div className="mt-2 text-sm font-bold leading-6">{x.ag}</div>
