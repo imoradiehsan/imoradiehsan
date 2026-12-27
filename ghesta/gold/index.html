@@ -238,6 +238,24 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 .tw tbody tr:nth-child(even) td{background:#fafbfe}
 .tw td:first-child{font-weight:600;color:#0a2557}
 @media(max-width:600px){.tw table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;background:none!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2);font-weight:500}}
+
+.cmp{max-width:1100px}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.ctop h3{font-size:20px;color:#0a2557}
+.res2{display:flex;align-items:center;gap:16px;padding:16px 22px;border-radius:16px;background:var(--bg2)}
+.res2 b{font-size:22px;color:var(--ok);font-variant-numeric:tabular-nums;direction:ltr}
+.res2 span{font-weight:800;color:#18181b;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
+.chart{position:relative;border:1px solid var(--line);border-radius:16px;padding:8px}
+#chart{display:block;width:100%;height:340px;touch-action:none}
+#chart text{font:12px IRANYekanXVF,Tahoma,sans-serif;fill:#6b7280}
+#chart .lb{font-weight:800;font-size:13px}
+.tip{position:absolute;top:12px;pointer-events:none;background:#0a2557;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.8;white-space:nowrap;transform:translateX(-50%)}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+.cctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-top:16px;align-items:center}
+.cctl .seg{margin:0}
+.inv{background:var(--bg2);border-radius:14px;padding:8px 18px}
+.inv .amt{margin:4px 0}.inv output{font-size:18px}
+@media(max-width:700px){.cctl{grid-template-columns:minmax(0,1fr)}.cctl .seg{margin:0 auto}#chart{height:260px}.res2{width:100%;justify-content:center}}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;gap:20px;height:72px}
 .hd .act{margin-inline-start:auto;display:flex;gap:6px}
@@ -439,13 +457,20 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
 </div></section>
 
 <section id="compare"><div class="w">
-  <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">مقایسه بازدهی</span><h2>بازدهی طلا در مقایسه با بقیه</h2><p>بازدهی تقریبی چند گزینهٔ رایج سرمایه‌گذاری را در بازه‌های مختلف مقایسه کنید.</p><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
+  <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">مقایسه بازدهی</span><h2>بازدهی طلا در مقایسه با بقیه</h2><p>ببینید ارزش پولتان در طلا، دلار و سپردهٔ بانکی در بازه‌های مختلف چطور تغییر کرده است.</p><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
   <div class="cmp rv">
-    <div class="seg" role="tablist" aria-label="بازه زمانی">
-      <button type="button" role="tab" data-p="0" aria-selected="false">۱ سال</button><button type="button" role="tab" data-p="1" aria-selected="true">۳ سال</button><button type="button" role="tab" data-p="2" aria-selected="false">۵ سال</button>
+    <div class="ctop">
+      <div><h3>اگر سال گذشته طلا خریده بودید، الان چقدر داشتید؟</h3><p class="note">مبلغ و بازه را انتخاب کنید و رشد طلا را با دلار و سپردهٔ بانکی مقایسه کنید.</p></div>
+      <div class="res2"><b id="cPct">+۰٪</b><span id="cVal"></span></div>
     </div>
-    <div class="bars" id="bars"></div>
-    <p class="note">اعداد نمونه و فقط برای نمایش طراحی‌اند و باید با دادهٔ تأییدشدهٔ تیم جایگزین شوند. بازدهی گذشته تضمینی برای آینده نیست.</p>
+    <div class="chart"><svg id="chart" direction="ltr" role="img" aria-label="نمودار رشد ارزش سرمایه"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="cctl">
+      <div class="seg" role="tablist" aria-label="بازه زمانی">
+        <button type="button" role="tab" data-d="365" aria-selected="true">یک ساله</button><button type="button" role="tab" data-d="180" aria-selected="false">شش ماهه</button><button type="button" role="tab" data-d="90" aria-selected="false">سه ماهه</button>
+      </div>
+      <div class="inv"><div class="amt"><label for="inv">مبلغ سرمایه‌گذاری</label><output id="invOut" for="inv"></output></div><input type="range" id="inv" min="10" max="100" step="5" value="50" aria-label="مبلغ سرمایه‌گذاری به میلیون تومان"></div>
+    </div>
+    <p class="note">نمودار و اعداد نمونه و فقط برای نمایش طراحی‌اند و باید با دادهٔ واقعی قیمت جایگزین شوند. بازدهی گذشته تضمینی برای آینده نیست.</p>
   </div>
 </div></section>
 
@@ -603,10 +628,29 @@ function late(){
 }
 day.addEventListener('input',late);late();
 document.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]))});
-const CMP=[["طلا",[38,165,410]],["دلار",[30,140,330]],["بورس",[22,120,300]],["سکه",[36,160,400]],["سپرده بانکی",[23,80,150]]];
-const bars=$('bars'),seg=[...document.querySelectorAll('.seg button')];
-function cmp(p){const mx=Math.max(...CMP.map(c=>c[1][p]));bars.innerHTML=CMP.map(([n,v])=>`<div class="br${n==='طلا'?' gold':''}"><span>${n}</span><div class="tr"><i style="width:0"></i></div><b>${fa(v[p])}٪</b></div>`).join('');requestAnimationFrame(()=>requestAnimationFrame(()=>[...bars.querySelectorAll('i')].forEach((e,i)=>e.style.width=(CMP[i][1][p]/mx*100)+'%')));seg.forEach(b=>b.setAttribute('aria-selected',+b.dataset.p===p))}
-seg.forEach(b=>b.addEventListener('click',()=>cmp(+b.dataset.p)));cmp(1);
+const days=365,AS=[{n:'طلا',c:'#c9962b',w:3.2,dr:1.1,v:.018,sd:7},{n:'دلار',c:'#1e6cff',w:2,dr:.55,v:.012,sd:3},{n:'سپرده بانکی',c:'#9aa4b5',w:2,dr:.23,v:0,sd:1}];
+const rnd=sd=>()=>(sd=(sd*16807)%2147483647)/2147483647;
+AS.forEach(a=>{const r=rnd(a.sd*99991),k=Math.log(1+a.dr)/days;let x=1;a.s=[1];for(let i=1;i<days;i++){x*=Math.exp(k+(r()-.5)*a.v*2.2);a.s.push(x)}});
+const M=['دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر'];
+let D=365,hov=-1;const svg=$('chart'),tip=$('tip'),inv=$('inv'),segB=[...document.querySelectorAll('.cctl .seg button')];
+const money=v=>fa(Math.round(v/1e3)*1e3)+' تومان';
+function draw(){const W=svg.clientWidth,H=svg.clientHeight,pl=12,pr=78,pt=16,pb=28,amt=+inv.value*1e6;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const S=AS.map(a=>{const sl=a.s.slice(days-D);return sl.map(v=>v/sl[0])});const mx=Math.max(...S.flat())*1.02,mn=Math.min(...S.flat())*.98;
+ const X=i=>pl+(W-pl-pr)*i/(D-1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));let g='';
+ for(let k=0;k<=4;k++){const y=pt+(H-pt-pb)*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#e8ecf4" stroke-dasharray="4 4"/>`}
+ const step=D/ (D>200?6:3);for(let k=1;k<(D>200?6:3);k++){const i=Math.round(k*step);g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${M[Math.floor((12-D/30.4)+i/30.4+120)%12]}</text>`}
+ g+=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9962b" stop-opacity=".28"/><stop offset="1" stop-color="#c9962b" stop-opacity="0"/></linearGradient></defs>`;
+ S.forEach((s,j)=>{const a=AS[j],pts=s.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  if(j===0)g+=`<polygon points="${X(0)},${H-pb} ${pts} ${X(D-1)},${H-pb}" fill="url(#ga)"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="${a.c}" stroke-width="${a.w}" stroke-linejoin="round" stroke-dasharray="${j===2?'6 5':''}" class="ln"/>`;
+  g+=`<text class="lb" x="${W-pr+8}" y="${Y(s[D-1])+4}" fill="${a.c}" style="fill:${a.c}">${a.n}</text>`});
+ if(hov>=0){const x=X(hov);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="#0a2557" stroke-opacity=".3"/>`+S.map((s,j)=>`<circle cx="${x}" cy="${Y(s[hov])}" r="5" fill="#fff" stroke="${AS[j].c}" stroke-width="3"/>`).join('');
+  tip.hidden=false;tip.style.left=Math.min(Math.max(x,90),W-90)+'px';tip.innerHTML=AS.map((a,j)=>`<div><i style="background:${a.c}"></i>${a.n}: ${money(amt*S[j][hov])}</div>`).join('')}else tip.hidden=true;
+ svg.innerHTML=g;const r=S[0][D-1];$('cPct').textContent=(r>=1?'+':'')+fa(((r-1)*100).toFixed(1))+'٪';$('cVal').textContent=money(amt*r);$('invOut').innerHTML=fa(+inv.value)+' <small>میلیون تومان</small>';inv.style.setProperty('--v',((inv.value-10)/90*100)+'%')}
+svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),W=b.width;const i=Math.round((e.clientX-b.left-12)/(W-90)*(D-1));hov=Math.max(0,Math.min(D-1,i));draw()});
+svg.addEventListener('pointerleave',()=>{hov=-1;draw()});
+segB.forEach(b=>b.addEventListener('click',()=>{D=+b.dataset.d;hov=-1;segB.forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
+inv.addEventListener('input',draw);const ro=new ResizeObserver(draw);ro.observe(svg);
 const bd=$('badges');document.querySelectorAll('.fx-ft .bdg img').forEach(i=>bd.appendChild(i.cloneNode()));
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
