@@ -85,7 +85,7 @@ function IndexChart() {
             <XAxis dataKey="i" tickFormatter={LABELS[r]} interval={Math.floor(n / 5)} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={(v) => fa(v)} width={70} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={({ active, payload }) => active && payload?.length ? <ChartTip title={LABELS[r](payload[0].payload.i)} rows={[[t, fa(payload[0].value)]]} /> : null} />
-            <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" isAnimationActive={false} />
+            <Area key={k + r} type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" isAnimationActive animationDuration={700} animationEasing="ease-out" />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -221,7 +221,7 @@ export default function MarketHome({ openSym }) {
         {/* greeting */}
         <motion.div {...rise(0)} className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">سلام علی، خوش آمدید</h1>
+            <h1 className="text-xl font-bold">سلام احسان، خوش آمدید</h1>
             <p className="mt-1 text-xs text-muted">خلاصه بازار امروز را ببینید؛ برای جزئیات هر نماد، آن را از دیده‌بان انتخاب کنید.</p>
           </div>
           <span className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${open ? 'bg-up/10 text-up' : 'bg-surface2/60 text-muted'}`}>

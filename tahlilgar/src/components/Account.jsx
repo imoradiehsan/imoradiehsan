@@ -279,7 +279,7 @@ function SupportForm({ done }) {
             <div className="flex flex-wrap gap-2">{['اشتراک و پرداخت', 'ابزارها و سیگنال‌ها', 'گزارش خطا', 'پیشنهاد'].map((t) => (
               <button key={t} onClick={() => setTopic(t)} className={`h-9 rounded-xl border px-3.5 text-sm transition-colors ${topic === t ? 'border-brand bg-brand/10 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>))}</div></div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً علی رضایی" className={field} />)}
+            {F('name', 'نام و نام خانوادگی', <input value={f.name} onBlur={() => setTouched({ ...touched, name: 1 })} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً احسان مرادی" className={field} />)}
             {F('phone', 'شماره تماس', <input value={f.phone} onBlur={() => setTouched({ ...touched, phone: 1 })} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" dir="ltr" className={field + ' num text-right'} />)}
           </div>
           {F('msg', 'پیام', <div className="rounded-xl border border-line bg-surface2/40 transition-colors focus-within:border-brand">
