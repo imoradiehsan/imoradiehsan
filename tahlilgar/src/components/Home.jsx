@@ -362,7 +362,7 @@ export default function MarketHome({ openSym }) {
           </motion.button>
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-3 lg:grid-cols-2">
           {/* movers */}
           <motion.div {...rise(7)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -403,7 +403,7 @@ export default function MarketHome({ openSym }) {
           </motion.div>
         </div>
 
-        <motion.div {...rise(9)} className="grid gap-3 lg:grid-cols-[1.4fr_1fr]"><Global /><Heat openSym={openSym} /></motion.div>
+        <motion.div {...rise(9)} className="grid gap-3 lg:grid-cols-2"><Global /><Heat openSym={openSym} /></motion.div>
 
         {/* features */}
         <motion.div {...rise(10)}>
