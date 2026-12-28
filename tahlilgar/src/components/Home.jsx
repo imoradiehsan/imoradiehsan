@@ -82,7 +82,11 @@ const FEATURES = [
 function Scroller({ children, gap = 'gap-3' }) {
   const ref = useRef(null), drag = useRef(null), [edge, setEdge] = useState([false, true])
   const upd = () => { const e = ref.current; if (!e) return; const x = Math.abs(e.scrollLeft), m = e.scrollWidth - e.clientWidth; setEdge([x > 4, x < m - 4]) }
-  useEffect(() => { upd(); const e = ref.current; const w = (ev) => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && e.scrollWidth > e.clientWidth) { const m = e.scrollWidth - e.clientWidth, x = Math.abs(e.scrollLeft); if ((ev.deltaY > 0 && x < m - 1) || (ev.deltaY < 0 && x > 1)) { ev.preventDefault(); e.scrollLeft -= ev.deltaY } } }; e.addEventListener('wheel', w, { passive: false }); return () => e.removeEventListener('wheel', w) }, [])
+  useEffect(() => { upd(); const e = ref.current; const w = (ev) => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && e.scrollWidth > e.clientWidth) { const m = e.scrollWidth - e.clientWidth, x = Math.abs(e.scrollLeft); if ((ev.deltaY > 0 && x < m - 1) || (ev.deltaY < 0 && x > 1)) { ev.preventDefault(); glide(-ev.deltaY) } } }; e.addEventListener('wheel', w, { passive: false }); return () => e.removeEventListener('wheel', w) }, [])
+  const anim = useRef({ to: null, raf: 0 })
+  const glide = (dx) => { const e = ref.current, a = anim.current, m = e.scrollWidth - e.clientWidth
+    a.to = Math.max(-m, Math.min(m, (a.to ?? e.scrollLeft) + dx))
+    if (!a.raf) { const step = () => { const d = a.to - e.scrollLeft; if (Math.abs(d) < .5) { e.scrollLeft = a.to; a.raf = 0; a.to = null; return } e.scrollLeft += d * .18; a.raf = requestAnimationFrame(step) }; a.raf = requestAnimationFrame(step) } }
   const by = (d) => ref.current?.scrollBy({ left: d * 300, behavior: 'smooth' })
   const down = (e) => { drag.current = { x: e.clientX, l: ref.current.scrollLeft, moved: false } }
   const move = (e) => { const d = drag.current; if (!d || !(e.buttons & 1)) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; ref.current.scrollLeft = d.l - dx }
@@ -92,7 +96,7 @@ function Scroller({ children, gap = 'gap-3' }) {
       <div className="relative">
         {arrow(edge[0], 1, '-right-3')}{arrow(edge[1], -1, '-left-3')}
         <div ref={ref} onScroll={upd} onPointerDown={down} onPointerMove={move} onPointerUp={() => setTimeout(() => (drag.current = null))} onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}
-          className={`-mx-1 flex snap-x snap-mandatory ${gap} overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ cursor: 'grab' }}>
+          className={`-mx-1 flex ${gap} overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ cursor: 'grab' }}>
           {children}
         </div>
       </div>
@@ -106,7 +110,7 @@ function FeatureRail() {
       <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">امکانات تحلیل‌گر</h3><span className="text-[11px] text-muted">برای دیدن بقیه بکشید یا اسکرول کنید</span></div>
       <Scroller>
         {FEATURES.map(([k, t, d, I, g]) => (
-          <motion.button key={k} whileHover={{ y: -3 }} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 snap-start select-none p-4 text-right transition-colors hover:border-brand/40`}>
+          <motion.button key={k} whileHover={{ y: -3 }} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
             <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{ico(I)}</span>
             <b className="mt-3 block text-sm transition-colors group-hover:text-brand-light">{t}</b>
             <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>
@@ -218,8 +222,8 @@ function Heat({ openSym }) {
 
 // ---- upcoming events ----
 const EVENTS = [
-  ...AGM.slice(0, 4).map(([s, , d, t, ag]) => { return { s, d, t: 'مجمع ' + t, sub: ag, c: 'bg-brand', go: 't:agm' } }),
-  ...CAP.slice(0, 2).map(([s, n, pc]) => ({ s, d: '۰۹/۲۴', t: 'افزایش سرمایه', sub: n + ' · ' + fa(pc) + ' مرحله', c: 'bg-up', go: 't:capital' })),
+  ...AGM.slice(0, 4).map(([s, , d, t, ag]) => { return { s, d, t: 'مجمع ' + t, sub: ag, c: 'bg-brand', tone: 'from-brand-light to-brand-dark', ring: 'ring-brand/30', go: 't:agm' } }),
+  ...CAP.slice(0, 2).map(([s, n, pc]) => ({ s, d: '۰۹/۲۴', t: 'افزایش سرمایه', sub: n + ' · ' + fa(pc) + ' مرحله', c: 'bg-up', tone: 'from-emerald-400 to-emerald-600', ring: 'ring-up/30', go: 't:capital' })),
 ].sort((a, b) => a.d.localeCompare(b.d))
 function Events() {
   return (
@@ -228,7 +232,10 @@ function Events() {
       <div className="flex flex-1 flex-col justify-between divide-y divide-line">
         {EVENTS.map((e, i) => { const [m, day] = e.d.split('/'); return (
           <button key={i} onClick={() => go(e.go)} className="group flex items-center gap-3 py-2 text-right">
-            <span className="grid w-11 shrink-0 place-items-center rounded-xl bg-surface2/60 py-1 leading-4"><b className="num text-sm">{day}</b><span className="text-[9px] text-muted">{m === '۰۹' ? 'آذر' : 'دی'}</span></span>
+            <span className={`w-11 shrink-0 overflow-hidden rounded-xl bg-surface2/50 text-center shadow-sm ring-1 ${e.ring} transition-transform group-hover:-translate-y-0.5`}>
+              <span className={`block bg-gradient-to-l ${e.tone} py-0.5 text-[9px] font-bold text-white`}>{m === '۰۹' ? 'آذر' : 'دی'}</span>
+              <b className="num block py-1 text-base leading-5">{day}</b>
+            </span>
             <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5"><b className="text-sm transition-colors group-hover:text-brand-light">{e.s}</b><span className={`h-1.5 w-1.5 rounded-full ${e.c}`} /><span className="text-[11px] text-muted">{e.t}</span></span><span className="block truncate text-[11px] text-muted">{e.sub}</span></span>
           </button>) })}
       </div>
@@ -488,7 +495,7 @@ export default function MarketHome({ openSym }) {
             <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
             <Scroller gap="gap-2">
               {tools.map((t) => (
-                <button key={t.k} onClick={() => go('t:' + t.k)} draggable={false} className="group flex w-52 shrink-0 snap-start select-none items-center gap-2.5 rounded-xl bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:bg-brand/10">
+                <button key={t.k} onClick={() => go('t:' + t.k)} draggable={false} className="group flex w-52 shrink-0 select-none items-center gap-2.5 rounded-xl bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:bg-brand/10">
                   <span className={`h-8 w-1 shrink-0 rounded-full ${t.c}`} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-xs transition-colors group-hover:text-brand-light">{t.t}</b><span className="block truncate text-[10px] text-muted">{t.d}</span></span>
                   {t.n != null && <span className="shrink-0 text-left"><b className="num block text-sm leading-5">{fa(t.n)}</b><span className="text-[9px] text-muted">نماد</span></span>}
