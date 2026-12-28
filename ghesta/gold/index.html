@@ -307,6 +307,26 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 .more svg{width:18px;height:18px;transition:transform .3s}
 .more button[aria-expanded=true] svg{transform:rotate(180deg)}
 .hcard h1 span{background:linear-gradient(180deg,#fff1c1 0%,#f5d27a 35%,#e0a93b 70%,#c9962b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(201,150,43,.35))}
+
+#calcSec{background:#f5f7fb!important}
+#calcSec .cwrap{max-width:1360px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:#fff;border-radius:32px;box-shadow:0 24px 60px -30px rgba(10,37,87,.25);border:1px solid #e6ebf5;overflow:hidden}
+#calcSec .calc{border:0;border-radius:0;box-shadow:none;padding:44px}
+#calcSec .ch{font-size:22px;font-weight:800;color:#0a2557;margin:0 0 20px}
+#calcSec .amt output{color:#1e6cff}
+#calcSec .presets button{border-radius:999px;background:#fff;border-color:#dbe3f3}
+#calcSec .presets button[aria-pressed=true]{background:#1e6cff;border-color:#1e6cff;color:#fff}
+#calcSec .gram{background:#f2f6ff!important;border:1px solid #dbe6ff}
+#calcSec .gram b{color:#0a2557}
+#calcSec .res{padding:44px 48px;background:radial-gradient(500px 300px at 0% 0%,#3b82ff55,transparent 60%),linear-gradient(150deg,#1d69fc,#0a2557);color:#fff;justify-content:center}
+#calcSec .rl{font-size:14px;color:#c9d6f5}
+#calcSec .inst{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 28px}#calcSec .inst b{font-size:clamp(34px,4vw,46px);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;margin:0}#calcSec .inst span{font-size:16px;color:#c9d6f5}
+#calcSec .rows li{color:#c9d6f5}
+#calcSec .rows li b{color:#fff}
+#calcSec .rows .tot{border-top-color:rgba(255,255,255,.25)}
+#calcSec .rows .tot b{color:#f5d27a;font-size:22px}
+#calcSec .res .btn{background:#fff;color:#1e6cff;box-shadow:none}
+#calcSec .res .note{color:#9fb3dc}
+@media(max-width:900px){#calcSec .cwrap{grid-template-columns:minmax(0,1fr)}#calcSec .calc,#calcSec .res{padding:28px 20px}}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;gap:20px;height:72px}
 .hd .act{margin-inline-start:auto;display:flex;gap:6px}
@@ -474,7 +494,7 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
   <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">ماشین‌حساب</span><h2>محاسبه اقساط خرید طلا</h2><p>مبلغ را تغییر دهید و همان لحظه وزن طلا، مبلغ هر قسط و هزینهٔ کل را ببینید.</p><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
   <div class="cwrap rv">
   <form class="calc" id="calc" aria-labelledby="calcH" onsubmit="return false">
-    <h3 id="calcH" class="ch"><i aria-hidden="true"></i>ماشین‌حساب خرید اقساطی طلا</h3>
+    <h3 id="calcH" class="ch">چقدر طلا می‌خواهید؟</h3>
     <div class="amt"><label for="amount">مبلغ خرید</label><output id="amtOut" for="amount">۶۰ <small>میلیون تومان</small></output></div>
     <input type="range" id="amount" min="10" max="100" step="1" value="60" aria-label="مبلغ خرید به میلیون تومان">
     <div class="rng"><span>۱۰ میلیون</span><span>۱۰۰ میلیون</span></div>
@@ -484,7 +504,7 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
     <div class="gram"><span class="bar" id="bar" aria-hidden="true"></span><div><b id="grams">۲٫۴۰۴ گرم</b><span>طلای ۱۸ عیار به نام شما (تخمینی)</span></div></div>
   </form>
   <div class="calc res">
-    <div class="inst" id="inst"></div>
+    <span class="rl">مبلغ هر قسط (اولی همین امروز)</span><div class="inst" id="inst"></div>
     <ul class="rows">
       <li>هزینهٔ عملیات <b id="fee"></b></li>
       <li>هزینهٔ کل قسطی خریدن <b id="cost"></b></li>
@@ -664,7 +684,7 @@ function calc(bump){
   $('amtOut').innerHTML=fa(m)+' <small>میلیون تومان</small>';
   $('grams').textContent=g.toLocaleString('fa-IR',{minimumFractionDigits:3,maximumFractionDigits:3})+' گرم';
   $('bar').style.transform=`scale(${0.7+m/200})`;
-  $('inst').innerHTML=['قسط اول · امروز','قسط دوم · ماه بعد','قسط سوم · ماه سوم'].map(l=>`<div>${l}<b>${T(inst)}</b></div>`).join('');
+  $('inst').innerHTML=`<b>${fa(Math.round(inst))}</b><span>تومان × ۳ قسط</span>`;
   $('fee').textContent=T(fee);$('cost').textContent=T(total-A)+' ('+fa(((total-A)/A*100).toFixed(1))+'٪)';$('total').textContent=T(total);
   presets.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===m));
   if(bump){const e=$('total');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
