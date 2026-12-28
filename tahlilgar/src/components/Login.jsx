@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fa } from '../data/market'
 import { AnimatePresence, motion } from 'framer-motion'
+import { DocView } from './Learn'
 
 // Full-screen sign in. Phone number + one-time code is the only way in.
 const toEn = (s) => s.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '')
@@ -24,7 +25,7 @@ function Shapes() {
 
 export default function Login({ onDone }) {
   const [step, setStep] = useState('phone'), [phone, setPhone] = useState(''), [code, setCode] = useState(Array(LEN).fill(''))
-  const [left, setLeft] = useState(0), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [keep, setKeep] = useState(true)
+  const [left, setLeft] = useState(0), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [keep, setKeep] = useState(true), [rules, setRules] = useState(false)
   const boxes = useRef([])
   const digits = toEn(phone)
   const okPhone = /^09\d{9}$/.test(digits)
@@ -87,7 +88,7 @@ export default function Login({ onDone }) {
               <button disabled={busy} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-lg shadow-brand/25 transition active:scale-[.99] disabled:opacity-60">
                 {busy ? <i className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : 'دریافت کد تأیید'}
               </button>
-              <p className="mt-5 text-center text-[11px] leading-5 text-muted">ورود شما به معنای پذیرش <a className="text-brand-light underline-offset-2 hover:underline">قوانین و مقررات</a> تحلیل‌گر بورس است.</p>
+              <p className="mt-5 text-center text-[11px] leading-5 text-muted">ورود شما به معنای پذیرش <button type="button" onClick={() => setRules(true)} className="text-brand-light underline-offset-2 hover:underline">قوانین و مقررات</button> تحلیل‌گر بورس است.</p>
             </form>
           ) : (
             <div className="mt-6">
@@ -133,6 +134,15 @@ export default function Login({ onDone }) {
           <div className="pr-6"><b className="block text-base">سوالی دارید؟</b><p className="mt-2 leading-6 text-white/70">از بخش پشتیبانی برنامه با ما در ارتباط باشید.</p></div>
         </div>
       </aside>
+      <AnimatePresence>{rules && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[200] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setRules(false)}>
+          <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: .25 }} onClick={(e) => e.stopPropagation()} className="relative flex h-[min(760px,90vh)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-line bg-bg shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3"><b>قوانین و مقررات</b>
+              <button onClick={() => setRules(false)} aria-label="بستن" className="grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface2 hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+            <div className="min-h-0 flex-1 pt-4"><DocView k="rules" /></div>
+          </motion.div>
+        </motion.div>)}
+      </AnimatePresence>
     </div>
   )
 }
