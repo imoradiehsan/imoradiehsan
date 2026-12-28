@@ -439,6 +439,22 @@ export default function MarketHome({ openSym }) {
 
         <motion.div {...rise(1)}><Ticker /></motion.div>
         <motion.div {...rise(1)}><TopPromos /></motion.div>
+        {/* tools today */}
+        <motion.div {...rise(1)} className="flex flex-col">
+          <div className="mb-3 flex items-center justify-between"><h3 className="text-base font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-xs text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
+          <Scroller gap="gap-3">
+            {tools.map((t) => (
+              <button key={t.k} onClick={() => go('t:' + t.k)} draggable={false} className="group flex w-44 shrink-0 select-none flex-col gap-4 rounded-2xl border border-line bg-card p-4 text-right transition-colors hover:border-brand/50">
+                <span className="flex items-center justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco('t:' + t.k, 22)}</span>
+                  {t.n != null && <b className="num text-2xl leading-none">{fa(t.n)}</b>}
+                </span>
+                <b className="truncate text-sm transition-colors group-hover:text-brand-light">{t.t}</b>
+              </button>
+            ))}
+          </Scroller>
+        </motion.div>
+
         <motion.div {...rise(1)}><IndexChart /></motion.div>
 
         <div className="grid gap-3 lg:grid-cols-2">
@@ -516,20 +532,6 @@ export default function MarketHome({ openSym }) {
             </div>
           </motion.div>
         </div>
-
-        {/* tools today */}
-          <motion.div {...rise(11)} className="flex flex-col">
-            <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
-            <Scroller gap="gap-2">
-              {tools.map((t) => (
-                <button key={t.k} onClick={() => go('t:' + t.k)} draggable={false} className="group flex w-52 shrink-0 select-none items-center gap-2.5 rounded-xl bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:bg-brand/10">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco('t:' + t.k, 18)}</span>
-                  <span className="min-w-0 flex-1"><b className="block truncate text-xs transition-colors group-hover:text-brand-light">{t.t}</b><span className="block truncate text-[10px] text-muted">{t.d}</span></span>
-                  {t.n != null && <span className="shrink-0 text-left"><b className="num block text-sm leading-5">{fa(t.n)}</b><span className="text-[9px] text-muted">نماد</span></span>}
-                </button>
-              ))}
-            </Scroller>
-          </motion.div>
 
         <motion.div {...rise(9)} className="grid gap-3 lg:grid-cols-2"><Global /><Heat openSym={openSym} /></motion.div>
 
