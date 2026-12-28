@@ -1819,7 +1819,7 @@ const ARW = 'M19 12H5M11 6l-6 6 6 6';
 function cardHTML([n, d, st, im, tag]) {
   const soon = st === 'soon' && !showSoon;
   const inner = `<img class="cimg" src="${IMG[im]}" alt="">${soon ? '<span class="badge">به‌زودی</span>' : (tag ? `<span class="badge bt-${tag[0]}">${tag[1]}</span>` : '') + `<span class="go"><span class="gt">ورود به اپ</span>${svg(ARW)}</span>`}<b>${n}</b><span class="cd2">${d}</span>`;
-  return soon ? `<div class="cd soon" tabindex="0">${inner}</div>` : `<a class="cd" href="${im === 'gold' ? 'gold/' : im === 'silver' ? 'silver/' : '#app'}">${inner}</a>`;
+  return soon ? `<div class="cd soon" tabindex="0">${inner}</div>` : `<a class="cd" href="${im === 'gold' ? 'gold/' : im === 'silver' ? 'silver/' : im === 'car' ? 'car-loan/' : '#app'}">${inner}</a>`;
 }
 let showSoon = false;
 function gridHTML(g) { const fe = document.getElementById('feat'); if (fe) fe.dataset.n = g.f.length; let ix = 0; const list = g.f; return (ROWS[g.k] || [list.length]).map((n) => { const part = list.slice(ix, ix + n); ix += n; return `<div class="crow n${n}">${part.map(cardHTML).join('')}</div>`; }).join(''); }
