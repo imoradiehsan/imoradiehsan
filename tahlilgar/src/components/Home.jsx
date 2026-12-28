@@ -291,7 +291,7 @@ function marketNow() {
 }
 const span = (w) => { const d = Math.floor(w / 1440), h = Math.floor(w % 1440 / 60), mi = w % 60; return [d && `${fa(d)} روز`, h && `${fa(h)} ساعت`, !d && mi && `${fa(mi)} دقیقه`].filter(Boolean).join(' و ') || 'کمتر از یک دقیقه' }
 const hm = (m) => `${fa(Math.floor(m / 60)).padStart(2, '۰')}:${fa(m % 60).padStart(2, '۰')}`
-function MarketStatus() {
+export function MarketStatus() {
   const [st, setSt] = useState(marketNow)
   const [on, setOn] = useState(false)
   useEffect(() => { const id = setInterval(() => setSt(marketNow()), 30e3); return () => clearInterval(id) }, [])
@@ -361,6 +361,8 @@ function Promo({ t, d, cta, k, g, art }) {
 }
 const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="m4 9 3.5 3L12 6l4.5 6L20 9l-1.5 9h-13z" fill="white" fillOpacity=".85" /><path d="M5.5 18h13" stroke="white" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" /></svg>
 const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M5 16l4-4 3 3 6-7" stroke="white" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="18" cy="8" r="1.6" fill="white" /><path d="M5 19h14" stroke="white" strokeOpacity=".5" strokeWidth="1.2" strokeLinecap="round" /></svg>
+const ART_MAP = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><rect x="5" y="5" width="7" height="8" rx="1" fill="white" fillOpacity=".85" /><rect x="13" y="5" width="6" height="5" rx="1" fill="white" fillOpacity=".55" /><rect x="13" y="11" width="6" height="8" rx="1" fill="white" fillOpacity=".7" /><rect x="5" y="14" width="7" height="5" rx="1" fill="white" fillOpacity=".45" /></svg>
+const ART_TREND = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M6 18v-4M10 18v-7M14 18v-5M18 18V7" stroke="white" strokeOpacity=".85" strokeWidth="2.2" strokeLinecap="round" /></svg>
 function MiniMap() {
   const t = useTick()
   const groups = useMemo(() => { const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x) }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length).slice(0, 6) }, [])
@@ -396,8 +398,8 @@ function TopPromos() {
       <AdCarousel />
       <div className="relative min-h-[320px] lg:min-h-0">
         <div className="absolute inset-0 flex flex-col gap-3">
-          <MiniMap />
-          <MiniTrend />
+          <Promo k="map" t="نقشه بازار" d="کل بازار را در یک نگاه ببینید" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} />
+          <Promo k="trend" t="روند بازار" d="ورود و خروج پول را دنبال کنید" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} />
         </div>
       </div>
     </div>

@@ -9,6 +9,7 @@ import { Modal } from './SitePanel'
 import { Ico } from './Industry'
 import Opinions from './Social'
 import TVChart from './TVChart'
+import { MarketStatus } from './Home'
 
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 const KEYS = ['bourse', 'fara', 'eq']
@@ -83,7 +84,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
       <section className="flex min-h-0 min-w-0 flex-col rounded-2xl border border-line bg-surface2/20 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2"><b>{INDEX[sel].name}</b><span className="flex items-center gap-1.5 text-xs text-muted"><i className="h-1.5 w-1.5 rounded-full bg-down" />بازار بسته · ۱۷:۵۹</span></div>
+            <div className="flex items-center gap-2"><b>{INDEX[sel].name}</b><MarketStatus /></div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="num text-2xl font-black">{fa(last)}</span>
               <span className={`num text-sm font-bold ${up ? 'text-up' : 'text-down'}`} dir="ltr">{up ? '▲ +' : '▼ −'}{fa(Math.abs(last - first))} ({fa(Math.abs((last - first) / first * 100), 2)}٪)</span>

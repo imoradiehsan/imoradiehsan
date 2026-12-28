@@ -5,6 +5,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { Chat, Graph, Activity, InfoCircle } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
 import { toast } from './Toast'
+import { MarketStatus } from './Home'
 
 const ic = (I, s = 18) => <I set="light" size={s} primaryColor="currentColor" />
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' T' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 1) + ' B' : fa(n / 1e6, 1) + ' M')
@@ -61,7 +62,7 @@ function Overview({ k }) {
   return (
     <div className="space-y-3 p-4">
       <div className="flex items-center justify-between text-xs text-muted">
-        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-down" />بازار بسته</span>
+        <MarketStatus />
         <span className="num" dir="ltr">۱۴۰۵/۰۹/۰۴ · ۱۷:۵۹</span>
       </div>
       <div className="text-center">
