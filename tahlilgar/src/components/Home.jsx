@@ -366,7 +366,7 @@ function MiniMap() {
   const groups = useMemo(() => { const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x) }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length).slice(0, 6) }, [])
   const col = (c) => c >= 3 ? 'bg-[#15A04A]' : c >= 1 ? 'bg-[#1F7A43]' : c > -1 ? 'bg-[#3A3D45]' : c > -3 ? 'bg-[#8E2A33]' : 'bg-[#C62F3B]'
   return (
-    <button onClick={() => go('map')} className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
+    <button onClick={() => go('map')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
       <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-1">{groups.map(([n, xs]) => (
         <div key={n} className="flex min-h-[44px] flex-col gap-1 rounded-lg bg-surface2/40 p-1">
@@ -381,11 +381,11 @@ function MiniMap() {
 function MiniTrend() {
   const t = useTick(), mx = Math.max(...FLOW.map((x) => Math.abs(x[1])))
   return (
-    <button onClick={() => go('trend')} className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
+    <button onClick={() => go('trend')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
       <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="flex items-end justify-between px-1"><span className="text-[11px] text-muted">ورود پول حقیقی امروز</span><b className="num text-sm text-up">+<Live v={842 + Math.round(jit(3, t, 12))} fmt={(v) => fa(v)} /> <span className="text-[10px] font-medium">میلیارد</span></b></div>
-      <div className="mt-2 flex min-h-[40px] flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
-        <div key={d} className="flex flex-1 flex-col items-center gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: Math.max(6, Math.abs(v) / mx * 40) }} /><span className="text-[9px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>
+      <div className="mt-2 flex min-h-0 flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
+        <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: `${Math.max(8, Math.abs(v) / mx * 100)}%` }} /><span className="text-[9px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>
     </button>
   )
 }
@@ -394,9 +394,11 @@ function TopPromos() {
   return (
     <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr]">
       <AdCarousel />
-      <div className="flex flex-col gap-3">
-        <MiniMap />
-        <MiniTrend />
+      <div className="relative min-h-[320px] lg:min-h-0">
+        <div className="absolute inset-0 flex flex-col gap-3">
+          <MiniMap />
+          <MiniTrend />
+        </div>
       </div>
     </div>
   )
