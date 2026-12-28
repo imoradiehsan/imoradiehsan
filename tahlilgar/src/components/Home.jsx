@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft } from 'react-iconly'
+import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
 import { NEWS, TOOLS, CAP, CRYPTO, FOREX, GOODS, AGM, CoinIcon, PairIcon, Disc, goodsSvg } from './Tools'
 import { ChartTip } from './Tooltip'
@@ -69,9 +69,9 @@ const INDICES = [
 const ASSETS = [['دلار آزاد', '۸۴٬۲۵۰', .42], ['سکه امامی', '۹۲٬۴۰۰٬۰۰۰', -.35], ['طلای ۱۸ عیار', '۸٬۹۱۰٬۰۰۰', .18], ['بیت‌کوین', '$۹۴٬۸۲۰', 1.92]]
 const FLOW = [['شنبه', 412], ['یک‌شنبه', -268], ['دوشنبه', 185], ['سه‌شنبه', 630], ['امروز', 842]]
 const FEATURES = [
-  ['map', 'نقشه بازار', 'نمای رنگی همه نمادها', Category, 'from-sky-500 to-brand'],
+  ['watch', 'دیده‌بان', 'نمادهای مورد علاقه شما', Show, 'from-sky-500 to-brand'],
   ['indices', 'شاخص‌ها', 'تأثیر و روند شاخص‌ها', Graph, 'from-brand to-indigo-500'],
-  ['trend', 'روند بازار', 'ارزش و جریان روزانه', Activity, 'from-emerald-500 to-teal-500'],
+  ['holders', 'سهامداران', 'خرید و فروش بزرگان', Work, 'from-emerald-500 to-teal-500'],
   ['filter', 'فیلترنویسی', 'بازار و فیلترهای شما', Filter, 'from-violet-500 to-fuchsia-500'],
   ['strategy', 'استراتژی', 'شرط خرید و فروش', Discovery, 'from-amber-500 to-orange-500'],
   ['alert', 'هشدار', 'باخبر شوید، جا نمانید', Notification, 'from-rose-500 to-pink-500'],
@@ -361,13 +361,42 @@ function Promo({ t, d, cta, k, g, art }) {
 }
 const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="m4 9 3.5 3L12 6l4.5 6L20 9l-1.5 9h-13z" fill="white" fillOpacity=".85" /><path d="M5.5 18h13" stroke="white" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" /></svg>
 const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M5 16l4-4 3 3 6-7" stroke="white" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="18" cy="8" r="1.6" fill="white" /><path d="M5 19h14" stroke="white" strokeOpacity=".5" strokeWidth="1.2" strokeLinecap="round" /></svg>
+function MiniMap() {
+  const t = useTick()
+  const groups = useMemo(() => { const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x) }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length).slice(0, 6) }, [])
+  const col = (c) => c >= 3 ? 'bg-[#15A04A]' : c >= 1 ? 'bg-[#1F7A43]' : c > -1 ? 'bg-[#3A3D45]' : c > -3 ? 'bg-[#8E2A33]' : 'bg-[#C62F3B]'
+  return (
+    <button onClick={() => go('map')} className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
+      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
+      <div className="grid min-h-0 flex-1 grid-cols-3 gap-1">{groups.map(([n, xs]) => (
+        <div key={n} className="flex min-h-[44px] flex-col gap-1 rounded-lg bg-surface2/40 p-1">
+          <span className="truncate px-0.5 text-[10px] text-muted">{n}</span>
+          <div className="grid flex-1 grid-cols-2 gap-0.5">{xs.slice(0, 4).map((x, i) => { const c = x.c + jit(i + n.length, t, .4); return (
+            <span key={x.s} className={`grid place-items-center rounded px-0.5 text-[9px] font-bold text-white transition-colors duration-700 ${col(c)}`}><span className="truncate">{x.s}</span></span>) })}</div>
+        </div>))}</div>
+    </button>
+  )
+}
+
+function MiniTrend() {
+  const t = useTick(), mx = Math.max(...FLOW.map((x) => Math.abs(x[1])))
+  return (
+    <button onClick={() => go('trend')} className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
+      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
+      <div className="flex items-end justify-between px-1"><span className="text-[11px] text-muted">ورود پول حقیقی امروز</span><b className="num text-sm text-up">+<Live v={842 + Math.round(jit(3, t, 12))} fmt={(v) => fa(v)} /> <span className="text-[10px] font-medium">میلیارد</span></b></div>
+      <div className="mt-2 flex min-h-[40px] flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
+        <div key={d} className="flex flex-1 flex-col items-center gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: Math.max(6, Math.abs(v) / mx * 40) }} /><span className="text-[9px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>
+    </button>
+  )
+}
+
 function TopPromos() {
   return (
     <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr]">
       <AdCarousel />
       <div className="flex flex-col gap-3">
-        <Promo k="sub" t="اشتراک طلایی" d="همه ابزارها و فیلترها، بدون محدودیت" cta="ارتقا" g="from-[#F5A524] via-[#E8890C] to-[#B45309]" art={ART_CROWN} />
-        <Promo k="strategy" t="استراتژی خودت را بساز" d="شرط خرید و فروش با اعتبارسنجی" cta="شروع" g="from-brand-light via-brand to-indigo-700" art={ART_STRAT} />
+        <MiniMap />
+        <MiniTrend />
       </div>
     </div>
   )
@@ -485,7 +514,7 @@ export default function MarketHome({ openSym }) {
         </div>
 
         {/* tools today */}
-          <motion.div {...rise(11)} className={`${card} flex flex-col p-4`}>
+          <motion.div {...rise(11)} className="flex flex-col">
             <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
             <Scroller gap="gap-2">
               {tools.map((t) => (
