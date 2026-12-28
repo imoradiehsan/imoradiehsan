@@ -14,7 +14,7 @@ import DragRow from './DragRow'
 import { IndustryList } from './Industry'
 import { SettingsNav } from './Settings'
 import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile'
-import { LearnSide, LearnCat, FaqSide } from './Learn'
+import { LearnSide, LearnCat, FaqSide, DocSide } from './Learn'
 import { FilterSide, FilterList } from './Filters'
 import { StrategySide, StrategyList } from './Strategies'
 import { ToolsList, TOOLS, useTools } from './Tools'
@@ -48,7 +48,7 @@ const CATALOG = () => {
   return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0])).sort((a, b) => !!a[3] - !!b[3])]).filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
-const PAGE_TABS = { filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', social: 'پروفایل' }
+const PAGE_TABS = { filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   const [curPage, setCurPage] = useState(() => window.__curPage || null)
@@ -165,6 +165,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <LearnSide push={push} />
             ) : tab === 'faq' ? (
               <FaqSide />
+            ) : tab === 'about' || tab === 'rules' ? (
+              <DocSide k={tab} />
             ) : tab === 'tools' ? (
               <ToolsList open={() => openPage?.('tools')} />
             ) : tab === 'settings' ? (

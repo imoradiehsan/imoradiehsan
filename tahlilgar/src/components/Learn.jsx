@@ -219,3 +219,73 @@ export function FaqView() {
     </div></div>
   )
 }
+
+// ---- about us & terms: sections on the right, the full page on the left ----
+const ABOUT = {
+  tag: 'درباره ما', title: 'تحلیل‌گر بورس', lead: 'تحلیل‌گر بورس ابزاری است برای اینکه سرمایه‌گذاران بازار سرمایه ایران، تصمیم‌هایشان را با داده و تحلیل بگیرند، نه با شایعه.',
+  stats: [['+۱۲۰ هزار', 'کاربر فعال'], ['+۷۰۰', 'نماد زیر نظر'], ['+۳۰', 'ابزار تحلیلی'], ['۲۴/۷', 'پشتیبانی آنلاین']],
+  sec: [
+    ['story', 'داستان ما', 'تحلیل‌گر بورس از دل نیاز خودمان به‌عنوان سرمایه‌گذار ساخته شد. اطلاعات بازار پراکنده بود و برای هر تصمیم باید چند سایت و کانال را زیر و رو می‌کردیم.\nهدف ما این بود که همه آنچه یک سرمایه‌گذار برای تصمیم لازم دارد، در یک جا، سریع و قابل‌فهم جمع شود.'],
+    ['mission', 'ماموریت ما', 'شفاف کردن بازار برای همه؛ از سرمایه‌گذار تازه‌کار تا معامله‌گر حرفه‌ای.\nما باور داریم تصمیم آگاهانه، ریسک را کم می‌کند و بازار سالم‌تری می‌سازد.'],
+    ['what', 'چه کارهایی می‌کنیم', 'دیده‌بان و پرتفوی لحظه‌ای، نقشه بازار، تحلیل شاخص‌ها و صنایع.\nفیلترنویسی و استراتژی با امکان اعتبارسنجی روی داده‌های گذشته.\nابزارهای آماده مثل پولبک، واگرایی، حمایت و مقاومت و ورود پول هوشمند.\nشبکه اجتماعی برای اشتراک تحلیل و آموزش از پایه تا حرفه‌ای.'],
+    ['values', 'ارزش‌های ما', 'صداقت: هیچ‌وقت سیگنال خرید و فروش نمی‌فروشیم و وعده سود تضمینی نمی‌دهیم.\nدقت: داده‌ها را از منابع رسمی می‌گیریم و پیوسته کنترل می‌کنیم.\nسادگی: پیچیده‌ترین تحلیل‌ها را ساده و قابل‌فهم ارائه می‌دهیم.'],
+    ['contact', 'ارتباط با ما', 'برای هر سوال، پیشنهاد یا گزارش مشکل، از بخش «پشتیبانی» در منوی حساب کاربری درخواست ثبت کنید. تیم پشتیبانی در کوتاه‌ترین زمان پاسخ می‌دهد.'],
+  ],
+}
+const RULES = {
+  tag: 'قوانین و مقررات', title: 'شرایط استفاده و حریم خصوصی', lead: 'استفاده از تحلیل‌گر بورس به معنای پذیرش شرایط زیر است. لطفاً پیش از استفاده آن‌ها را با دقت بخوانید.', updated: 'آخرین به‌روزرسانی: آذر ۱۴۰۵',
+  sec: [
+    ['accept', 'پذیرش شرایط', 'با ثبت‌نام یا استفاده از هر بخش از خدمات، این شرایط را می‌پذیرید. اگر با بخشی از آن موافق نیستید، از خدمات استفاده نکنید.'],
+    ['account', 'حساب کاربری', 'ورود فقط با شماره موبایل و کد یک‌بارمصرف انجام می‌شود و هر حساب متعلق به یک نفر است.\nحفظ امنیت دستگاه‌ها و کد ورود بر عهده کاربر است. در صورت مشاهده ورود ناشناس، از بخش «امنیت» همه دستگاه‌ها را خارج کنید.'],
+    ['sub', 'اشتراک و پرداخت', 'برخی امکانات فقط با اشتراک فعال در دسترس است. مبلغ اشتراک پیش از پرداخت به‌همراه مالیات بر ارزش افزوده نمایش داده می‌شود.\nپس از فعال شدن، اشتراک قابل بازگشت وجه نیست، مگر در صورت اختلال از سمت ما.'],
+    ['advice', 'سلب مسئولیت سرمایه‌گذاری', 'هیچ‌یک از داده‌ها، ابزارها، فیلترها یا تحلیل‌های کاربران توصیه به خرید یا فروش نیست.\nمسئولیت تصمیم‌های سرمایه‌گذاری و سود و زیان حاصل از آن کاملاً بر عهده کاربر است.'],
+    ['content', 'محتوای کاربران', 'کاربران مسئول نظرات، تحلیل‌ها و پیام‌هایی هستند که منتشر می‌کنند.\nانتشار شایعه، تبلیغ نماد برای دستکاری بازار، توهین یا محتوای غیرقانونی ممنوع است و به حذف محتوا یا مسدود شدن حساب منجر می‌شود.'],
+    ['privacy', 'حریم خصوصی', 'اطلاعات شخصی شما فقط برای ارائه خدمات استفاده می‌شود و بدون اجازه شما به شخص ثالث داده نمی‌شود، مگر به حکم مرجع قانونی.\nدیده‌بان، پرتفوی و فیلترهای شما خصوصی است، مگر خودتان آن‌ها را منتشر کنید.'],
+    ['ip', 'مالکیت معنوی', 'طراحی، نرم‌افزار و محتوای آموزشی متعلق به تحلیل‌گر بورس است و کپی یا بازنشر آن بدون اجازه کتبی مجاز نیست.'],
+    ['changes', 'تغییر در شرایط', 'این شرایط ممکن است به‌روز شود. تغییرات مهم از طریق صندوق پیام اطلاع‌رسانی می‌شود و ادامه استفاده به معنای پذیرش نسخه جدید است.'],
+  ],
+}
+const DOCS = { about: ABOUT, rules: RULES }
+let docAt = { about: 'story', rules: 'accept' }, docLock = 0; const docSubs = new Set()
+const setDocAt = (k, id) => { docAt = { ...docAt, [k]: id }; docSubs.forEach((f) => f()) }
+const useDocAt = () => useSyncExternalStore((f) => (docSubs.add(f), () => docSubs.delete(f)), () => docAt)
+
+export function DocSide({ k }) {
+  const d = DOCS[k], at = useDocAt()[k]
+  return (
+    <div className="scroll-y h-full space-y-2 p-3">
+      {d.sec.map(([id, t], i) => (
+        <button key={id} onClick={() => { docLock = Date.now() + 900; setDocAt(k, id); document.getElementById('doc-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+          className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-right transition-colors ${at === id ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/40 dark:bg-card'}`}>
+          <span className={`num grid h-8 w-8 shrink-0 place-items-center rounded-xl text-xs font-bold ${at === id ? 'bg-brand text-white' : 'bg-surface2 text-muted'}`}>{fa(i + 1)}</span>
+          <b className={`text-sm ${at === id ? 'text-brand-light' : ''}`}>{t}</b>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function DocView({ k }) {
+  const d = DOCS[k]
+  const onScroll = (e) => { if (Date.now() < docLock) return; const el0 = e.currentTarget; if (el0.scrollTop + el0.clientHeight >= el0.scrollHeight - 4) { const last = d.sec[d.sec.length - 1][0]; if (docAt[k] !== last) setDocAt(k, last); return } const top = e.currentTarget.getBoundingClientRect().top + 80; let cur = d.sec[0][0]; for (const [id] of d.sec) { const el = document.getElementById('doc-' + id); if (el && el.getBoundingClientRect().top <= top) cur = id } if (docAt[k] !== cur) setDocAt(k, cur) }
+  return (
+    <div className="scroll-y h-full" onScroll={onScroll}><div className="px-6 pb-16 pt-2">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-light via-brand to-indigo-700 p-6 text-white">
+        <span className="pointer-events-none absolute -left-10 -top-10 h-48 w-48 rounded-full bg-white/10" /><span className="pointer-events-none absolute -bottom-16 left-24 h-40 w-40 rounded-full bg-white/10" />
+        <span className="relative rounded-md bg-white/20 px-2 py-0.5 text-[11px]">{d.tag}</span>
+        <h1 className="relative mt-3 text-2xl font-bold">{d.title}</h1>
+        <p className="relative mt-2 max-w-2xl text-sm leading-7 text-white/85">{d.lead}</p>
+        {d.updated && <p className="relative mt-3 text-[11px] text-white/70">{d.updated}</p>}
+      </div>
+      {d.stats && <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">{d.stats.map(([v, l]) => <div key={l} className={`${card} p-4 text-center`}><b className="num block text-xl text-brand-light">{v}</b><span className="text-xs text-muted">{l}</span></div>)}</div>}
+      <div className="mt-4 space-y-3">
+        {d.sec.map(([id, t, body], i) => (
+          <section key={id} id={'doc-' + id} className={`${card} scroll-mt-4 p-5`}>
+            <h2 className="flex items-center gap-3 text-base font-bold"><span className="num grid h-8 w-8 place-items-center rounded-xl bg-brand/15 text-xs text-brand-light">{fa(i + 1)}</span>{t}</h2>
+            <div className="mt-3 space-y-2 text-sm leading-8 text-ink/90">{body.split('\n').map((x, j) => <p key={j}>{x}</p>)}</div>
+          </section>
+        ))}
+      </div>
+    </div></div>
+  )
+}

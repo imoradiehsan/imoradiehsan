@@ -11,7 +11,7 @@ import IndicesDash from './IndicesDash'
 import Subscription from './Subscription'
 import { Credit, InboxView, Support } from './Account'
 import Settings from './Settings'
-import { LearnView, FaqView } from './Learn'
+import { LearnView, FaqView, DocView } from './Learn'
 import { ProfileView } from './Profile'
 import { IndustryView } from './Industry'
 import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools } from './Tools'
@@ -160,7 +160,7 @@ function toSymbol(code) {
   return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
-export const READY = new Set(['filter', 'strategy', 'social', 'learn', 'faq', 'support', 'indices', 'map', 'alert', 'watch', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
+export const READY = new Set(['filter', 'strategy', 'social', 'learn', 'faq', 'about', 'rules', 'support', 'indices', 'map', 'alert', 'watch', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
 const APP_LINKS = { alert: 'alert', watch: 'watch', vport: 'port' }   // header items that live in the app panel
 // hover-intent timer for header menus (short delays avoid flicker while moving between items)
 let hoverT
@@ -187,7 +187,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const onlyTabs = symFromTool ? toolSt.item.sym.tabs : null
   useEffect(() => { if (onlyTabs) setTab(toolSt.item.view === 'comments' ? 'نظرات و تحلیل‌ها' : 'تکنیکال') }, [onlyTabs, toolSt.item])
   // each account page drives a matching view in the app panel; leaving it returns the app panel to the watchlist
-  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools', learn: 'learn', faq: 'faq', social: 'social', filter: 'filter', strategy: 'strategy' }
+  const PAGE_APP = { settings: 'settings', inbox: 'inbox', credit: 'credit', sub: 'sub', support: 'support', tools: 'tools', learn: 'learn', faq: 'faq', about: 'about', rules: 'rules', social: 'social', filter: 'filter', strategy: 'strategy' }
   useEffect(() => {
     if (PAGE_APP[page]) { if (appTab !== PAGE_APP[page]) openApp(PAGE_APP[page]) }
     else if (Object.values(PAGE_APP).includes(appTab)) openApp('watch')
@@ -431,6 +431,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             ? <><PageBar title="پروفایل من" group="شبکه اجتماعی" close={() => setPage(null)} /><div className="min-h-0 flex-1"><ProfileView /></div></>
             : page === 'learn'
             ? <><PageBar title="آموزش" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><LearnView /></div></>
+            : page === 'about' || page === 'rules'
+            ? <><PageBar title={page === 'about' ? 'درباره ما' : 'قوانین و مقررات'} group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><DocView k={page} /></div></>
             : page === 'faq'
             ? <><PageBar title="سوالات متداول" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><FaqView /></div></>
             : page === 'tools'
