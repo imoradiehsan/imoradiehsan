@@ -5,6 +5,7 @@ import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper
 import { fa, SYMBOLS } from '../data/market'
 import { NEWS, TOOLS, CAP, CRYPTO, FOREX, GOODS, AGM, CoinIcon, PairIcon, Disc, goodsSvg } from './Tools'
 import { ChartTip } from './Tooltip'
+import { menuIco } from './SitePanel'
 
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 const go = (k) => window.dispatchEvent(new CustomEvent('open-feature', { detail: k }))
@@ -111,7 +112,7 @@ function FeatureRail() {
       <Scroller>
         {FEATURES.map(([k, t, d, I, g]) => (
           <motion.button key={k} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
-            <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{ico(I)}</span>
+            <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{menuIco(k, 20)}</span>
             <b className="mt-3 block text-sm transition-colors group-hover:text-brand-light">{t}</b>
             <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>
           </motion.button>
