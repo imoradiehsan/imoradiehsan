@@ -422,7 +422,6 @@ export default function MarketHome({ openSym }) {
     return Object.entries(m).map(([n, cs], i) => { const c = cs.reduce((a, b) => a + b, 0) / cs.length; return [n, c, Math.round(c * 190 + ((i * 53) % 70) - 30), cs.length] }).sort((a, b) => b[1] - a[1])
   }, [])
   const up = 412, down = 238, flat = 54, maxF = Math.max(...FLOW.map((x) => Math.abs(x[1])))
-  const tools = QUICK.map((k) => TOOLS.find((t) => t.k === k)).filter(Boolean)
   const rise = (i) => i < 2 ? { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * .05, duration: .3 } } : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .15 }, transition: { duration: .45, ease: [.22, 1, .36, 1] } }
 
   return (
@@ -439,22 +438,6 @@ export default function MarketHome({ openSym }) {
 
         <motion.div {...rise(1)}><Ticker /></motion.div>
         <motion.div {...rise(1)}><TopPromos /></motion.div>
-        {/* tools today */}
-        <motion.div {...rise(1)} className="flex flex-col">
-          <div className="mb-3 flex items-center justify-between"><h3 className="text-base font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-xs text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
-          <Scroller gap="gap-3">
-            {tools.map((t) => (
-              <button key={t.k} onClick={() => go('t:' + t.k)} draggable={false} className="group flex w-44 shrink-0 select-none flex-col gap-4 rounded-2xl border border-line bg-card p-4 text-right transition-colors hover:border-brand/50">
-                <span className="flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco('t:' + t.k, 22)}</span>
-                  {t.n != null && <b className="num text-2xl leading-none">{fa(t.n)}</b>}
-                </span>
-                <b className="truncate text-sm transition-colors group-hover:text-brand-light">{t.t}</b>
-              </button>
-            ))}
-          </Scroller>
-        </motion.div>
-
         <motion.div {...rise(1)}><IndexChart /></motion.div>
 
         <div className="grid gap-3 lg:grid-cols-2">
