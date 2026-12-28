@@ -497,6 +497,7 @@ export default function MarketHome({ openSym }) {
             <Scroller gap="gap-2">
               {tools.map((t) => (
                 <button key={t.k} onClick={() => go('t:' + t.k)} draggable={false} className="group flex w-52 shrink-0 select-none items-center gap-2.5 rounded-xl bg-surface2/40 px-3 py-2.5 text-right transition-colors hover:bg-brand/10">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco('t:' + t.k, 18)}</span>
                   <span className="min-w-0 flex-1"><b className="block truncate text-xs transition-colors group-hover:text-brand-light">{t.t}</b><span className="block truncate text-[10px] text-muted">{t.d}</span></span>
                   {t.n != null && <span className="shrink-0 text-left"><b className="num block text-sm leading-5">{fa(t.n)}</b><span className="text-[9px] text-muted">نماد</span></span>}
                 </button>
