@@ -445,9 +445,9 @@ export default function MarketHome({ openSym }) {
         <div className="grid gap-3 lg:grid-cols-2">
           {/* movers */}
           <motion.div {...rise(7)} className={`${card} flex flex-col p-4`}>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="font-bold">نمادهای برتر</h3>
-              <div className="seg !h-8 shrink-0">{[['up', 'بیشترین رشد'], ['down', 'بیشترین افت'], ['vola', 'پرنوسان'], ['vol', 'پرحجم']].map(([k, t]) => (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="whitespace-nowrap font-bold">نمادهای برتر</h3>
+              <div className="seg !h-8 shrink-0">{[['up', 'رشد'], ['down', 'افت'], ['vola', 'نوسان'], ['vol', 'حجم']].map(([k, t]) => (
                 <button key={k} onClick={() => setMv(k)} className="seg-item !px-2.5 whitespace-nowrap">
                   {mv === k && <motion.span layoutId="home-mv" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
                   <span className={`relative ${mv === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
