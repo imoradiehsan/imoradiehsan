@@ -484,13 +484,6 @@ export default function MarketHome({ openSym }) {
           </motion.div>
         </div>
 
-        <motion.div {...rise(9)} className="grid gap-3 lg:grid-cols-2"><Global /><Heat openSym={openSym} /></motion.div>
-
-        {/* features */}
-        <motion.div {...rise(10)}>
-          <FeatureRail />
-        </motion.div>
-
         {/* tools today */}
           <motion.div {...rise(11)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ابزارها؛ امروز چه خبر؟</h3><button onClick={() => go('t:sr')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه ابزارها<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
@@ -504,6 +497,13 @@ export default function MarketHome({ openSym }) {
               ))}
             </Scroller>
           </motion.div>
+
+        <motion.div {...rise(9)} className="grid gap-3 lg:grid-cols-2"><Global /><Heat openSym={openSym} /></motion.div>
+
+        {/* features */}
+        <motion.div {...rise(10)}>
+          <FeatureRail />
+        </motion.div>
 
         <motion.div {...rise(11)}><Ideas /></motion.div>
 
