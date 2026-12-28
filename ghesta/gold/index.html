@@ -298,6 +298,14 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 .imgph.wide{width:100%;aspect-ratio:12/4;margin:0 0 24px}
 .ben div.imgph{display:flex;padding:6px;gap:2px;border:2px dashed #9db8f0;background:#f2f6ff;border-radius:16px}.ben div.imgph:hover{transform:none;box-shadow:none}.ben .imgph svg{width:22px;height:22px;padding:0;background:none;color:#1e6cff}
 .ben .imgph+h3,.steps .imgph+h3{margin-top:0}
+
+.artw{max-width:1000px;margin:0 auto;position:relative}
+.art.clamp{max-height:340px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.more{display:flex;justify-content:center;margin-top:8px}
+.more button{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;border:1px solid #c9d6f5;background:#fff;color:#1e6cff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .2s}
+.more button:hover{background:#f2f6ff}
+.more svg{width:18px;height:18px;transition:transform .3s}
+.more button[aria-expanded=true] svg{transform:rotate(180deg)}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;gap:20px;height:72px}
 .hd .act{margin-inline-start:auto;display:flex;gap:6px}
@@ -523,8 +531,8 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
 
 <section id="guide"><div class="w">
   <div class="fxsh rv"><span class="fxpill"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI3MiA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkNpcmNsZSAvIENyZWRpdCBSYXRpbmciIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjEzNiIgY3k9IjMyIiByeD0iMTEyIiByeT0iOCIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOCIgeD0iMCIgeT0iMCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSI2NCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfOCIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K" alt="">راهنمای کامل</span><h2>هر آنچه قبل از خرید طلای قسطی باید بدانید</h2><p>شرایط، اقساط، هزینه‌ها و نحوهٔ خرید قسطی طلا در قسطا</p><div class="fxdiv" aria-hidden="true"><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgUmlnaHQiIGQ9Ik0wLjUgMC41SDQyMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0idXJsKCNwYWludDBfbGluZWFyXzBfMTMpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMyIgeDE9IjAuNDk5OTk1IiB5MT0iMC45OTk5OTkiIHgyPSI0MjEuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""><img class="dt" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQiIGhlaWdodD0iNCIgdmlld0JveD0iMCAwIDQgNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBpZD0iRGl2aWRlciBEb3QiIGN4PSIyIiBjeT0iMiIgcj0iMiIgZmlsbD0iIzFFNkNGRiIvPgo8L3N2Zz4K" alt=""><img class="ln" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQyMiIgaGVpZ2h0PSIxIiB2aWV3Qm94PSIwIDAgNDIyIDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJEaXZpZGVyIExpbmUgTGVmdCIgZD0iTTAuNSAwLjVINDIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMCkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzEwIiB4MT0iNDIxLjUiIHkxPSIwLjk5OTk5OSIgeDI9IjAuNSIgeTI9IjAuOTk5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFMEUwRTAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFMEUwRTAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt=""></div></div>
-  <article class="art rv">
-    <div class="imgph wide" data-slot="تصویر راهنما"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><b>تصویر راهنما</b><small>۱۲۰۰×۵۰۰</small></div><p class="intro">خرید طلا یکی از رایج‌ترین روش‌های حفظ ارزش پول است، اما تهیهٔ کل مبلغ به‌صورت یکجا همیشه ساده نیست. با خرید قسطی طلا در قسطا، طلای ۱۸ عیار را امروز با قیمت روز می‌خرید و هزینه‌اش را در سه قسط برابر می‌پردازید؛ بدون چک، بدون ضامن و کاملاً آنلاین.</p>
+  <div class="artw"><article class="art rv clamp" id="guideArt">
+    <p class="intro">خرید طلا یکی از رایج‌ترین روش‌های حفظ ارزش پول است، اما تهیهٔ کل مبلغ به‌صورت یکجا همیشه ساده نیست. با خرید قسطی طلا در قسطا، طلای ۱۸ عیار را امروز با قیمت روز می‌خرید و هزینه‌اش را در سه قسط برابر می‌پردازید؛ بدون چک، بدون ضامن و کاملاً آنلاین.</p>
     <h3>خرید اقساطی طلا در قسطا چیست؟</h3>
     <p>در این طرح، مبلغی بین ۱۰ تا ۱۰۰ میلیون تومان را انتخاب می‌کنید. قسط اول همان روز خرید پرداخت می‌شود و طلا با قیمت روز خریده و به نام شما ثبت می‌شود. خود طلا ضمانت پرداخت است و تا تسویهٔ کامل قفل می‌ماند. بعد از قسط سوم، طلا آزاد می‌شود و می‌توانید آن را نگه دارید یا بفروشید.</p>
     <h3>جزئیات طرح خرید قسطی طلا</h3>
@@ -574,7 +582,7 @@ h2{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:#18181b}
     <ul><li>قسطا از سال ۱۳۹۷ فعال است و بیش از ۲ میلیون کاربر دارد.</li><li>بیش از ۷ مجوز و تأییدیهٔ رسمی دارد.</li><li>خرید، ثبت و نگهداری طلا با همکاری داریک انجام می‌شود.</li><li>اقساط، ماندهٔ بدهی، سررسیدها و تراکنش‌ها همیشه در اپ قابل پیگیری‌اند.</li><li>پول فروش طلا فقط به حساب خود شما واریز می‌شود.</li></ul>
     <h3>طلا را امروز بخرید، در سه قسط بپردازید</h3>
     <p>خرید قسطی طلا در قسطا راهی ساده برای ورود به بازار طلاست: قیمت روز، اقساط ثابت و هزینه‌ای که از اول می‌دانید. برای شروع، وارد اپ قسطا شوید و با چند کلیک خرید طلای قسطی خود را آغاز کنید.</p>
-</article>
+</article><div class="more"><button type="button" id="moreBtn" aria-expanded="false" aria-controls="guideArt">ادامه مطلب<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
 </div></section>
 
 <section class="fbn"><div class="w">
@@ -701,6 +709,8 @@ svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),W=b.w
 svg.addEventListener('pointerleave',()=>{hov=-1;draw()});
 segB.forEach(b=>b.addEventListener('click',()=>{D=+b.dataset.d;hov=-1;segB.forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 inv.addEventListener('input',draw);
+{const a=document.getElementById('guideArt'),b=document.getElementById('moreBtn');b.addEventListener('click',()=>{const o=a.classList.toggle('clamp');b.setAttribute('aria-expanded',!o);b.firstChild.textContent=o?'ادامه مطلب':'بستن مطلب';if(o)a.scrollIntoView({block:'start',behavior:'smooth'})});}
+
 const hs=[...document.querySelectorAll('.fxsh')];let tk=0;
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const vh=innerHeight;hs.forEach(h=>{const r=h.getBoundingClientRect();if(r.bottom>0&&r.top<vh)h.style.setProperty('--hy',((r.top+r.height/2-vh/2)*-.12).toFixed(1)+'px')})})},{passive:true});
 const ro=new ResizeObserver(draw);ro.observe(svg);
