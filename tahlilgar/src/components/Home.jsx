@@ -110,7 +110,7 @@ function FeatureRail() {
       <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">امکانات تحلیل‌گر</h3><span className="text-[11px] text-muted">برای دیدن بقیه بکشید یا اسکرول کنید</span></div>
       <Scroller>
         {FEATURES.map(([k, t, d, I, g]) => (
-          <motion.button key={k} whileHover={{ y: -3 }} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
+          <motion.button key={k} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
             <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{ico(I)}</span>
             <b className="mt-3 block text-sm transition-colors group-hover:text-brand-light">{t}</b>
             <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>
