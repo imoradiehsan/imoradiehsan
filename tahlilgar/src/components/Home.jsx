@@ -513,7 +513,7 @@ export default function MarketHome({ openSym }) {
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">آخرین اخبار</h3><button onClick={() => go('t:news')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه اخبار<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
             <div className="flex flex-1 flex-col justify-between divide-y divide-line">
               <button onClick={() => go('t:news')} className="group block w-full pb-3 text-right">
-                <span className="mb-1.5 inline-block rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">خبر برتر</span>
+                <span className="mb-1.5 flex items-center gap-2"><span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">خبر برتر</span><span className="num text-[10px] text-muted">{NEWS[0].src} · {NEWS[0].h}</span></span>
                 <b className="line-clamp-2 text-sm leading-6 transition-colors group-hover:text-brand-light">{NEWS[0].t}</b>
                 <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted">{NEWS[0].body}</p>
               </button>
