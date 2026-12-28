@@ -329,14 +329,14 @@ function MarketStatus() {
 
 // ---- top promo grid: ad carousel (right, fixed 15:8 — design at 1200×640) + two in-app promo cards (left)
 // Put image paths in BANNERS once they are ready; with more than one, it rotates every 5 seconds.
-const BANNERS = ['./banner-1.jpg']
+const BANNERS = ['./banner-1.jpg', './banner-2.jpg']
 function AdCarousel() {
-  const [i, setI] = useState(0), n = BANNERS.length
-  useEffect(() => { if (n < 2) return; const id = setInterval(() => setI((v) => (v + 1) % n), 5000); return () => clearInterval(id) }, [n])
+  const [[i, dir], set] = useState([0, 1]), n = BANNERS.length, setI = (k) => set(([c]) => [k, k > c ? 1 : -1]), [hover, setHover] = useState(false)
+  useEffect(() => { if (n < 2) return; if (hover) return; const id = setInterval(() => set(([c]) => [(c + 1) % n, 1]), 5000); return () => clearInterval(id) }, [n, hover])
   return (
-    <div className="relative aspect-[15/8] w-full overflow-hidden rounded-3xl">
-      {n ? <AnimatePresence initial={false}>
-          <motion.img key={i} src={BANNERS[i]} alt="" initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: .5 }} className="absolute inset-0 h-full w-full object-cover" />
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="relative aspect-[15/8] w-full overflow-hidden rounded-3xl">
+      {n ? <AnimatePresence initial={false} custom={dir}>
+          <motion.img key={i} src={BANNERS[i]} alt="" draggable={false} custom={dir} variants={{ in: (d) => ({ x: d > 0 ? '-100%' : '100%' }), on: { x: 0 }, out: (d) => ({ x: d > 0 ? '100%' : '-100%' }) }} initial="in" animate="on" exit="out" transition={{ duration: .55, ease: [.32, .72, 0, 1] }} className="absolute inset-0 h-full w-full object-cover" />
         </AnimatePresence>
         : <div className="grid h-full w-full place-items-center rounded-3xl border-2 border-dashed border-line bg-surface2/20 text-center text-muted">
             <span><b className="block text-sm text-ink/80">محل بنر تبلیغاتی</b><span className="num text-[11px]">اندازه ۱۲۰۰ × ۶۴۰ پیکسل (نسبت ۱۵ به ۸)</span></span>
