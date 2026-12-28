@@ -1,6 +1,7 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronDown, Search, ArrowRight, Chart, Graph, Activity, Discovery, Category, Notification, Work, InfoCircle, Paper, Show, Swap } from 'react-iconly'
 import { fa } from '../data/market'
+import { motion } from 'framer-motion'
 
 // shared selection: right panel picks, left panel shows
 let st = { art: 0, faq: 0 }; const subs = new Set()
@@ -265,26 +266,43 @@ export function DocSide({ k }) {
   )
 }
 
+const DOC_ICO = { story: Paper, mission: Discovery, what: Category, values: Show, contact: InfoCircle, accept: Paper, account: Work, sub: Swap, advice: InfoCircle, content: Activity, privacy: Show, ip: Graph, changes: Notification }
+const GRID = new Set(['what', 'values'])
 export function DocView({ k }) {
-  const d = DOCS[k]
-  const onScroll = (e) => { if (Date.now() < docLock) return; const el0 = e.currentTarget; if (el0.scrollTop + el0.clientHeight >= el0.scrollHeight - 4) { const last = d.sec[d.sec.length - 1][0]; if (docAt[k] !== last) setDocAt(k, last); return } const top = e.currentTarget.getBoundingClientRect().top + 80; let cur = d.sec[0][0]; for (const [id] of d.sec) { const el = document.getElementById('doc-' + id); if (el && el.getBoundingClientRect().top <= top) cur = id } if (docAt[k] !== cur) setDocAt(k, cur) }
+  const d = DOCS[k], about = k === 'about'
+  const onScroll = (e) => { if (Date.now() < docLock) return; const el0 = e.currentTarget; if (el0.scrollTop + el0.clientHeight >= el0.scrollHeight - 4) { const last = d.sec[d.sec.length - 1][0]; if (docAt[k] !== last) setDocAt(k, last); return } const top = el0.getBoundingClientRect().top + 80; let cur = d.sec[0][0]; for (const [id] of d.sec) { const el = document.getElementById('doc-' + id); if (el && el.getBoundingClientRect().top <= top) cur = id } if (docAt[k] !== cur) setDocAt(k, cur) }
+  const body = (id, txt) => {
+    const lines = txt.split('\n')
+    if (GRID.has(id)) return (
+      <div className={`mt-4 grid gap-3 ${lines.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>{lines.map((x, j) => { const [h, ...r] = x.split(': '); return (
+        <div key={j} className="rounded-2xl border border-line bg-surface2/30 p-4"><span className="mb-2 grid h-8 w-8 place-items-center rounded-lg bg-brand/15 text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span>
+          {r.length ? <><b className="block text-sm">{h}</b><p className="mt-1 text-xs leading-6 text-muted">{r.join(': ')}</p></> : <p className="text-sm leading-7 text-ink/90">{x}</p>}</div>) })}</div>)
+    return <div className="mt-3 space-y-2 text-sm leading-8 text-ink/90">{lines.map((x, j) => <p key={j}>{x}</p>)}</div>
+  }
   return (
     <div className="scroll-y h-full" onScroll={onScroll}><div className="px-6 pb-16 pt-2">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-light via-brand to-indigo-700 p-6 text-white">
-        <span className="pointer-events-none absolute -left-10 -top-10 h-48 w-48 rounded-full bg-white/10" /><span className="pointer-events-none absolute -bottom-16 left-24 h-40 w-40 rounded-full bg-white/10" />
-        <span className="relative rounded-md bg-white/20 px-2 py-0.5 text-[11px]">{d.tag}</span>
-        <h1 className="relative mt-3 text-2xl font-bold">{d.title}</h1>
-        <p className="relative mt-2 max-w-2xl text-sm leading-7 text-white/85">{d.lead}</p>
-        {d.updated && <p className="relative mt-3 text-[11px] text-white/70">{d.updated}</p>}
-      </div>
-      {d.stats && <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">{d.stats.map(([v, l]) => <div key={l} className={`${card} p-4 text-center`}><b className="num block text-xl text-brand-light">{v}</b><span className="text-xs text-muted">{l}</span></div>)}</div>}
-      <div className="mt-4 space-y-3">
-        {d.sec.map(([id, t, body], i) => (
-          <section key={id} id={'doc-' + id} className={`${card} scroll-mt-4 p-5`}>
-            <h2 className="flex items-center gap-3 text-base font-bold"><span className="num grid h-8 w-8 place-items-center rounded-xl bg-brand/15 text-xs text-brand-light">{fa(i + 1)}</span>{t}</h2>
-            <div className="mt-3 space-y-2 text-sm leading-8 text-ink/90">{body.split('\n').map((x, j) => <p key={j}>{x}</p>)}</div>
-          </section>
-        ))}
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }} className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-light via-brand to-indigo-700 px-7 pt-8 text-white ${d.stats ? 'pb-14' : 'pb-8'}`}>
+        <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[.12]"><defs><pattern id="doc-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0v28" fill="none" stroke="white" strokeWidth=".8" /></pattern></defs><rect width="100%" height="100%" fill="url(#doc-grid)" /></svg>
+        <span className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+        <svg className="pointer-events-none absolute left-6 top-1/2 hidden -translate-y-1/2 text-white/25 md:block" width="190" height="120" viewBox="0 0 190 120" fill="none"><path d="M4 100 40 70l26 16 34-42 28 22L186 10" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="186" cy="10" r="7" fill="currentColor" /><path d="M4 116h182" stroke="currentColor" strokeOpacity=".5" strokeWidth="2" strokeLinecap="round" /></svg>
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] backdrop-blur">{ico(about ? InfoCircle : Paper, 14)}{d.tag}</span>
+        <h1 className="relative mt-4 text-3xl font-bold leading-[1.4]">{d.title}</h1>
+        <p className="relative mt-3 max-w-xl text-sm leading-7 text-white/85">{d.lead}</p>
+        {d.updated && <span className="relative mt-4 inline-block rounded-lg bg-black/15 px-2.5 py-1 text-[11px] text-white/80">{d.updated}</span>}
+      </motion.div>
+      {d.stats && <div className="relative z-10 mx-4 -mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">{d.stats.map(([v, l], i) => (
+        <motion.div key={l} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 + i * .06 }} className="rounded-2xl border border-line bg-card p-4 text-center shadow-lg"><b className="num block text-2xl text-brand-light">{v}</b><span className="text-xs text-muted">{l}</span></motion.div>))}</div>}
+      <div className="mt-5 space-y-3">
+        {d.sec.map(([id, t, txt], i) => { const I = DOC_ICO[id] || Paper, warn = id === 'advice', cta = id === 'contact'; return (
+          <motion.section key={id} id={'doc-' + id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .4 }}
+            className={`scroll-mt-4 rounded-2xl border p-5 ${warn ? 'border-amber-500/40 bg-amber-500/10' : cta ? 'border-brand/40 bg-gradient-to-l from-brand/15 to-transparent' : 'border-line bg-surface2/25 dark:bg-card'}`}>
+            <h2 className="flex items-center gap-3 text-base font-bold">
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${warn ? 'bg-amber-500/20 text-amber-400' : 'bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-glow'}`}>{ico(I, 20)}</span>
+              <span className="min-w-0 flex-1">{t}</span><span className="num text-xs font-medium text-muted">{fa(i + 1).padStart(2, '۰')}</span>
+            </h2>
+            {body(id, txt)}
+            {cta && <button onClick={() => window.dispatchEvent(new CustomEvent('open-feature', { detail: 'support' }))} className="mt-4 h-10 rounded-xl bg-brand px-5 text-sm font-bold text-white transition-colors hover:bg-brand-dark">ثبت درخواست پشتیبانی</button>}
+          </motion.section>) })}
       </div>
     </div></div>
   )
