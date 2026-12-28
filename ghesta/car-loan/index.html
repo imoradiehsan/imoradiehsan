@@ -378,7 +378,7 @@ tr.best td{background:#f2f6ff}tr.best em{font-style:normal;font-size:12px;font-w
 .more svg{width:18px;height:18px;transition:transform .3s}.more button[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(max-width:1000px){.pros,.steps3{grid-template-columns:minmax(0,1fr)!important}.ben4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.src{grid-template-columns:minmax(0,1fr);padding:32px 22px}#est .cwrap{grid-template-columns:minmax(0,1fr)}#est .calc,#est .res{padding:28px 20px}.kpis{grid-template-columns:minmax(0,1fr)}.sample{padding:22px}}
 @media(max-width:600px){.ben4{grid-template-columns:minmax(0,1fr)!important}.srcl{grid-template-columns:1fr}.tw table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;background:none!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2);font-weight:500}}
-#est .amt output{font-size:24px;white-space:nowrap}@media(max-width:600px){#est .amt output{font-size:18px}#est .amt{align-items:flex-start}}.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+#est .amt output{font-size:24px;white-space:nowrap}@media(max-width:600px){#est .amt output{font-size:18px}#est .amt{align-items:flex-start}}.verdict.tip{background:rgba(255,255,255,.12);color:#e6eeff;border:1px solid rgba(255,255,255,.22)}.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;gap:20px;height:72px}
 .hd .act{margin-inline-start:auto;display:flex;gap:6px}
 @media(max-width:600px){.hd .b-soft{display:none}}
@@ -710,7 +710,7 @@ function est(){const p=+qP.value,dn=+qD.value,i=+qI.value;
  const v=$('rVer');
  if(!loan){v.className='verdict ok';v.innerHTML='<b>پیش‌پرداخت شما کل قیمت خودرو را پوشش می‌دهد.</b> برای این خودرو به تسهیلات نیاز ندارید.'}
  else if(i>=n60){v.className='verdict ok';v.innerHTML='<b>پاسخ‌هایتان هماهنگ است.</b> احتمالاً طرح‌هایی با بازپرداخت '+(i>=n36?'۳۶ تا ۶۰':'حدود ۶۰')+' ماهه برای شما پیدا می‌شود.'}
- else{v.className='verdict bad';v.innerHTML='<b>با این پاسخ‌ها احتمالاً طرحی پیدا نمی‌شود.</b> برای این خودرو و پیش‌پرداخت، قسط حدود '+M(n60)+' تومان لازم است؛ قسط یا پیش‌پرداخت را بیشتر، یا قیمت خودرو را کمتر کنید.'}}
+ else{v.className='verdict tip';v.innerHTML='<b>یک قدم تا طرح مناسب شما.</b> برای این خودرو قسطی حدود '+M(n60)+' تومان در ماه رایج است. با کمی پیش‌پرداخت بیشتر یا خودرویی در بازهٔ '+M(dn+i/0.0342)+' تومان، گزینه‌های بیشتری پیش رویتان است.'}}
 [qP,qD,qI].forEach(r=>r.addEventListener('input',est));est();
 document.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]))});
 {const a=$('guideArt'),b=$('moreBtn');b.addEventListener('click',()=>{const o=a.classList.toggle('clamp');b.setAttribute('aria-expanded',!o);b.firstChild.textContent=o?'ادامه مطلب':'بستن مطلب';if(o)a.scrollIntoView({block:'start',behavior:'smooth'})});}
