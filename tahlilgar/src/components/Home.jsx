@@ -329,7 +329,7 @@ function MarketStatus() {
 
 // ---- top promo grid: ad carousel (right, fixed 15:8 — design at 1200×640) + two in-app promo cards (left)
 // Put image paths in BANNERS once they are ready; with more than one, it rotates every 5 seconds.
-const BANNERS = []
+const BANNERS = ['./banner-1.jpg']
 function AdCarousel() {
   const [i, setI] = useState(0), n = BANNERS.length
   useEffect(() => { if (n < 2) return; const id = setInterval(() => setI((v) => (v + 1) % n), 5000); return () => clearInterval(id) }, [n])
