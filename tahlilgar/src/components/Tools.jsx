@@ -17,7 +17,7 @@ export const TOOLS = [
   { k: 'patterns', t: 'الگوها', d: 'الگوهای پرچم، کنج و مثلث', c: 'bg-amber-400', n: 118, on: true },
   { k: 'diverge', t: 'واگرایی مثبت و منفی', d: 'واگرایی در اندیکاتورها', c: 'bg-amber-400', n: 22, on: true },
   { k: 'growth', t: 'مستعد رشد', d: 'حمایت همراه کندل برگشتی', c: 'bg-brand', n: 1, on: true },
-  { k: 'filters', t: 'فیلترها', d: 'فیلترهای قیمت، صف و پول', c: 'bg-brand', on: true },
+  { k: 'filters', t: 'فیلترهای آماده', d: 'فیلترهای قیمت، صف و پول', c: 'bg-brand', on: true },
   { k: 'pdiffUp', t: 'اختلاف قیمت مثبت', d: 'گران‌تر از قیمت روز بعد', c: 'bg-up', n: 6, on: true },
   { k: 'pdiffDn', t: 'اختلاف قیمت منفی', d: 'ارزان‌تر از قیمت روز بعد', c: 'bg-down', n: 1, on: true },
   { k: 'vol', t: 'حجم معاملات مشکوک', d: 'حجم چند برابر میانگین ماه', c: 'bg-amber-400', n: 11, on: true },
