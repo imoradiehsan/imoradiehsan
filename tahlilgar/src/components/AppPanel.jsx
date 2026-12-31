@@ -17,7 +17,7 @@ import { ProfileSide, DmList, UserSearch, Blocked, UserProfile } from './Profile
 import { LearnSide, LearnCat, FaqSide, DocSide } from './Learn'
 import { FilterSide, FilterList } from './Filters'
 import { StrategySide, StrategyList } from './Strategies'
-import { ToolsList, TOOLS, useTools } from './Tools'
+import { ToolsList, TOOLS, useTools, toolTitle } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
 import { selectInboxMsg } from './Account'
 import { InboxList, useInbox, inboxUnread } from './Account'
@@ -75,7 +75,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const back = () => { setDir(-1); setStack((st) => st.slice(0, -1)) }
   const goTab = (k) => { setDir(1); setStack([]); setTab(k) }
   const { tool, bar } = useTools()
-  const root = (tab === 'tools' && TOOLS.find((x) => x.k === tool)?.t) || PAGE_TABS[tab] || TABS.find((x) => x.k === tab)?.t || ''
+  const root = (tab === 'tools' && toolTitle(tool)) || PAGE_TABS[tab] || TABS.find((x) => x.k === tab)?.t || ''
   const page = stack.at(-1)
   const crumbs = [root, ...stack.map((p) => p.title)]
   const pageKey = tab + (tab === 'tools' ? ':' + tool : '') + '/' + stack.map((p) => p.title).join('/')

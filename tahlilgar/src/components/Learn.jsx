@@ -254,7 +254,10 @@ const useDocAt = () => useSyncExternalStore((f) => (docSubs.add(f), () => docSub
 export function DocSide({ k }) {
   const d = DOCS[k], at = useDocAt()[k]
   return (
-    <div className="scroll-y h-full space-y-2 p-3">
+    <div className="flex h-full flex-col">
+      <div className="grid shrink-0 grid-cols-2 border-b border-line">{[['about', 'درباره ما'], ['rules', 'قوانین و مقررات']].map(([x, t]) => (
+        <button key={x} onClick={() => x !== k && window.dispatchEvent(new CustomEvent('open-feature', { detail: x }))} className={`relative h-12 text-sm ${k === x ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t}{k === x && <motion.span layoutId="doc-tab" className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-brand-light" />}</button>))}</div>
+    <div className="scroll-y min-h-0 flex-1 space-y-2 p-3">
       {d.sec.map(([id, t], i) => (
         <button key={id} onClick={() => { docLock = Date.now() + 900; setDocAt(k, id); document.getElementById('doc-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
           className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-right transition-colors ${at === id ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/25 hover:border-brand/40 dark:bg-card'}`}>
@@ -262,6 +265,7 @@ export function DocSide({ k }) {
           <b className={`text-sm ${at === id ? 'text-brand-light' : ''}`}>{t}</b>
         </button>
       ))}
+    </div>
     </div>
   )
 }

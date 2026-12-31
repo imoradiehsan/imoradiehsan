@@ -14,7 +14,7 @@ import Settings from './Settings'
 import { LearnView, FaqView, DocView } from './Learn'
 import { ProfileView } from './Profile'
 import { IndustryView } from './Industry'
-import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools } from './Tools'
+import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools, MENU_TOOLS, toolTitle } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { InfoSquare, ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -101,7 +101,7 @@ export const MENUS = [
     ['strategy', 'استراتژی', 'استراتژی‌های آماده و شخصی', Activity],
     ['social', 'شبکه اجتماعی', 'دیدگاه و استوری فعالان بازار', Chat],
   ]],
-  ['ابزارها', TOOLS.filter((x) => x.on && !MARKET_TOOLS.includes(x.k) && !INFO_TOOLS.includes(x.k)).map(tItem)],
+  ['ابزارها', MENU_TOOLS.filter((x) => x.on && !MARKET_TOOLS.includes(x.k) && !INFO_TOOLS.includes(x.k)).map(tItem)],
   ['بازارها', [
     ...MARKET_TOOLS.map((k) => tItem(TOOLS.find((x) => x.k === k))),
     ['option', 'آپشن', 'قراردادهای اختیار معامله', Category],
@@ -111,8 +111,7 @@ export const MENUS = [
     ['learn', 'آموزش', 'مقاله‌ها و دوره‌های آموزشی', InfoCircle],
     ['faq', 'سوالات متداول', 'پاسخ پرتکرارترین پرسش‌ها', InfoSquare],
     ['support', 'پشتیبانی', 'گفت‌وگو با تیم پشتیبانی', Chat],
-    ['about', 'درباره ما', 'آشنایی با تحلیل‌گر بورس', People],
-    ['rules', 'قوانین و مقررات', 'شرایط استفاده و حریم خصوصی', EditSquare],
+    ['about', 'درباره ما و قوانین', 'آشنایی با ما و شرایط استفاده', People],
   ]],
 ]
 const TABS = ['نمای کلی', 'چارت', 'اخبار و اطلاعیه‌ها', 'حمایت/مقاومت', 'نظرات و تحلیل‌ها', 'تکنیکال']
@@ -430,7 +429,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             : page === 'faq'
             ? <><PageBar title="سوالات متداول" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><FaqView /></div></>
             : page === 'tools'
-            ? <><PageBar title={TOOLS.find((x) => x.k === toolSt.tool)?.t || 'ابزارها'} group={MENU_ITEMS['t:' + toolSt.tool]?.g || 'ابزارها'} close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
+            ? <><PageBar title={toolTitle(toolSt.tool) || 'ابزارها'} group={MENU_ITEMS['t:' + toolSt.tool]?.g || 'ابزارها'} close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
             : page === 'indices'
             ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'
