@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 
 // one options menu for the whole app (⋯ on posts, replies, profile posts):
 // each row is a label with its icon; danger rows are red. It opens below the button, or above when there is no room.
-const S = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const S = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 export const MI = {
   profile: S(<><rect x="4" y="3" width="16" height="18" rx="3" /><circle cx="12" cy="10" r="2.6" /><path d="M8 17a4 4 0 0 1 8 0" /></>),
   copy: S(<><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>),

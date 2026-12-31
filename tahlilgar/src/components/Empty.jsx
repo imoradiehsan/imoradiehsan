@@ -24,7 +24,7 @@ export default function EmptyState({ icon = 'search', t, d, compact }) {
       <span className="relative grid h-16 w-16 place-items-center">
         <i aria-hidden className="absolute inset-0 rounded-[22px] bg-brand/10 blur-md" />
         <span className="relative grid h-16 w-16 place-items-center rounded-[22px] border border-brand/20 bg-gradient-to-b from-brand/15 to-brand/5 text-brand-light">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{P[icon] || P.search}</svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{P[icon] || P.search}</svg>
         </span>
       </span>
       <b className="mt-4 text-[15px]">{t}</b>

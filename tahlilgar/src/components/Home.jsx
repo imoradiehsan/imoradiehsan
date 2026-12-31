@@ -1,3 +1,4 @@
+import { ico as _ico } from './Icon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -9,7 +10,7 @@ import { menuIco } from './SitePanel'
 
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 const go = (k) => window.dispatchEvent(new CustomEvent('open-feature', { detail: k }))
-const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
+const ico = (I, s = 20) => _ico(I, s)
 
 // ---- live simulation: one shared tick every 3s while the page is visible
 let tick = 0; const subs = new Set()
@@ -369,7 +370,7 @@ function MiniMap() {
   const col = (c) => c >= 3 ? 'bg-[#15A04A]' : c >= 1 ? 'bg-[#1F7A43]' : c > -1 ? 'bg-[#3A3D45]' : c > -3 ? 'bg-[#8E2A33]' : 'bg-[#C62F3B]'
   return (
     <button onClick={() => go('map')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
-      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
+      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-1">{groups.map(([n, xs]) => (
         <div key={n} className="flex min-h-[44px] flex-col gap-1 rounded-lg bg-surface2/40 p-1">
           <span className="truncate px-0.5 text-[10px] text-muted">{n}</span>
@@ -384,7 +385,7 @@ function MiniTrend() {
   const t = useTick(), mx = Math.max(...FLOW.map((x) => Math.abs(x[1])))
   return (
     <button onClick={() => go('trend')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
-      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
+      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="flex items-end justify-between px-1"><span className="text-[11px] text-muted">ورود پول حقیقی امروز</span><b className="num text-sm text-up">+<Live v={842 + Math.round(jit(3, t, 12))} fmt={(v) => fa(v)} /> <span className="text-[10px] font-medium">میلیارد</span></b></div>
       <div className="mt-2 flex min-h-0 flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
         <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: `${Math.max(8, Math.abs(v) / mx * 100)}%` }} /><span className="text-[9px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>

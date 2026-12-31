@@ -1,3 +1,4 @@
+import { ico as _ico } from './Icon'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronDown, Search, ArrowRight, Chart, Graph, Activity, Discovery, Category, Notification, Work, InfoCircle, Paper, Show, Swap } from 'react-iconly'
 import { fa } from '../data/market'
@@ -7,7 +8,7 @@ import { motion } from 'framer-motion'
 let st = { art: 0, faq: 0 }; const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
-const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
+const ico = (I, s = 20) => _ico(I, s)
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
 /* ---------- education ---------- */
@@ -279,7 +280,7 @@ export function DocView({ k }) {
     const lines = txt.split('\n')
     if (GRID.has(id)) return (
       <div className={`mt-4 grid gap-x-8 gap-y-4 ${lines.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>{lines.map((x, j) => { const [h, ...r] = x.split(': '); return (
-        <div key={j} className="flex gap-3"><span className="mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-brand-light"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span>
+        <div key={j} className="flex gap-3"><span className="mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-brand-light"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span>
           <span>{r.length ? <><b className="block text-sm">{h}</b><p className="mt-0.5 text-xs leading-6 text-muted">{r.join(': ')}</p></> : <p className="text-sm leading-7 text-ink/90">{x}</p>}</span></div>) })}</div>)
     return <div className="mt-3 space-y-2 text-sm leading-8 text-ink/90">{lines.map((x, j) => <p key={j}>{x}</p>)}</div>
   }

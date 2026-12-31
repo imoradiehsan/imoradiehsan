@@ -134,7 +134,7 @@ const subs = new Set()
 export const setSettingsSec = (k) => { sec = k; subs.forEach((f) => f()) }
 const useSec = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => sec)
 
-const I = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const I = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 export const SECTIONS = [
   ['look', 'ظاهر برنامه', 'اندازه متن، ارقام، پوسته', I(<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3ZM7.5 11h.01M10 7h.01M15 7.5h.01" />)],
   ['notif', 'اعلان‌ها', 'هشدارها، پیام‌ها، ساعت سکوت', I(<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0" />)],
@@ -296,13 +296,13 @@ function Security() {
             <div className={`flex items-center gap-4 border-b border-line/60 px-5 py-4 last:border-0 ${me ? 'bg-up/[.04]' : ''}`}>
               <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl ${me ? 'bg-up/15 text-up' : 'bg-surface2 text-muted'}`}>
                 {/اندروید|آیفون/.test(t)
-                  ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
-                  : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>}
+                  ? <svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
+                  : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>}
                 {me && <i className="absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-surface bg-up" />}
               </span>
               <div className="min-w-0 flex-1">
                 <b className="flex items-center gap-2 text-sm">{t}{me && <span className="rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] font-medium text-up">این دستگاه</span>}</b>
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>{d.split(' · ')[0]}<i className="opacity-40">·</i>{me ? <span className="text-up">آنلاین</span> : <span>آخرین فعالیت {d.split(' · ')[1]}</span>}</span>
+                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted"><svg strokeLinejoin="round" strokeLinecap="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>{d.split(' · ')[0]}<i className="opacity-40">·</i>{me ? <span className="text-up">آنلاین</span> : <span>آخرین فعالیت {d.split(' · ')[1]}</span>}</span>
               </div>
               {!me && <button onClick={() => setAsk(t)} className="h-9 rounded-xl border border-line px-4 text-xs text-muted transition-colors hover:border-down/50 hover:bg-down/10 hover:text-down">خروج</button>}
             </div>

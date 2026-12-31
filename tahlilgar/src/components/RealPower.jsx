@@ -34,7 +34,7 @@ function RangeDrop({ value, set }) {
           className="absolute left-0 top-10 z-30 w-32 rounded-xl border border-line bg-surface p-1 shadow-2xl" dir="rtl">
           {RANGES.map(([t]) => (
             <button key={t} onClick={() => { set(t); setOpen(false) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2 ${t === value ? 'text-brand-light' : ''}`}>
-              {t}{t === value && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+              {t}{t === value && <svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
             </button>
           ))}
         </motion.div>
