@@ -111,7 +111,7 @@ const EXTRAS = [
 ]
 
 function Extras({ k, close }) {
-  const [v, setV] = useState(''), [copied, setCopied] = useState(false)
+  const [v, setV] = useState(''), [copied, setCopied] = useState(false), [info, setInfo] = useState(false)
   const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
   const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'
   const field = 'h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60'
@@ -155,8 +155,9 @@ function Extras({ k, close }) {
         <div className="flex items-center gap-3 rounded-2xl bg-surface2/40 p-4">
           <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#0F9D58]/15 text-[#0F9D58]"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v4H3zm6 6h12v4H9zm6 6h6v4h-6z" /></svg></span>
           <div><b className="block">کارگزاری پیشرو</b><span className="text-xs text-muted">اندیشه و بینش پیشرو</span></div>
-          <button onClick={() => toast('معرفی طرح پیشرو به‌زودی', 'info')} className="btn mr-auto">آشنایی با طرح</button>
+          <button onClick={() => setInfo(!info)} className="btn mr-auto">{info ? 'بستن' : 'آشنایی با طرح'}</button>
         </div>
+        {info && <ul className="space-y-1.5 rounded-xl border border-line p-3 text-xs leading-6 text-muted"><li>• با ثبت‌نام در کارگزاری پیشرو، یک ماه اشتراک طلایی رایگان می‌گیرید.</li><li>• ثبت‌نام آنلاین است و حدود ۱۰ دقیقه طول می‌کشد.</li><li>• بعد از تأیید حساب، کد ملی را همین‌جا وارد کنید تا اشتراک فعال شود.</li></ul>}
         <p className="rounded-xl bg-brand/10 p-3 text-xs text-brand-light">برای فعال‌سازی، بعد از تکمیل ثبت‌نام در کارگزاری، کد ملی خود را وارد کنید و ثبت را بزنید.</p>
         <div><label className="mb-1.5 block text-xs font-bold">کد ملی</label>
           <input value={v} onChange={(e) => setV(e.target.value)} inputMode="numeric" maxLength={10} placeholder="۱۰ رقم" dir="ltr" className={field + ' num text-center tracking-widest'} />

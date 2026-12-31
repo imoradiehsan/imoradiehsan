@@ -6,6 +6,21 @@ import { Chat, Graph, Activity, InfoCircle } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
 import { toast } from './Toast'
 import { MarketStatus } from './Home'
+import { Modal } from './SitePanel'
+import Opinions from './Social'
+import TVChart from './TVChart'
+
+// one drawer for index/industry comments and technical chart
+function IndexSheet({ v, close }) {
+  const dark = document.documentElement.classList.contains('dark')
+  return (
+    <Modal side open={!!v} onClose={close} title={v ? (v.kind === 'tech' ? 'تکنیکال ' : 'نظرات ') + v.name : ''}>
+      {v && (v.kind === 'tech'
+        ? <div className="h-[70vh]"><TVChart sym={{ s: v.name, n: v.name, p: v.p || 1000 }} dark={dark} technical /></div>
+        : <Opinions key={v.name} sym={{ s: v.name, n: v.name, p: v.p || 1000, c: 0 }} />)}
+    </Modal>
+  )
+}
 
 const ic = (I, s = 18) => <I set="light" size={s} primaryColor="currentColor" />
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' T' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 1) + ' B' : fa(n / 1e6, 1) + ' M')
@@ -58,6 +73,7 @@ function Overview({ k }) {
   const x = INDEX[k]
   const data = useMemo(() => series(x.base, x.gap, x.seed), [k])
   const last = data.at(-1).v, chg = last - data[0].v, pct = chg / data[0].v * 100, up = chg >= 0
+  const [sheet, setSheet] = useState(null)
   const row = (label, v, cls = '') => <div className="flex items-center justify-between py-1"><span className="text-muted">{label}</span><b className={`num ${cls}`}>{v}</b></div>
   return (
     <div className="space-y-3 p-4">
@@ -89,14 +105,16 @@ function Overview({ k }) {
       )}
       <div className="rounded-2xl border border-line bg-surface2/20 p-2"><IndexChart data={data} up={up} eq={x.eq} /></div>
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => toast('نظرات شاخص به‌زودی', 'info')} className="btn !h-10 justify-center">{ic(Chat, 16)}نظرات</button>
-        <button onClick={() => toast('تحلیل تکنیکال شاخص به‌زودی', 'info')} className="btn !h-10 justify-center">{ic(Activity, 16)}تکنیکال</button>
+        <button onClick={() => setSheet({ kind: 'op', name: x.name, p: Math.round(last) })} className="btn !h-10 justify-center">{ic(Chat, 16)}نظرات</button>
+        <button onClick={() => setSheet({ kind: 'tech', name: x.name, p: Math.round(last) })} className="btn !h-10 justify-center">{ic(Activity, 16)}تکنیکال</button>
       </div>
+      <IndexSheet v={sheet} close={() => setSheet(null)} />
     </div>
   )
 }
 
 function Industries({ setSym }) {
+  const [sheet, setSheet] = useState(null)
   const [sort, setSort] = useState('in')
   const list = useMemo(() => [...INDUSTRIES].sort((a, b) => (sort === 'in' ? b[1] - a[1] : a[1] - b[1])), [sort])
   const open = (name) => {
@@ -124,12 +142,13 @@ function Industries({ setSym }) {
                 <b className="block truncate text-sm">{name}</b>
                 <span className="text-[11px] text-muted">{inflow ? 'ورود' : 'خروج'} پول حقیقی: <b className={`num ${inflow ? 'text-up' : 'text-down'}`} dir="ltr">{big(Math.abs(flow))}</b></span>
               </div>
-              <button onClick={(e) => { e.stopPropagation(); toast(`نظرات صنعت ${name} به‌زودی`, 'info') }} title="نظرات" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{ic(Chat, 16)}</button>
+              <button onClick={(e) => { e.stopPropagation(); setSheet({ kind: 'op', name: 'صنعت ' + name }) }} title="نظرات" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{ic(Chat, 16)}</button>
               <button onClick={(e) => { e.stopPropagation(); open(name) }} title="نمودار" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{ic(Graph, 16)}</button>
             </motion.div>
           )
         })}
       </div>
+      <IndexSheet v={sheet} close={() => setSheet(null)} />
     </div>
   )
 }

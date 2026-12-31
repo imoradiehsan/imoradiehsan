@@ -312,7 +312,7 @@ export default function Opinions({ sym }) {
   const nextStory = () => (view < stories.length - 1 ? openStory(view + 1) : setView(null))
   const addStory = (type) => {
     setSheet(null)
-    if (type === 'live') return say('پخش زنده به‌زودی فعال می‌شود')
+    if (type === 'live') { setStories((st) => [{ u: ME, label: 'پخش زنده', t: 'زنده', live: true, slides: [['🔴 پخش زنده شما شروع شد', '#dc2626', undefined]] }, ...st.filter((x) => x.u !== ME)]); return say('پخش زنده شما شروع شد') }
     const s = { u: ME, label: 'استوری شما', t: 'همین حالا', slides: [[{ photo: 'استوری عکس شما', poll: `${sym.s} فردا مثبت یا منفی؟`, q: `سؤالتون درباره ${sym.s} رو بپرسید` }[type], '#1d4ed8', type === 'poll' ? { q: `${sym.s} فردا…`, o: [['مثبت', 50], ['منفی', 50]] } : undefined]] }
     setStories((st) => [s, ...st.filter((x) => x.u !== ME)]); say('استوری شما منتشر شد')
   }
@@ -324,7 +324,7 @@ export default function Opinions({ sym }) {
       <div className="flex gap-4 overflow-x-auto border-b border-line px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button onClick={() => (mine ? openStory(stories.indexOf(mine)) : setSheet('story'))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
           <span className="relative"><Avatar name="احسان" size={56} ring={!!mine} />
-            <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -left-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-brand text-sm font-bold leading-none text-white">+</span></span>
+            <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -left-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-brand text-white"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span></span>
           استوری شما
         </button>
         {stories.filter((s) => s.u !== ME).map((s) => (

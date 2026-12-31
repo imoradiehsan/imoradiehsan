@@ -192,6 +192,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const [indBack, setIndBack] = useState(null)
   useEffect(() => { if (pageReq) { setIndView?.(null); setPage(pageReq.pg) } }, [pageReq])   // page to return to from an industry (e.g. the indices dashboard)
   const [fav, setFav] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false), [note, setNote] = useState('')
   const d = useMemo(() => symbolData(sym), [sym])
 
   // Chart tab: scrolling snaps the tab bar to the top, and the chart then fills everything below it
@@ -332,7 +333,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
                   <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
                   <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 15)}</button>
-                  <button title="یادداشت" className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 15)}</button>
+                  <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 15)}</button>
                 </div>
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">
@@ -402,6 +403,14 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <AlertIntro create={newAlert} />
         </motion.div>
       )}</AnimatePresence>
+      <Modal side open={noteOpen} onClose={() => setNoteOpen(false)} title={`یادداشت ${sym.s}`}>
+        <p className="mb-3 text-xs leading-6 text-muted">یادداشت شخصی شما فقط روی همین دستگاه ذخیره می‌شود.</p>
+        <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={10} placeholder={`مثلاً: حد ضرر ${sym.s}، دلیل خرید، هدف قیمتی…`} className="w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm leading-7 outline-none focus:border-brand" />
+        <div className="mt-3 flex gap-2">
+          <button onClick={() => { note.trim() ? localStorage.setItem('note:' + sym.s, note) : localStorage.removeItem('note:' + sym.s); setNoteOpen(false); toast('یادداشت ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button>
+          {note && <button onClick={() => { setNote(''); localStorage.removeItem('note:' + sym.s); toast('یادداشت حذف شد') }} className="btn !h-11">حذف</button>}
+        </div>
+      </Modal>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {page === 'home'
