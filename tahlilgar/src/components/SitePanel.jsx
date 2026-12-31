@@ -88,35 +88,29 @@ export function SymTile({ s, size = 56 }) {
     </span>
   )
 }
+const MARKET_TOOLS = ['funds', 'fx', 'crypto'], INFO_TOOLS = ['news']
+const tItem = (x) => ['t:' + x.k, x.t, x.d, Discovery]
 export const MENUS = [
   ['امکانات', [
     ['map', 'نقشه بازار', 'نمای رنگی تغییر قیمت نمادها', Category],
     ['indices', 'شاخص‌ها', 'شاخص کل، هم‌وزن و صنایع', Chart],
+    ['trend', 'روند بازار', 'شاخص کل و جریان پول', Graph],
+    ['watch', 'دیده‌بان', 'نمادهای زیر نظر شما', Show],
     ['alert', 'هشدار', 'اطلاع از رسیدن قیمت به هدف', Notification],
     ['filter', 'فیلتر', 'یافتن نماد با شرط دلخواه', Discovery],
     ['strategy', 'استراتژی', 'استراتژی‌های آماده و شخصی', Activity],
-    ['holders', 'سهامدار عمده', 'معاملات سهامداران عمده', Work],
-    ['watch', 'دیده‌بان', 'نمادهای زیر نظر شما', Show],
-    ['vport', 'پرتفوی مجازی', 'تمرین معامله بدون ریسک', Graph],
+    ['social', 'شبکه اجتماعی', 'دیدگاه و استوری فعالان بازار', Chat],
   ]],
-  ['ابزارها', TOOLS.map((x) => ['t:' + x.k, x.t, x.d, Discovery])],
+  ['ابزارها', TOOLS.filter((x) => x.on && !MARKET_TOOLS.includes(x.k) && !INFO_TOOLS.includes(x.k)).map(tItem)],
   ['بازارها', [
-    ['bourse', 'بورس', 'بورس و فرابورس تهران', Chart],
+    ...MARKET_TOOLS.map((k) => tItem(TOOLS.find((x) => x.k === k))),
     ['option', 'آپشن', 'قراردادهای اختیار معامله', Category],
-    ['crypto', 'ارز دیجیتال', 'بیت‌کوین، اتریوم و رمزارزها', Activity],
-    ['forex', 'جفت ارزها', 'بازار فارکس و نرخ ارزها', TwoUsers],
-    ['global', 'بازار جهانی', 'شاخص، کالا و سهام جهانی', Discovery],
-  ]],
-  ['دسترسی سریع', [
-    ['trend', 'روند بازار', 'شاخص کل و جریان پول', Graph],
-    ['optmap', 'نقشه بازار آپشن', 'نمای رنگی قراردادهای اختیار', Category],
-    ['latest', 'آخرین تحلیل‌ها', 'تازه‌ترین تحلیل‌های کاربران', Paper],
-    ['support', 'پشتیبانی', 'گفت‌وگو با تیم پشتیبانی', Chat],
   ]],
   ['سایر', [
-    ['social', 'شبکه اجتماعی', 'دیدگاه و استوری فعالان بازار', Chat],
+    ...INFO_TOOLS.map((k) => tItem(TOOLS.find((x) => x.k === k))),
     ['learn', 'آموزش', 'مقاله‌ها و دوره‌های آموزشی', InfoCircle],
     ['faq', 'سوالات متداول', 'پاسخ پرتکرارترین پرسش‌ها', InfoSquare],
+    ['support', 'پشتیبانی', 'گفت‌وگو با تیم پشتیبانی', Chat],
     ['about', 'درباره ما', 'آشنایی با تحلیل‌گر بورس', People],
     ['rules', 'قوانین و مقررات', 'شرایط استفاده و حریم خصوصی', EditSquare],
   ]],
@@ -436,11 +430,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             : page === 'faq'
             ? <><PageBar title="سوالات متداول" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><FaqView /></div></>
             : page === 'tools'
-            ? <><PageBar title={TOOLS.find((x) => x.k === toolSt.tool)?.t || 'ابزارها'} group="ابزارها" close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
+            ? <><PageBar title={TOOLS.find((x) => x.k === toolSt.tool)?.t || 'ابزارها'} group={MENU_ITEMS['t:' + toolSt.tool]?.g || 'ابزارها'} close={() => setPage(null)} /><div className="min-h-0 flex-1"><ToolView /></div></>
             : page === 'indices'
             ? <><PageBar title="شاخص‌ها" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><IndicesDash setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} openIndustry={(n, m) => { setIndBack('indices'); setPage(null); openIndustry(n, m) }} /></div></>
             : page === 'trend'
-            ? <><PageBar title="روند بازار" group="دسترسی سریع" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketTrend setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></>
+            ? <><PageBar title="روند بازار" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketTrend setSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} /></div></>
             : page === 'map'
             ? <><PageBar title="نقشه بازار" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketMap openSym={(code) => { const x = SYMBOLS.find((y) => y.s === code); if (x) { setPage(null); setTab('نمای کلی'); setSym(x) } else toast(`صفحه نماد ${code} در داده نمونه نیست`, 'info') }} /></div></>
             : page === 'holders'
