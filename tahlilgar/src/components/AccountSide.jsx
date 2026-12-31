@@ -8,7 +8,7 @@ import { PLANS, CURRENT, useHoverPlan, CompareTable } from './Subscription'
 import { toast } from './Toast'
 import EmptyState from './Empty'
 
-const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const H = ({ children, extra }) => <div className="mb-2 mt-1 flex items-center justify-between px-1 text-xs font-bold text-muted">{children}{extra}</div>
 
 /* ---------- credit: full transaction history ---------- */

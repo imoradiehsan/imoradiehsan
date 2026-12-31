@@ -1,3 +1,4 @@
+import { ico as _ico } from './Icon'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, Chat, Danger, EditSquare, ArrowLeft, Send } from 'react-iconly'
@@ -10,7 +11,7 @@ import ActionMenu from './ActionMenu'
 import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
 import { motion } from 'framer-motion'
 
-const ico = (I, s = 20) => <I set="light" size={s} primaryColor="currentColor" />
+const ico = (I, s = 20) => _ico(I, s)
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
 // shared: right panel picks a chat, left panel shows posts or that chat
@@ -134,9 +135,9 @@ export function UserProfile({ u, tone, back }) {
 
       <Modal side open={menu} onClose={() => setMenu(false)} title={u}>
         <div className="-mx-1 divide-y divide-line overflow-hidden rounded-xl border border-line">
-          <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
-          <button className={row + ' text-down'} onClick={() => { setMenu(false); isBlocked ? (setSt({ blocked: blocked.filter((x) => x !== u) }), toast('کاربر از حالت مسدود خارج شد')) : setAsk(true) }}>{isBlocked ? 'رفع مسدودی' : 'مسدود کردن'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></svg></button>
-          <button className={row + ' text-down'} onClick={() => { setMenu(false); toast('گزارش شما ثبت شد و بررسی می‌شود') }}>گزارش کاربر<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.5 1.5M19.5 6 18 7.5" /></svg></button>
+          <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg strokeLinejoin="round" strokeLinecap="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
+          <button className={row + ' text-down'} onClick={() => { setMenu(false); isBlocked ? (setSt({ blocked: blocked.filter((x) => x !== u) }), toast('کاربر از حالت مسدود خارج شد')) : setAsk(true) }}>{isBlocked ? 'رفع مسدودی' : 'مسدود کردن'}<svg strokeLinejoin="round" strokeLinecap="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></svg></button>
+          <button className={row + ' text-down'} onClick={() => { setMenu(false); toast('گزارش شما ثبت شد و بررسی می‌شود') }}>گزارش کاربر<svg strokeLinejoin="round" strokeLinecap="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.5 1.5M19.5 6 18 7.5" /></svg></button>
         </div>
       </Modal>
 
@@ -177,7 +178,7 @@ function Post({ p }) {
       {!p.img && <span className="relative block text-[10px] opacity-80">{p.kind === 'cup' ? `سری مسابقات پیش‌بینی بازار ${p.y}` : 'تحلیل‌گر بورس'}</span>}
       {!p.img && <b className={`relative mt-1 block ${p.kind === 'cup' ? 'text-2xl' : 'text-lg leading-7'}`}>{p.t}</b>}
       {!p.img && <span className="absolute bottom-2 left-3 text-5xl drop-shadow-lg">{p.kind === 'cup' ? '🏆' : '📱'}</span>}
-      <span className="num absolute bottom-3 right-3 flex items-center gap-1 text-[11px] opacity-90"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{fa(p.v / 1000, 1)}k</span>
+      <span className="num absolute bottom-3 right-3 flex items-center gap-1 text-[11px] opacity-90"><svg strokeLinejoin="round" strokeLinecap="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>{fa(p.v / 1000, 1)}k</span>
       <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
     </button>
       <PostSheet p={p} open={open} onClose={() => setOpen(false)} />
@@ -207,7 +208,7 @@ function PostSheet({ p, open, onClose }) {
           <span className="absolute bottom-3 left-4 text-6xl drop-shadow-lg">{p.kind === 'cup' ? '🏆' : '📱'}</span>
         </div>
         <div className="flex items-center gap-5 border-y border-line py-2.5 text-xs text-muted">
-          <button onClick={() => setLiked(!liked)} className={`flex items-center gap-1 ${liked ? 'text-up' : 'hover:text-ink'}`}><svg width="16" height="16" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(p.up + (liked ? 1 : 0))}</span></button>
+          <button onClick={() => setLiked(!liked)} className={`flex items-center gap-1 ${liked ? 'text-up' : 'hover:text-ink'}`}><svg strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 4 4 13h5v7h6v-7h5z" /></svg><span className="num">{fa(p.up + (liked ? 1 : 0))}</span></button>
           <span className="num">{fa(cs.length)} نظر</span>
           <span className="num mr-auto text-brand-light">{fa(p.v / 1000, 1)}k بازدید</span>
         </div>
@@ -256,7 +257,7 @@ function TextFeed({ u, tab }) {
   }))
   const [menu, setMenu] = useState(null)
   useEffect(() => { if (!menu) return; const f = () => setMenu(null); window.addEventListener('scroll', f, true); window.addEventListener('resize', f); return () => { window.removeEventListener('scroll', f, true); window.removeEventListener('resize', f) } }, [menu])
-  const I = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+  const I = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
   const items = [
     ['پروفایل', I(<><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="2.5" /><path d="M8.5 17a3.5 3.5 0 0 1 7 0" /></>), () => openUser(menu.p.u)()],
     ['کپی', I(<><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" /></>), () => { navigator.clipboard?.writeText(menu.p.t).catch(() => {}); toast('متن کپی شد') }],
@@ -298,7 +299,7 @@ function Feed() {
           : <EmptyState icon={tab === 'an' ? 'chart' : 'post'} t={`هنوز ${tab === 'me' ? 'پست شخصی' : tab === 'pub' ? 'پست عمومی' : 'تحلیلی'} منتشر نشده است`} d={view ? 'این کاربر هنوز در این بخش پستی ندارد' : 'پست‌هایی که منتشر کنید اینجا نمایش داده می‌شوند'} />}
       </div>
     </div>
-    {tab === 'me' && !view && <FabBar hidden={fabHidden} className="left-5"><button onClick={() => setCompose(true)} className={FAB_TEXT}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>پست جدید</button></FabBar>}
+    {tab === 'me' && !view && <FabBar hidden={fabHidden} className="left-5"><button onClick={() => setCompose(true)} className={FAB_TEXT}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>پست جدید</button></FabBar>}
     <NewPost open={compose} onClose={() => setCompose(false)} onPost={(x) => { setMine([x, ...mine]); setCompose(false); toast('پست منتشر شد') }} />
     </div>
   )
@@ -314,8 +315,8 @@ function NewPost({ open, onClose, onPost }) {
       <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}
         className={`relative mx-auto grid aspect-square w-56 cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${img ? 'border-transparent' : 'border-line hover:border-brand/50'}`}>
         <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files[0])} />
-        {img ? <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" /><span className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-lg bg-black/75 px-2.5 text-xs font-bold text-white ring-1 ring-white/25 backdrop-blur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>تغییر تصویر</span><button type="button" title="حذف تصویر" aria-label="حذف تصویر" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setImg(null) }} className="absolute bottom-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-lg bg-black/75 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button></>
-          : <div className="text-center text-muted"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-2 block text-sm text-ink">انتخاب تصویر</b><span className="mt-1 block px-4 text-[11px] leading-5">یا اینجا رها کنید<br />تصویر مربعی بهتر دیده می‌شود</span></div>}
+        {img ? <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" /><span className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-lg bg-black/75 px-2.5 text-xs font-bold text-white ring-1 ring-white/25 backdrop-blur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>تغییر تصویر</span><button type="button" title="حذف تصویر" aria-label="حذف تصویر" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setImg(null) }} className="absolute bottom-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-lg bg-black/75 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button></>
+          : <div className="text-center text-muted"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-2 block text-sm text-ink">انتخاب تصویر</b><span className="mt-1 block px-4 text-[11px] leading-5">یا اینجا رها کنید<br />تصویر مربعی بهتر دیده می‌شود</span></div>}
       </label>
       <textarea value={cap} onChange={(e) => setCap(e.target.value.slice(0, 1000))} rows={8} placeholder="توضیح پست (اختیاری)" className="mt-4 w-full resize-none leading-6 rounded-xl border border-line bg-surface2/40 p-3 text-sm outline-none focus:border-brand" />
       <span className="num mt-1 block text-left text-[11px] text-muted">{fa(cap.length)}/۱۰۰۰</span>

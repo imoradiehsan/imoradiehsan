@@ -49,12 +49,12 @@ const byId = (id) => all().find((f) => f.id === id)
 const price = (p) => (p ? `${fa(p)} تومان` : 'رایگان')
 
 const I = {
-  play: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M10.2 8.8v6.4l5-3.2z" /></svg>,
-  del: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>,
-  list: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>,
+  play: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M10.2 8.8v6.4l5-3.2z" /></svg>,
+  del: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>,
+  list: <svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>,
   star: (on = true, s = 14) => <svg width={s} height={s} viewBox="0 0 24 24" fill={on ? '#F5A524' : 'none'} stroke={on ? '#F5A524' : 'currentColor'} strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" /></svg>,
-  copy: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>,
-  back: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>,
+  copy: <svg strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>,
+  back: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>,
 }
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
@@ -106,14 +106,14 @@ export function StrategySide({ push }) {
               <div role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.buy ?? f.n)} شرط خرید · {fa(f.sell ?? 0)} شرط فروش</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
-                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
+                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('استراتژی حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
               {(live[f.id] || []).length > 0 && <div className="mx-2.5 -mt-px space-y-1">{(live[f.id] || []).map((r, i) => (
                 <div key={r.id} className={`flex h-11 items-center gap-2 border border-line bg-surface2/30 px-3 text-xs ${i === 0 ? 'rounded-b-xl border-t-0' : 'rounded-xl'}`}>
                   <span className="text-muted">تایم‌فریم: <b className="font-bold text-ink">{r.tf}</b></span>
                   {r.mode !== 'close' && <><i className="h-3.5 w-px bg-line" /><span className="text-muted">تناوب: <b className="num font-bold text-ink">{fa(r.every)} دقیقه</b></span></>}
-                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('استراتژی زنده متوقف شد') }} className="mr-auto grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1" /></svg></button>
+                  <button title="توقف" onClick={() => { setSt({ live: { ...live, [f.id]: live[f.id].filter((x) => x.id !== r.id) } }); toast('استراتژی زنده متوقف شد') }} className="mr-auto grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down"><svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1" /></svg></button>
                   <span className="flex items-center gap-1 text-[11px] text-down/70"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down/80" />زنده</span>
                 </div>))}</div>}
             </div>))}
@@ -121,20 +121,20 @@ export function StrategySide({ push }) {
           </div>
           <FabBar hidden={sideHidden && !newMenu && !runMenu} className="left-5 flex-row-reverse [&>*]:pointer-events-auto">
             <div className="relative">
-              <button title="استراتژی جدید" aria-label="استراتژی جدید" onClick={() => setNewMenu(!newMenu)} className={`${FAB_TEXT} transition-all ${newMenu ? '!bg-brand-dark' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={`transition-transform ${newMenu ? 'rotate-45' : ''}`}><path d="M12 5v14M5 12h14" /></svg>استراتژی جدید</button>
+              <button title="استراتژی جدید" aria-label="استراتژی جدید" onClick={() => setNewMenu(!newMenu)} className={`${FAB_TEXT} transition-all ${newMenu ? '!bg-brand-dark' : ''}`}><svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className={`transition-transform ${newMenu ? 'rotate-45' : ''}`}><path d="M12 5v14M5 12h14" /></svg>استراتژی جدید</button>
               <AnimatePresence>{newMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
                   className="absolute bottom-14 left-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
                   {[['ساخت استراتژی شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => { const id = 'n' + Date.now(); setSt({ mine: [{ id, t: 'استراتژی جدید', n: 0, d: '۱۴۰۵/۱۰/۰۵' }, ...list], sel: id }) }], ['ثبت کد استراتژی اشتراکی', 'استراتژی‌ای که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => setCodeDlg(true)]].map(([t, d, path, fn]) => (
                     <button key={t} onClick={() => { setNewMenu(false); fn() }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d={path} /></svg></span>
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={path} /></svg></span>
                       <span className="min-w-0"><b className="block text-[13px]">{t}</b><span className="text-[11px] text-muted">{d}</span></span>
                     </button>))}
                 </motion.div></>}</AnimatePresence>
             </div>
             <div className="relative">
-              <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB_GHOST} ${runMenu ? '!border-brand !text-brand-light' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6.5v11l8.5-5.5z" /><path d="M5.5 7v10" /></svg></button>
+              <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB_GHOST} ${runMenu ? '!border-brand !text-brand-light' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6.5v11l8.5-5.5z" /><path d="M5.5 7v10" /></svg></button>
               <AnimatePresence>{runMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setRunMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
@@ -211,7 +211,7 @@ export function StrategyView() {
         {!own && <>
           {/* validation */}
           <div className={`${card} flex items-center justify-between gap-4 p-4`}>
-            <div><b className="flex items-center gap-1.5 text-sm">اعتبارسنجی استراتژی<span className="group relative grid h-5 w-5 cursor-help place-items-center rounded-full text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg><Tooltip title="اعتبارسنجی" text="خروجی استراتژی را در یک تاریخ گذشته ببینید تا قبل از خرید بدانید چه نمادهایی را پیدا می‌کرد. برای هر استراتژی حداکثر ۱۰ بار." wide /></span></b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، استراتژی را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
+            <div><b className="flex items-center gap-1.5 text-sm">اعتبارسنجی استراتژی<span className="group relative grid h-5 w-5 cursor-help place-items-center rounded-full text-brand-light"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg><Tooltip title="اعتبارسنجی" text="خروجی استراتژی را در یک تاریخ گذشته ببینید تا قبل از خرید بدانید چه نمادهایی را پیدا می‌کرد. برای هر استراتژی حداکثر ۱۰ بار." wide /></span></b><p className="mt-1 text-xs text-muted">حتماً قبل از خرید، استراتژی را اعتبارسنجی کنید. <span className="num">{fa(left)}</span> بار باقی‌مانده</p></div>
             <div className="relative shrink-0"><button onClick={() => (left > 0 ? setPick(!pick) : toast('سقف ۱۰ بار اعتبارسنجی این استراتژی تمام شده است'))} className="flex shrink-0 items-center gap-1 rounded-xl border border-brand/50 px-4 py-2 text-xs font-bold text-brand-light hover:bg-brand/10">اعتبارسنجی{I.back}</button>
               <AnimatePresence>{pick && <DatePicker value={back(1)} onPick={(j) => run(j)} close={() => setPick(false)} />}</AnimatePresence></div>
           </div>
@@ -233,7 +233,7 @@ export function StrategyView() {
           {/* comments */}
           <div className={`${card} p-4`}>
             <div className="flex items-center justify-between"><b className="text-sm">نظرات <span className="num font-normal text-muted">({fa(comments.length)})</span></b>
-              <button onClick={() => setAllC(true)} className="flex items-center gap-0.5 text-xs text-muted hover:text-brand-light">بیشتر<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button></div>
+              <button onClick={() => setAllC(true)} className="flex items-center gap-0.5 text-xs text-muted hover:text-brand-light">بیشتر<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button></div>
             <div className="mt-3 space-y-3">
               {comments.length ? comments.slice(-2).map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={() => toast('گزینه‌های نظر')} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
             </div>
@@ -291,7 +291,7 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
                 <tr key={r.s} onClick={() => setRep(rep?.s === r.s ? null : r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
                   <td className="px-5 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
                   <td className="px-2 text-center">{pct(r.cur)}</td><td className="px-2 text-center">{pct(r.mx)}</td><td className="px-2 text-center">{pct(r.dd)}</td>
-                  <td className="px-2 text-center"><button onClick={(e) => { e.stopPropagation(); setRep(rep?.s === r.s ? null : r) }} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
+                  <td className="px-2 text-center"><button onClick={(e) => { e.stopPropagation(); setRep(rep?.s === r.s ? null : r) }} title="گزارش دقیق" className="rounded-lg p-1.5 text-muted hover:bg-brand/10 hover:text-brand-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4" /></svg></button></td>
                 </tr>,
                 rep?.s === r.s && <tr key={r.s + '-rep'} className="bg-surface2/30"><td colSpan={5} className="px-5 pb-3 pt-1">
                   <b className="mb-2 block text-xs">بازده مقطعی {r.s}</b>
@@ -350,7 +350,7 @@ function CommonRun({ mode, list, close }) {
               {list.map((f) => { const on = picked.includes(f.id); return (
                 <div key={f.id} className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors ${on ? 'border-brand/50 bg-brand/10' : 'border-line'}`}>
                   <button onClick={() => toggle(f.id)} className="flex min-w-0 flex-1 items-center gap-3 text-right">
-                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{on && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}</span>
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{on && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}</span>
                     <span className="truncate text-sm">{f.t}</span>
                   </button>
                   {mode === 'mixed' && on && <div className="w-28"><Dropdown value={tfs[f.id] || 'روزانه'} options={TFS} onChange={(v) => setTfs({ ...tfs, [f.id]: v })} full small /></div>}
@@ -381,7 +381,7 @@ const condText = (c) => (c.t || '').replace(/\{(\w+)\}/g, (_, k) => fa(c.v?.[k] 
 const toNum = (x) => parseFloat(String(x).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g, '')) || 0
 const PRESETS = [{ a: 'آخرین قیمت', t: 'بیشتر از میانگین متحرک {n} روزه باشد', f: [['n', 'تعداد روز']], v: { n: 20 } }, { a: 'نسبت حجم معاملات', t: 'به میانگین (۳۰، حجم معاملات) بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: 2, hi: 10 } }, { a: 'RSI (14,close)', t: 'کمتر از {n} باشد', f: [['n', 'مقدار']], v: { n: 30 } }, { a: 'RSI (14,close)', ...TR('صعودی'), v: { d: 3, acc: 100 } }, { a: 'کندل هیکین‌آشی صعودی' }, { a: 'MACD', t: 'خط سیگنال را به سمت بالا قطع کند' }]
 const TF_CHIPS = ['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی']
-const ICO = (d, w = 18) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const ICO = (d, w = 18) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const P_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', P_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', P_SHARE = 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4'
 
 function FilterEditor({ f }) {
@@ -405,7 +405,7 @@ function FilterEditor({ f }) {
         {/* settings row */}
         <div className={`${card} flex flex-wrap items-center gap-4 p-3`}>
           <div className="flex flex-1 items-center gap-3"><span className="shrink-0 text-sm text-muted">تایم‌فریم</span>
-            <button onClick={() => { setTfTmp(m.tf); setTfDlg(true) }} className="flex h-10 min-w-0 flex-1 items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50"><span>{m.tf}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button></div>
+            <button onClick={() => { setTfTmp(m.tf); setTfDlg(true) }} className="flex h-10 min-w-0 flex-1 items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50"><span>{m.tf}</span><svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button></div>
           <i className="hidden h-8 w-px bg-line sm:block" />
           <div className="flex flex-1 items-center gap-3"><span className="flex shrink-0 items-center gap-1 text-sm text-muted">تاریخ<span className="group relative cursor-help text-muted">{ICO('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01', 15)}<Tooltip title="تاریخ اجرا" text="استراتژی روی داده‌های همین تاریخ اجرا می‌شود. برای امروز خالی بگذارید." wide /></span></span>
             <div className="relative min-w-0 flex-1"><button onClick={() => setCal(!cal)} className="num h-10 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50">{m.date ? digits(key(m.date)) : 'امروز'}</button>
@@ -591,7 +591,7 @@ function RunResult() {
                 <td className="px-5 py-3"><b>{x.s}</b><div className="text-[11px] text-muted">{x.n}</div></td>
                 <td className="num px-3 text-center"><span>{fa(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>
                 <td className="num px-3 text-center">{fa(x.close)}</td>
-                <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => { setWatch({ ...watch, [x.s]: !watch[x.s] }); toast(watch[x.s] ? 'از دیده‌بان حذف شد' : 'به دیده‌بان اضافه شد') }} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
+                <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => { setWatch({ ...watch, [x.s]: !watch[x.s] }); toast(watch[x.s] ? 'از دیده‌بان حذف شد' : 'به دیده‌بان اضافه شد') }} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
               </tr>))}</tbody>
           </table>
           {!rows.length && <EmptyState icon="filter" t="امروز هیچ نمادی شرط‌های این استراتژی را نداشت" d="تاریخ یا شرط‌ها را تغییر دهید" />}
@@ -612,7 +612,7 @@ function LiveStart({ id, close, onStart }) {
     <Modal side open={!!id} onClose={close} title="شروع استراتژی زنده" actions={<><button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!ok} onClick={() => onStart({ tf, mode, every: n })} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">تأیید</button></>}>
       <p className="text-xs leading-6 text-muted">با اجرای استراتژی زنده در ساعت بازار، به محض ورود نماد جدید به استراتژی از آن مطلع می‌شوید.</p>
       <div className="mt-4 flex items-center justify-between gap-3"><span className="text-sm">تایم‌فریم</span>
-        <button onClick={() => { setTmp(tf); setTfDlg(true) }} className="flex h-10 w-40 items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50"><span>{tf}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button></div>
+        <button onClick={() => { setTmp(tf); setTfDlg(true) }} className="flex h-10 w-40 items-center justify-between rounded-xl border border-line bg-surface2/40 px-3 text-sm hover:border-brand/50"><span>{tf}</span><svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button></div>
       <div className="mt-3 border-t border-line pt-2"><Radio v="close" t="اجرا پس از بسته شدن کندل تایم‌فریم" /><Radio v="every" t="اجرا بر حسب تناوب" /></div>
       {mode === 'every' && <div className="mt-1 flex items-center justify-between gap-3 pr-8"><span className="text-sm text-muted">تناوب اجرا</span>
         <div className="flex h-10 w-40 items-center rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand"><input autoFocus value={every} onChange={(e) => setEvery(e.target.value.replace(/[^0-9۰-۹]/g, '').slice(0, 4))} inputMode="numeric" className="num w-full bg-transparent text-center text-sm outline-none" /><span className="text-xs text-muted">دقیقه</span></div></div>}
@@ -661,7 +661,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
             <span className="flex items-center justify-between"><b className={`text-sm ${lv === t ? 'text-brand-light' : ''}`}>{t}</b><span className={`grid h-4 w-4 place-items-center rounded-full border-2 ${lv === t ? 'border-brand' : 'border-line'}`}>{lv === t && <i className="h-2 w-2 rounded-full bg-brand" />}</span></span>
             <span className="mt-1 block text-[11px] text-muted">{LONG_HINT[t] || ''}</span>
           </button>))}
-          <p className="col-span-3 mt-[12.5px] flex items-start gap-2 rounded-xl bg-surface2/40 px-3 py-2.5 text-[11px] leading-5 text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="mt-0.5 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M12 11v5" /></svg>هر کندل در این تایم‌فریم، داده‌های همان بازه را خلاصه می‌کند. برای معاملات کوتاه‌مدت تایم‌فریم دقیقه‌ای و برای نگاه بلندمدت روزانه یا بالاتر مناسب‌تر است.</p>
+          <p className="col-span-3 mt-[12.5px] flex items-start gap-2 rounded-xl bg-surface2/40 px-3 py-2.5 text-[11px] leading-5 text-muted"><svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="mt-0.5 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M12 11v5" /></svg>هر کندل در این تایم‌فریم، داده‌های همان بازه را خلاصه می‌کند. برای معاملات کوتاه‌مدت تایم‌فریم دقیقه‌ای و برای نگاه بلندمدت روزانه یا بالاتر مناسب‌تر است.</p>
         </div>
       )}
       </div>

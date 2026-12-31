@@ -1,3 +1,4 @@
+import { ico as _ico } from './Icon'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Notification, TimeCircle, InfoSquare, EditSquare, Delete, Search } from 'react-iconly'
@@ -6,7 +7,7 @@ import { Dropdown, Modal } from './SitePanel'
 import { Dialog } from './Watchlist'
 import { toast } from './Toast'
 
-const ic = (I, s = 18) => <I set="light" size={s} primaryColor="currentColor" />
+const ic = (I, s = 18) => _ico(I, s)
 export const GENERAL = ['از بین رفتن صف خرید', 'از بین رفتن صف فروش', 'حجم معاملات مشکوک', 'حمایت و مقاومت', 'پیام ناظر بازار', 'فیلتر پیام ناظر بازار (ویژه مشترکین)']
 export const METRICS = ['قیمت آخرین معامله', 'قیمت پایانی', 'درصد تغییر قیمت', 'حجم معامله', 'تعداد معامله']
 export const OPS = ['کوچکتر از', 'مساوی', 'بزرگتر از']
@@ -56,7 +57,7 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand/10 text-brand-light">{ic(Notification, 30)}</span>
             <p className="mt-4 text-sm text-muted">هنوز هشداری ثبت نکرده‌اید!</p>
             <motion.button layoutId="al-add" whileHover={{ y: -2 }} whileTap={{ scale: .92 }} onClick={add} title="هشدار جدید" className="mx-auto mt-5 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-glow">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16v-5a6 6 0 0 1 9-5.2M18 11v5l2 2H4l2-2" /><path d="M10 20a2 2 0 0 0 4 0M18 3v6M15 6h6" /></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16v-5a6 6 0 0 1 9-5.2M18 11v5l2 2H4l2-2" /><path d="M10 20a2 2 0 0 0 4 0M18 3v6M15 6h6" /></svg>
             </motion.button>
           </div>
         </div>
@@ -65,7 +66,7 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
       {list.length > 0 && (
       <div className="pointer-events-none sticky bottom-0 flex justify-end p-4">
         <motion.button layoutId="al-add" whileHover={{ y: -2 }} whileTap={{ scale: .92 }} onClick={add} title="هشدار جدید" className="pointer-events-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-glow">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16v-5a6 6 0 0 1 9-5.2M18 11v5l2 2H4l2-2" /><path d="M10 20a2 2 0 0 0 4 0M18 3v6M15 6h6" /></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16v-5a6 6 0 0 1 9-5.2M18 11v5l2 2H4l2-2" /><path d="M10 20a2 2 0 0 0 4 0M18 3v6M15 6h6" /></svg>
         </motion.button>
       </div>
       )}
@@ -214,7 +215,7 @@ export function AlertIntro({ create }) {
           <motion.div {...fade(.24)} className="mt-7 flex flex-wrap items-center gap-3">
             <motion.button whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: .97 }} onClick={() => create()} className="group inline-flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-l from-brand-light to-brand-dark px-7 font-bold text-white shadow-glow">
               ساخت اولین هشدار
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:-translate-x-1"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:-translate-x-1"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
             </motion.button>
             <span className="text-xs text-muted">کمتر از ۱۰ ثانیه</span>
           </motion.div>

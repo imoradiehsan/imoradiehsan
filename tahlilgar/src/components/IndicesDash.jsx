@@ -105,7 +105,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         {isEq && (
           <button onClick={() => setHelp(true)} className="mt-3 flex shrink-0 items-center gap-2 self-start rounded-xl bg-amber-400/10 px-3 py-1.5 text-xs text-amber-400 hover:bg-amber-400/15">
             در ۵ دقیقه اخیر تغییری در روند عرضه و تقاضا مشاهده نشده
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></svg>
+            <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></svg>
           </button>
         )}
         <div className="min-h-0 flex-1 pt-3" dir="ltr">

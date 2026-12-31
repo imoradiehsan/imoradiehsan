@@ -254,7 +254,7 @@ function FilterMenu({ f, set }) {
     <div ref={ref} className="relative min-w-0 flex-1">
       <button onClick={() => setOpen(!open)} className={`flex h-10 w-full items-center gap-2 rounded-xl border bg-surface2/40 px-3 text-sm transition-colors ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
         <span className="min-w-0 flex-1 truncate text-right"><span className="text-xs text-muted">{grp} · </span><b>{f}</b></span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+        <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
         <div className="scroll-y absolute inset-x-0 top-11 z-30 max-h-[60vh] rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
@@ -263,7 +263,7 @@ function FilterMenu({ f, set }) {
               <div className="px-3 pb-1 pt-2 text-[11px] font-bold text-muted">{g}</div>
               {x.map(([t]) => (
                 <button key={t} onClick={() => { set(t); setOpen(false) }} className={`flex w-full items-center justify-between px-3 py-1.5 text-xs transition-colors hover:bg-surface ${f === t ? 'font-bold text-brand-light' : 'text-ink'}`}>
-                  {t}{f === t && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+                  {t}{f === t && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
                 </button>
               ))}
             </div>
@@ -284,15 +284,15 @@ function RangeMenu({ v, set }) {
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen(!open)} className={`flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${open ? 'border-brand/60 text-ink' : 'border-line text-ink hover:border-brand/40'}`}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-muted"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+        <svg strokeLinejoin="round" strokeLinecap="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-muted"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
         <b>{RANGES.find((x) => x[0] === v)[1]}</b>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+        <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
         <div className="absolute right-0 top-9 z-30 w-28 overflow-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
           {RANGES.map(([k, t]) => (
             <button key={k} onClick={() => { set(k); setOpen(false) }} className={`flex w-full items-center justify-between px-3 py-1.5 text-xs transition-colors hover:bg-surface ${v === k ? 'font-bold text-brand-light' : 'text-ink'}`}>
-              {t}{v === k && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+              {t}{v === k && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
             </button>
           ))}
         </div>
@@ -360,10 +360,10 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
         {!noAdj && <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />}
         <span className="flex-1" />
         <IconBtn label="انتشار تحلیل جدید" onClick={() => { setText(''); setPost('edit') }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
+          <svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v3" /><path d="M18 15v6M15 18h6" /></svg>
         </IconBtn>
         <IconBtn label="تمام‌صفحه" onClick={full}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" /></svg>
+          <svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" /></svg>
         </IconBtn>
       </div>
       <div className={`${fill ? 'min-h-[200px] flex-1' : 'h-[380px]'} [:fullscreen_&]:h-[calc(100vh-140px)]`} dir="ltr">
@@ -395,7 +395,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
         </>}>
         {post === 'sent' ? (
           <div className="py-6 text-center">
-            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-up/15 text-up"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 12 5 5 9-10" /></svg></div>
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-up/15 text-up"><svg strokeLinejoin="round" strokeLinecap="round" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m5 12 5 5 9-10" /></svg></div>
             <b>تحلیل ارسال شد</b>
             <p className="mt-1 text-xs text-muted">پس از تایید ناظر نمایش داده می‌شود.</p>
           </div>
@@ -476,7 +476,7 @@ export function ToolView() {
                   {item.name && <div className="mt-1 text-xs text-muted">{item.name}</div>}
                 </div>
               </div>
-              {item.date && <span className="num mt-1 flex items-center gap-1.5 text-xs text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{item.date}</span>}
+              {item.date && <span className="num mt-1 flex items-center gap-1.5 text-xs text-muted"><svg strokeLinejoin="round" strokeLinecap="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{item.date}</span>}
             </div>
             {tool === 'diverge' && <IndChips />}
             {item.note && <p className="mb-4 rounded-xl bg-surface2/50 px-4 py-3 text-sm leading-7">{item.note}</p>}
@@ -552,7 +552,7 @@ function BarSearch({ q, setQ, ph, extra = null }) {
     setToolBar(open ? (
       <div className="flex items-center gap-1">
         <label className="flex h-9 w-44 items-center gap-1.5 rounded-xl border border-brand/60 bg-surface2/40 px-2.5">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && (setQ(''), setOpen(false))} placeholder={ph} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
         </label>
         <button onClick={() => { setQ(''); setOpen(false) }} title="بستن جستجو" aria-label="بستن جستجو" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><CloseSquare set="light" size={20} primaryColor="currentColor" /></button>
@@ -574,7 +574,7 @@ function Capital() {
       <BarSearch q={q} setQ={setQ} ph="نماد یا نام شرکت" />
       <div className="mb-3">
         <div><Dropdown full value={type} onChange={setType} options={CAP_TYPES.map((t, i) => [i, t])}
-          icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>} /></div>
+          icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
         <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate"><b className="text-ink transition-colors group-hover:text-brand-light">{x.s}</b> <span className="text-muted">({x.name})</span></span></div>
@@ -778,7 +778,7 @@ function Holders() {
       <BarSearch q={q} setQ={setQ} ph="نماد، شرکت یا سهامدار" extra={helpBtn} />
       <div className="mb-3">
         <div><Dropdown full value={sort} onChange={setSort} options={[['name', 'نام سهم'], ['value', 'ارزش معامله'], ['pct', 'درصد معامله']]}
-          icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg>} /></div>
+          icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg>} /></div>
       </div>
       {items.length ? <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
@@ -792,7 +792,7 @@ function Holders() {
           </span>
           <span className="num flex items-center gap-1 text-xs" dir="ltr">
             <span className="text-muted">{fa(x.oldP, 2)}٪</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-muted"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg strokeLinejoin="round" strokeLinecap="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-muted"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             <b className="text-ink">{fa(x.newP, 2)}٪</b>
           </span>
         </div>
@@ -801,7 +801,7 @@ function Holders() {
         <div className="space-y-2">{HOLD_HELP.map(([t, b], i) => (
           <div key={t} className="rounded-xl border border-line">
             <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-right text-sm font-bold">
-              {t}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={`shrink-0 text-muted transition-transform ${open === i ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+              {t}<svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={`shrink-0 text-muted transition-transform ${open === i ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
             </button>
             {open === i && <p className="whitespace-pre-line px-4 pb-3 text-xs leading-6 text-muted">{b}</p>}
           </div>
@@ -1083,7 +1083,7 @@ function Crypto() {
   // forex: market status lives in the app bar as a compact chip that opens the hours table
   useEffect(() => {
     setToolBar(t === 'forex' ? (
-      <button onClick={() => setHours(true)} title="ساعات بازار فارکس" className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-down/30 bg-down/10 px-2.5 text-xs text-down transition-colors hover:border-down/60 hover:bg-down/20"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />بسته<svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 6-6 6 6 6" /></svg></button>
+      <button onClick={() => setHours(true)} title="ساعات بازار فارکس" className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-down/30 bg-down/10 px-2.5 text-xs text-down transition-colors hover:border-down/60 hover:bg-down/20"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-down" />بسته<svg strokeLinejoin="round" strokeLinecap="round" viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 6-6 6 6 6" /></svg></button>
     ) : null)
     return () => setToolBar(null)
   }, [t])

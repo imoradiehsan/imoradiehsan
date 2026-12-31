@@ -1,3 +1,4 @@
+import { ico as _ico } from './Icon'
 import { ChartTip } from './Tooltip'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -22,7 +23,7 @@ function IndexSheet({ v, close }) {
   )
 }
 
-const ic = (I, s = 18) => <I set="light" size={s} primaryColor="currentColor" />
+const ic = (I, s = 18) => _ico(I, s)
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' T' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 1) + ' B' : fa(n / 1e6, 1) + ' M')
 
 // deterministic intraday series: opening gap then a gentle drift (08:30 → 12:30)
