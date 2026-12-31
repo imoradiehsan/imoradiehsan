@@ -34,6 +34,15 @@ export const TOOLS = [
   { k: 'option', t: 'آپشن', d: 'زنجیره و نقشه بازار آپشن', c: 'bg-violet-500' },
   { k: 'news', t: 'اخبار', d: 'آخرین اخبار منابع معتبر', c: 'bg-brand', on: true },
 ]
+// merged tools: one menu item, members shown as tabs
+export const TOOL_GROUPS = [
+  { k: 'pdiffUp', t: 'اختلاف قیمت', d: 'اختلاف قیمت مثبت و منفی با روز بعد', m: [['pdiffUp', 'مثبت'], ['pdiffDn', 'منفی']] },
+  { k: 'qbuy', t: 'صف‌ها', d: 'صف خرید، صف فروش و صف‌های فردا', m: [['qbuy', 'صف خرید'], ['qsell', 'صف فروش'], ['qtom', 'صف‌های فردا']] },
+  { k: 'capital', t: 'افزایش سرمایه و حق تقدم', d: 'گزارش افزایش سرمایه و عرضه حق تقدم', m: [['capital', 'افزایش سرمایه'], ['rights', 'حق تقدم']] },
+]
+export const toolGroup = (k) => TOOL_GROUPS.find((g) => g.m.some(([x]) => x === k))
+export const toolTitle = (k) => toolGroup(k)?.t || TOOLS.find((x) => x.k === k)?.t
+export const MENU_TOOLS = TOOLS.filter((x) => !TOOL_GROUPS.some((g) => g.m.some(([m]) => m === x.k) && g.k !== x.k)).map((x) => { const g = TOOL_GROUPS.find((g) => g.k === x.k); return g ? { ...x, t: g.t, d: g.d } : x })
 export const TOOL_KEYS = new Set(TOOLS.filter((x) => x.on).map((x) => x.k))
 
 // shared state: chosen tool (right panel list) and chosen row (left panel detail)
@@ -201,8 +210,11 @@ export function ToolsList({ open }) {
       ))}
     </div>
   )
+  const G = toolGroup(tool)
   return (
     <div className="flex h-full flex-col">
+      {G && <div className="grid shrink-0 border-b border-line" style={{ gridTemplateColumns: `repeat(${G.m.length}, 1fr)` }}>{G.m.map(([k, t]) => (
+        <button key={k} onClick={() => selectTool(k)} className={`relative h-12 text-sm ${tool === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t}{tool === k && <motion.span layoutId="tool-group" className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand-light" />}</button>))}</div>}
       <div className="scroll-y min-h-0 flex-1 p-3">
         {tool === 'pdiffUp' || tool === 'pdiffDn' ? <PriceDiff rows={tool === 'pdiffUp' ? DIFF_UP : DIFF_DN} />
           : tool === 'pullback' ? <Pullback />
