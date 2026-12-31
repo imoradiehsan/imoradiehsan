@@ -14,7 +14,7 @@ import Settings from './Settings'
 import { LearnView, FaqView, DocView } from './Learn'
 import { ProfileView } from './Profile'
 import { IndustryView } from './Industry'
-import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools, MENU_TOOLS, toolTitle } from './Tools'
+import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools, MENU_TOOLS, toolTitle, PairIcon } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { InfoSquare, ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -337,7 +337,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">
               <div className="flex items-center gap-3">
-                {sym.img ? <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-full w-full object-cover" /></span> : <SymTile s={sym.s} />}
+                {sym.pair ? <span className="grid h-14 w-14 shrink-0 place-items-center"><PairIcon s={sym.pair} size={52} /></span> : sym.img ? <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-full w-full object-cover" /></span> : <SymTile s={sym.s} />}
                 <div>
                   <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold" dir="auto">{sym.s}</h1><span className="rounded-md bg-surface2/60 px-2 py-0.5 text-[11px] text-muted"><b className="text-ink">{sym.n}</b> · {sym.mk || d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">

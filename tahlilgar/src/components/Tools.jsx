@@ -1089,7 +1089,7 @@ function Crypto() {
   }, [t])
   const items = useMemo(() => (t === 'crypto'
     ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'symbol', sym: cs(s, n, p, c, pc, 'کریپتو', COIN_ICONS[s] && svgUri(COIN_ICONS[s])), time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
-    : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'symbol', sym: cs(s, `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, 'فارکس'), time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
+    : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'symbol', sym: { ...cs(s, `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, 'فارکس'), pair: s }, time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
   return (
     <>
       <Tabs id="cf-t" v={t} set={setT} opts={[['crypto', 'کریپتو'], ['forex', 'فارکس']]} />
