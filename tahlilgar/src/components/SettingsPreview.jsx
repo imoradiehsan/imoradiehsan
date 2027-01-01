@@ -7,7 +7,12 @@ import { fp, fv, unitName } from '../data/display'
 // Its height is in px, so it never moves while the text size changes.
 function Preview({ children }) {
   return (
-    <section aria-label="نمونه" className="relative mb-3 flex h-[132px] shrink-0 items-stretch overflow-hidden rounded-2xl border border-brand/30 bg-brand/[.06]">{children}</section>
+    <section aria-label="نمونه" className="mb-3 flex h-[158px] shrink-0 flex-col overflow-hidden rounded-2xl border border-brand/30 bg-brand/[.06]">
+      <div className="flex h-[28px] shrink-0 items-center gap-2 border-b border-brand/20 px-4 text-[11px]">
+        <b className="text-brand-light">نمونه</b><i aria-hidden className="h-3 w-px bg-brand/30" /><span className="truncate text-muted">فقط برای پیش‌نمایش است و با تغییر گزینه‌های پایین عوض می‌شود</span>
+      </div>
+      <div className="relative flex min-h-0 flex-1 items-stretch">{children}</div>
+    </section>
   )
 }
 const S = ({ d, size = 16 }) => <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d={d} /></svg>
