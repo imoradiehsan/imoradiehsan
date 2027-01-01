@@ -127,13 +127,15 @@ export default function Login({ onDone }) {
       {/* brand side */}
       <aside className="relative hidden w-[48%] max-w-[760px] overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#020B5A_0%,#010F60_45%,#012CBB_100%)] p-10 text-white lg:flex lg:flex-col">
         <img src="./login-hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
+        {/* keeps the text readable over the bright parts of the picture */}
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#01083F] via-[#01083F]/80 to-transparent" />
         <div className="relative">
                     <h2 className="mt-6 text-3xl font-black">تحلیل‌گر بورس</h2>
-          <p className="mt-2 text-lg"><b>تحلیل بازار</b> <span className="text-white/60">هیچ‌وقت این‌قدر</span> <b>ساده</b> <span className="text-white/60">نبوده است.</span></p>
+          <p className="mt-2 text-lg"><b>تحلیل بازار</b> <span className="text-white/85">هیچ‌وقت این‌قدر</span> <b>ساده</b> <span className="text-white/85">نبوده است.</span></p>
         </div>
         <div className="relative mt-auto grid grid-cols-2 divide-x divide-x-reverse divide-white/20 text-sm">
-          <div className="pl-6"><b className="block text-base">شروع سریع</b><p className="mt-2 leading-6 text-white/70">با شماره موبایل وارد شوید؛ اگر حساب ندارید، همان لحظه ساخته می‌شود.</p></div>
-          <div className="pr-6"><b className="block text-base">سوالی دارید؟</b><p className="mt-2 leading-6 text-white/70">از بخش پشتیبانی برنامه با ما در ارتباط باشید.</p></div>
+          <div className="pl-6"><b className="block text-base">شروع سریع</b><p className="mt-2 leading-6 text-white/90">با شماره موبایل وارد شوید؛ اگر حساب ندارید، همان لحظه ساخته می‌شود.</p></div>
+          <div className="pr-6"><b className="block text-base">سوالی دارید؟</b><p className="mt-2 leading-6 text-white/90">از بخش پشتیبانی برنامه با ما در ارتباط باشید.</p></div>
         </div>
       </aside>
       <AnimatePresence>{rules && (
