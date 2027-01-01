@@ -265,7 +265,7 @@ export default function Subscription() {
         </div>}
 
         {/* billing period */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col items-center gap-3 pt-2">
           <h2 className="text-lg font-black">انتخاب پلن</h2>
           <div className="seg !h-10">{PERIODS.map(([k, t, , off]) => (
             <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
