@@ -65,7 +65,7 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
           </div>
         </div>
       )}
-      <Dialog open={del != null} title="حذف هشدار" text="آیا از حذف هشدار مطمئن هستید؟" okText="حذف" danger onOk={() => { const a = list.find((x) => x.id === del); setList(list.filter((x) => x.id !== del)); setDel(null); toast(`هشدار ${a?.s ?? ''} حذف شد`, 'info') }} onCancel={() => setDel(null)} />
+      <Dialog open={del != null} title="حذف هشدار" text="آیا از حذف هشدار مطمئن هستید؟" okText="حذف" danger onOk={() => { const a = list.find((x) => x.id === del); setList(list.filter((x) => x.id !== del)); setDel(null); toast.undo(`هشدار ${a?.s ?? ''} حذف شد`, () => setList((l) => (l.some((x) => x.id === a.id) ? l : [...l, a]))) }} onCancel={() => setDel(null)} />
       {list.length > 0 && (
       <div className="pointer-events-none sticky bottom-0 flex justify-end p-5 pt-0">
         <motion.button layoutId="al-add" whileTap={{ scale: .96 }} onClick={add} title="هشدار جدید" className={FAB_TEXT}>

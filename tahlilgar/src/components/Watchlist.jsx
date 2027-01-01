@@ -382,7 +382,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
       <PortDetail code={pdetail} hold={holds[pdetail]} items={plist.items} holds={holds} fee={pset.fee} close={() => setPdetail(null)}
         save={(h) => { setHolds((x) => ({ ...x, [pdetail]: h })); say(`تغییرات ${pdetail} ثبت شد`) }} remove={() => setPdel(pdetail)} />
       <Dialog open={!!pdel} title="حذف نماد" text={`آیا از حذف نماد «${pdel ?? ''}» از «${plist.name}» مطمئن هستید؟`} okText="حذف" danger
-        onOk={() => { setPItems(plist.items.filter((x) => x !== pdel)); say(`نماد ${pdel} از ${plist.name} حذف شد`); setPdel(null); setPdetail(null) }} onCancel={() => setPdel(null)} />
+        onOk={() => { const { id, items } = plist; setPItems(items.filter((x) => x !== pdel)); toast.undo(`نماد ${pdel} از ${plist.name} حذف شد`, () => setPlists((ls) => ls.map((l) => (l.id === id ? { ...l, items } : l)))); setPdel(null); setPdetail(null) }} onCancel={() => setPdel(null)} />
       <Modal side open={sheet === 'settings'} title="تنظیمات دیده‌بان" onClose={() => setSheet(null)} closeText="تایید" primary>
         <div className="space-y-3">
           {[['vol', 'نمایش ستون حجم معامله'], ['chart', 'نمایش نمودار ۱ ماهه']].map(([k, t]) => (
@@ -402,9 +402,14 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
   const [adding, setAdding] = useState(false), [newName, setNewName] = useState('')
   const [delId, setDelId] = useState(null)
   useEffect(() => { if (open) { setPick(cur); setEdit(null); setAdding(false) } }, [open])
-  const saveEdit = () => { if (name.trim()) setLists(lists.map((l) => (l.id === edit ? { ...l, name: name.trim() } : l))); setEdit(null) }
-  const saveNew = () => { if (newName.trim()) { const id = 'l' + Date.now(); setLists([...lists, { id, name: newName.trim(), items: [] }]); setPick(id) } setAdding(false); setNewName('') }
-  const confirmDel = () => { const rest = lists.filter((l) => l.id !== delId); setLists(rest); if (pick === delId) setPick(rest[0].id); if (cur === delId) setCur(rest[0].id); setDelId(null) }
+  const done = useRef(null)   // Enter closes the field, which also fires blur: save once
+  const saveEdit = () => {
+    const n = name.trim(), l = lists.find((x) => x.id === edit); setEdit(null)
+    if (!l || done.current === edit || !n || n === l.name) return
+    done.current = edit; setLists(lists.map((x) => (x.id === edit ? { ...x, name: n } : x))); toast(`نام ${kind} به «${n}» تغییر کرد`)
+  }
+  const saveNew = () => { if (newName.trim()) { const id = 'l' + Date.now(); setLists([...lists, { id, name: newName.trim(), items: [] }]); setPick(id); toast(`${kind} «${newName.trim()}» ساخته شد`) } setAdding(false); setNewName('') }
+  const confirmDel = () => { const at = lists.findIndex((l) => l.id === delId), gone = lists[at], rest = lists.filter((l) => l.id !== delId); toast.undo(`${kind} «${gone.name}» حذف شد`, () => setLists((ls) => (ls.some((l) => l.id === gone.id) ? ls : [...ls.slice(0, at), gone, ...ls.slice(at)]))); setLists(rest); if (pick === delId) setPick(rest[0].id); if (cur === delId) setCur(rest[0].id); setDelId(null) }
   const field = 'h-9 min-w-0 flex-1 rounded-lg border border-brand/50 bg-surface2 px-3 text-sm outline-none'
   return (
     <Modal side open={open} title={`${kind === 'پرتفوی' ? 'پرتفوی‌ها' : 'دیده‌بان‌ها'} (${limitText(lk, lists.length)})`} onClose={close}
@@ -412,7 +417,7 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
       <Reorder.Group axis="y" values={lists} onReorder={setLists} className="select-none space-y-2">
         {lists.map((l) => <ListRow key={l.id} l={l} on={pick === l.id} pick={() => setPick(l.id)} editing={edit === l.id}
           editField={<input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') { e.stopPropagation(); setEdit(null) } }} onBlur={saveEdit} className={field} />}
-          onEdit={() => { setEdit(l.id); setName(l.name) }} onDelete={() => setDelId(l.id)} />)}
+          onEdit={() => { done.current = null; setEdit(l.id); setName(l.name) }} onDelete={() => setDelId(l.id)} />)}
       </Reorder.Group>
       <div className="relative mt-2 h-[52px]">
       <AnimatePresence initial={false}>

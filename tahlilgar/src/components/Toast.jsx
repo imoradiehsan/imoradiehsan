@@ -19,6 +19,10 @@ export function toast(text, kind = 'ok', opts = {}) {
 }
 toast.close = (id) => emit(list.filter((t) => t.id !== id))
 toast.update = (id, p) => emit(list.map((t) => (t.id === id ? { ...t, ...p } : t)))
+// shorthands shared by the pages: an action that can be taken back, following someone, copying text
+toast.undo = (text, onClick, opts = {}) => toast(text, 'info', { action: { label: 'بازگرداندن', onClick }, ...opts })
+toast.follow = (u, was, undo) => (was ? toast.undo(`دیگر ${u} را دنبال نمی‌کنید`, undo) : toast(`${u} را دنبال می‌کنید`))
+toast.copy = (text, ok) => (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => toast(ok), () => toast('کپی انجام نشد', 'error'))
 toast.promise = (p, { loading, success, error }) => {
   const id = toast(loading, 'loading'), say = (m, v) => (typeof m === 'function' ? m(v) : m)
   return p.then((v) => { toast.update(id, { text: say(success, v), kind: 'ok', timeout: 4000 }); return v }, (e) => { toast.update(id, { text: say(error, e), kind: 'error', timeout: 4000 }); throw e })

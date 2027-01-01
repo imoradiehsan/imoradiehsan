@@ -238,7 +238,7 @@ export function InboxView({ openSupport }) {
         </motion.article>
       </AnimatePresence>
       <Dialog open={del != null} title="حذف پیام" text="آیا از حذف پیام مطمئن هستید؟" okText="حذف" danger
-        onOk={() => { setIb((s) => ({ list: s.list.filter((m) => m.id !== del), sel: null })); setDel(null); toast('پیام حذف شد', 'info') }} onCancel={() => setDel(null)} />
+        onOk={() => { let was; setIb((s) => { was = s.list; return { list: s.list.filter((m) => m.id !== del), sel: null } }); setDel(null); toast.undo('پیام حذف شد', () => setIb(() => ({ list: was, sel: del }))) }} onCancel={() => setDel(null)} />
     </>
   )
 }

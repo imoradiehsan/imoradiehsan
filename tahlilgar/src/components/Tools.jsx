@@ -856,6 +856,12 @@ export const GOODS = {
   oil: [['نفت برنت', 86.244, -5, -5.78, '۱۳:۳۲:۵۵'], ['نفت سبک', 77.309, -4, -5.49, '۱۳:۳۲:۵۲'], ['گاز طبیعی', 3.773, -0.017, -0.45, '۱۳:۳۲:۳۹'], ['اتانول', 2.175, 0, 0, '۰۱:۲۸:۰۹', '۱۴۰۵/۰۸/۱۲']],
 }
 const GOODS_T = [['cur', 'ارز'], ['coin', 'سکه'], ['gold', 'طلا'], ['metal', 'فلزات'], ['oil', 'نفت']]
+// every coin, currency pair and commodity as search rows; `tool` and `item` open its page through restoreTool
+export const searchMarkets = () => [
+  ...CRYPTO.map(([s, n, p, c, pc]) => ({ id: 'cr' + s, kind: 'crypto', tag: 'کریپتو', s, n, p, c: pc, d: dec(p), tool: 'crypto', item: { key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'symbol', sym: { ...cs(s, n, p, c, pc, 'کریپتو', COIN_ICONS[s] && svgUri(COIN_ICONS[s])), disc: COIN_ICONS[s] } } })),
+  ...FOREX.map(([s, p, c, pc]) => { const n = `${s.slice(0, 3)} / ${s.slice(3)}`; return { id: 'fx' + s, kind: 'forex', tag: 'فارکس', s, n, p, c: pc, d: dec(p), tool: 'crypto', item: { key: 'fx' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'symbol', sym: { ...cs(s, n, p, c, pc, 'فارکس'), pair: s } } } }),
+  ...GOODS_T.flatMap(([g, label]) => GOODS[g].map(([n, p, c, pc]) => { const svg = goodsSvg(n); return { id: 'g' + n, kind: 'goods', tag: label, s: n, n, p, c: pc, d: dec(p), svg, tool: 'fx', item: { key: 'g' + n, s: n, name: n, p, c, pc, d: dec(p), cd: dec(c), mode: 'symbol', sym: { ...cs(n, n, p, c, pc, label, svg && svgUri(svg)), disc: svg } } } })),
+]
 export const goodsSvg = (n) => GOODS_ICONS[n] || (GOODS_FLAG[n] ? FLAGS[GOODS_FLAG[n]] : n === 'تتر' ? COIN_ICONS.USDT : null)
 function GoodsIcon({ n, size = 32 }) {
   const svg = goodsSvg(n)

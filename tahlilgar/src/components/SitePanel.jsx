@@ -9,14 +9,14 @@ import { FilterView } from './Filters'
 import { StrategyView } from './Strategies'
 import { createPortal } from 'react-dom'
 import Tooltip, { HoverCard } from './Tooltip'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition } from 'react'
 import { toast } from './Toast'
 import { AlertIntro } from './Alerts'
 import MarketMap from './MarketMap'
 import MarketTrend from './MarketTrend'
 import IndicesDash from './IndicesDash'
 import Subscription from './Subscription'
-import { Credit, InboxView, Support } from './Account'
+import { Credit, InboxView, Support, useInbox, inboxUnread } from './Account'
 import Settings from './Settings'
 import { LearnView, FaqView, DocView } from './Learn'
 import { ProfileView } from './Profile'
@@ -38,6 +38,7 @@ import { fa, SYMBOLS } from '../data/market'
 import { symbolData } from '../data/symbol'
 import EmptyState from './Empty'
 import MarketHome from './Home'
+import SearchBox from './Search'
 import { GateCard, FeatureLanding } from './Gate'
 import { currentPlan } from './Subscription'
 import { PLAN_DAYS, RENEW_DAYS, setPlanDays, useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan, planBlocked, PLAN_KEYS, PLAN_NAMES, PLAN_GRAD } from '../data/session'
@@ -264,7 +265,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const hdrRef = useRef(null), [hw, setHw] = useState(1400)
   useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
   const wideH = hw >= 1260, midH = hw >= 700, tightH = hw < 860
-  const [srch, setSrch] = useState(false)
+  const newMsgs = inboxUnread(useInbox())
+  const [srch, setSrch] = useState(false), srchBtn = useRef(null), closeSrch = useCallback(() => setSrch(false), [])
   useEffect(() => {
     const srch = () => setSrch(true)
     const alert = () => newAlert?.({ s: symRef.current.s })
@@ -281,12 +283,14 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       {/* Site header */}
       <header ref={hdrRef} className="grid h-14 shrink-0 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 justify-self-start rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
-        <SymSearch open={srch} close={() => setSrch(false)} pick={(x) => { setSrch(false); setPage(null); setTab('نمای کلی'); setSym(x) }} />
+        <SearchBox open={srch} close={closeSrch} from={srchBtn} area={hdrRef}
+          onSymbol={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} onMarket={({ tool, item }) => { restoreTool(tool, item); setPage('tools') }}
+          onIdea={([s]) => { const x = SYMBOLS.find((y) => y.s === s); if (x) { setPage(null); setTab('نظرات و تحلیل‌ها'); setSym(x) } }} />
         <div className="flex items-center gap-3">
         {/* search and menus are centred between the logo and the account; the search shrinks to an icon on narrower screens */}
-        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-64' : hw >= 980 ? '!w-52' : '!w-40') + ' !px-3 bg-surface2/60' : ''}`}>
+        <button ref={srchBtn} type="button" onClick={() => setSrch(true)} title="جست‌وجو" className={`${srch ? 'invisible' : ''} group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-64' : hw >= 980 ? '!w-52' : '!w-40') + ' !px-3 bg-surface2/60' : ''}`}>
           <span className="shrink-0">{ico(Search, 18)}</span>
-          <span className={`w-0 min-w-0 flex-1 truncate text-right text-[13px] opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
+          <span className={`w-0 min-w-0 flex-1 truncate text-right text-[13px] opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجو</span>
           {hw >= 980 && <kbd className="shrink-0 font-sans rounded-full bg-surface px-2 py-0.5 text-[10px] leading-4 text-muted" dir="ltr">Ctrl K</kbd>}
         </button>
         <nav className="hidden items-center gap-0.5 lg:flex">
@@ -313,7 +317,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <div className="flex items-center gap-3 justify-self-end">
         {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
-          <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" /></button>
+          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" />{newMsgs > 0 && <span className="num pointer-events-none absolute -right-1 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-down px-1 pt-px text-[10px] font-bold leading-none text-white ring-2 ring-surface">{fa(newMsgs)}</span>}</button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
@@ -340,7 +344,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="mb-1" />
               {/* links */}
               <div>
-                {[['inbox', 'پیام‌ها', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.mail} /></svg>, '۲'], ['credit', 'اعتبار', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.card} /></svg>], ['support', 'پشتیبانی', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.comment} /></svg>], ['settings', 'تنظیمات', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.settings} /></svg>]].map(([k, t, svg, badge]) => (
+                {[['inbox', 'پیام‌ها', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.mail} /></svg>, newMsgs ? fa(newMsgs) : null], ['credit', 'اعتبار', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.card} /></svg>], ['support', 'پشتیبانی', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.comment} /></svg>], ['settings', 'تنظیمات', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.settings} /></svg>]].map(([k, t, svg, badge]) => (
                   <button key={k} onClick={() => { setMenu(null); setPage(k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-[13px] transition-colors hover:bg-surface2/60">
                     <span className="grid h-7 w-7 place-items-center rounded-lg text-muted transition-colors group-hover:text-brand-light">{svg}</span><span className="flex-1 text-right">{t}</span>
                     {badge && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{badge}</span>}
@@ -363,7 +367,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
       </Modal>
-      <Modal side open={dlg === 'invite'} onClose={() => setDlg(null)} title="معرفی به دوستان" actions={<button onClick={() => { navigator.clipboard?.writeText('https://tahlilgar.app/r/AR2481'); toast('لینک دعوت کپی شد'); setDlg(null) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white">کپی لینک دعوت</button>}>
+      <Modal side open={dlg === 'invite'} onClose={() => setDlg(null)} title="معرفی به دوستان" actions={<button onClick={() => { toast.copy('https://tahlilgar.app/r/AR2481', 'لینک دعوت کپی شد'); setDlg(null) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white">کپی لینک دعوت</button>}>
         <p className="text-sm leading-7 text-muted">با هر دوستی که با لینک شما اشتراک بخرد، <b className="text-ink">۷ روز اشتراک هدیه</b> می‌گیرید.</p>
         <div className="mt-3 flex h-11 items-center justify-between rounded-xl border border-dashed border-line bg-surface2/40 px-3 text-sm"><span className="text-muted">کد معرف</span><b className="num tracking-widest">AR2481</b></div>
       </Modal>
@@ -983,34 +987,6 @@ function Peers({ sym, openSym }) {
 }
 
 /* ---------- Modal (bottom sheet on phones, centered dialog on desktop) ---------- */
-function SymSearch({ open, close, pick }) {
-  const [q, setQ] = useState(''), [i, setI] = useState(0)
-  useEffect(() => { if (open) { setQ(''); setI(0) } }, [open])
-  const list = useMemo(() => { const t = q.trim(); return (t ? SYMBOLS.filter((x) => x.s.includes(t) || (x.n || '').includes(t)) : SYMBOLS).slice(0, 8) }, [q])
-  if (!open) return null
-  return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/55 pt-[12vh]" onMouseDown={close}>
-      <div dir="rtl" onMouseDown={(e) => e.stopPropagation()} className="glass w-[min(560px,92vw)] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
-        <div className="flex h-14 items-center gap-3 border-b border-line px-4">
-          <span className="text-muted">{ico(Search, 18)}</span>
-          <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0) }} placeholder="نماد یا نام شرکت را بنویسید" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
-            onKeyDown={(e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowDown') { e.preventDefault(); setI((v) => Math.min(v + 1, list.length - 1)) } else if (e.key === 'ArrowUp') { e.preventDefault(); setI((v) => Math.max(v - 1, 0)) } else if (e.key === 'Enter' && list[i]) pick(list[i]) }} />
-          <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><CloseIcon /></button>
-        </div>
-        <div className="max-h-[50vh] overflow-y-auto p-2">
-          {!q.trim() && <div className="px-2 pb-1.5 pt-1 text-[11px] text-muted">نمادهای پربازدید</div>}
-          {list.length ? list.map((x, k) => (
-            <button key={x.s} onMouseEnter={() => setI(k)} onClick={() => pick(x)} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right ${k === i ? 'bg-surface2' : ''}`}>
-              <SymTile s={x.s} size={36} />
-              <span className="min-w-0 flex-1"><b className="block text-sm">{x.s}</b><span className="block truncate text-xs text-muted">{x.n}</span></span>
-              <span className="num text-left text-sm" dir="ltr"><b className="block">{fa(x.p)}</b><span className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span></span>
-            </button>
-          )) : <EmptyState t="نمادی پیدا نشد" d="نام یا نماد دیگری را جستجو کنید" />}
-        </div>
-      </div>
-    </div>, document.body)
-}
-
 const MODAL_STACK = []
 // header call to action: buy when there is no plan, renew when it is about to end or has ended, nothing while a plan is running
 function PlanCta({ sess, tight, onClick }) {
