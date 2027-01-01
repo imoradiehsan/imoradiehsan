@@ -35,6 +35,8 @@ body { @apply bg-bg text-ink transition-colors duration-500; }
   @apply rounded-[28px] border border-line/70 bg-surface/80 backdrop-blur-xl p-5;
   box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -30px rgba(0,0,0,.5);
 }
+/* the one background of a box that sits inside a card */
+.inset-box { background-color: rgb(var(--surface)); background-color: color-mix(in srgb, rgb(var(--surface)) 60%, rgb(var(--card))); }
 .chip { @apply rounded-full px-3.5 py-1.5 text-sm text-muted transition-colors hover:text-ink; }
 .icon-btn {
   @apply grid h-11 w-11 place-items-center rounded-full border border-line/70 bg-surface/80 text-muted
