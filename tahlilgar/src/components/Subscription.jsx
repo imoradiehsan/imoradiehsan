@@ -252,7 +252,7 @@ function PlanBanner({ c }) {
         </div>
         <span className="shrink-0 text-left text-xs text-white/90"><b className="num block text-2xl font-black leading-7 text-white">{fa(c.days)}</b>روز مانده</span>
       </div>
-      <div className="relative mt-3.5 h-1.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-label="روزهای باقی‌مانده اشتراک" aria-valuenow={left} aria-valuemin={0} aria-valuemax={100}><i className="block h-full rounded-full bg-white" style={{ width: `${left}%` }} /></div>
+      <div className="relative mt-3.5 h-1.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-label="روزهای باقی‌مانده اشتراک" aria-valuenow={left} aria-valuemin={0} aria-valuemax={100}><i className="mr-auto block h-full rounded-full bg-white" style={{ width: `${left}%` }} /></div>
     </div>
   )
 }
