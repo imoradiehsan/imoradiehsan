@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import Tooltip, { HoverCard } from './Tooltip'
 import { InfoSquare } from 'react-iconly'
@@ -36,18 +37,6 @@ export function Card({ title, actions, children, className = '' }) {
     <div className={`rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4 ${className}`}>
       {(title || actions) && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">{title}</h3><div className="flex gap-2">{actions}</div></div>}
       {children}
-    </div>
-  )
-}
-function Seg({ items, value, onChange, id, icons = {} }) {
-  return (
-    <div className="seg">
-      {items.map((t) => (
-        <button key={t} onClick={() => onChange(t)} className="seg-item">
-          {value === t && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-          <span className={`relative flex items-center gap-1 ${value === t ? 'font-bold text-brand-light' : ''}`}>{icons[t]}{t}</span>
-        </button>
-      ))}
     </div>
   )
 }
@@ -102,7 +91,7 @@ export function Intraday({ sym, dark }) {
     return () => ch.remove()
   }, [data, mode, dark])
   return (
-    <Card className="flex flex-col" title="روند معاملات امروز" actions={<Seg id="intra" items={['خطی', 'شمعی']} value={mode} onChange={setMode} icons={{ 'خطی': <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['line-chart']} /></svg>, 'شمعی': <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.candles} /></svg> }} />}>
+    <Card className="flex flex-col" title="روند معاملات امروز" actions={<Segment value={mode} onChange={setMode} items={[['خطی', 'خطی', <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['line-chart']} /></svg>], ['شمعی', 'شمعی', <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.candles} /></svg>]]} />}>
       <div className="relative min-h-64 flex-1" dir="ltr" onMouseLeave={() => setTip(null)}>
         <div ref={host} className="absolute inset-0" />
         <AnimatePresence>{tip && (

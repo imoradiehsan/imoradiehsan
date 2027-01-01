@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 // نمودار حمایت و مقاومت: خطی/شمعی، تعدیل افزایش سرمایه، بازه زمانی و مقیاس لگاریتمی
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -63,19 +64,11 @@ export default function SRChart({ sym, dark }) {
     return () => c.remove()
   }, [bars, type, log, levels, dark])
 
-  const Seg = ({ items, value, set, id }) => (
-    <div className="seg">{items.map(([k, t, icon]) => (
-      <button key={t} onClick={() => set(k)} className="seg-item">
-        {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-        <span className={`relative flex items-center gap-1 ${value === k ? 'font-bold text-brand-light' : ''}`}>{icon}{t}</span>
-      </button>
-    ))}</div>
-  )
   return (
     <div ref={wrap} className="flex h-full flex-col bg-surface">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line/70 px-3 py-2">
-        {Seg({ id: "sr-type", value: type, set: setType, items: [['شمعی', 'شمعی', <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.candles} /></svg>], ['خطی', 'خطی', <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['line-chart']} /></svg>]] })}
-        {Seg({ id: "sr-adj", value: adj, set: setAdj, items: [[false, 'بدون تعدیل'], [true, 'تعدیل افزایش سرمایه']] })}
+        <Segment value={type} onChange={setType} items={[['شمعی', 'شمعی', <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.candles} /></svg>], ['خطی', 'خطی', <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['line-chart']} /></svg>]]} />
+        <Segment value={adj} onChange={setAdj} items={[[false, 'بدون تعدیل'], [true, 'تعدیل افزایش سرمایه']]} />
         <div className="flex-1" />
         <button title="تمام صفحه" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current.requestFullscreen?.().catch(() => {}))} className="btn-icon"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.fullscreen} /></svg></button>
       </div>
@@ -102,7 +95,7 @@ export default function SRChart({ sym, dark }) {
         </div>
       )}
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 overflow-x-auto border-t border-line/70 px-3">
-        {Seg({ id: "sr-range", value: range, set: setRange, items: RANGES.map(([t]) => [t, t]) })}
+        <Segment value={range} onChange={setRange} items={RANGES.map(([t]) => [t, t])} />
         <button onClick={() => setLog(!log)} className={`btn ${log ? 'btn-on' : ''}`}>log</button>
       </div>
     </div>

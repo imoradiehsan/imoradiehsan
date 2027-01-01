@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -60,12 +61,7 @@ export function IndustryList({ active, onPick }) {
         </label>
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <span className="min-w-0 truncate whitespace-nowrap text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(net))}</b></span>
-          <div className="seg !h-7 shrink-0">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
-            <button key={k} onClick={() => setSort(k)} className="seg-item !px-2">
-              {sort === k && <motion.span layoutId="il-sort" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-              <span className={`relative ${sort === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-            </button>
-          ))}</div>
+          <Segment value={sort} onChange={(k) => setSort(k)} items={[['in', 'ورود'], ['out', 'خروج']]} />
         </div>
       </div>
       <div className="scroll-y min-h-0 flex-1 p-2">
@@ -123,12 +119,7 @@ export function IndustryView({ view, setView, pick, dark }) {
             <span><b className="num text-ink">{fa(rows.length)}</b> نماد · <b className="num text-up">{fa(up)}</b> مثبت · <b className="num text-down">{fa(rows.length - up)}</b> منفی</span>
           </div>
         </div>
-        <div className="seg !h-9">{MODES.map(([k, t]) => (
-          <button key={k} onClick={() => setView({ name, mode: k })} className="seg-item !px-3">
-            {mode === k && <motion.span layoutId="iv-mode" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative flex items-center gap-1.5 ${mode === k ? 'font-bold text-brand-light' : ''}`}><Ico k={k} s={13} />{t}</span>
-          </button>
-        ))}</div>
+        <Segment value={mode} onChange={(k) => setView({ name, mode: k })} items={MODES.map(([k, t]) => [k, t, <Ico k={k} s={13} />])} />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={name + mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }} className="flex min-h-0 flex-1 flex-col">

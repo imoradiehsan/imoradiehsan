@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import { ico as _ico } from './Icon'
 import { ChartTip } from './Tooltip'
 import { useMemo, useState } from 'react'
@@ -126,12 +127,7 @@ function Industries({ setSym }) {
     <div className="p-3">
       <div className="mb-2 flex items-center justify-between px-1 text-xs text-muted">
         <span>{fa(list.length)} صنعت</span>
-        <div className="seg !h-7 shrink-0">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
-          <button key={k} onClick={() => setSort(k)} className="seg-item !px-2.5 whitespace-nowrap">
-            {sort === k && <motion.span layoutId="ind-sort" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${sort === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>
-        ))}</div>
+        <Segment value={sort} onChange={(k) => setSort(k)} items={[['in', 'ورود'], ['out', 'خروج']]} />
       </div>
       <div className="space-y-2">
         {list.map(([name, flow], i) => {

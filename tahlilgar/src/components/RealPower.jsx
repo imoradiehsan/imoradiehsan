@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { HoverCard } from './Tooltip'
 // سابقه قدرت حقیقی: چهار نمودار هم‌زمان (قیمت، حقیقی، حقوقی، سرانه) با نشانگر مشترک
@@ -12,16 +13,6 @@ const UP = 'rgb(var(--up))', DOWN = 'rgb(var(--down))'
 const short = (n) => n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, n >= 1e7 ? 0 : 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 0) + ' K' : fa(n)
 const pdate = (t) => new Date(t * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })
 
-function Seg({ items, value, set, id }) {
-  return (
-    <div className="seg">{items.map(([k, t]) => (
-      <button key={t} onClick={() => set(k)} className="seg-item">
-        {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-        <span className={`relative ${value === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-      </button>
-    ))}</div>
-  )
-}
 
 function RangeDrop({ value, set }) {
   const [open, setOpen] = useState(false)
@@ -123,9 +114,9 @@ export default function RealPower({ sym }) {
   return (
     <div className="flex h-full flex-col">
       <div className="relative z-20 flex shrink-0 items-center gap-1.5 border-b border-line px-3 py-2.5 [&_.seg-item]:px-2">
-        <Seg id="rp-type" value={type} set={setType} items={[['line', 'خطی'], ['candle', 'شمعی']]} />
-        <Seg id="rp-unit" value={unit} set={setUnit} items={[['vol', 'حجم'], ['pct', 'درصد']]} />
-        <Seg id="rp-adj" value={adj} set={setAdj} items={[[true, 'تعدیل شده'], [false, 'تعدیل نشده']]} />
+        <Segment value={type} onChange={setType} items={[['line', 'خطی'], ['candle', 'شمعی']]} />
+        <Segment value={unit} onChange={setUnit} items={[['vol', 'حجم'], ['pct', 'درصد']]} />
+        <Segment value={adj} onChange={setAdj} items={[[true, 'تعدیل شده'], [false, 'تعدیل نشده']]} />
         <div className="flex-1" />
         <RangeDrop value={range} set={setRange} />
       </div>

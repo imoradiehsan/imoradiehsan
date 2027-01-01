@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import { me } from '../data/me'
 import Avatar from './Avatar'
 import GL from './glyphs'
@@ -647,13 +648,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
   const pct = ((mins - 1) / 59) * 100
   return (
     <Modal side open={open} onClose={onClose} title="تایم‌فریم" actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => onSave(out)} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره <span className="font-normal opacity-80">({out})</span></button></>}>
-      <div className="seg !h-10 w-full">
-        {[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} className="seg-item flex-1 justify-center !text-sm">
-            {tab === k && <span className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>))}
-      </div>
+      <Segment full value={tab} onChange={(k) => setTab(k)} items={[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']]} />
       <div>
       {tab === 'min' ? (
         <div className="mt-4">

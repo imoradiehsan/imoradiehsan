@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { ChartTip } from './Tooltip'
 import { useMemo, useState } from 'react'
@@ -95,12 +96,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="seg !h-8">{RANGES.map(([k, t]) => (
-              <button key={k} onClick={() => setRange(k)} className="seg-item !px-3">
-                {range === k && <motion.span layoutId="mt-range" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-                <span className={`relative ${range === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-              </button>
-            ))}</div>
+            <Segment value={range} onChange={(k) => setRange(k)} items={RANGES} />
             <button onClick={() => setCm(true)} className="btn !h-8"><Ico k="comments" s={15} />نظرات</button>
             <button onClick={() => setTech(true)} className="btn !h-8"><Ico k="tech" s={15} />تکنیکال</button>
           </div>
@@ -154,12 +150,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
       <div className="mt-3">
 
         <Card title="جریان پول حقیقی صنایع" aside={
-          <div className="seg !h-7">{[['in', 'ورود'], ['out', 'خروج']].map(([k, t]) => (
-            <button key={k} onClick={() => setFlow(k)} className="seg-item !px-2.5">
-              {flow === k && <motion.span layoutId="mt-flow" className={`absolute inset-0 rounded-lg ring-1 ${k === 'in' ? 'bg-up/15 ring-up/50' : 'bg-down/15 ring-down/50'}`} />}
-              <span className={`relative ${flow === k ? (k === 'in' ? 'font-bold text-up' : 'font-bold text-down') : ''}`}>{t}</span>
-            </button>
-          ))}</div>}>
+          <Segment value={flow} onChange={(k) => setFlow(k)} items={[['in', 'ورود'], ['out', 'خروج']]} />}>
           <div className="-mt-1 mb-2 text-[11px] text-muted">برآیند: <b className={`num ${netIn >= 0 ? 'text-up' : 'text-down'}`}>{netIn >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(netIn))}</b></div>
           <div className="min-h-0 flex-1 space-y-1 overflow-hidden">
             {inds.map(([name, v], i) => (

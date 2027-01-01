@@ -1,3 +1,5 @@
+import Codal from './Codal'
+import Segment from './Segment'
 import { useMe } from '../data/me'
 import GL from './glyphs'
 import BackButton, { useNavHistory } from './NavBack'
@@ -336,9 +338,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="flex items-center gap-3 rounded-lg px-2 py-1 text-[13px]">
                 {(() => { const T = [[false, 'روشن', <svg strokeLinejoin="round" key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.sun} /></svg>], [true, 'تیره مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d={GL.moon} /></svg>], ['navy', 'تیره سرمه‌ای', <svg key="n" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['moon-stars']} /></svg>]]; const cur = !dark ? false : navy ? 'navy' : true; return <>
                 <span className="grid h-7 w-7 place-items-center text-muted">{T.find((x) => x[0] === cur)[2]}</span><span className="flex-1 text-right">پوسته</span>
-                <div className="flex gap-0.5 rounded-lg bg-surface2/70 p-0.5">
-                  {T.map(([v, t, svg]) => <button key={t} title={t} aria-label={t} onClick={() => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} className={`grid h-7 w-8 place-items-center rounded-md transition-colors ${cur === v ? 'bg-brand text-white shadow-sm' : 'text-muted hover:text-ink'}`}>{svg}</button>)}
-                </div></> })()}
+                <Segment label="پوسته" value={cur} onChange={(v) => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} items={T.map(([v, t, svg]) => [v, null, svg, t])} /></> })()}
               </div>
                                           </div>
               <div className="mb-1" />
@@ -509,7 +509,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 }
 
 // external sources for the symbol, tucked behind «بیشتر» at the end of the quick links
-const EXT = [['TSETMC', 'سایت مدیریت فناوری بورس'], ['پیام ناظر', 'پیام‌های ناظر بازار'], ['کدال', 'صورت‌های مالی و اطلاعیه‌ها']]
+const EXT = [['TSETMC', 'سایت مدیریت فناوری بورس'], ['پیام ناظر', 'پیام‌های ناظر بازار']]
 const linkGo = (k, t, open) => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))
 // one row of quick links; whatever does not fit moves into «بیشتر»
 function QuickLinks({ sym, open }) {
@@ -541,9 +541,9 @@ function MoreLinks({ sym, extra = [], open }) {
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL.more} /></svg>بیشتر</button>
       <AnimatePresence>{on && (
         <Floating align="right" onClose={() => setOn(false)} className="w-60 rounded-xl border border-line bg-surface p-1 shadow-2xl">
-          {extra.map(([k, t, I]) => (
+          {[...extra, ['codal', 'کدال', Paper]].map(([k, t, I]) => (
             <button key={k} onClick={() => { setOn(false); linkGo(k, t, open) }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-bold transition-colors hover:bg-surface2"><span className="text-brand-light">{ico(I, 16)}</span>{t}</button>))}
-          {extra.length > 0 && <div className="my-1 h-px bg-line" />}
+          <div className="my-1 h-px bg-line" />
           {EXT.map(([t, d]) => (
             <a key={t} href="#" onClick={(e) => { e.preventDefault(); setOn(false); toast(`${t} برای ${sym.s} در پنجره جدید باز می‌شود`) }} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface2">
               <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
@@ -817,13 +817,14 @@ function Drawer({ k, close, sym, d, openSym }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/50" />
           <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ duration: .24, ease: [.32, .72, 0, 1] }} style={{ willChange: 'transform' }}
             data-overlay className={`glass glass-drawer fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
-            {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
-            <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
+            {k !== 'holders' && k !== 'big' && k !== 'codal' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
+            <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'codal' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
               {k === 'rows' && <FullBook sym={sym} prev={d.prev} />}
               {k === 'depth' && <DepthChart sym={sym} />}
               {k === 'peers' && <Peers sym={sym} openSym={openSym} />}
               {k === 'holders' && <Holders sym={sym} close={close} openSym={openSym} />}
               {k === 'big' && <HolderHistory sym={sym} close={close} openSym={openSym} />}
+              {k === 'codal' && <Codal key={sym.s} sym={sym} close={close} />}
               {k === 'history' && <TradeHistory sym={sym} />}
               {k === 'real' && <RealPower sym={sym} />}
               {k === 'details' && <SymbolFlags sym={sym} />}
@@ -1581,12 +1582,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
       {/* toolbar under the app bar: filter · chart type · period */}
       <div className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line px-4 py-2.5">
         {filter}
-        <div className="seg">{[['line', 'خطی'], ['candle', 'شمعی']].map(([k, t]) => (
-          <button key={k} onClick={() => setType(k)} className="seg-item">
-            {type === k && <motion.span layoutId="hc-type" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative flex items-center gap-1 ${type === k ? 'font-bold text-brand-light' : ''}`}>{icon(k)}{t}</span>
-          </button>
-        ))}</div>
+        <Segment value={type} onChange={(k) => setType(k)} items={[['line', 'خطی', icon('line')], ['candle', 'شمعی', icon('candle')]]} />
         <div className="flex-1" />
         <div><Dropdown align="left" value={range} options={H_RANGES.map(([t]) => [t, t])} onChange={setRange} /></div>
       </div>

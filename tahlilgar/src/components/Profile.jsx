@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { useMe, BIO_MAX } from '../data/me'
 import PhotoPicker from './PhotoPicker'
@@ -46,7 +47,7 @@ export function FollowSheet({ u, counts, tab, onTab, onClose }) {
   const n = tab === 'in' ? counts[0] : counts[1], list = folList(seed + (tab === 'in' ? 0 : 3), n)
   return (
     <Modal side open={!!tab} onClose={onClose} title={u}>
-      <div className="seg mb-3 w-full">{[['in', 'دنبال‌کننده', counts[0]], ['out', 'دنبال‌کرده', counts[1]]].map(([k, t, c]) => <button key={k} onClick={() => onTab(k)} className={`seg-item flex-1 ${tab === k ? 'bg-brand font-bold text-white hover:text-white' : ''}`}>{t} <span className="num opacity-70">{fa(c)}</span></button>)}</div>
+      <Segment full className="mb-3" value={tab} onChange={onTab} items={[['in', 'دنبال‌کننده', counts[0]], ['out', 'دنبال‌کرده', counts[1]]].map(([k, t, c]) => [k, <>{t} <span className="num opacity-70">{fa(c)}</span></>])} />
       {!list.length ? <div className="grid h-48 place-items-center text-center text-sm text-muted">{tab === 'in' ? 'هنوز کسی دنبال نکرده است' : 'هنوز کسی را دنبال نکرده است'}</div>
         : <div className="-mx-2">{list.map((x, i) => (
           <div key={x} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface2">

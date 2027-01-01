@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import { useMe } from '../data/me'
 import Avatar from './Avatar'
 import { holidayOf } from '../data/holidays'
@@ -224,12 +225,7 @@ function Global() {
     <div className={`${card} flex flex-col p-4`}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="font-bold">بازارهای جهانی</h3>
-        <div className="seg !h-8 shrink-0">{GTABS.map(([kk, tt]) => (
-          <button key={kk} onClick={() => setK(kk)} className="seg-item !px-2.5 whitespace-nowrap">
-            {k === kk && <motion.span layoutId="home-gl" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${k === kk ? 'font-bold text-brand-light' : ''}`}>{tt}</span>
-          </button>))}
-        </div>
+        <Segment value={k} onChange={(kk) => setK(kk)} items={GTABS} />
       </div>
       <div className="flex flex-1 flex-col justify-between divide-y divide-line">
         {rows.map((x, j) => (
@@ -558,12 +554,7 @@ export default function MarketHome({ openSym }) {
           <motion.div {...rise(7)} className={`${card} flex flex-col p-4`}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="whitespace-nowrap font-bold">نمادهای برتر</h3>
-              <div className="seg !h-8 shrink-0">{[['up', 'رشد'], ['down', 'افت'], ['vola', 'نوسان'], ['vol', 'حجم']].map(([k, t]) => (
-                <button key={k} onClick={() => setMv(k)} className="seg-item !px-2.5 whitespace-nowrap">
-                  {mv === k && <motion.span layoutId="home-mv" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-                  <span className={`relative ${mv === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-                </button>))}
-              </div>
+              <Segment value={mv} onChange={(k) => setMv(k)} items={[['up', 'رشد'], ['down', 'افت'], ['vola', 'نوسان'], ['vol', 'حجم']]} />
             </div>
             <div className="flex flex-1 flex-col justify-between divide-y divide-line">
               {movers.map((x) => (

@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
@@ -285,16 +286,8 @@ function Chain() {
       <div className="mb-3 flex flex-wrap items-center gap-2 px-5">
         {full && <b className="ml-2 text-base">زنجیره آپشن</b>}
         <Dropdown value={u} options={UNDER.map(([n]) => [n, n])} onChange={setU} />
-        <div className="seg !h-9">{EXP.map(([d, t], i) => (
-          <button key={i} onClick={() => setEi(i)} title={`سررسید ${t}`} className="seg-item !px-3">
-            {ei === i && <motion.span layoutId="oc-exp" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${ei === i ? 'font-bold text-brand-light' : ''}`}><span className="num">{fa(d)}</span> روز</span>
-          </button>))}</div>
-        <div className="seg !h-9">{[['c', 'اختیار خرید'], ['p', 'اختیار فروش'], ['both', 'هر دو']].map(([k, t]) => (
-          <button key={k} onClick={() => setSide(k)} className="seg-item !px-3">
-            {side === k && <motion.span layoutId="oc-side" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${side === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>))}</div>
+        <Segment value={ei} onChange={(i) => setEi(i)} items={EXP.map(([d, t], i) => [i, <span key={i}><span className="num">{fa(d)}</span> روز</span>, null, `سررسید ${t}`])} />
+        <Segment value={side} onChange={(k) => setSide(k)} items={[['c', 'اختیار خرید'], ['p', 'اختیار فروش'], ['both', 'هر دو']]} />
         <div className="flex-1" />
         <button onClick={() => { setDraft(pctBy); setCfg(true) }} title="تنظیمات زنجیره آپشن" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Setting set="light" size={18} primaryColor="currentColor" /></button>
         <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? GL['fullscreen-exit'] : GL.fullscreen, 18)}</button>

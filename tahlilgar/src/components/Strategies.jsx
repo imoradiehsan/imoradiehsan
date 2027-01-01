@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import { me } from '../data/me'
 import Avatar from './Avatar'
 import GL from './glyphs'
@@ -426,10 +427,7 @@ function FilterEditor({ f }) {
         {f.bought ? <div><b className="mb-2 block text-sm">شروط</b>
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-[#F5A524]/40 bg-[#F5A524]/10 px-4 py-6 text-center text-sm text-[#F5A524]">{ICO(GL.info, 22)}شروط این استراتژی پنهان شده است!<span className="text-[11px] text-[#F5A524]/80">سازنده شروط را پنهان کرده؛ فقط می‌توانید تایم‌فریم و تاریخ را تغییر دهید و آن را اجرا کنید.</span></div></div> : <>
         {/* buy / sell conditions */}
-        <div className="seg !h-10 w-full">{[['buy', 'شروط خرید'], ['sell', 'شروط فروش']].map(([k, t]) => (
-          <button key={k} onClick={() => setSide(k)} className="seg-item flex-1 justify-center">
-            {side === k && <motion.span layoutId="st-side" className={`absolute inset-0 rounded-lg ${k === 'buy' ? 'bg-up' : 'bg-down'}`} />}
-            <span className={`relative ${side === k ? 'font-bold text-white dark:text-black/85' : ''}`}>{t}</span></button>))}</div>
+        <Segment full value={side} onChange={(k) => setSide(k)} items={[['buy', 'شروط خرید'], ['sell', 'شروط فروش']]} />
         {/* combo */}
         <div><b className="mb-2 block text-sm">ترکیب شروط</b>
           <input value={m.combo} onChange={(e) => setM({ combo: e.target.value })} dir="ltr" placeholder="r1 and (r2 or r3) and (not r4)" className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 font-mono text-sm outline-none placeholder:text-muted/60 focus:border-brand" />
@@ -653,13 +651,7 @@ function TfDialog({ open, value, long, onClose, onSave }) {
   const pct = ((mins - 1) / 59) * 100
   return (
     <Modal side open={open} onClose={onClose} title="تایم‌فریم" actions={<><button onClick={onClose} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => onSave(out)} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره <span className="font-normal opacity-80">({out})</span></button></>}>
-      <div className="seg !h-10 w-full">
-        {[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} className="seg-item flex-1 justify-center !text-sm">
-            {tab === k && <span className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>))}
-      </div>
+      <Segment full value={tab} onChange={(k) => setTab(k)} items={[['min', 'دقیقه‌ای'], ['long', 'ساعتی و بالاتر']]} />
       <div>
       {tab === 'min' ? (
         <div className="mt-4">
