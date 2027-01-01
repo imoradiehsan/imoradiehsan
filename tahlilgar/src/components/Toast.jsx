@@ -10,7 +10,9 @@ const subs = new Set()
 let seq = 0, list = []
 const emit = (l) => { list = l; subs.forEach((f) => f(l)) }
 const MAX = 3
+const ALIAS = { success: 'ok', warning: 'warn' }
 export function toast(text, kind = 'ok', opts = {}) {
+  kind = ALIAS[kind] || kind
   const t = { id: ++seq, text, kind, timeout: kind === 'loading' ? 0 : 4000, ...opts }
   emit([t, ...list].slice(0, MAX)); return t.id
 }
