@@ -139,10 +139,10 @@ export function RealLegal({ sym }) {
         ))}
         <div className="grid grid-cols-3 gap-2 text-center">
           {[['سرانه خرید حقیقی', perB], ['سرانه فروش حقیقی', perS], ['ورود پول حقیقی', money]].map(([t, v]) => (
-            <div key={t} className="rounded-xl border border-line bg-surface/60 p-3"><div className="text-[11px] text-muted">{t}</div><div className={`num mt-1.5 flex items-baseline justify-center gap-1 font-extrabold ${t.startsWith('ورود') ? (v >= 0 ? 'text-up' : 'text-down') : ''}`}><span className="text-[10px] font-normal text-muted">ریال</span><span dir="ltr">{v < 0 ? '−' : ''}{short(Math.abs(v))}</span></div></div>
+            <div key={t} className="inset-box rounded-xl border border-line p-3"><div className="text-[11px] text-muted">{t}</div><div className={`num mt-1.5 flex items-baseline justify-center gap-1 font-extrabold ${t.startsWith('ورود') ? (v >= 0 ? 'text-up' : 'text-down') : ''}`}><span className="text-[10px] font-normal text-muted">ریال</span><span dir="ltr">{v < 0 ? '−' : ''}{short(Math.abs(v))}</span></div></div>
           ))}
         </div>
-        <div className="rounded-xl border border-line bg-surface/60 p-3">
+        <div className="inset-box rounded-xl border border-line p-3">
           <div className="mb-2.5 flex items-center justify-between text-sm"><span className="text-muted">قدرت خریدار به فروشنده حقیقی</span><b className="num text-xl">{fa(power, 2)}</b></div>
           <div className="flex h-2 gap-1 overflow-hidden">
             <motion.div initial={{ width: '50%' }} animate={{ width: `${power / (1 + power) * 100}%` }} transition={{ duration: .8 }} className="h-full rounded-full bg-up" />
@@ -217,7 +217,7 @@ export function Poll({ sym }) {
     const pct = Math.round(n / total * 100), mine = vote === k
     return (
       <motion.button whileTap={{ scale: .97 }} onClick={() => setVote(mine ? null : k)}
-        className={`relative flex flex-1 items-center justify-between overflow-hidden rounded-xl border p-4 transition-colors ${mine ? (good ? 'border-up' : 'border-down') : 'border-line hover:border-muted'}`}>
+        className={`relative flex flex-1 items-center justify-between inset-box overflow-hidden rounded-xl border p-4 transition-colors ${mine ? (good ? 'border-up' : 'border-down') : 'border-line hover:border-muted'}`}>
         <motion.span initial={{ width: 0 }} animate={{ width: vote ? `${pct}%` : '0%' }} transition={{ duration: .6 }} className={`absolute inset-y-0 right-0 ${good ? 'bg-up/15' : 'bg-down/15'}`} />
         <span className={`relative flex h-7 items-center gap-2 text-lg font-extrabold ${good ? 'text-up' : 'text-down'}`}>{good ? '↗' : '↘'} {label}<AnimatePresence>{mine && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ pointerEvents: 'none', scale: 0 }} className={`rounded-full px-2 py-0.5 text-[10px] text-on-signal ${good ? 'bg-up' : 'bg-down'}`}>رأی شما</motion.span>}</AnimatePresence></span>
         <motion.span animate={{ opacity: vote ? 1 : 0 }} className="relative flex items-baseline gap-2" aria-hidden={!vote}><span className="num text-[11px] text-muted">{fa(n)} نفر</span><b className="num text-xl">{fa(pct)}٪</b></motion.span>
