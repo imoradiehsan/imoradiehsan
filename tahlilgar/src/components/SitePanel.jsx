@@ -33,7 +33,8 @@ import { symbolData } from '../data/symbol'
 import EmptyState from './Empty'
 import MarketHome from './Home'
 import { GateCard, FeatureLanding } from './Gate'
-import { useSession, NEED_AUTH, NEED_PLAN, setPlan } from '../data/session'
+import { currentPlan } from './Subscription'
+import { useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan } from '../data/session'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
@@ -120,6 +121,8 @@ export const MENUS = [
     ['about', 'درباره ما و قوانین', 'آشنایی با ما و شرایط استفاده', People],
   ]],
 ]
+// symbol-page drawers the free plan does not include (see the plan comparison)
+const PLAN_LINKS = { peers: 'برنزی، نقره‌ای یا طلایی', real: 'برنزی، نقره‌ای یا طلایی', history: 'برنزی، نقره‌ای یا طلایی' }
 const TABS = ['نمای کلی', 'چارت', 'اخبار و اطلاعیه‌ها', 'حمایت/مقاومت', 'نظرات و تحلیل‌ها', 'تکنیکال']
 const LINKS = [
   ['peers', 'هم‌گروه‌ها', TwoUsers], ['strategy', 'استراتژی', Discovery], ['option', 'آپشن', Category], ['details', 'جزئیات نماد', InfoCircle],
@@ -249,8 +252,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
     <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
       <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
-        <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="shrink-0 rounded-lg transition-transform hover:scale-105"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg" /></button>
-        {wideH && <span className="whitespace-nowrap font-bold">تحلیل‌گر بورس</span>}
+        <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
         <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 ${midH ? '!w-56 !px-3' : ''}`}>
           <span className="shrink-0 text-muted">{ico(Search, 16)}</span>
@@ -285,11 +287,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
-              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className="relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] px-3 pb-2.5 pt-3 text-white transition hover:brightness-105">
+              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br ${sess.plan === 'free' ? 'from-brand-dark to-brand-light' : 'from-[#C9922E] to-[#F2C55C]'} px-3 pb-2.5 pt-3 text-white transition hover:brightness-105`}>
                 <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
                 <div className="relative flex items-center gap-2.5">
                   <img src={avatarUri('احسان مرادی')} alt="" className="h-10 w-10 shrink-0 rounded-full ring-2 ring-white/40" />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">۲۴</b> روز</>}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan !== 'free' && <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>}{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
                 <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[80%] rounded-full bg-white" /></div>
@@ -341,7 +343,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <i className="mx-1 h-4 w-px bg-line" /><div className="flex items-center gap-0.5">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
                   <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
-                  <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 15)}</button>
+                  <button title="هشدار قیمت" onClick={() => needPlan('هشدار', 'طلایی') || newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 15)}</button>
                   <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 15)}</button>
                 </div>
             </div>
@@ -479,7 +481,7 @@ function Overview({ sym, d, open, dark }) {
     <>
       <div className="flex flex-wrap gap-1.5">
         {LINKS.map(([k, t, I]) => (
-          <button key={k} onClick={() => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : open(k))} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
+          <button key={k} onClick={() => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
         ))}
       </div>
 

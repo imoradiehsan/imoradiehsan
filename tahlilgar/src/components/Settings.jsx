@@ -1,3 +1,4 @@
+import { useSession } from '../data/session'
 import { Dropdown, Modal } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -249,6 +250,7 @@ function DataDisplay() {
 
 const field = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none transition-colors focus:border-brand'
 function Account() {
+  const sess = useSession()
   const [a, set] = usePref('set-account', { name: 'کاربر تحلیل‌گر', email: '' })
   const [f, setF] = useState(a)
   const okMail = !f.email || /^\S+@\S+\.\S+$/.test(f.email), dirty = f.name !== a.name || f.email !== a.email
@@ -269,7 +271,7 @@ function Account() {
         <div className="self-start rounded-2xl border border-line bg-surface2/20 p-5 text-center">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-lg font-bold text-white">{f.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join(' ') || '؟'}</span>
           <b className="mt-3 block">{f.name || 'بدون نام'}</b>
-          <span className="mt-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-400">اشتراک طلایی</span>
+          {sess.plan === 'free' ? <span className="mt-1 inline-block rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">بدون اشتراک</span> : <span className="mt-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-400">اشتراک طلایی</span>}
         </div>
       </div>
     </Page>
