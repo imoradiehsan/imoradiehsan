@@ -1,5 +1,6 @@
 import GL from './glyphs'
 import PlanDisc from './PlanDisc'
+import PlanBackdrop from './PlanBackdrop'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
@@ -239,11 +240,7 @@ function PlanBanner({ c }) {
   const total = Math.max(90, c.days), left = Math.round(c.days / total * 100)
   return (
     <div className={`plan-banner relative overflow-hidden rounded-2xl bg-gradient-to-bl ${PLAN_GRAD[c.k]} px-5 py-4 text-white`}>
-      <i aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/40 via-black/25 to-black/10" />
-      <svg aria-hidden className="plan-weave pointer-events-none absolute inset-y-0 left-0 h-full w-3/5" preserveAspectRatio="xMinYMid slice" viewBox="0 0 420 100" fill="none" stroke="#fff" strokeWidth="1">
-        {Array.from({ length: 13 }, (_, n) => <path key={n} opacity={.5 - n * .025} d={`M-60 ${-20 + n * 11} C 40 ${-50 + n * 14}, 110 ${60 + n * 6}, 210 ${10 + n * 9} S 380 ${-30 + n * 13}, 480 ${30 + n * 8}`} />)}
-      </svg>
-      <svg aria-hidden className="pointer-events-none absolute -bottom-7 left-28 -rotate-12 opacity-15" width="124" height="124" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg>
+      <PlanBackdrop />
       <div className="relative flex items-center gap-3.5">
         <PlanDisc k={c.k} size={44} flat className="relative shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></PlanDisc>
         <div className="min-w-0 flex-1">

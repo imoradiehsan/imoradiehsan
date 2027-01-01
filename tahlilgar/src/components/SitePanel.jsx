@@ -1,6 +1,7 @@
 import GL from './glyphs'
 import BackButton, { useNavHistory } from './NavBack'
 import PlanDisc from './PlanDisc'
+import PlanBackdrop from './PlanBackdrop'
 import Avatar from './Avatar'
 import { atLimit, spend } from '../data/session'
 import { OptionView } from './Option'
@@ -287,7 +288,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           onSymbol={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} onMarket={({ tool, item }) => { restoreTool(tool, item); setPage('tools') }} />
         <div className="flex items-center gap-3">
         {/* search and menus are centred between the logo and the account; the search shrinks to an icon on narrower screens */}
-        <button ref={srchBtn} type="button" onClick={() => setSrch(true)} title="جست‌وجو" className={`${srch ? 'invisible' : ''} group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-64' : hw >= 980 ? '!w-52' : '!w-40') + ' !px-3 bg-surface2/60' : ''}`}>
+        <button ref={srchBtn} type="button" onClick={() => setSrch(true)} title="جست‌وجو" className={`${srch ? 'invisible' : ''} group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-64' : hw >= 980 ? '!w-52' : '!w-40') + ' !px-3 bg-surface2' : ''}`}>
           <span className="shrink-0">{ico(Search, 18)}</span>
           <span className={`w-0 min-w-0 flex-1 truncate text-right text-[13px] opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجو</span>
           {hw >= 980 && <kbd className="shrink-0 font-sans rounded-full bg-surface px-2 py-0.5 text-[10px] leading-4 text-muted" dir="ltr">Ctrl K</kbd>}
@@ -295,7 +296,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <nav className="hidden items-center gap-0.5 lg:flex">
           {MENUS.map(([t, items]) => (
             <div key={t} className="relative" {...hover(t)}>
-              <button onClick={() => setMenu(t)} aria-haspopup="menu" aria-expanded={menu === t} className={`flex items-center whitespace-nowrap rounded-lg py-2 text-sm transition-colors ${tightH ? 'px-2.5' : 'px-3.5'} ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
+              <button onClick={() => setMenu(t)} aria-haspopup="menu" aria-expanded={menu === t} className={`flex h-9 items-center whitespace-nowrap rounded-full text-sm transition-colors ${tightH ? 'px-2.5' : 'px-3.5'} ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
                 {t}
               </button>
               <AnimatePresence>{menu === t && (
@@ -320,14 +321,14 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
-              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br ${PLAN_GRAD[sess.plan]} px-3 pb-2.5 pt-3 text-white transition hover:brightness-105`}>
-                <i aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgba(255,255,255,.22),transparent_60%)]" />
+              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-bl ${PLAN_GRAD[sess.plan]} px-3 pb-3 pt-3 text-white transition hover:brightness-105`}>
+                <PlanBackdrop crown={84} crownClass="-bottom-5 left-16" />
                 <div className="relative flex items-center gap-2.5">
                   <span className="shrink-0 rounded-full ring-2 ring-white/40"><Avatar me size={48} /></span>
                   <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <><PlanDisc k={sess.plan} size={16} flat className="relative shrink-0"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></PlanDisc>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
-                {sess.plan !== 'free' && <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="mr-auto block h-full rounded-full bg-white" style={{ width: `${Math.max(3, Math.min(100, sess.days / 90 * 100))}%` }} /></div>}
+                {sess.plan !== 'free' && <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-black/25"><i className="mr-auto block h-full rounded-full bg-white" style={{ width: `${Math.max(3, Math.min(100, sess.days / 90 * 100))}%` }} /></div>}
               </div>
               <div className="mt-2">
               {/* theme */}
