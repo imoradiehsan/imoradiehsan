@@ -173,7 +173,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
       </div>
 
       <Modal side bare visible open={cm} onClose={() => setCm(false)} title={`نظرات ${INDEX[sel].name}`}>
-        <div className="scroll-y relative min-h-0 flex-1 px-5 pt-4">{cm && <Opinions sym={{ s: INDEX[sel].name, n: INDEX[sel].name, p: 3000000, c: 0.8 }} />}</div>
+        <div className="scroll-y relative min-h-0 flex-1">{cm && <Opinions sym={{ s: INDEX[sel].name, n: INDEX[sel].name, p: 3000000, c: 0.8 }} />}</div>
       </Modal>
       <Modal side bare visible open={tech} onClose={() => setTech(false)} title={`تکنیکال ${INDEX[sel].name}`}>
         <div className="min-h-0 flex-1 p-4" data-chart><div className="h-full overflow-hidden rounded-2xl border border-line">{tech && <TVChart sym={{ s: INDEX[sel].name, n: INDEX[sel].name, p: 3000000, c: 0.8 }} dark={document.documentElement.classList.contains('dark')} technical />}</div></div>
