@@ -21,7 +21,12 @@ function chartPng(svg, name) {
   const img = new Image(); img.onload = () => {
     const cv = document.createElement('canvas'); cv.width = r.width * k; cv.height = r.height * k
     const g = cv.getContext('2d'); g.fillStyle = `rgb(${css.getPropertyValue('--surface').trim().replace(/ /g, ',')})`; g.fillRect(0, 0, cv.width, cv.height); g.scale(k, k); g.drawImage(img, 0, 0)
-    const a = document.createElement('a'); a.download = (name || 'نمودار') + '.png'; a.href = cv.toDataURL('image/png'); a.click(); toast('تصویر نمودار ذخیره شد')
+    const file = (name || 'نمودار') + '.png'
+    cv.toBlob(async (blob) => {
+      const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null
+      if (dl) { try { await dl.save({ filename: file, data: blob }); toast('تصویر نمودار ذخیره شد') } catch { toast('ذخیره انجام نشد', 'error') } return }
+      const a = document.createElement('a'); a.download = file; a.href = URL.createObjectURL(blob); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('تصویر نمودار ذخیره شد')
+    }, 'image/png')
   }
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src)
 }
