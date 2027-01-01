@@ -1,4 +1,5 @@
 import GL from './glyphs'
+import BackButton, { useNavHistory } from './NavBack'
 import PlanDisc from './PlanDisc'
 import { avatarUri } from '../data/avatar'
 import { atLimit, spend } from '../data/session'
@@ -20,7 +21,7 @@ import Settings from './Settings'
 import { LearnView, FaqView, DocView } from './Learn'
 import { ProfileView } from './Profile'
 import { IndustryView } from './Industry'
-import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools, MENU_TOOLS, toolTitle, PairIcon, Disc } from './Tools'
+import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools, restoreTool, MENU_TOOLS, toolTitle, PairIcon, Disc } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { InfoSquare, ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
@@ -209,6 +210,19 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { if (page === 'tools' && !toolSt.tool) setPage(null) }, [page, toolSt.tool])
   const [indBack, setIndBack] = useState(null)
   useEffect(() => { if (pageReq) { setIndView?.(null); setPage(pageReq.pg) } }, [pageReq])   // page to return to from an industry (e.g. the indices dashboard)
+  // where the user is, for the back button. Browsing symbols or rows of one tool is one step, so back always leaves to the previous page
+  const isInd = appTab === 'ind' && indView && !page, isAlert = appTab === 'alert' && !page && (alertIntro || guestTab)
+  const symPage = !page && !isInd && !isAlert
+  useNavHistory({
+    key: guestTab ? 'guest:' + appTab : page === 'tools' ? 't:' + toolSt.tool : symPage ? 'sym' : isInd ? 'ind' : isAlert ? 'alert' : page,
+    label: guestTab ? (appTab === 'port' ? 'پرتفوی' : 'هشدار') : page === 'tools' ? toolTitle(toolSt.tool) || 'ابزارها' : symPage ? `نماد ${sym.s}` : isInd ? `صنعت ${indView.name}` : isAlert ? 'هشدار' : page === 'home' ? 'نمای بازار' : MENU_ITEMS[page]?.label || PAGE_NAMES[page] || 'صفحه قبل',
+    snap: { page, appTab, sym, tab, indView, indBack, tool: toolSt.tool, item: toolSt.item },
+    restore: (x) => {
+      if (x.page === 'tools') restoreTool(x.tool, x.item)
+      setSym(x.sym); setTab(x.tab); setIndBack(x.indBack); setIndView(x.indView); setPage_(x.page)
+      if (x.appTab !== appTab) openApp(x.appTab)
+    },
+  })
   const [fav, setFav] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false), [note, setNote] = useState('')
   const d = useMemo(() => symbolData(sym), [sym])
@@ -365,6 +379,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 20)}</button>
                   <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 20)}</button>
                 </div>
+              <BackButton />
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -413,17 +428,13 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 
       <AnimatePresence>{appTab === 'ind' && indView && !page && (
         <motion.div key="industry" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 flex flex-col bg-surface">
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
-            {indBack && (
-              <button onClick={() => { const b = indBack; setIndBack(null); setIndView(null); setPage(b) }} title="بازگشت" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['arrow-right']} /></svg>
-              </button>
-            )}
-            <nav className={`flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted ${indBack ? 'px-1' : 'px-2'}`}>
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-5">
+            <nav className={`flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted`}>
               <button onClick={() => { setIndBack(null); setIndView(null) }} className="hover:text-brand-light">بازار</button><span>/</span>
               {indBack === 'indices' && <><button onClick={() => { setIndBack(null); setIndView(null); setPage('indices') }} className="hover:text-brand-light">شاخص‌ها</button><span>/</span></>}
               <span>صنایع</span><span>/</span><b className="truncate text-ink">{indView.name}</b>
             </nav>
+            <BackButton />
           </div>
           <div className="min-h-0 flex-1"><IndustryView view={indView} setView={setIndView} dark={dark} pick={(x) => { setIndBack(null); setIndView(null); setTab('نمای کلی'); setSym(x) }} /></div>
         </motion.div>
@@ -1684,6 +1695,7 @@ function PageBar({ title, close, group, children }) {
         <span>/</span><b className="truncate text-ink">{title}</b>
       </nav>
       {children}
+      <BackButton />
     </div>
   )
 }

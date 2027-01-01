@@ -52,6 +52,7 @@ const subs = new Set()
 const set = (v) => { st = { ...st, ...v }; subs.forEach((f) => f()) }
 export const selectTool = (tool) => { if (tool !== st.tool) set({ tool, item: null }) }
 const pick = (item) => set({ item })
+export const restoreTool = (tool, item) => set({ tool, item })
 const setInd = (ind) => set({ ind })
 // a small node a tool can show at the end of the app bar (e.g. forex market status)
 export const setToolBar = (bar) => set({ bar })
