@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Swap from './Swap'
 import Segment from './Segment'
 import { ico as _ico } from './Icon'
@@ -7,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
 import { Chat, Graph, Activity, InfoCircle } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
+import { fv } from '../data/display'
 import { toast } from './Toast'
 import { MarketStatus } from './Home'
 import { Modal } from './SitePanel'
@@ -82,7 +84,7 @@ function Overview({ k }) {
     <div className="space-y-3 p-4">
       <div className="flex items-center justify-between text-xs text-muted">
         <MarketStatus />
-        <span className="num" dir="ltr">۱۴۰۵/۰۹/۰۴ · ۱۷:۵۹</span>
+        <span className="num" dir="ltr">۱۴۰۵/۰۹/۰۴<Sep />۱۷:۵۹</span>
       </div>
       <div className="text-center">
         <div className="text-xs text-muted">{x.name}</div>
@@ -100,7 +102,7 @@ function Overview({ k }) {
             <div className="rounded-xl border border-line bg-surface2/30 px-3 py-2">{row('صف خرید', fa(x.qb), 'text-up')}{row('صف فروش', fa(x.qs), 'text-down')}</div>
           </div>
           <div className="rounded-xl border border-line bg-surface2/30 px-3 py-2 text-xs">
-            {row('تعداد معاملات', fa(x.n))}{row('حجم معاملات', big(x.vol))}{row('ارزش معاملات', big(x.val))}
+            {row('تعداد معاملات', fa(x.n))}{row('حجم معاملات', fv(x.vol, big))}{row('ارزش معاملات', big(x.val))}
             <div className="my-1 border-t border-line" />
             {row('ارزش معاملات صندوق‌ها', big(x.fund))}{row('ارزش سهام + صندوق', big(x.all))}
           </div>

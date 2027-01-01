@@ -10,6 +10,9 @@ import CloseIcon from './CloseIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion'
 import { SYMBOLS, fa } from '../data/market'
+import { fp, fv, amt, unitName, toInput, fromInput } from '../data/display'
+import { useLive } from '../data/live'
+import LivePrice from './LivePrice'
 import { symbolData } from '../data/symbol'
 import { useSort, SortHead } from './sort'
 import { Modal, Dropdown } from './SitePanel'
@@ -39,7 +42,7 @@ const I = {
 function rowData(x) {
   const d = symbolData(x)
   const seed = [...x.s].reduce((a, c) => a + c.charCodeAt(0), 0)
-  const vol = Number(String(d.stats[0][1]).replace(/[^\d۰-۹٫.]/g, '').replace(/[۰-۹]/g, (c) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace('٫', '.')) * 1e6 || (seed % 200) * 1e6
+  const vol = d.vol
   const avg = vol * (.6 + (seed % 9) / 10)
   const m1 = (x.spark.at(-1).v - x.spark[0].v) / x.spark[0].v * 100
   const close = Math.round(x.p * (1 - x.c / 300))
@@ -86,7 +89,7 @@ function PortRow({ x, reorder, onPick, cols, sym, amtCell, onDetail }) {
   const body = (
     <div data-sym={x.s} data-list="port" onClick={() => !reorder && onPick(x)} onDoubleClick={() => !reorder && onDetail?.(x.s)} className={`grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${cols} ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${!reorder && sym.s === x.s ? 'bg-brand/10' : ''}`}>
       <span className="flex items-center gap-1.5">{reorder && <span onPointerDown={(e) => { e.preventDefault(); window.getSelection()?.removeAllRanges(); controls.start(e) }} className="cursor-grab touch-none text-muted">{I.grip}</span>}<i className={`h-2 w-2 rounded-sm ${x.c >= 0 ? 'bg-up' : 'bg-down'}`} /><b className="text-sm">{x.s}</b></span>
-      <span className="num text-center leading-5"><span className="block font-semibold">{fa(x.price)}</span><Pct v={x.c} className="text-[10px]" /></span>
+      <span className="num text-center leading-5"><span className="block font-semibold">{fp(x.price)}</span><Pct v={x.c} className="text-[10px]" /></span>
       {amtCell(x.plAmt, x.pl, x.pl >= 0)}
       {amtCell(x.val, x.w, null)}
       {reorder ? <span /> : <button onClick={(e) => { e.stopPropagation(); onDetail?.(x.s) }} aria-label={`جزئیات ${x.s}`} title="جزئیات و ویرایش" className="-mr-1 grid h-7 w-6 place-items-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-brand-light">{detIco}</button>}
@@ -102,7 +105,7 @@ export function Tip({ text, children }) {
 
 /* ---------------- one table row (with drag handle in reorder mode) ---------------- */
 function Row({ r, cols, active, reorder, onPick }) {
-  const controls = useDragControls()
+  const controls = useDragControls(), lv = useLive(r)
   const body = (
     <div data-sym={r.s} data-list="watch" onClick={() => !reorder && onPick(r)} style={{ gridTemplateColumns: cols }} className={`group/row relative grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${active ? 'bg-brand/10' : ''}`}>
       <span className="flex min-w-0 items-center gap-1.5">
@@ -110,8 +113,8 @@ function Row({ r, cols, active, reorder, onPick }) {
         <i className={`h-2 w-2 shrink-0 rounded-sm ${r.c >= 0 ? 'bg-up' : 'bg-down'}`} />
         <b className="truncate text-sm">{r.s}</b>
       </span>
-      <span className="num text-center leading-5"><span className="block font-semibold">{fa(r.p)}</span><Pct v={r.c} className="text-[10px]" /></span>
-      <span className="num overflow-hidden text-center leading-5 text-muted" dir="ltr"><span className="block text-ink">{big(r.vol)}</span>{big(r.avg)}</span>
+      <span className="num text-center leading-5"><span className="block font-semibold"><LivePrice v={lv} /></span><Pct v={lv.c} className="text-[10px]" /></span>
+      <span className="num overflow-hidden text-center leading-5 text-muted" dir="ltr"><span className="block text-ink">{fv(r.vol, big)}</span>{fv(r.avg, big)}</span>
       {cols.split(' ').length === 4 && <span className="flex min-w-0 flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
     </div>
   )
@@ -122,36 +125,36 @@ function Row({ r, cols, active, reorder, onPick }) {
 
 /* ---------------- tablo (board) card ---------------- */
 function Board({ r, fav, toggleFav, onPick, active }) {
-  const { d } = r, span = d.limHi - d.limLo, pos = (v) => Math.min(100, Math.max(0, (v - d.limLo) / span * 100))
+  const lv = useLive(r), { d } = r, span = d.limHi - d.limLo, pos = (v) => Math.min(100, Math.max(0, (v - d.limLo) / span * 100))
   const b = d.book[0], mx = Math.max(b.bq, b.aq)
   return (
     <motion.div onClick={() => onPick(r)} className={`cursor-pointer overflow-hidden rounded-2xl border bg-surface2/25 dark:bg-card text-xs transition-colors hover:border-brand/40 ${active ? 'border-brand/50' : 'border-line'}`}>
       <div className="flex items-center gap-2 px-3 pt-3">
         <span className="flex w-16 shrink-0 items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${r.c >= 0 ? 'bg-up' : 'bg-down'}`} /><b className="truncate text-sm">{r.s}</b></span>
         <div className="min-w-0 flex-1">
-          <div className="num flex items-center justify-center gap-1.5"><span className="text-[10px]">▼</span><b className="text-sm">{fa(r.p)}</b><Pct v={r.c} className="text-[10px]" /></div>
+          <div className="num flex items-center justify-center gap-1.5"><span className="text-[10px]">▼</span><b className="text-sm"><LivePrice v={lv} /></b><Pct v={lv.c} className="text-[10px]" /></div>
           <div className="relative my-1.5 h-1.5 rounded-full bg-line" dir="ltr">
             <span className="absolute inset-y-0 rounded-full bg-down" style={{ left: `${pos(d.low)}%`, width: `${Math.max(0, pos(d.prev) - pos(d.low))}%` }} />
             <span className="absolute inset-y-0 rounded-full bg-up" style={{ left: `${pos(d.prev)}%`, width: `${Math.max(0, pos(d.high) - pos(d.prev))}%` }} />
             <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-down" style={{ left: `${pos(d.low)}%` }} />
             <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-up" style={{ left: `${pos(d.high)}%` }} />
           </div>
-          <div className="num flex items-center justify-center gap-1.5 text-muted"><span className="text-[10px]">▲</span><span className="text-ink">{fa(r.close)}</span><Pct v={r.closeP} className="text-[10px]" /></div>
+          <div className="num flex items-center justify-center gap-1.5 text-muted"><span className="text-[10px]">▲</span><span className="text-ink">{fp(r.close)}</span><Pct v={r.closeP} className="text-[10px]" /></div>
         </div>
         <button onClick={(e) => { e.stopPropagation(); toggleFav() }} className={fav ? 'text-amber-400' : 'text-muted hover:text-ink'} title="حذف از دیده‌بان">{I.star(fav)}</button>
       </div>
       <div className="num mx-3 mt-2 grid grid-cols-6 items-center gap-1 border-t border-line/60 py-2 text-center text-[11px]">
         <span className="text-muted">{fa(b.bn)}</span>
-        <span className="relative"><span className="absolute inset-y-0 right-0 rounded bg-up/20" style={{ width: `${b.bq / mx * 100}%` }} /><span className="relative">{big(b.bq)}</span></span>
-        <span className="border-l border-line leading-4"><b>{fa(b.bp)}</b></span>
-        <span className="leading-4"><b>{fa(b.ap)}</b></span>
-        <span className="relative"><span className="absolute inset-y-0 left-0 rounded bg-down/20" style={{ width: `${b.aq / mx * 100}%` }} /><span className="relative">{big(b.aq)}</span></span>
+        <span className="relative"><span className="absolute inset-y-0 right-0 rounded bg-up/20" style={{ width: `${b.bq / mx * 100}%` }} /><span className="relative">{fv(b.bq, big)}</span></span>
+        <span className="border-l border-line leading-4"><b>{fp(b.bp)}</b></span>
+        <span className="leading-4"><b>{fp(b.ap)}</b></span>
+        <span className="relative"><span className="absolute inset-y-0 left-0 rounded bg-down/20" style={{ width: `${b.aq / mx * 100}%` }} /><span className="relative">{fv(b.aq, big)}</span></span>
         <span className="text-muted">{fa(b.an)}</span>
       </div>
       <div className="num flex justify-between bg-brand/5 px-3 py-1.5 text-[11px] text-muted">
-        <span>حجم: <b className="text-ink" dir="ltr">{big(r.vol)}</b></span>
+        <span>حجم: <b className="text-ink" dir="ltr">{fv(r.vol, big)}</b></span>
         <span className="flex items-center gap-1">مبنا: <b className="text-ink">{fa(1)}</b><i className="grid h-3.5 w-3.5 place-items-center rounded-full bg-brand text-[8px] not-italic text-white">✓</i></span>
-        <span>میانگین: <b className="text-ink" dir="ltr">{big(r.avg)}</b></span>
+        <span>میانگین: <b className="text-ink" dir="ltr">{fv(r.avg, big)}</b></span>
       </div>
     </motion.div>
   )
@@ -193,10 +196,10 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
   const [sorted, st, toggle] = useSort(rows, { s: (x) => x.s, p: (x) => x.c, pl: (x) => x.pl, w: (x) => x.w })
   const total = rows.reduce((a, x) => a + x.val, 0)
   const dayAmt = rows.reduce((a, x) => a + x.dayAmt, 0), allAmt = rows.reduce((a, x) => a + x.plAmt, 0), cost = rows.reduce((a, x) => a + x.q * x.avg, 0)
-  const [amt, pct] = period === 'total' ? [allAmt, allAmt / cost * 100] : [dayAmt, dayAmt / (total - dayAmt) * 100]
+  const [gain, pct] = period === 'total' ? [allAmt, allAmt / cost * 100] : [dayAmt, dayAmt / (total - dayAmt) * 100]
   const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)_20px]'
   const amtCell = (a, p, up) => unit === 'amt'
-    ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(Math.abs(a))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
+    ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(amt(Math.abs(a)))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
   return (
     <>
@@ -212,14 +215,14 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
         <button aria-label="خلاصه بازده پرتفوی" className="relative block h-8 w-full overflow-hidden rounded-lg text-right transition-colors hover:bg-surface2 focus-visible:bg-surface2">
           <AnimatePresence initial={false}>
             <motion.span key={period} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1.5 whitespace-nowrap px-2">
-              {period === 'value' ? <>ارزش روز: <b className="text-ink" dir="ltr">{big(total)}</b></> : <>{period === 'day' ? 'بازده روز' : 'بازده فعلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b></>}
+              {period === 'value' ? <>ارزش روز: <b className="text-ink" dir="ltr">{big(amt(total))}</b></> : <>{period === 'day' ? 'بازده روز' : 'بازده فعلی'}: <b className={gain >= 0 ? 'text-up' : 'text-down'} dir="ltr">{gain >= 0 ? '+' : '−'}{big(amt(Math.abs(gain)))} ({sgn(pct)})</b></>}
             </motion.span>
           </AnimatePresence>
         </button>
         {sum && <div className="absolute inset-x-0 top-full z-40 mt-1"><HoverCard className="w-full !min-w-0" title="خلاصه پرتفوی" rows={[
-          ['بازده روز', `${dayAmt >= 0 ? '+' : '−'}${big(Math.abs(dayAmt))} (${sgn(dayAmt / (total - dayAmt) * 100)})`, dayAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
-          ['بازده فعلی', `${allAmt >= 0 ? '+' : '−'}${big(Math.abs(allAmt))} (${sgn(allAmt / cost * 100)})`, allAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
-          ['ارزش روز', fa(Math.round(total))],
+          ['بازده روز', `${dayAmt >= 0 ? '+' : '−'}${big(amt(Math.abs(dayAmt)))} (${sgn(dayAmt / (total - dayAmt) * 100)})`, dayAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
+          ['بازده فعلی', `${allAmt >= 0 ? '+' : '−'}${big(amt(Math.abs(allAmt)))} (${sgn(allAmt / cost * 100)})`, allAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
+          ['ارزش روز', `${fa(Math.round(amt(total)))} ${unitName()}`],
           ['تاریخ تشکیل', '۱۴۰۰/۰۵/۲۹'],
         ]} /></div>}
         </div>
@@ -471,7 +474,7 @@ function PortAddSheet({ open, close, name, have, onAdd }) {
   const [q, setQ] = useState(''), [pick, setPick] = useState(null)
   const [n, setN] = useState(''), [price, setPrice] = useState(''), [date, setDate] = useState('')
   useEffect(() => { if (open) { setQ(''); setPick(null) } }, [open])
-  const choose = (x) => { setPick(x); setN(''); setPrice(String(x.p)); setDate(todayFa()) }
+  const choose = (x) => { setPick(x); setN(''); setPrice(toInput(x.p)); setDate(todayFa()) }
   const num = (v) => +String(v).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d.]/g, '')
   const ok = pick && num(n) > 0 && num(price) > 0
   const found = SYMBOLS.filter((x) => x.s.includes(q) || x.n.includes(q))
@@ -480,7 +483,7 @@ function PortAddSheet({ open, close, name, have, onAdd }) {
     <Modal side open={open} title={pick ? `افزودن ${pick.s}` : `افزودن نماد به «${name}»`} onClose={close}
       actions={pick && <>
         <button onClick={() => setPick(null)} className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:bg-surface2">بازگشت</button>
-        <button disabled={!ok} onClick={() => { if (onAdd(pick.s, { q: num(n), avg: num(price), date }) !== false) close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">افزودن به پرتفوی</button>
+        <button disabled={!ok} onClick={() => { if (onAdd(pick.s, { q: num(n), avg: fromInput(num(price)), date }) !== false) close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">افزودن به پرتفوی</button>
       </>}>
       {!pick ? <>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد..." className={`mb-3 ${field}`} />
@@ -492,12 +495,12 @@ function PortAddSheet({ open, close, name, have, onAdd }) {
             </button>) })}
         </div>
       </> : <div className="space-y-4">
-        <div className="flex items-center justify-between rounded-xl bg-surface2/50 px-4 py-3 text-sm"><span><b>{pick.s}</b> <span className="text-xs text-muted">{pick.n}</span></span><span className="num text-xs text-muted">آخرین: <b className="text-ink">{fa(pick.p)}</b></span></div>
+        <div className="flex items-center justify-between rounded-xl bg-surface2/50 px-4 py-3 text-sm"><span><b>{pick.s}</b> <span className="text-xs text-muted">{pick.n}</span></span><span className="num text-xs text-muted">آخرین: <b className="text-ink">{fp(pick.p)}</b></span></div>
         {have.includes(pick.s) && <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs leading-6 text-amber-500">این نماد در پرتفوی هست؛ با ثبت، اطلاعات خرید قبلی جایگزین می‌شود.</p>}
         <label className="block text-xs text-muted">تعداد سهم<input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} placeholder="مثلا ۱۰۰۰" className={`mt-1.5 text-ink ${field}`} /></label>
-        <label className="block text-xs text-muted">قیمت خرید (ریال)<input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={`mt-1.5 text-ink ${field}`} /></label>
+        <label className="block text-xs text-muted">قیمت خرید ({unitName()})<input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={`mt-1.5 text-ink ${field}`} /></label>
         <label className="block text-xs text-muted">تاریخ خرید<input value={date} onChange={(e) => setDate(e.target.value)} placeholder="۱۴۰۵/۰۱/۰۱" className={`mt-1.5 text-ink ${field}`} /></label>
-        {ok && <p className="num text-xs text-muted">ارزش خرید: <b className="text-ink">{fa(num(n) * num(price))}</b> ریال</p>}
+        {ok && <p className="num text-xs text-muted">ارزش خرید: <b className="text-ink">{fa(num(n) * num(price))}</b> {unitName()}</p>}
       </div>}
     </Modal>
   )
@@ -524,15 +527,15 @@ function PortDetail({ code, hold, items, holds, fee, close, save, remove }) {
       <div className="grid grid-cols-1 divide-y divide-line/60 sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0">
         <div className="divide-y divide-line/60">
           {edit ? <div className="flex h-12 items-center justify-between gap-3"><span className="text-xs text-muted">تعداد خرید</span><input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} className={field} /></div> : cell('تعداد خرید', fa(h.q))}
-          {cell('ارزش فعلی', big(val))}
-          {cell(<span className="inline-flex items-center gap-1">هزینه معامله<Tip text="کارمزد خرید که هنگام معامله از شما کسر شده؛ کارمزد خرید و فروش این سهم ۰٫۰۰۰۳۷۵ است"><span className="grid h-4 w-4 cursor-help place-items-center rounded-full border border-line text-[10px]">؟</span></Tip></span>, fa(tradeFee))}
+          {cell('ارزش فعلی', big(amt(val)))}
+          {cell(<span className="inline-flex items-center gap-1">هزینه معامله<Tip text="کارمزد خرید که هنگام معامله از شما کسر شده؛ کارمزد خرید و فروش این سهم ۰٫۰۰۰۳۷۵ است"><span className="grid h-4 w-4 cursor-help place-items-center rounded-full border border-line text-[10px]">؟</span></Tip></span>, fa(Math.round(amt(tradeFee))))}
           {cell('درصد از پرتفوی', fa(val / tot * 100, 2) + '٪')}
         </div>
         <div className="divide-y divide-line/60">
-          {edit ? <div className="flex h-12 items-center justify-between gap-3"><span className="text-xs text-muted">قیمت خرید</span><input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={field} /></div> : cell('قیمت خرید', fa(h.avg))}
-          {cell('آخرین', <>{fa(y.p)} <Pct v={y.c} className="text-[10px]" /></>)}
-          {cell('پایانی', fa(close_))}
-          {cell(pl >= 0 ? 'سود' : 'ضرر', <span dir="ltr">{big(Math.abs(pl))} ({sgn(pl / cost * 100)})</span>, pl >= 0 ? 'text-up' : 'text-down')}
+          {edit ? <div className="flex h-12 items-center justify-between gap-3"><span className="text-xs text-muted">قیمت خرید ({unitName()})</span><input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={field} /></div> : cell('قیمت خرید', fp(h.avg))}
+          {cell('آخرین', <>{fp(y.p)} <Pct v={y.c} className="text-[10px]" /></>)}
+          {cell('پایانی', fp(close_))}
+          {cell(pl >= 0 ? 'سود' : 'ضرر', <span dir="ltr">{big(amt(Math.abs(pl)))} ({sgn(pl / cost * 100)})</span>, pl >= 0 ? 'text-up' : 'text-down')}
         </div>
       </div>
     </>
@@ -541,10 +544,10 @@ function PortDetail({ code, hold, items, holds, fee, close, save, remove }) {
     <Modal side open={!!(code && hold)} title="جزئیات نماد" onClose={close}
       actions={v && (edit ? <>
         <button onClick={() => setEdit(false)} className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:bg-surface2">انصراف</button>
-        <button disabled={!(num(n) > 0 && num(price) > 0)} onClick={() => { save({ ...v.hold, q: num(n), avg: num(price) }); setEdit(false) }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40">ثبت تغییرات</button>
+        <button disabled={!(num(n) > 0 && num(price) > 0)} onClick={() => { save({ ...v.hold, q: num(n), avg: fromInput(num(price)) }); setEdit(false) }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40">ثبت تغییرات</button>
       </> : <>
         <button onClick={remove} className="flex h-11 items-center gap-1.5 rounded-xl border border-down/30 px-4 text-sm font-bold text-down hover:bg-down/10">{trashIco}حذف نماد</button>
-        <button onClick={() => { setN(String(v.hold.q)); setPrice(String(v.hold.avg)); setEdit(true) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">ویرایش</button>
+        <button onClick={() => { setN(String(v.hold.q)); setPrice(toInput(v.hold.avg)); setEdit(true) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">ویرایش</button>
       </>)}>
       {body}
     </Modal>
@@ -640,7 +643,7 @@ function ChipRail({ items, active, pick, manage }) {
         {items.map((l) => {
           const on = l.id === active
           return (
-            <button key={l.id} data-on={on || undefined} onClick={() => pick(l.id)} onContextMenu={(e) => openCtx(e, [{ t: 'نمایش این فهرست', run: () => pick(l.id) }, { t: 'تغییر نام، ترتیب یا حذف…', run: manage }, { t: 'فهرست جدید', run: manage }, '-', { t: `کپی نمادها (${fa(l.items.length)})`, run: () => navigator.clipboard?.writeText(l.items.join('، ')).then(() => toast('نمادهای فهرست کپی شد')) }], l.name)} title={`${l.name} · ${fa(l.items.length)} نماد`}
+            <button key={l.id} data-on={on || undefined} onClick={() => pick(l.id)} onContextMenu={(e) => openCtx(e, [{ t: 'نمایش این فهرست', run: () => pick(l.id) }, { t: 'تغییر نام، ترتیب یا حذف…', run: manage }, { t: 'فهرست جدید', run: manage }, '-', { t: `کپی نمادها (${fa(l.items.length)})`, run: () => navigator.clipboard?.writeText(l.items.join('، ')).then(() => toast('نمادهای فهرست کپی شد')) }], l.name)} title={`${l.name}، ${fa(l.items.length)} نماد`}
               className={`relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${on ? 'font-bold text-white' : 'bg-surface2/60 text-muted hover:bg-surface2 hover:text-ink'}`}>
               {on && <motion.span layoutId="chip-on" transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-lg bg-brand" />}
               <span className="relative max-w-[7rem] truncate">{l.name.replace(/^(دیده‌بان|پرتفوی) /, '')}</span>
@@ -650,7 +653,7 @@ function ChipRail({ items, active, pick, manage }) {
         })}
       </div>
       <i aria-hidden className="h-5 w-px shrink-0 bg-line" />
-      <button onClick={manage} title="مدیریت فهرست‌ها · افزودن، تغییر نام و ترتیب" aria-label="مدیریت فهرست‌ها" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink">
+      <button onClick={manage} title="مدیریت فهرست‌ها، افزودن، تغییر نام و ترتیب" aria-label="مدیریت فهرست‌ها" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink">
         <svg strokeLinejoin="round" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['list-add']} /></svg>
       </button>
     </>

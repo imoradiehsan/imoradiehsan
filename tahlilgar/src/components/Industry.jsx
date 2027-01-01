@@ -1,9 +1,11 @@
+import Sep from './Sep'
 import Swap from './Swap'
 import Segment from './Segment'
 import GL from './glyphs'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, SYMBOLS } from '../data/market'
+import { fp } from '../data/display'
 import { INDUSTRIES } from './Indices'
 import { RAW } from './MarketMap'
 import { toast } from './Toast'
@@ -117,7 +119,7 @@ export function IndustryView({ view, setView, pick, dark }) {
           <h2 className="truncate text-lg font-extrabold">{name}</h2>
           <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
             <span>{flow >= 0 ? 'ورود' : 'خروج'} پول حقیقی <b className={`num ${flow >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(flow))}</b></span>
-            <span><b className="num text-ink">{fa(rows.length)}</b> نماد · <b className="num text-up">{fa(up)}</b> مثبت · <b className="num text-down">{fa(rows.length - up)}</b> منفی</span>
+            <span><b className="num text-ink">{fa(rows.length)}</b> نماد<Sep /><b className="num text-up">{fa(up)}</b> مثبت<Sep /><b className="num text-down">{fa(rows.length - up)}</b> منفی</span>
           </div>
         </div>
         <Segment value={mode} onChange={(k) => setView({ name, mode: k })} items={MODES.map(([k, t]) => [k, t, <Ico k={k} s={13} />])} />
@@ -137,8 +139,8 @@ export function IndustryView({ view, setView, pick, dark }) {
                     onClick={() => (x.real ? pick(x.real) : toast(`صفحه نماد ${x.s} در داده نمونه نیست`, 'info'))}
                     className="grid w-full grid-cols-[1fr_140px_140px_90px] items-center gap-2 border-b border-line/60 px-5 py-2.5 text-right text-sm transition-colors hover:bg-surface2/50">
                     <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lc >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>
-                    <span className="num text-center"><b className="text-xs">{fa(x.last)}</b> {pc(x.lc)}</span>
-                    <span className="num text-center"><b className="text-xs">{fa(x.close)}</b> {pc(x.cc)}</span>
+                    <span className="num text-center"><b className="text-xs">{fp(x.last)}</b> {pc(x.lc)}</span>
+                    <span className="num text-center"><b className="text-xs">{fp(x.close)}</b> {pc(x.cc)}</span>
                     <span className="text-center text-brand-light">{x.key ? '★' : ''}</span>
                   </motion.button>
                 ))}

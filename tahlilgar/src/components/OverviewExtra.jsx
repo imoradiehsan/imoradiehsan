@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createChart } from 'lightweight-charts'
 import { fa } from '../data/market'
+import { fp, fv } from '../data/display'
 
 function rnd(s) { let x = [...s].reduce((a, c) => a * 37 + c.charCodeAt(0), 11) % 2147483647; return () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646 }
 const css = (n) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim().replace(/ /g, ',')})`
@@ -71,7 +72,7 @@ export function Intraday({ sym, dark }) {
       autoSize: true, layout: { background: { color: 'transparent' }, textColor: css('muted'), fontFamily: 'IRANYekanX', fontSize: 11 },
       grid: { vertLines: { visible: false }, horzLines: { color: css('line').replace('rgb', 'rgba').replace(')', ',.5)') } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: .08, bottom: .3 } }, timeScale: { borderVisible: false, timeVisible: true, fixLeftEdge: true, fixRightEdge: true },
-      localization: { priceFormatter: (p) => fa(p), timeFormatter: (t) => new Date(t * 1000).toISOString().slice(11, 16) },
+      localization: { priceFormatter: (p) => fp(p), timeFormatter: (t) => new Date(t * 1000).toISOString().slice(11, 16) },
       handleScroll: false, handleScale: false,
     })
     const up = css('up'), down = css('down'), col = sym.c >= 0 ? up : down
@@ -100,7 +101,7 @@ export function Intraday({ sym, dark }) {
             className="pointer-events-none absolute z-10" style={{ left: tip.x > tip.w / 2 ? tip.x - 14 : tip.x + 14, top: 8, transform: tip.x > tip.w / 2 ? 'translateX(-100%)' : undefined }}>
             <HoverCard title={new Date(tip.time * 1000).toISOString().slice(11, 16)} rows={(mode === 'شمعی'
               ? [['اولین', tip.open], ['آخرین', tip.close], ['بیشترین', tip.high], ['کمترین', tip.low], ['حجم', tip.v]]
-              : [['قیمت', tip.close, '#3C7CFF'], ['حجم', tip.v]]).map(([k, v, c]) => [k, fa(Math.round(v)), c])} />
+              : [['قیمت', tip.close, '#3C7CFF'], ['حجم', tip.v]]).map(([k, v, c]) => [k, k === 'حجم' ? fv(v) : fp(v), c])} />
           </motion.div>
         )}</AnimatePresence>
       </div>
@@ -125,13 +126,13 @@ export function RealLegal({ sym }) {
         {rows.map((x, i) => (
           <div key={x.t} className={`grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-xs ${i ? 'border-t border-dashed border-line pt-4' : ''}`}>
             <div>
-              <div className="num mb-1.5 flex items-baseline gap-1.5"><b className="text-[15px]">{fa(Math.round(x.b))}</b><span className="text-muted">({fa(x.b / total * 100, 2)}٪)</span></div>
+              <div className="num mb-1.5 flex items-baseline gap-1.5"><b className="text-[15px]">{fv(x.b)}</b><span className="text-muted">({fa(x.b / total * 100, 2)}٪)</span></div>
               <div className="h-1.5 overflow-hidden rounded-full bg-surface2"><motion.div initial={{ width: 0 }} animate={{ width: `${x.b / total * 100}%` }} transition={{ duration: .7 }} className="h-full rounded-full bg-up" /></div>
               <div className="num mt-1.5 text-muted">{fa(x.bn)}</div>
             </div>
             <div className="flex flex-col items-center gap-1"><span className="text-[11px] text-muted">حجم</span><b className="text-sm text-brand-light">{x.t}</b><span className="text-[11px] text-muted">تعداد</span></div>
             <div>
-              <div className="num mb-1.5 flex items-baseline justify-end gap-1.5"><span className="text-muted">({fa(x.s / total * 100, 2)}٪)</span><b className="text-[15px]">{fa(Math.round(x.s))}</b></div>
+              <div className="num mb-1.5 flex items-baseline justify-end gap-1.5"><span className="text-muted">({fa(x.s / total * 100, 2)}٪)</span><b className="text-[15px]">{fv(x.s)}</b></div>
               <div className="flex h-1.5 justify-end overflow-hidden rounded-full bg-surface2"><motion.div initial={{ width: 0 }} animate={{ width: `${x.s / total * 100}%` }} transition={{ duration: .7 }} className="h-full rounded-full bg-down" /></div>
               <div className="num mt-1.5 text-left text-muted">{fa(x.sn)}</div>
             </div>

@@ -2,7 +2,7 @@ import { createStore } from './store'
 
 // the signed-in user's own details: one place for the settings form, the profile page, the header and every avatar
 export const BIO_MAX = 150
-export const me = createStore('me', { name: 'احسان مرادی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن', email: '', photo: './me.webp' })
+export const me = createStore('me', { name: 'احسان مرادی', bio: 'تحلیل‌گر بازار سرمایه، تکنیکال و پرایس اکشن', email: '', photo: './me.webp' })
 export const useMe = () => me.use()
 
 // a chosen picture, cropped to a centred square and made small enough to keep

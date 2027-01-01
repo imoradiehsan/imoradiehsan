@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Swap from './Swap'
 import Segment from './Segment'
 import { createStore } from '../data/store'
@@ -212,7 +213,7 @@ export function InboxView({ openSupport }) {
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-extrabold">{cur.cat}</h2>
-                <div className="num mt-1 flex flex-wrap items-center gap-2 text-xs text-muted"><span>{cur.d}</span>{cur.by && <><i className="h-1 w-1 rounded-full bg-muted" /><span>ارسال توسط <b className="text-ink">{cur.by}</b></span></>}</div>
+                <div className="num mt-1 flex flex-wrap items-center gap-2 text-xs text-muted"><span>{cur.d}</span>{cur.by && <><Sep /><span>ارسال توسط <b className="text-ink">{cur.by}</b></span></>}</div>
               </div>
               {cur.box === 'me' && <button onClick={() => setDel(cur.id)} title="حذف پیام" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:border-down/40 hover:bg-down/10 hover:text-down"><Ico s={17} d={<path d={GL.trash} />} /></button>}
             </div>
@@ -281,7 +282,7 @@ function SupportForm({ done }) {
     <div className="scroll-y h-full">
       <div className="px-6 pb-10 pt-2">
         <h1 className="text-xl font-bold">چطور می‌توانیم کمک کنیم؟</h1>
-        <p className="mt-1.5 text-sm text-muted">پاسخ در صندوق پیام برایتان می‌آید؛ معمولاً کمتر از ۲۴ ساعت · شنبه تا چهارشنبه، ۸ تا ۲۰</p>
+        <p className="mt-1.5 text-sm text-muted">پاسخ در صندوق پیام برایتان می‌آید؛ معمولاً کمتر از ۲۴ ساعت، شنبه تا چهارشنبه، ۸ تا ۲۰</p>
         <div className="mt-6 space-y-5">
           <div><label className="mb-2 block text-xs font-bold">موضوع</label>
             <div className="flex flex-wrap gap-2">{['اشتراک و پرداخت', 'ابزارها و سیگنال‌ها', 'گزارش خطا', 'پیشنهاد'].map((t) => (

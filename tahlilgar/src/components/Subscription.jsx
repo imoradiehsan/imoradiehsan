@@ -82,7 +82,7 @@ function Checkout({ plan, per, setPer, close }) {
   const row = (k, v, cls = '') => <div className="flex items-center justify-between py-1.5 text-sm"><span className="text-muted">{k}</span><b className={`num ${cls}`}>{v}</b></div>
   return (
     <Modal side open={!!plan} onClose={close} title={`خرید اشتراک ${plan.t}`}
-      actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید · ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
+      actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید | ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
       <Segment full className="mb-4" value={per} onChange={(k) => setPer(k)} items={PERIODS.map(([k, t, , off]) => [k, <>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</>])} />
       <div className="divide-y divide-line/60">
         {row('قیمت پایه', T(p.full))}
@@ -257,7 +257,7 @@ export default function Subscription() {
         {/* current plan: one slim line */}
         {CURRENT ? <PlanBanner c={CURRENT} /> : <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.crown} /></svg></span>
-          <span className="min-w-0 flex-1 text-sm">اشتراک فعالی ندارید <span className="text-xs text-muted">· یکی از پلن‌های زیر را انتخاب کنید</span></span>
+          <span className="min-w-0 flex-1 text-sm">اشتراک فعالی ندارید <span className="text-xs text-muted">یکی از پلن‌های زیر را انتخاب کنید</span></span>
         </div>}
 
         {/* billing period */}
@@ -270,7 +270,7 @@ export default function Subscription() {
         <div className="plan-row -mx-6 overflow-x-auto px-6 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="grid min-w-[560px] grid-cols-5 gap-2.5">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} i={i} onBuy={(pl, p) => { if (p) setPer(p); setBuy(pl) }} />)}</div>
         </div>
-        <p className="flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.info} /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
+        <p className="flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.info} /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است؛ پرداخت از درگاه امن بانکی</p>
 
         {/* other options */}
         <div>

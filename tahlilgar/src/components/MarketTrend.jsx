@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import GL from './glyphs'
 import { HoverCard } from './Tooltip'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
@@ -178,7 +179,7 @@ export default function MarketTrend() {
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden p-4">
       <div className="flex shrink-0 items-center justify-between text-xs">
-        {isToday ? <MarketStatus /> : <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full bg-muted" />سابقه · <span className="num" dir="ltr">{faD(key(date))}</span></span>}
+        {isToday ? <MarketStatus /> : <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full bg-muted" />سابقه<Sep /><span className="num" dir="ltr">{faD(key(date))}</span></span>}
         <div className="relative flex items-center gap-2">
           {!isToday && <button onClick={() => setDate(jp(TODAY))} className="text-brand-light">بازگشت به امروز</button>}
           <button onClick={() => setCal(!cal)} className={`btn !h-8 ${cal || !isToday ? 'btn-on' : ''}`}>

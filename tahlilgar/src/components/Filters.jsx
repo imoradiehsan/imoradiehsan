@@ -7,6 +7,7 @@ import { atLimit, spend, leftToday } from '../data/session'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
+import { fp } from '../data/display'
 import { Modal, Dropdown } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
@@ -346,7 +347,7 @@ function CommonRun({ mode, list, close }) {
             </div>
             {res.length ? <div className="divide-y divide-line rounded-2xl border border-line">{res.map((x) => (
               <div key={x.s} className="flex items-center gap-3 px-4 py-3"><div className="min-w-0 flex-1"><b className="text-sm">{x.s}</b><div className="truncate text-[11px] text-muted">{x.n}</div></div>
-                <span className="num text-sm">{fa(x.p)}</span><span className={`num w-16 text-left text-xs font-bold ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</span></div>))}</div>
+                <span className="num text-sm">{fp(x.p)}</span><span className={`num w-16 text-left text-xs font-bold ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</span></div>))}</div>
               : <div className="grid h-40 place-items-center text-xs text-muted">نماد مشترکی بین این فیلترها پیدا نشد</div>}
           </div>
         ) : (
@@ -602,8 +603,8 @@ function RunResult() {
             <tbody className="divide-y divide-line">{lRows.map((x) => (
               <tr key={x.s} className="hover:bg-surface2/40">
                 <td className="px-5 py-3"><b>{x.s}</b><div className="text-[11px] text-muted">{x.n}</div></td>
-                <td className="num px-3 text-center"><span>{fa(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>
-                <td className="num px-3 text-center">{fa(x.close)}</td>
+                <td className="num px-3 text-center"><span>{fp(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>
+                <td className="num px-3 text-center">{fp(x.close)}</td>
                 <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => flip(x.s)} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.check} /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
               </tr>))}</tbody>
           </table>

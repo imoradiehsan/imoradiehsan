@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Segment from './Segment'
 import { me } from '../data/me'
 import Avatar from './Avatar'
@@ -8,6 +9,7 @@ import { useSort, SortHead } from './sort'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
+import { fp } from '../data/display'
 import { Modal, Dropdown } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
@@ -80,7 +82,7 @@ function TopCard({ f, wide }) {
     <button onClick={() => setSt({ sel: f.id })} className={`${card} block shrink-0 p-3 text-right transition-colors hover:border-brand/50 ${wide ? 'w-full' : 'w-64'} ${sel === f.id ? '!border-brand' : ''}`}>
       <div className="flex items-start justify-between gap-2"><b className="line-clamp-1 text-[13px]">{f.t}</b><Rating f={f} /></div>
       <div className="mt-2 flex items-center justify-between text-[11px] text-muted"><span>{f.u} <i className="mx-1 opacity-50">|</i>{f.d}</span><span className="flex items-center gap-1">{I.play}<span className="num">{f.runs} اجرا</span></span></div>
-      <div className="mt-1.5 flex items-center justify-between text-[11px]"><b className={f.price ? 'num' : 'text-up'}>{price(f.price)}</b><span className="flex items-center gap-1 text-muted">{I.list}<span className="num">{fa(f.buy ?? f.n)} شرط خرید · {fa(f.sell ?? 0)} شرط فروش</span></span></div>
+      <div className="mt-1.5 flex items-center justify-between text-[11px]"><b className={f.price ? 'num' : 'text-up'}>{price(f.price)}</b><span className="flex items-center gap-1 text-muted">{I.list}<span className="num">{fa(f.buy ?? f.n)} شرط خرید<Sep />{fa(f.sell ?? 0)} شرط فروش</span></span></div>
     </button>
   )
 }
@@ -116,7 +118,7 @@ export function StrategySide({ push }) {
             {list.map((f) => (<div key={f.id}>
               <div role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
-                  <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.buy ?? f.n)} شرط خرید · {fa(f.sell ?? 0)} شرط فروش</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
+                  <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.buy ?? f.n)} شرط خرید<Sep />{fa(f.sell ?? 0)} شرط فروش</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
                 <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); if (!needPlan('اجرای استراتژی زنده', 'نقره‌ای یا طلایی')) setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.live} /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); const was = { mine: list, sel }; setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast.undo(`«${f.t}» حذف شد`, () => setSt(was)) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
@@ -208,7 +210,7 @@ export function StrategyView() {
             <Avatar me={own} name={f.u} size={40} />
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-lg font-bold leading-7">{f.t}</h1>
-              <span className="text-[11px] text-muted">{own ? me.get().name : f.u} · <span className="num">{f.d}</span></span>
+              <span className="text-[11px] text-muted">{own ? me.get().name : f.u}<Sep /><span className="num">{f.d}</span></span>
             </div>
             <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${has ? 'bg-up/10 text-up' : 'bg-[#F5A524]/10 text-[#F5A524]'}`}>{has ? 'قابل مشاهده' : 'پنهان'}</span>
           </div>
@@ -216,7 +218,7 @@ export function StrategyView() {
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
             {!own && <span className="flex items-center gap-1 rounded-lg bg-surface2/50 px-2 py-1"><Rating f={f} /></span>}
             {!own && <span className="flex items-center gap-1 rounded-lg bg-surface2/50 px-2 py-1 text-muted">{I.play}<span className="num">{f.runs} اجرا</span></span>}
-            <span className="num rounded-lg bg-surface2/50 px-2 py-1 text-muted">{fa(f.buy ?? f.n)} شرط خرید · {fa(f.sell ?? 0)} شرط فروش</span>
+            <span className="num rounded-lg bg-surface2/50 px-2 py-1 text-muted">{fa(f.buy ?? f.n)} شرط خرید<Sep />{fa(f.sell ?? 0)} شرط فروش</span>
             <span className="mr-auto flex items-center gap-1.5 rounded-lg bg-surface2/50 px-2 py-0.5 text-muted">کد <button onClick={() => { toast.copy(code, 'کد استراتژی کپی شد') }} title="کپی کد" className="flex items-center gap-2 text-ink hover:text-brand-light"><b dir="ltr" className="font-mono tracking-wider">{code}</b>{I.copy}</button></span>
           </div>
         </div>
@@ -346,7 +348,7 @@ function CommonRun({ mode, list, close }) {
             </div>
             {res.length ? <div className="divide-y divide-line rounded-2xl border border-line">{res.map((x) => (
               <div key={x.s} className="flex items-center gap-3 px-4 py-3"><div className="min-w-0 flex-1"><b className="text-sm">{x.s}</b><div className="truncate text-[11px] text-muted">{x.n}</div></div>
-                <span className="num text-sm">{fa(x.p)}</span><span className={`num w-16 text-left text-xs font-bold ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</span></div>))}</div>
+                <span className="num text-sm">{fp(x.p)}</span><span className={`num w-16 text-left text-xs font-bold ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</span></div>))}</div>
               : <div className="grid h-40 place-items-center text-xs text-muted">نماد مشترکی بین این استراتژی‌ها پیدا نشد</div>}
           </div>
         ) : (
@@ -605,8 +607,8 @@ function RunResult() {
             <tbody className="divide-y divide-line">{lRows.map((x) => (
               <tr key={x.s} className="hover:bg-surface2/40">
                 <td className="px-5 py-3"><b>{x.s}</b><div className="text-[11px] text-muted">{x.n}</div></td>
-                <td className="num px-3 text-center"><span>{fa(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>
-                <td className="num px-3 text-center">{fa(x.close)}</td>
+                <td className="num px-3 text-center"><span>{fp(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>
+                <td className="num px-3 text-center">{fp(x.close)}</td>
                 <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => flip(x.s)} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.check} /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
               </tr>))}</tbody>
           </table>

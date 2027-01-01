@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import GL from './glyphs'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -157,7 +158,7 @@ export function FeatureLanding({ k, name, guest }) {
       <div className="relative mx-auto grid h-full max-w-[1240px] items-center gap-[clamp(20px,3.4vw,48px)] px-[clamp(20px,4vw,56px)] lg:grid-cols-[1fr_1fr]">
         <div>
           <motion.span {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1.5 text-xs font-bold backdrop-blur">
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white">{guest ? <Lock s={12} /> : <Crown s={12} />}</span>{f.tag}<span className="text-muted">· {guest ? 'با حساب کاربری' : `اشتراک ${f.plans.join(' و ')}`}</span></motion.span>
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white">{guest ? <Lock s={12} /> : <Crown s={12} />}</span>{f.tag}<span className="text-muted"><Sep />{guest ? 'با حساب کاربری' : `اشتراک ${f.plans.join(' و ')}`}</span></motion.span>
           <motion.h2 {...rise(.08)} className="mt-[min(24px,2.4vh)] text-balance text-[clamp(22px,min(2.7vw,4.6vh),42px)] font-black leading-[1.3] text-ink">{f.title}<br />
             <span className="relative inline-block">{f.accent}
               <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 right-0 h-3 w-full overflow-visible"><motion.path d="M4 9 C 80 2, 180 14, 296 5" fill="none" stroke="rgb(var(--brand-light))" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: .6, duration: .8, ease: 'easeOut' }} /></svg>
@@ -172,7 +173,7 @@ export function FeatureLanding({ k, name, guest }) {
               <span className="relative">{guest ? 'ورود / ثبت‌نام' : 'شروع ۵ روز رایگان'}</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="relative transition-transform group-hover:-translate-x-1"><path d={GL['arrow-left']} /></svg>
             </motion.button>
-            {guest ? <span className="text-xs text-muted">فقط با شماره موبایل، در چند ثانیه</span> : <span className="text-xs text-muted">سپس از <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه · <button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>}
+            {guest ? <span className="text-xs text-muted">فقط با شماره موبایل، در چند ثانیه</span> : <span className="text-xs text-muted">سپس از <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه<Sep /><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>}
           </motion.div>
         </div>
 

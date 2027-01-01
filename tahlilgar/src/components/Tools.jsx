@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Segment from './Segment'
 import GL from './glyphs'
 import { toast } from './Toast'
@@ -9,6 +10,7 @@ import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa, SYMBOLS } from '../data/market'
+import { fp, fv, amt, firstRange } from '../data/display'
 import { useSort, SortHead } from './sort'
 import EmptyState from './Empty'
 
@@ -153,7 +155,7 @@ function DiffBar({ now, next }) {
   const lo = Math.min(now, next) * 0.985, hi = Math.max(now, next) * 1.015, pos = (v) => ((v - lo) / (hi - lo)) * 100
   const M = ({ v, top }) => (
     <span className={`num absolute flex items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1' : 'top-full mt-1'}`} style={{ left: `${pos(v)}%`, transform: `translateX(${pos(v) > 70 ? '-100%' : pos(v) < 30 ? '0' : '-50%'})` }}>
-      <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fa(v)}</b>
+      <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fp(v)}</b>
     </span>
   )
   return (
@@ -248,7 +250,7 @@ function FilterMenu({ f, set }) {
   return (
     <div ref={ref} className="relative min-w-0 flex-1">
       <button onClick={() => setOpen(!open)} className={`flex h-10 w-full items-center gap-2 rounded-xl border bg-surface2/40 px-3 text-sm transition-colors ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
-        <span className="min-w-0 flex-1 truncate text-right"><span className="text-xs text-muted">{grp} · </span><b>{f}</b></span>
+        <span className="min-w-0 flex-1 truncate text-right"><span className="text-xs text-muted">{grp}<Sep /></span><b>{f}</b></span>
         <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d={GL['chevron-down']} /></svg>
       </button>
       {open && (
@@ -295,7 +297,7 @@ function RangeMenu({ v, set }) {
     </div>
   )
 }
-const RANGES = [['1m', '۱ ماه', 22], ['2m', '۲ ماه', 44], ['3m', '۳ ماه', 66], ['6m', '۶ ماه', 130], ['9m', '۹ ماه', 190], ['1y', '۱ سال', 250], ['2y', '۲ سال', 500]]
+const RANGES = [['1w', '۱ هفته', 5], ['1m', '۱ ماه', 22], ['2m', '۲ ماه', 44], ['3m', '۳ ماه', 66], ['6m', '۶ ماه', 130], ['9m', '۹ ماه', 190], ['1y', '۱ سال', 250], ['2y', '۲ سال', 500]]
 const LABEL = { pull: 'مقاومت شکسته‌شده', sr: 'خطوط حمایت و مقاومت', grow: 'خط حمایت', plain: 'نمودار قیمت' }
 // candle drawn on a [low, high] range bar: wick over the full range, body between open and close
 const Candle = ({ x, y, width, height, payload: d }) => {
@@ -314,7 +316,7 @@ const IconBtn = ({ label, on, onClick, children }) => (
 const jfmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })
 const tipDate = (back) => jfmt.format(new Date(Date.now() - back * 864e5))
 
-function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, fill }) {
+function ToolChart({ s, base, mode, initRange = mode === 'plain' ? firstRange({ '1d': '1w', '1w': '1w', '1m': '1m', '1y': '1y' }) : '6m', initType = 'line', noAdj, fill }) {
   const [r, setR] = useState(initRange), [type, setType] = useState(initType), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
   const box = useRef(null)
   const n = RANGES.find((x) => x[0] === r)[2]
@@ -330,7 +332,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
   }, [s, n, base, adj])
   const vs = data.flatMap((d) => (type === 'candle' ? [d.h, d.l] : [d.v])), lo = Math.min(...vs), hi = Math.max(...vs)
   // decimals for small prices (crypto / forex); share prices stay whole
-  const dp = hi < .001 ? 8 : hi < 1 ? 5 : hi < 10 ? 4 : hi < 1000 ? 2 : 0, nf = (v) => fa(dp ? v : Math.round(v), dp)
+  const dp = hi < .001 ? 8 : hi < 1 ? 5 : hi < 10 ? 4 : hi < 1000 ? 2 : 0, nf = (v) => fp(v, dp)
   // pullback: broken resistance through two peaks; sr: resistance through peaks + support through troughs
   const shown = useMemo(() => {
     if (adj === 'raw' || data.length < 4 || (mode !== 'pull' && mode !== 'sr') || (mode === 'sr' && data.length < 40)) return null
@@ -366,7 +368,7 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
             <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => tipDate(n - 1 - d.i)} rows={(d) => [
               type === 'candle' ? ['آخرین', nf(d.c), '#2E62FF'] : ['قیمت', nf(d.v), '#2E62FF'],
               type === 'candle' && ['کمترین - بیشترین', `${nf(d.l)} - ${nf(d.h)}`],
-              ['حجم', fa(d.vol * 96731 + (d.i * 7919) % 99991)],
+              ['حجم', fv(d.vol * 96731 + (d.i * 7919) % 99991)],
             ]} />} />
             <Bar yAxisId="v" dataKey="vol" isAnimationActive={false}>{data.map((d) => <Cell key={d.i} fill={d.up ? 'rgb(var(--up))' : 'rgb(var(--down))'} fillOpacity=".5" />)}</Bar>
             {type === 'line' ? <Line yAxisId="p" dataKey="v" stroke="#2E62FF" strokeWidth={2} dot={false} isAnimationActive={false} />
@@ -485,21 +487,21 @@ function PriceDiff({ rows }) {
   const items = useMemo(() => rows.map(([s, m, now, next, t]) => ({ key: 'pd' + s, s, m, mode: 'symbol', now, next, t,
     sym: { s, n: s, p: now, c: +((now / next - 1) * 100).toFixed(2), ind: MK[m], pe: +(4 + (s.length * 37 % 90) / 10).toFixed(1), mc: `${fa(5 + (s.charCodeAt(0) * 13) % 180)} همت` } })), [rows])
   return <List items={items} render={(x) => (<>
-    <Head s={x.s} m={x.m} t={`${x.t} · ۱۴۰۵/۰۹/۲۱`} />
-    <div className="mt-2 flex justify-between text-xs text-muted"><span>قیمت در حال معامله: <b className="num text-sm text-ink">{fa(x.now)}</b></span><span>قیمت روز بعد: <b className="num text-sm text-ink">{fa(x.next)}</b></span></div>
+    <Head s={x.s} m={x.m} t={`${x.t} | ۱۴۰۵/۰۹/۲۱`} />
+    <div className="mt-2 flex justify-between text-xs text-muted"><span>قیمت در حال معامله: <b className="num text-sm text-ink">{fp(x.now)}</b></span><span>قیمت روز بعد: <b className="num text-sm text-ink">{fp(x.next)}</b></span></div>
     <DiffBar now={x.now} next={x.next} />
   </>)} />
 }
 
 function Pullback() {
   const [mode, setMode] = useState('now')
-  const items = useMemo(() => (mode === 'now' ? PULL : PULL_OLD).map(([s, m, p]) => ({ key: mode + s, s, m, base: p, mode: 'pull', date: mode === 'now' ? '۱۴۰۵/۰۹/۱۸' : '۱۴۰۵/۰۹/۱۷', info: [['قیمت', fa(p)], ['بازه پولبک', '۶ ماه']] })), [mode])
+  const items = useMemo(() => (mode === 'now' ? PULL : PULL_OLD).map(([s, m, p]) => ({ key: mode + s, s, m, base: p, mode: 'pull', date: mode === 'now' ? '۱۴۰۵/۰۹/۱۸' : '۱۴۰۵/۰۹/۱۷', info: [['قیمت', fp(p)], ['بازه پولبک', '۶ ماه']] })), [mode])
   return (
     <>
       <Tabs id="pb-m" v={mode} set={setMode} opts={[['now', 'پولبک‌های فعلی'], ['old', 'پولبک‌های گذشته']]} />
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <div className="mt-2 text-xs text-muted">{mode === 'old' && <>قیمت: <b className="num ml-3 font-semibold text-ink">{fa(x.base)}</b></>}بازه پولبک: <b className="font-semibold text-ink">۶ ماه</b></div>
+        <div className="mt-2 text-xs text-muted">{mode === 'old' && <>قیمت: <b className="num ml-3 font-semibold text-ink">{fp(x.base)}</b></>}بازه پولبک: <b className="font-semibold text-ink">۶ ماه</b></div>
       </>)} />
     </>
   )
@@ -558,7 +560,7 @@ function BarSearch({ q, setQ, ph, extra = null }) {
 function Capital() {
   const [type, setType] = useState(0), [q, setQ] = useState('')
   const items = useMemo(() => CAP.filter(([s, n, ti]) => (!type || ti === type) && (!q.trim() || s.includes(q.trim()) || n.includes(q.trim())))
-    .map(([s, n, ti, t, d], i) => ({ key: 'cp' + s + t, s, name: n, base: 2000 + i * 3100, mode: 'plain', date: `${d} · ${t}`, ti, note: <Hi t={CAP_TYPES[ti]} /> })), [type, q])
+    .map(([s, n, ti, t, d], i) => ({ key: 'cp' + s + t, s, name: n, base: 2000 + i * 3100, mode: 'plain', date: `${d} | ${t}`, ti, note: <Hi t={CAP_TYPES[ti]} /> })), [type, q])
   return (
     <>
       <BarSearch q={q} setQ={setQ} ph="نماد یا نام شرکت" />
@@ -578,14 +580,14 @@ function Capital() {
 function SupRes() {
   const [side, setSide] = useState('sup'), [r, setR] = useState('1m')
   const items = useMemo(() => (side === 'sup' ? SR_SUP : SR_RES).map(([s, m, p]) => ({ key: side + s, s, m, base: p, mode: 'sr', range: '9m', date: '۱۴۰۵/۰۹/۱۸', p,
-    info: [[side === 'sup' ? 'قیمت حمایت' : 'قیمت مقاومت', <span className={side === 'sup' ? 'text-up' : 'text-down'}>{fa(p)}</span>]] })), [side])
+    info: [[side === 'sup' ? 'قیمت حمایت' : 'قیمت مقاومت', <span className={side === 'sup' ? 'text-up' : 'text-down'}>{fp(p)}</span>]] })), [side])
   return (
     <>
       <Tabs id="sr-s" v={side} set={setSide} opts={[['sup', 'حمایت'], ['res', 'مقاومت']]} />
       <div className="mb-3"><Segment full value={r} onChange={setR} items={SR_RANGES} /></div>
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted"><span>قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num font-semibold ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></span>
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted"><span>قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num font-semibold ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fp(x.p)}</b></span>
           <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${side === 'sup' ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>نزدیک خط {side === 'sup' ? 'حمایت' : 'مقاومت'} {SR_RANGES.find((o) => o[0] === r)[1]}ه</span></div>
       </>)} />
     </>
@@ -593,26 +595,26 @@ function SupRes() {
 }
 
 function SusVol() {
-  const items = useMemo(() => VOL.map(([s, m, p, c, v, avg]) => ({ key: 'sv' + s, s, m, base: p, mode: 'plain', date: '۱۰:۳۴:۲۴ · ۱۴۰۵/۰۹/۲۱', p, c, v, avg,
-    info: [['قیمت', <>{fa(p)} <Pc v={c} /></>], ['حجم معامله', fa(v)], ['م. حجم ۱ ماهه', fa(avg)], ['نسبت به میانگین', <span className={c >= 0 ? 'text-up' : 'text-down'}>{fa(v / avg, 1)}</span>]] })), [])
+  const items = useMemo(() => VOL.map(([s, m, p, c, v, avg]) => ({ key: 'sv' + s, s, m, base: p, mode: 'plain', date: '۱۰:۳۴:۲۴ | ۱۴۰۵/۰۹/۲۱', p, c, v, avg,
+    info: [['قیمت', <>{fp(p)} <Pc v={c} /></>], ['حجم معامله', fv(v)], ['م. حجم ۱ ماهه', fv(avg)], ['نسبت به میانگین', <span className={c >= 0 ? 'text-up' : 'text-down'}>{fa(v / avg, 1)}</span>]] })), [])
   return <List items={items} render={(x) => (<>
     <Head s={x.s} m={x.m} t={x.date} />
     <div className="mt-2 grid grid-cols-2 gap-y-1.5 text-xs text-muted">
-      <span>قیمت: <b className="num text-sm text-ink">{fa(x.p)}</b> <Pc v={x.c} /></span>
-      <span className="text-left">حجم: <b className="num text-sm text-ink">{fa(x.v)}</b></span>
+      <span>قیمت: <b className="num text-sm text-ink">{fp(x.p)}</b> <Pc v={x.c} /></span>
+      <span className="text-left">حجم: <b className="num text-sm text-ink">{fv(x.v)}</b></span>
       <span>نسبت به میانگین: <b className={`num text-base ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{fa(x.v / x.avg, 1)}</b></span>
-      <span className="text-left">م. ۱ ماهه: <b className="num text-ink">{fa(x.avg)}</b></span>
+      <span className="text-left">م. ۱ ماهه: <b className="num text-ink">{fv(x.avg)}</b></span>
     </div>
   </>)} />
 }
 
 function Queue({ rows, buy }) {
-  const items = useMemo(() => rows.map(([s, m, v, t], i) => ({ key: (buy ? 'qb' : 'qs') + s, s, m, base: 2000 + i * 2300, mode: 'plain', date: `${t} · ۱۴۰۵/۰۹/۲۱`, v,
-    info: [['حجم صف', fa(v)], ['صف', <span className={buy ? 'text-up' : 'text-down'}>{buy ? 'خرید' : 'فروش'}</span>]] })), [rows, buy])
+  const items = useMemo(() => rows.map(([s, m, v, t], i) => ({ key: (buy ? 'qb' : 'qs') + s, s, m, base: 2000 + i * 2300, mode: 'plain', date: `${t} | ۱۴۰۵/۰۹/۲۱`, v,
+    info: [['حجم صف', fv(v)], ['صف', <span className={buy ? 'text-up' : 'text-down'}>{buy ? 'خرید' : 'فروش'}</span>]] })), [rows, buy])
   return <List items={items} render={(x) => (<>
     <Head s={x.s} m={x.m} t={x.date} />
     <div className="mt-2 flex items-center justify-between text-xs text-muted">
-      <span>حجم: <b className="num text-sm text-ink">{fa(x.v)}</b></span>
+      <span>حجم: <b className="num text-sm text-ink">{fv(x.v)}</b></span>
       <span>صف: <b className={`text-sm ${buy ? 'text-up' : 'text-down'}`}>{buy ? 'خرید' : 'فروش'}</b></span>
     </div>
   </>)} />
@@ -624,14 +626,14 @@ function FilterRows({ f }) {
     const R = rnd(f.length * 31)
     return F_SYMS.map(([s, m], i) => {
       const c = (up ? 10 : -10) * (1 - i * .08) * (.85 + R() * .15), p = Math.round(500 + R() * 130000), cl = Math.round(p * (1 - (R() - .5) * .02)), cc = c * (.85 + R() * .15)
-      return { key: f + s, s, m, base: p, mode: 'plain', date: '۱۰:۳۵:۵۰ · ۱۴۰۵/۰۹/۲۱', p, c, cl, cc, info: [['فیلتر', f], ['آخرین', <>{fa(p)} <Pc v={c} /></>], ['پایانی', <>{fa(cl)} <Pc v={cc} /></>]] }
+      return { key: f + s, s, m, base: p, mode: 'plain', date: '۱۰:۳۵:۵۰ | ۱۴۰۵/۰۹/۲۱', p, c, cl, cc, info: [['فیلتر', f], ['آخرین', <>{fp(p)} <Pc v={c} /></>], ['پایانی', <>{fp(cl)} <Pc v={cc} /></>]] }
     })
   }, [f])
   return <List items={items} render={(x) => (<>
     <Head s={x.s} m={x.m} t={x.date} />
     <div className="mt-2 flex items-center justify-between text-xs text-muted">
-      <span>آخرین: <b className="num text-sm text-ink">{fa(x.p)}</b> <Pc v={x.c} /></span>
-      <span>پایانی: <b className="num text-sm text-ink">{fa(x.cl)}</b> <Pc v={x.cc} /></span>
+      <span>آخرین: <b className="num text-sm text-ink">{fp(x.p)}</b> <Pc v={x.c} /></span>
+      <span>پایانی: <b className="num text-sm text-ink">{fp(x.cl)}</b> <Pc v={x.cc} /></span>
     </div>
   </>)} />
 }
@@ -663,8 +665,8 @@ function Filters() {
 const QTOM = { buy: [['آبین', 2, 19430, 1.04, 19750, 2.7, '۱۲:۲۹:۵۶']], sell: [] }
 function QTomorrow() {
   const [side, setSide] = useState('buy')
-  const items = useMemo(() => QTOM[side].map(([s, m, last, lp, close, cp, t]) => ({ key: 'qt' + s, s, m, base: last, mode: 'plain', date: `${t} · ۱۴۰۵/۰۹/۲۱`, last, lp, close, cp,
-    info: [['آخرین', <>{fa(last)} <Pc v={lp} /></>], ['پایانی', <>{fa(close)} <Pc v={cp} /></>], ['صف احتمالی', side === 'buy' ? <span className="text-up">خرید</span> : <span className="text-down">فروش</span>]] })), [side])
+  const items = useMemo(() => QTOM[side].map(([s, m, last, lp, close, cp, t]) => ({ key: 'qt' + s, s, m, base: last, mode: 'plain', date: `${t} | ۱۴۰۵/۰۹/۲۱`, last, lp, close, cp,
+    info: [['آخرین', <>{fp(last)} <Pc v={lp} /></>], ['پایانی', <>{fp(close)} <Pc v={cp} /></>], ['صف احتمالی', side === 'buy' ? <span className="text-up">خرید</span> : <span className="text-down">فروش</span>]] })), [side])
   return (
     <>
       <Tabs id="qt-s" v={side} set={setSide} opts={[['buy', `صف خرید`], ['sell', `صف فروش`]]} />
@@ -672,8 +674,8 @@ function QTomorrow() {
         <>
           <Head s={x.s} m={x.m} t={x.date} />
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
-            <span>آخرین: <b className="num text-sm text-ink">{fa(x.last)}</b> <Pc v={x.lp} /></span>
-            <span>پایانی: <b className="num text-sm text-ink">{fa(x.close)}</b> <Pc v={x.cp} /></span>
+            <span>آخرین: <b className="num text-sm text-ink">{fp(x.last)}</b> <Pc v={x.lp} /></span>
+            <span>پایانی: <b className="num text-sm text-ink">{fp(x.close)}</b> <Pc v={x.cp} /></span>
           </div>
         </>
       )} />
@@ -732,7 +734,7 @@ function Rights() {
   const cols = [['نماد', 's'], ['قیمت حق تقدم', 'rp'], ['قیمت سهم', 'sp'], ['حاشیه سود', 'mp']]
   const base = useMemo(() => RIGHTS
     .map(([s, m, rp, sp, mg, mp, up]) => ({ key: 'rt' + s, s, m, base: rp, mode: 'plain', rp, sp, mg, mp, up,
-      info: [['قیمت حق تقدم', fa(rp)], ['قیمت سهم', fa(sp)], ['حاشیه سود', mg == null ? '-' : <>{fa(mg)} <span className="text-xs text-up">({fa(mp, 2)}٪)</span></>], ['بازار', MK[m]]] })), [])
+      info: [['قیمت حق تقدم', fp(rp)], ['قیمت سهم', fp(sp)], ['حاشیه سود', mg == null ? '-' : <>{fp(mg)} <span className="text-xs text-up">({fa(mp, 2)}٪)</span></>], ['بازار', MK[m]]] })), [])
   const [rows, so, tg] = useSort(base, { s: (r) => r.s, rp: (r) => r.rp, sp: (r) => r.sp, mp: (r) => r.mp })
   useAuto(rows)
   return (
@@ -744,9 +746,9 @@ function Rights() {
         <tbody>{rows.map((r) => (
           <tr key={r.key} onClick={() => pick(r)} className={`cursor-pointer border-t border-line/60 ${item?.key === r.key ? 'bg-brand/10' : 'hover:bg-surface2/30'}`}>
             <td className="px-2 py-2.5"><span className="flex items-center gap-1.5"><i className={`h-2 w-2 shrink-0 rounded-sm ${r.up ? 'bg-up' : 'bg-down'}`} /><span><b className="block font-bold">{r.s}</b><span className="text-[10px] text-muted">{MK[r.m]}</span></span></span></td>
-            <td className="num px-2 py-2.5">{fa(r.rp)}</td>
-            <td className="num px-2 py-2.5">{fa(r.sp)}</td>
-            <td className="num px-2 py-2.5">{r.mg == null ? '-' : <>{fa(r.mg)} <span className="block text-[10px] text-up">({fa(r.mp, 2)}٪)</span></>}</td>
+            <td className="num px-2 py-2.5">{fp(r.rp)}</td>
+            <td className="num px-2 py-2.5">{fp(r.sp)}</td>
+            <td className="num px-2 py-2.5">{r.mg == null ? '-' : <>{fp(r.mg)} <span className="block text-[10px] text-up">({fa(r.mp, 2)}٪)</span></>}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -760,7 +762,7 @@ function Holders() {
   const items = useMemo(() => HOLD.filter(([s, , h]) => !q.trim() || s.includes(q.trim()) || h.includes(q.trim()) || (SYMBOLS.find((x) => x.s === s)?.n || '').includes(q.trim()))
     .sort((a, b) => (sort === 'name' ? a[0].localeCompare(b[0], 'fa') : sort === 'value' ? b[3] - a[3] : Math.abs(b[5]) - Math.abs(a[5])))
     .map(([s, m, h, val, vol, vp, oldV, oldP, newV, newP], i) => ({ key: 'ho' + s, s, m, h, val, vol, vp, oldV, oldP, newV, newP, base: 1500 + i * 2700, mode: 'plain', date: '۱۴۰۵/۰۹/۲۱',
-      info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{big(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{big(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{big(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
+      info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{fv(vol, big)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{fv(oldV, big)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{fv(newV, big)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
   const helpBtn = useMemo(() => <button onClick={() => setHelp(true)} title="راهنما" aria-label="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>, [])
   return (
     <>
@@ -776,8 +778,8 @@ function Holders() {
         <div className="mt-2.5 flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5">
             <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${x.vol >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{x.vol >= 0 ? 'خرید' : 'فروش'}</span>
-            <b className={`num text-sm ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(x.vol))}</b>
-            <span className="num text-[11px] text-muted">· ارزش {big(x.val)}</span>
+            <b className={`num text-sm ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{fv(Math.abs(x.vol), big)}</b>
+            <span className="num text-[11px] text-muted"><Sep />ارزش {big(x.val)}</span>
           </span>
           <span className="num flex items-center gap-1 text-xs" dir="ltr">
             <span className="text-muted">{fa(x.oldP, 2)}٪</span>
@@ -866,7 +868,7 @@ function Commodities() {
         <div className="flex items-center gap-3">
           <GoodsIcon n={x.name} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink transition-colors group-hover:text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time} · {x.date}</span></div>
+            <div className="flex items-center justify-between gap-2"><b className="text-sm text-ink transition-colors group-hover:text-brand-light">{x.name}</b><span className="num text-[11px] text-muted">{x.time}<Sep />{x.date}</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
           </div>
         </div>
@@ -983,7 +985,7 @@ function NewsList() {
         <>
           <b className="line-clamp-2 text-sm leading-6">{x.t}</b>
           {cfg.sum && <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted">{x.body}</p>}
-          <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d} · {x.h}</span></div>
+          <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold text-brand-light">{x.src}</span><span className="num text-muted">{x.d}<Sep />{x.h}</span></div>
         </>
       )} />
       <Modal side open={open} onClose={() => setOpen(false)} title="تنظیمات اخبار"
@@ -1012,7 +1014,7 @@ function NewsList() {
 function NewsView({ n }) {
   return (
     <article className="py-1">
-      <div className="flex items-center gap-2 text-xs"><span className="rounded-md bg-brand/15 px-2 py-0.5 font-semibold text-brand-light">{n.src}</span><span className="num text-muted">{n.d} · {n.h}</span></div>
+      <div className="flex items-center gap-2 text-xs"><span className="rounded-md bg-brand/15 px-2 py-0.5 font-semibold text-brand-light">{n.src}</span><span className="num text-muted">{n.d}<Sep />{n.h}</span></div>
       <h1 className="mt-3 text-xl font-extrabold leading-9">{n.t}</h1>
       <p className="mt-4 text-[15px] leading-8 text-ink/90">{n.body}</p>
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-line bg-surface2/25 p-4 dark:bg-card">
@@ -1051,7 +1053,7 @@ function FundsTable({ t, sum }) {
         {sum && <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
           <span>{out ? 'خروج' : 'ورود'} پول <b className={`num ${out ? 'text-down' : 'text-up'}`}>{String(sum[2]).replace('−', '')}</b></span>
           <span>حجم <b className="num text-ink">{sum[0]}</b></span><span>ارزش <b className="num text-ink">{sum[1]}</b></span>
-          {F && <span><b className="num text-ink">{fa(rows.length)}</b> صندوق · <b className="num text-up">{fa(up)}</b> مثبت · <b className="num text-down">{fa(rows.length - up)}</b> منفی</span>}
+          {F && <span><b className="num text-ink">{fa(rows.length)}</b> صندوق<Sep /><b className="num text-up">{fa(up)}</b> مثبت<Sep /><b className="num text-down">{fa(rows.length - up)}</b> منفی</span>}
         </div>}
       </div>
       {!F ? <Empty t="داده نمونه برای این دسته اضافه نشده است" /> : <>
@@ -1062,9 +1064,9 @@ function FundsTable({ t, sum }) {
         <div className="scroll-y min-h-0 flex-1">{sorted.map((x) => (
           <div key={x.s} className={`grid ${FUND_GRID} items-center gap-2 border-b border-line/60 px-5 py-2.5 text-sm transition-colors hover:bg-surface2/50`}>
             <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lp >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>
-            <span className="num text-center"><b className="text-xs">{fa(x.last)}</b> {fpc(x.lp)}</span>
-            <span className="num text-center"><b className="text-xs">{fa(x.close)}</b> {fpc(x.cp)}</span>
-            <span className="num text-center">{x.nav ? <><b className="text-xs">{big(x.nav)}</b> {fpc(x.bub)}</> : <span className="text-muted">-</span>}</span>
+            <span className="num text-center"><b className="text-xs">{fp(x.last)}</b> {fpc(x.lp)}</span>
+            <span className="num text-center"><b className="text-xs">{fp(x.close)}</b> {fpc(x.cp)}</span>
+            <span className="num text-center">{x.nav ? <><b className="text-xs">{big(amt(x.nav))}</b> {fpc(x.bub)}</> : <span className="text-muted">-</span>}</span>
             <span className="num text-center">{fpc(x.m1)} {fpc(x.y1)}</span>
           </div>
         ))}</div>
@@ -1092,7 +1094,7 @@ function Crypto() {
         <div className="flex items-center gap-3">
           {x.fx ? <PairIcon s={x.s} /> : <CoinIcon s={x.s} />}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light" dir="ltr">{x.s}</b><span className="num text-[11px] text-muted">{x.time} · ۱۴۰۵/۰۹/۲۲</span></div>
+            <div className="flex items-center justify-between gap-2"><b className="text-sm text-brand-light" dir="ltr">{x.s}</b><span className="num text-[11px] text-muted">{x.time}<Sep />۱۴۰۵/۰۹/۲۲</span></div>
             <div className="mt-1 flex items-center justify-between gap-2"><b className="num text-sm" dir="ltr">{fa(x.p, x.d)}</b><Chg c={x.c} p={x.pc} d={x.cd} /></div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import GL from './glyphs'
 import { motion } from 'framer-motion'
 import { fa } from '../data/market'
+import { fp, fv, unitName } from '../data/display'
 
 // The live sample at the top of a settings page: one low strip that stays put while the options below it change or scroll.
 // Its height is in px, so it never moves while the text size changes.
@@ -22,7 +23,7 @@ export function LookPreview() {
           <span className="mt-1 block truncate text-xs">حجم معاملات <span className="num">{fa(142.6, 1)}</span> میلیون</span>
         </div>
         <div className="shrink-0 text-left">
-          <b className="num block text-xl">{fa(6420)}</b>
+          <b className="num block text-xl">{fp(6420)}</b>
           <span dir="ltr" className="num block text-xs text-up">+{fa(2.84, 2)}٪</span>
         </div>
       </div>
@@ -67,7 +68,7 @@ const PATHS = {
   '1y': ['یک سال', 'M0 54 L12 48 L24 52 L36 38 L48 44 L60 30 L72 42 L84 50 L96 36 L108 26 L120 34 L132 18 L144 28 L156 14 L168 22 L180 8 L200 12'],
 }
 export function DataPreview({ d }) {
-  const [rt, path] = PATHS[d.range] || PATHS['1m'], toman = d.unit !== 'rial'
+  const [rt, path] = PATHS[d.range] || PATHS['1m']
   return (
     <Preview>
       <div className="grid min-w-0 flex-1 grid-cols-3 divide-x divide-x-reverse divide-line">
@@ -75,8 +76,8 @@ export function DataPreview({ d }) {
           <div key={s} className="relative flex min-w-0 flex-col justify-center gap-1 px-4">
             {d.flash && i === 0 && <motion.i aria-hidden className="absolute inset-0 bg-up" initial={{ opacity: 0 }} animate={{ opacity: [0, .18, 0] }} transition={{ duration: .9, repeat: Infinity, repeatDelay: 1.6 }} />}
             <div className="relative flex items-center justify-between gap-2"><b className="truncate text-[13px]">{s}</b><span dir="ltr" className={`num text-[11px] ${c > 0 ? 'text-up' : 'text-down'}`}>{c > 0 ? '+' : ''}{fa(c, 2)}٪</span></div>
-            <div className="relative flex items-baseline gap-1 whitespace-nowrap"><b className="num text-lg">{fa(toman ? p / 10 : p, toman ? 1 : 0)}</b><span className="text-[11px] text-muted">{toman ? 'تومان' : 'ریال'}</span></div>
-            <span className="relative truncate text-[11px] text-muted">حجم <span className="num">{d.vol === 'short' ? <span dir="ltr">{fa(v, 1)} M</span> : fa(Math.round(v * 1e6))}</span></span>
+            <div className="relative flex items-baseline gap-1 whitespace-nowrap"><b className="num text-lg">{fp(p)}</b><span className="text-[11px] text-muted">{unitName()}</span></div>
+            <span className="relative truncate text-[11px] text-muted">حجم <span className="num">{fv(v * 1e6)}</span></span>
           </div>
         ))}
         <div className="flex min-w-0 flex-col px-4 py-3">

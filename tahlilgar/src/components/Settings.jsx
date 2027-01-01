@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Swap from './Swap'
 import Segment from './Segment'
 import { LookPreview, NotifPreview, DataPreview } from './SettingsPreview'
@@ -11,6 +12,7 @@ import { Dropdown, Modal } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
+import { display } from '../data/display'
 import { toast } from './Toast'
 
 export const SIZES = [['s', 'کوچک', 14], ['m', 'متوسط', 16], ['l', 'بزرگ', 17], ['xl', 'خیلی بزرگ', 18]]
@@ -187,7 +189,7 @@ function Notifications() {
 }
 
 function DataDisplay() {
-  const [d, set] = usePref('set-data', { unit: 'rial', vol: 'short', range: '1m', colors: 'gr', flash: true })
+  const [d, setD] = display.use(), set = (patch) => setD({ ...d, ...patch })
   return (
     <Page head={<Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />} preview={<DataPreview d={d} />}>
         <Card>
@@ -220,7 +222,7 @@ function Account() {
         <div className="flex flex-col items-center pb-4 text-center">
           <PhotoPicker photo={f.photo} onPick={(photo) => setF((x) => ({ ...x, photo }))} />
           <b className="mt-2 max-w-full truncate text-lg font-black leading-7">{f.name.trim() || 'بدون نام'}</b>
-          <span className="text-xs leading-5 text-muted">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]} · <span className="num">{fa(sess.days)}</span> روز مانده</>}</span>
+          <span className="text-xs leading-5 text-muted">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<Sep /><span className="num">{fa(sess.days)}</span> روز مانده</>}</span>
         </div>
         <div className="space-y-3.5 rounded-2xl border border-line bg-surface2/20 p-5">
           <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 168px), 1fr))' }}>

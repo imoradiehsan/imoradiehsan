@@ -7,8 +7,9 @@ import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { makeBars } from './TVChart'
 import { fa } from '../data/market'
+import { fp, fv, firstRange, DAILY } from '../data/display'
 
-const RANGES = [['۱ ماه', 22], ['۲ ماه', 44], ['۳ ماه', 66], ['۶ ماه', 130], ['۹ ماه', 195], ['۱ سال', 260], ['۲ سال', 320]]
+const RANGES = [['۱ هفته', 5], ['۱ ماه', 22], ['۲ ماه', 44], ['۳ ماه', 66], ['۶ ماه', 130], ['۹ ماه', 195], ['۱ سال', 260], ['۲ سال', 320]]
 const UP = 'rgb(var(--up))', DOWN = 'rgb(var(--down))'
 const short = (n) => n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, n >= 1e7 ? 0 : 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 0) + ' K' : fa(n)
 const pdate = (t) => new Date(t * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })
@@ -67,7 +68,7 @@ function Pane({ ctx, id, title, h, max, min = 0, fmt, children, tip }) {
   }
 
 export default function RealPower({ sym }) {
-  const [type, setType] = useState('line'), [unit, setUnit] = useState('vol'), [adj, setAdj] = useState(true), [range, setRange] = useState('۱ ماه')
+  const [type, setType] = useState('line'), [unit, setUnit] = useState('vol'), [adj, setAdj] = useState(true), [range, setRange] = useState(() => firstRange(DAILY))
   const [hover, setHover] = useState(null)
   const box = useRef(null); const [W, setW] = useState(640), [H, setH] = useState(700)
   useEffect(() => { const ro = new ResizeObserver(([e]) => { setW(e.contentRect.width); setH(e.contentRect.height) }); ro.observe(box.current); return () => ro.disconnect() }, [])
@@ -107,7 +108,7 @@ export default function RealPower({ sym }) {
   const side = (k) => data.map((d) => unit === 'vol' ? [d[k].b, d[k].s] : [d[k].b / d.v * 100, d[k].s / d.v * 100])
   const realV = side('real'), legalV = side('legal')
   const vmaxR = unit === 'vol' ? nice(Math.max(...realV.flat())) : 100, vmaxL = unit === 'vol' ? nice(Math.max(...legalV.flat())) : 100
-  const fmtU = (t) => unit === 'vol' ? short(t) : fa(t) + '٪'
+  const fmtU = (t) => unit === 'vol' ? fv(t, short) : fa(t) + '٪'
   const pmin = Math.min(...data.map((d) => d.l)), pmax = Math.max(...data.map((d) => d.h)), pad = (pmax - pmin) * .1
   const vmax = Math.max(...data.map((d) => d.v)), perMax = nice(Math.max(...data.flatMap((d) => [d.pb, d.ps])))
 
@@ -121,7 +122,7 @@ export default function RealPower({ sym }) {
         <RangeDrop value={range} set={setRange} />
       </div>
       <div ref={box} className="min-h-0 flex-1 select-none overflow-hidden" dir="ltr" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
-        <Pane ctx={ctx} id={0} title={sym.s} h={hPrice} min={pmin - pad} max={pmax + pad} fmt={(t) => fa(Math.round(t))} tip={(d) => type === 'candle' ? [['اولین', fa(Math.round(d.o))], ['آخرین', fa(Math.round(d.c))], ['بیشترین', fa(Math.round(d.h))], ['کمترین', fa(Math.round(d.l))], ['حجم', fa(d.v)]] : [['قیمت', fa(Math.round(d.c))], ['حجم', fa(d.v)]]}>
+        <Pane ctx={ctx} id={0} title={sym.s} h={hPrice} min={pmin - pad} max={pmax + pad} fmt={fp} tip={(d) => type === 'candle' ? [['اولین', fp(d.o)], ['آخرین', fp(d.c)], ['بیشترین', fp(d.h)], ['کمترین', fp(d.l)], ['حجم', fv(d.v)]] : [['قیمت', fp(d.c)], ['حجم', fv(d.v)]]}>
           {(y) => <>
             {data.map((d, i) => { const hgt = d.v / vmax * 50; return <rect key={'v' + i} x={X(i) - step * .3} width={step * .6} y={y(pmin - pad) - hgt} height={hgt} fill={d.c >= d.o ? UP : DOWN} opacity=".35" /> })}
             {type === 'line'
@@ -130,9 +131,9 @@ export default function RealPower({ sym }) {
             {hd && <><line x1={padL} x2={padL + cw} y1={y(hd.c)} y2={y(hd.c)} stroke="rgb(var(--down) / .7)" /><circle cx={X(hover)} cy={y(hd.c)} r="4" fill="#3C7CFF" stroke="rgb(var(--surface))" strokeWidth="2" /></>}
           </>}
         </Pane>
-        <Pane ctx={ctx} id={1} title={`${unit === 'vol' ? 'حجم' : 'درصد'} خرید و فروش حقیقی`} h={hSub} max={vmaxR} fmt={fmtU} tip={(d) => [['حجم خرید', short(d.real.b)], ['تعداد خرید', fa(d.real.bn)], ['حجم فروش', short(d.real.s)], ['تعداد فروش', fa(d.real.sn)]]}>{(y) => bars2(y, realV)}</Pane>
-        <Pane ctx={ctx} id={2} title={`${unit === 'vol' ? 'حجم' : 'درصد'} خرید و فروش حقوقی`} h={hSub} max={vmaxL} fmt={fmtU} tip={(d) => [['حجم خرید', short(d.legal.b)], ['تعداد خرید', fa(d.legal.bn)], ['حجم فروش', short(d.legal.s)], ['تعداد فروش', fa(d.legal.sn)]]}>{(y) => bars2(y, legalV)}</Pane>
-        <Pane ctx={ctx} id={3} title="سرانه حجم معامله شده حقیقی" h={hSub} max={perMax} fmt={short} tip={(d) => [['سرانه حجم خریدار', fa(Math.round(d.pb))], ['سرانه حجم فروشنده', fa(Math.round(d.ps))], ['قدرت خریدار', fa(d.pb / d.ps, 2)]]}>{(y) => bars2(y, data.map((d) => [d.pb, d.ps]))}</Pane>
+        <Pane ctx={ctx} id={1} title={`${unit === 'vol' ? 'حجم' : 'درصد'} خرید و فروش حقیقی`} h={hSub} max={vmaxR} fmt={fmtU} tip={(d) => [['حجم خرید', fv(d.real.b, short)], ['تعداد خرید', fa(d.real.bn)], ['حجم فروش', fv(d.real.s, short)], ['تعداد فروش', fa(d.real.sn)]]}>{(y) => bars2(y, realV)}</Pane>
+        <Pane ctx={ctx} id={2} title={`${unit === 'vol' ? 'حجم' : 'درصد'} خرید و فروش حقوقی`} h={hSub} max={vmaxL} fmt={fmtU} tip={(d) => [['حجم خرید', fv(d.legal.b, short)], ['تعداد خرید', fa(d.legal.bn)], ['حجم فروش', fv(d.legal.s, short)], ['تعداد فروش', fa(d.legal.sn)]]}>{(y) => bars2(y, legalV)}</Pane>
+        <Pane ctx={ctx} id={3} title="سرانه حجم معامله شده حقیقی" h={hSub} max={perMax} fmt={(t) => fv(t, short)} tip={(d) => [['سرانه حجم خریدار', fv(d.pb)], ['سرانه حجم فروشنده', fv(d.ps)], ['قدرت خریدار', fa(d.pb / d.ps, 2)]]}>{(y) => bars2(y, data.map((d) => [d.pb, d.ps]))}</Pane>
         <svg width={W} height={34} className="block">
           {ticksX.map((i) => { const x = X(i), a = x < padL + 28 ? 'start' : x > padL + cw - 28 ? 'end' : 'middle'; return <g key={i}><line x1={x} x2={x} y1={0} y2={5} stroke="rgb(var(--line))" /><text x={x} y={21} fontSize="10" fill="rgb(var(--muted))" textAnchor={a} className="num">{pdate(data[i].t)}</text></g> })}
         </svg>

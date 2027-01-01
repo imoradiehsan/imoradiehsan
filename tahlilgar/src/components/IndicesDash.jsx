@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
 import { fa, digits, SYMBOLS } from '../data/market'
+import { fv } from '../data/display'
 import { series, INDEX, INDUSTRIES } from './Indices'
 import { toast } from './Toast'
 import { needPlan } from '../data/session'
@@ -133,7 +134,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         </div>
         {/* key market stats under the chart */}
         <div className="-mx-4 -mb-4 mt-3 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-px overflow-hidden rounded-b-2xl border-t border-line bg-surface">
-          {[['ارزش معاملات', big(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', big(base.vol)]].map(([k, v]) => (
+          {[['ارزش معاملات', big(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', fv(base.vol, big)]].map(([k, v]) => (
             <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-xs text-muted">{k}</span><b className="num mt-1 block whitespace-nowrap text-base">{v}</b></div>
           ))}
           {[['مثبت / منفی', base.pos, base.neg], ['صف خرید / صف فروش', base.qb, base.qs]].map(([k, a, b]) => (
