@@ -12,9 +12,11 @@ import MarketMap from './MarketMap'
 import { ChartTip } from './Tooltip'
 import Opinions from './Social'
 import { ARTICLES, ArticleBody } from './Learn'
+import EmptyState from './Empty'
+import { FabBar, FAB_TEXT, useFabHidden } from './Fab'
 
 /* ---------- shared selection: right panel picks, left panel shows ---------- */
-let st = { sec: 'map', strat: 0, art: 0, chainU: 'شپنا' }; const subs = new Set()
+let st = { sec: 'map', strat: 0, art: 0, chainU: 'شپنا', picks: [], step: 1 }; const subs = new Set()
 export const setOpt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useOpt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
@@ -99,20 +101,22 @@ const SI = {
   straddle: 'M3 17h18M7 17l5-8 5 8M12 9V5',
 }
 export const STRATS = [
-  { k: 'married', t: 'بیمه سهام', en: 'Married Put', c: 'bg-brand/15 text-brand-light', side: 'p' },
-  { k: 'longput', t: 'کسب سود در بازار نزولی', en: 'Long Put', c: 'bg-down/15 text-down', side: 'p' },
-  { k: 'longcall', t: 'خرید نسیه سهام', en: 'Long Call', c: 'bg-up/15 text-up', side: 'c' },
-  { k: 'last', t: 'کسب سود لحظه آخری', en: '', c: 'bg-amber-400/15 text-amber-400', side: 'c' },
-  { k: 'covered', t: 'سود مضاعف از سهامداری', en: 'Covered Call', c: 'bg-cyan-400/15 text-cyan-400', side: 'c' },
-  { k: 'straddle', t: 'کسب سود اهرمی در بازار پر نوسان', en: 'Long Straddle & Strangle', c: 'bg-violet-400/15 text-violet-400' },
+  { k: 'married', view: 'صعودی با احتیاط', vt: 'up', d: 'برای سهمی که دارید، در برابر افت شدید قیمت بیمه بخرید', t: 'بیمه سهام', en: 'Married Put', c: 'bg-brand/15 text-brand-light', side: 'p' },
+  { k: 'longput', view: 'نزولی', vt: 'down', d: 'بدون داشتن سهم، از افت قیمت آن سود ببرید', t: 'کسب سود در بازار نزولی', en: 'Long Put', c: 'bg-down/15 text-down', side: 'p' },
+  { k: 'longcall', view: 'صعودی', vt: 'up', d: 'با پرداخت مبلغ کم، سهم را برای خرید در آینده رزرو کنید', t: 'خرید نسیه سهام', en: 'Long Call', c: 'bg-up/15 text-up', side: 'c' },
+  { k: 'last', view: 'کوتاه‌مدت', vt: 'amber', d: 'در آخرین روزهای سررسید، سهم را زیر قیمت بازار بخرید', t: 'کسب سود لحظه آخری', en: '', c: 'bg-amber-400/15 text-amber-400', side: 'c' },
+  { k: 'covered', view: 'خنثی تا صعودی', vt: 'up', d: 'از سهمی که دارید، درآمد اضافه از فروش اختیار خرید بگیرید', t: 'سود مضاعف از سهامداری', en: 'Covered Call', c: 'bg-cyan-400/15 text-cyan-400', side: 'c' },
+  { k: 'straddle', view: 'پرنوسان', vt: 'violet', d: 'از حرکت شدید قیمت به هر سمتی سود ببرید', t: 'کسب سود اهرمی در بازار پر نوسان', en: 'Long Straddle & Strangle', c: 'bg-violet-400/15 text-violet-400' },
 ]
+const VT = { up: 'bg-up/15 text-up', down: 'bg-down/15 text-down', amber: 'bg-amber-400/15 text-amber-400', violet: 'bg-violet-400/15 text-violet-400' }
+const FUNDS = ['اهرم', 'موج', 'اطلس', 'توان', 'فیروزه', 'کاریس', 'جوانه کوچک', 'هم تراز']
 const OPT_ARTS = ARTICLES.filter((a) => a.cat === 'option').slice().reverse()
 
-function Row({ on, onClick, ico, tile, t, d, locked }) {
+function Row({ on, onClick, ico, tile, t, d, locked, tag }) {
   return (
     <button onClick={onClick} className={`${card} flex w-full items-center gap-3 p-3 text-right transition-colors ${on ? '!border-brand/60 !bg-brand/10' : 'hover:border-brand/40'}`}>
       <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tile}`}>{ico}</span>
-      <span className="min-w-0 flex-1"><b className="block truncate text-sm">{t}</b>{d && <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>}</span>
+      <span className="min-w-0 flex-1"><b className="block truncate text-sm">{t}</b>{tag ? <span className="mt-1 flex min-w-0 items-center gap-1.5">{tag}<span className="truncate text-[11px] text-muted">{d}</span></span> : d && <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>}</span>
       {locked && <span title="نیازمند اشتراک آپشن" className="rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">اشتراک</span>}
       <ChevronLeft set="light" size={16} primaryColor="currentColor" />
     </button>
@@ -161,7 +165,7 @@ export function OptionList({ c }) {
   )
   return (
     <div className="scroll-y h-full space-y-2 p-3">{STRATS.map((x, i) => (
-      <Row key={x.k} on={o.strat === i} onClick={() => setOpt({ strat: i })} ico={I(SI[x.k], 22)} tile={x.c} t={x.t} d={x.en && `(استراتژی ${x.en})`} />))}</div>
+      <Row key={x.k} on={o.strat === i} onClick={() => setOpt({ strat: i, step: 1 })} ico={I(SI[x.k], 22)} tile={x.c} t={x.t} d={x.d} tag={<span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${VT[x.vt]}`}>{x.view}</span>} />))}</div>
   )
 }
 
@@ -341,38 +345,85 @@ function colsOf(k) {
 const GET = { cost: (x) => x.cost, k: (x) => x.c.K, lev: (x) => x.lev ?? x.c.lev, loss: (x) => x.loss, be: (x) => x.c.be, net: (x) => x.net, inc: (x) => x.inc }
 
 function Wizard({ s }) {
-  const [picked, setPicked] = useState([]), [step, setStep] = useState(1), [chart, setChart] = useState(null)
+  const o = useOpt(), picked = o.picks, step = o.step
+  const setPicked = (f) => setOpt({ picks: typeof f === 'function' ? f(st.picks) : f }), setStep = (n) => setOpt({ step: n })
+  const [chart, setChart] = useState(null), [q, setQ] = useState(''), [kind, setKind] = useState('all')
   const rows = useMemo(() => step === 2 ? results(s.k, picked) : [], [step, picked, s.k])
   const [sorted, so, toggle] = useSort(rows, GET)
-  const cols = colsOf(s.k), all = picked.length === UNDER.length
+  const cols = colsOf(s.k)
+  const count = useMemo(() => Object.fromEntries(UNDER.map(([n]) => [n, ALL.filter((c) => c.name === n).length])), [])
+  const list = UNDER.filter(([n]) => n.includes(q.trim()) && (kind === 'all' || (kind === 'fund') === FUNDS.includes(n)))
   const flip = (n) => setPicked((p) => p.includes(n) ? p.filter((x) => x !== n) : [...p, n])
+  const allShown = list.length > 0 && list.every(([n]) => picked.includes(n))
+  const scroller = useRef(null), hidden = useFabHidden(scroller)
+  const chip = (on, t, f, key) => <button key={key ?? t} onClick={f} className={`h-8 rounded-lg px-3 text-xs transition-colors ${on ? 'bg-brand/15 font-bold text-brand-light ring-1 ring-brand/50' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{t}</button>
+  const Step = ({ n, t }) => {
+    const on = step === n, done = step > n
+    return <button disabled={n === 2 && !picked.length} onClick={() => setStep(n)} className={`flex items-center gap-2 text-xs transition-colors disabled:cursor-not-allowed ${on ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
+      <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${on ? 'bg-brand text-white' : done ? 'bg-up/20 text-up' : 'bg-surface2 text-muted'}`}>{done ? I('M5 12.5l4.5 4.5L19 7', 13) : fa(n)}</span>{t}</button>
+  }
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col pb-24">
-      <div className="mb-3 flex items-center gap-3 px-5">
-        <span className={`grid h-10 w-10 place-items-center rounded-xl ${s.c}`}>{I(SI[s.k], 20)}</span>
-        <div className="min-w-0 flex-1"><b className="block text-sm">{s.t}</b><span className="text-[11px] text-muted">{s.en ? `استراتژی ${s.en} · ` : ''}مرحله {fa(step)} از ۲: {step === 1 ? 'نمادهای پایه را انتخاب کنید' : `${fa(rows.length)} پیشنهاد`}</span></div>
-      </div>
-      {step === 1 ? (
-        <div className="scroll-y min-h-0 flex-1 px-5"><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{UNDER.map(([n]) => {
-          const on = picked.includes(n)
-          return <button key={n} onClick={() => flip(n)} className={`${card} flex h-12 items-center gap-2.5 px-3 text-right text-sm transition-colors ${on ? '!border-brand/60 !bg-brand/10' : 'hover:border-brand/40'}`}>
-            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 ${on ? 'border-brand bg-brand text-white' : 'border-brand/60'}`}>{on && I('M5 12.5l4.5 4.5L19 7', 14)}</span><span className="truncate">{n}</span></button>
-        })}</div></div>
-      ) : rows.length ? (
-        <div className="scroll-y min-h-0 flex-1 overflow-x-auto border-t border-line">
-          <table className="w-full border-collapse text-xs">
-            <thead><tr>{cols.map((c, i) => <th key={i} className="sticky top-0 z-10 whitespace-nowrap bg-surface px-3 py-2.5 text-center text-[11px] font-medium text-muted">{c.s ? <SortHead label={c.h} k={c.s} s={so} toggle={toggle} /> : c.h}</th>)}</tr></thead>
-            <tbody>{sorted.map((x, i) => <tr key={x.c.sym + (x.c2?.sym || '') + i} className="border-b border-line/60 hover:bg-surface2/40">{cols.map((c, j) => <td key={j} className="whitespace-nowrap px-3 py-2 text-center">{c.chart
-              ? <button onClick={() => setChart(x)} title="نمودار سود و زیان" className="mx-auto grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-brand-light">{I('M3 17l5-5 4 3 8-8M3 21h18', 18)}</button> : c.f(x)}</td>)}</tr>)}</tbody>
-          </table>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      {/* strategy header + steps */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pb-4">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${s.c}`}>{I(SI[s.k], 22)}</span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2"><b className="truncate text-[15px]">{s.t}</b><span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${VT[s.vt]}`}>{s.view}</span></div>
+            <p className="mt-0.5 truncate text-xs text-muted">{s.d}{s.en ? ` · ${s.en}` : ''}</p>
+          </div>
         </div>
-      ) : <div className={`${card} grid flex-1 place-items-center p-6 text-center text-sm text-muted`}>برای نمادهای انتخاب‌شده در حال حاضر پیشنهادی برای این استراتژی وجود ندارد.</div>}
-      <div className="absolute inset-x-5 bottom-5 flex gap-2">
-        {step === 1 ? <>
-          <button disabled={!picked.length} onClick={() => setStep(2)} className="h-12 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">مرحله بعد{picked.length ? ` (${fa(picked.length)} نماد)` : ''}</button>
-          <button onClick={() => setPicked(all ? [] : UNDER.map(([n]) => n))} className="h-12 bg-surface px-6 rounded-xl border border-line text-sm text-muted hover:text-ink">{all ? 'حذف انتخاب‌ها' : 'انتخاب همه'}</button>
-        </> : <button onClick={() => setStep(1)} className="h-12 flex-1 bg-surface rounded-xl border border-line text-sm text-muted hover:text-ink">مرحله قبل</button>}
+        <div className="flex items-center gap-3">
+          <Step n={1} t="انتخاب نماد پایه" /><span className="h-px w-8 bg-line" /><Step n={2} t="پیشنهادها" />
+        </div>
       </div>
+      {step === 1 ? <>
+        <div className="flex flex-wrap items-center gap-2 border-y border-line px-5 py-2.5">
+          <label className="flex h-9 min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
+            <span className="text-muted">{I('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4', 16)}</span>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد پایه" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
+            {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">{I('M6 6l12 12M18 6 6 18', 14)}</button>}
+          </label>
+          <div className="flex items-center gap-1">{[['all', 'همه'], ['stock', 'سهام'], ['fund', 'صندوق']].map(([k, t]) => chip(kind === k, t, () => setKind(k), k))}</div>
+          <span className="flex-1" />
+          <span className="text-xs text-muted"><b className="num text-ink">{fa(picked.length)}</b> از <span className="num">{fa(UNDER.length)}</span> انتخاب شده</span>
+          <button disabled={!list.length} onClick={() => setPicked((p) => allShown ? p.filter((n) => !list.some(([x]) => x === n)) : [...new Set([...p, ...list.map(([n]) => n)])])} className="h-8 rounded-lg px-2 text-xs font-bold text-brand-light hover:bg-brand/10 disabled:opacity-40">{allShown ? 'حذف انتخاب‌ها' : q || kind !== 'all' ? 'انتخاب نتایج' : 'انتخاب همه'}</button>
+          {picked.length > 0 && <button onClick={() => setPicked([])} className="h-8 rounded-lg px-2 text-xs text-muted hover:bg-surface2 hover:text-ink">پاک کردن</button>}
+        </div>
+        <div ref={scroller} className="scroll-y min-h-0 flex-1 px-5 pb-24 pt-4">
+          {list.length ? <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">{list.map(([n, , pr]) => {
+            const on = picked.includes(n)
+            return <button key={n} onClick={() => flip(n)} aria-pressed={on} className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40 hover:bg-surface2/40'}`}>
+              <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-line group-hover:border-brand/60'}`}>{on && I('M5 12.5l4.5 4.5L19 7', 13)}</span>
+              <span className="min-w-0 flex-1"><b className="block truncate text-sm">{n}</b><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted"><span className="num">{fa(pr)}</span><i className="h-1 w-1 rounded-full bg-line" /><span><span className="num">{fa(count[n])}</span> قرارداد</span></span></span>
+              {FUNDS.includes(n) && <span className="shrink-0 rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">صندوق</span>}
+            </button>
+          })}</div> : <EmptyState compact icon="search" t="نمادی پیدا نشد" d="عبارت دیگری جستجو کنید یا فیلتر را روی «همه» بگذارید." />}
+        </div>
+        <FabBar hidden={hidden} className="left-5">
+          <button disabled={!picked.length} onClick={() => setStep(2)} className={FAB_TEXT}>{I('M15 6l-6 6 6 6', 18)}{picked.length ? <>نمایش پیشنهادها <span className="num rounded-md bg-white/20 px-1.5 text-xs">{fa(picked.length)}</span></> : 'یک نماد انتخاب کنید'}</button>
+        </FabBar>
+      </> : <>
+        <div className="flex flex-wrap items-center gap-2 border-y border-line px-5 py-2.5 text-xs">
+          <button onClick={() => setStep(1)} className="flex h-8 items-center gap-1.5 rounded-lg px-2 font-bold text-brand-light hover:bg-brand/10">{I('M9 6l6 6-6 6', 14)}ویرایش نمادها</button>
+          <span className="h-4 w-px bg-line" />
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">{picked.slice(0, 6).map((n) => (
+            <span key={n} className="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-surface2 pl-1 pr-2.5">{n}<button onClick={() => setPicked((p) => p.filter((x) => x !== n))} aria-label={`حذف ${n}`} className="grid h-5 w-5 place-items-center rounded text-muted hover:text-ink">{I('M6 6l12 12M18 6 6 18', 11)}</button></span>))}
+            {picked.length > 6 && <span className="shrink-0 text-muted">و <span className="num">{fa(picked.length - 6)}</span> نماد دیگر</span>}
+          </div>
+          <span className="text-muted"><b className="num text-ink">{fa(rows.length)}</b> پیشنهاد</span>
+        </div>
+        {!picked.length ? <EmptyState icon="list" t="نمادی انتخاب نشده" d="برای دیدن پیشنهادها، دست‌کم یک نماد پایه انتخاب کنید." />
+        : rows.length ? (
+          <div className="scroll-y min-h-0 flex-1 overflow-x-auto">
+            <table className="w-full border-collapse text-xs">
+              <thead><tr>{cols.map((c, i) => <th key={i} className="sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2.5 text-center text-[11px] font-medium text-muted">{c.s ? <SortHead label={c.h} k={c.s} s={so} toggle={toggle} /> : c.h}</th>)}</tr></thead>
+              <tbody>{sorted.map((x, i) => <tr key={x.c.sym + (x.c2?.sym || '') + i} onClick={() => setChart(x)} className="cursor-pointer border-b border-line/60 transition-colors hover:bg-surface2/50">{cols.map((c, j) => <td key={j} className="whitespace-nowrap px-3 py-2.5 text-center">{c.chart
+                ? <span title="نمودار سود و زیان" className="mx-auto grid h-8 w-8 place-items-center rounded-lg text-brand-light">{I('M3 17l5-5 4 3 8-8M3 21h18', 18)}</span> : c.f(x)}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        ) : <EmptyState icon="chart" t="پیشنهادی پیدا نشد" d="برای نمادهای انتخاب‌شده در حال حاضر قراردادی مناسب این استراتژی نیست. نمادهای دیگری انتخاب کنید." />}
+      </>}
       <Modal side open={!!chart} onClose={() => setChart(null)} title={chart ? `نمودار ${s.k === 'covered' ? 'فروش' : 'خرید'} ${chart.c.sym}${chart.c2 ? ` و خرید ${chart.c2.sym}` : ''}` : ''}>
         {chart && <Payoff s={s.k} x={chart} />}
       </Modal>
