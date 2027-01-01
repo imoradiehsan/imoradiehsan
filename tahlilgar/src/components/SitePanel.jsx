@@ -282,14 +282,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       {/* Site header */}
       <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
-        {/* one search control that smoothly shrinks to an icon on narrower screens */}
-        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${midH ? (hw >= 980 ? '!w-56' : '!w-40') + ' !px-3 border-line bg-surface2/40 hover:border-brand/40' : 'border-transparent hover:bg-surface2'}`}>
-          <span className="shrink-0 text-muted">{ico(Search, 16)}</span>
-          <span className={`w-0 min-w-0 flex-1 truncate text-right text-muted opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
-          {wideH && <kbd className="shrink-0 text-[10px] text-muted" dir="ltr">Ctrl K</kbd>}
-        </button>
         <SymSearch open={srch} close={() => setSrch(false)} pick={(x) => { setSrch(false); setPage(null); setTab('نمای کلی'); setSym(x) }} />
-        <nav className="hidden items-center lg:flex">
+        <nav className="hidden items-center gap-0.5 lg:flex">
           {MENUS.map(([t, items]) => (
             <div key={t} className="relative" {...hover(t)}>
               <button onClick={() => setMenu(t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg py-2 text-sm transition-colors ${tightH ? 'px-1.5' : 'px-2.5'} ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
@@ -310,6 +304,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           ))}
         </nav>
         <div className="flex-1" />
+        {/* search sits with the account actions, so the menus follow the logo directly; it shrinks to an icon on narrower screens */}
+        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-72' : !tightH ? '!w-60' : '!w-44') + ' !px-3 bg-surface2/60' : ''}`}>
+          <span className="shrink-0">{ico(Search, 18)}</span>
+          <span className={`w-0 min-w-0 flex-1 truncate text-right text-[13px] opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
+          {midH && !tightH && <kbd className="shrink-0 font-sans rounded-md bg-surface px-1.5 py-0.5 text-[10px] leading-4 text-muted" dir="ltr">Ctrl K</kbd>}
+        </button>
         {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
           <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" /></button>
