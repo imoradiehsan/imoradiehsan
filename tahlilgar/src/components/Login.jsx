@@ -137,7 +137,7 @@ export default function Login({ onDone }) {
       </aside>
       <AnimatePresence>{rules && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[200] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setRules(false)}>
-          <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: .25 }} onClick={(e) => e.stopPropagation()} className="relative flex h-[min(760px,90vh)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-line bg-bg shadow-2xl">
+          <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: .25 }} onClick={(e) => e.stopPropagation()} className="glass relative flex h-[min(760px,90vh)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-line bg-bg shadow-2xl">
             <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3"><b>قوانین و مقررات</b>
               <button onClick={() => setRules(false)} aria-label="بستن" className="grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
             <div className="min-h-0 flex-1 pt-4"><DocView k="rules" /></div>

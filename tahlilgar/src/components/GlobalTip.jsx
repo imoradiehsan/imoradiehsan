@@ -31,6 +31,6 @@ export default function GlobalTip() {
   if (!tip) return null
   return createPortal(
     <div ref={bub} style={pos ? { top: pos.top, left: pos.left } : { top: -999, left: -999 }}
-      className="tip-pop pointer-events-none fixed z-[9999] max-w-[240px] whitespace-pre-line rounded-xl border border-line bg-surface2 px-3 py-2 text-right text-xs font-medium text-ink shadow-2xl">{tip.text}</div>,
+      className="tip-pop glass-2 pointer-events-none fixed z-[9999] max-w-[240px] whitespace-pre-line rounded-xl border border-line bg-surface2 px-3 py-2 text-right text-xs font-medium text-ink shadow-2xl">{tip.text}</div>,
     document.body)
 }

@@ -113,16 +113,20 @@ html.en-digits .num { font-feature-settings: "tnum"; }
   radial-gradient(520px 380px at 45% 55%, rgb(var(--brand-light) / .05), transparent 70%),
   rgb(var(--bg)); }
 .glass-panel { background-color: rgb(var(--surface) / .82) !important; }
-.glass { background-color: rgb(var(--surface) / .82) !important; -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+.glass { background-color: rgb(var(--surface) / .7) !important; -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
   border-color: rgb(var(--line) / .7) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 24px 48px -16px rgb(0 0 0 / .45); }
-:root:not(.dark) .glass { background-color: rgb(255 255 255 / .8) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 20px 40px -16px rgb(15 30 80 / .18); }
-.glass-2 { background-color: rgb(var(--surface2) / .78) !important; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-color: rgb(var(--line) / .7) !important; }
-:root:not(.dark) .glass-2 { background-color: rgb(255 255 255 / .8) !important; }
+:root:not(.dark) .glass { background-color: rgb(255 255 255 / .66) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 20px 40px -16px rgb(15 30 80 / .18); }
+.glass-2 { background-color: rgb(var(--surface2) / .58) !important; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-color: rgb(var(--line) / .7) !important; }
+:root:not(.dark) .glass-2 { background-color: rgb(255 255 255 / .68) !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background-color: rgb(var(--surface)) !important; } .glass-2 { background-color: rgb(var(--surface2)) !important; } }
-/* a card inside an already-frosted bar can't blur what is behind that bar, so it is filled instead */
-.solid.solid { background-color: rgb(var(--surface)) !important; }
 /* toasts sit on live content: a thinner tint so the blur behind them is visible */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass.toast-glass { background-color: rgb(var(--surface2) / .5) !important; }
   :root:not(.dark) .glass.toast-glass { background-color: rgb(255 255 255 / .55) !important; }
+}
+/* side drawers hold long text over the dimmed page: same blur, a little more tint */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass.glass-drawer { background-color: rgb(var(--surface) / .74) !important; }
+  /* over the dark scrim white needs more tint, or it turns grey */
+  :root:not(.dark) .glass.glass-drawer, :root:not(.dark) .glass[data-overlay] { background-color: rgb(255 255 255 / .9) !important; }
 }

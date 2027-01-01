@@ -798,7 +798,7 @@ function Drawer({ k, close, sym, d, openSym }) {
         <>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/50" />
           <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ duration: .24, ease: [.32, .72, 0, 1] }} style={{ willChange: 'transform' }}
-            data-overlay className={`fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
+            data-overlay className={`glass glass-drawer fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
             {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
             <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
               {k === 'rows' && <FullBook sym={sym} prev={d.prev} />}
@@ -972,7 +972,7 @@ function SymSearch({ open, close, pick }) {
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/55 pt-[12vh]" onMouseDown={close}>
-      <div dir="rtl" onMouseDown={(e) => e.stopPropagation()} className="w-[min(560px,92vw)] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+      <div dir="rtl" onMouseDown={(e) => e.stopPropagation()} className="glass w-[min(560px,92vw)] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
         <div className="flex h-14 items-center gap-3 border-b border-line px-4">
           <span className="text-muted">{ico(Search, 18)}</span>
           <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0) }} placeholder="نماد یا نام شرکت را بنویسید" className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
@@ -1014,7 +1014,7 @@ export function Modal({ open, title, onClose, children, closeText, visible = fal
           <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title}
             {...(side ? { initial: { x: '-100%' }, animate: { x: 0 }, exit: { pointerEvents: 'none', x: '-100%' }, transition: { duration: .24, ease: [.32, .72, 0, 1] }, style: { willChange: 'transform' } }
               : { initial: { y: 60, opacity: 0, scale: .97 }, animate: { y: 0, opacity: 1, scale: 1 }, exit: { pointerEvents: 'none', y: 60, opacity: 0, scale: .97 }, transition: { duration: .2, ease: [.32, .72, 0, 1] } })}
-            className={side ? 'pointer-events-auto relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `glass pointer-events-auto relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
+            className={side ? 'glass glass-drawer pointer-events-auto relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `glass pointer-events-auto relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
             {!side && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />}
             <div className={`flex items-center gap-3 border-b border-line px-5 ${side ? 'h-14' : 'py-3.5'}`}>
               <h3 className="flex-1 font-bold">{title}</h3>

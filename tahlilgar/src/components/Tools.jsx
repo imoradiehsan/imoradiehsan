@@ -257,7 +257,7 @@ function FilterMenu({ f, set }) {
         <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <div className="scroll-y absolute inset-x-0 top-11 z-30 max-h-[60vh] rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
+        <div className="glass-2 scroll-y absolute inset-x-0 top-11 z-30 max-h-[60vh] rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
           {FILTERS.map(([g, x]) => (
             <div key={g}>
               <div className="px-3 pb-1 pt-2 text-[11px] font-bold text-muted">{g}</div>
@@ -289,7 +289,7 @@ function RangeMenu({ v, set }) {
         <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <div className="absolute right-0 top-9 z-30 w-28 overflow-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
+        <div className="glass-2 absolute right-0 top-9 z-30 w-28 overflow-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl">
           {RANGES.map(([k, t]) => (
             <button key={k} onClick={() => { set(k); setOpen(false) }} className={`flex w-full items-center justify-between px-3 py-1.5 text-xs transition-colors hover:bg-surface ${v === k ? 'font-bold text-brand-light' : 'text-ink'}`}>
               {t}{v === k && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}

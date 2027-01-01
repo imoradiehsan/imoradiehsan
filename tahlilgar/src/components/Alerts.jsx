@@ -98,7 +98,7 @@ export function AlertForm({ init, onSave, onCancel }) {
             <input value={q} onChange={(e) => { setQ(e.target.value); setS('') }} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} placeholder="مثلاً خودرو…" className={field + ' pr-9'} />
           </label>
           <AnimatePresence>{focus && hits.length > 0 && !s && (
-            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -4 }} className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl">
+            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -4 }} className="glass absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl">
               {hits.map((x) => <button key={x.s} onMouseDown={() => { setS(x.s); setQ(x.s) }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2"><b>{x.s}</b><span className="text-[11px] text-muted">{x.n}</span></button>)}
             </motion.div>
           )}</AnimatePresence>
