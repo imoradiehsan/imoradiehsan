@@ -11,7 +11,7 @@ import SitePanel from './components/SitePanel'
 import Login from './components/Login'
 import { SYMBOLS } from './data/market'
 
-const RAIL = 60, MIN_RIGHT = 300, MAX_RIGHT = 640, MIN_LEFT = 520, DEFAULT = 390, SNAP = 200
+const RAIL = 60, MIN_RIGHT = 300, MAX_RIGHT = 640, MIN_LEFT = 520, DEFAULT = 400, SNAP = 200
 
 export default function App() {
   const [dark, setDark] = useState(true)
@@ -32,7 +32,11 @@ export default function App() {
   useEffect(() => { const on = () => setOnline(true), off = () => setOnline(false); window.addEventListener('online', on); window.addEventListener('offline', off); return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) } }, [])
   const [sym, setSym] = useState(SYMBOLS[0])
   const [tab, setTab] = useState('watch')
-  const [rightW, setRightW] = useState(DEFAULT)  // always opens at 390; dragging changes it only for this visit
+  const root = useRef(null)
+  // default width: 400, or a third of the screen on narrow screens so both panels stay visible
+  const fitW = () => { const total = root.current?.clientWidth || window.innerWidth; return Math.round(Math.min(DEFAULT, total - MIN_LEFT - RAIL, Math.max(MIN_RIGHT, (total - RAIL) * .33))) }
+  const [rightW, setRightW] = useState(fitW)
+  const custom = useRef(false)   // true once the user drags or nudges; until then the width follows the screen
   const [drag, setDrag] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const toggleTheme = useCallback(() => setDark((d) => !d), [])
@@ -42,8 +46,10 @@ export default function App() {
   const [pageReq, setPageReq] = useState(null)   // app-panel buttons that open a site-panel page (e.g. rail settings)
   const [indView, setIndView] = useState(null)     // selected industry {name, mode}: list on the right, content on the left
   const [alertReq, setAlertReq] = useState(null)         // CTA on the intro asks the app panel to open the new-alert form
-  const root = useRef(null)
   const startW = useRef(DEFAULT)
+  // coming back from full screen always shows both panels at the default width
+  const wasCollapsed = useRef(false)
+  useEffect(() => { if (wasCollapsed.current && !collapsed) { custom.current = false; setRightW(fitW()) } wasCollapsed.current = collapsed }, [collapsed])
   useEffect(() => { document.documentElement.classList.toggle('dark', dark) }, [dark])
 
   // Right panel is pinned to the right edge, so its width = distance from pointer to that edge
@@ -58,7 +64,7 @@ export default function App() {
       const raw = r.right - e.clientX - RAIL
       // Past the snap point the right panel docks away and the left panel goes full screen
       if (raw < SNAP - RAIL) { setCollapsed(true); setRightW(startW.current) }
-      else { setCollapsed(false); setRightW(clamp(raw)) }
+      else { setCollapsed(false); custom.current = true; setRightW(clamp(raw)) }
     }
     const up = () => setDrag(false)
     // also end the drag if the pointer is cancelled or the window loses focus, so the page never stays in drag mode
@@ -70,23 +76,23 @@ export default function App() {
     }
   }, [drag])
   useEffect(() => {
-    const fit = () => setRightW((w) => clamp(w))
+    const fit = () => setRightW((w) => (custom.current ? clamp(w) : fitW()))
     window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit)
   }, [])
 
-  const nudge = (d) => setRightW((w) => clamp(w + d))
+  const nudge = (d) => { custom.current = true; setRightW((w) => clamp(w + d)) }
 
   if (!authed) return <><Login onDone={({ keep, guest }) => { try { guest ? localStorage.setItem('auth', 'guest') : keep ? localStorage.setItem('auth', '1') : localStorage.removeItem('auth') } catch {} window.dispatchEvent(new Event('session')); setAuthed(true) }} /><Toaster /><GlobalTip /><SegFit /></>
   return (
     <div ref={root} className="flex flex-col bg-bg lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
-      <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x, silent) => { setSym(x); if (!silent) window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={(c) => { if (!c && collapsed) setRightW((w) => clamp(w)); setCollapsed(c) }} />
+      <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x, silent) => { setSym(x); if (!silent) window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={setCollapsed} />
 
       {/* Splitter: hover → blue, drag → resize, double-click → reset, arrows for keyboard */}
       <div
         role="separator" aria-orientation="vertical" aria-label="تغییر اندازه پنل‌ها" tabIndex={0}
         aria-valuenow={rightW} aria-valuemin={MIN_RIGHT} aria-valuemax={MAX_RIGHT}
         onPointerDown={(e) => { e.preventDefault(); if (!collapsed) startW.current = rightW; setDrag(true) }}
-        onDoubleClick={() => { setCollapsed(false); setRightW(clamp(DEFAULT)) }}
+        onDoubleClick={() => { setCollapsed(false); custom.current = false; setRightW(fitW()) }}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { if (rightW <= MIN_RIGHT) setCollapsed(true); else nudge(-20) } if (e.key === 'ArrowLeft') { if (collapsed) setCollapsed(false); else nudge(20) } }}
         title="کشیدن: تغییر اندازه · دو بار کلیک: اندازه پیش‌فرض · کلیدهای ← →"
         className="group relative z-40 hidden w-px shrink-0 cursor-col-resize bg-line outline-none lg:block"

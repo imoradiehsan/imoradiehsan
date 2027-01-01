@@ -219,8 +219,10 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
   const story = idx != null ? stories[idx] : null
   useEffect(() => { setI(0); setProg(0); setLiked(false); setReport(false) }, [idx])
   // which way the user moved: the next person comes in from the left (where their preview sits in RTL), the previous from the right
-  const last = useRef(idx), dir = idx != null && last.current != null && idx < last.current ? -1 : 1
-  useEffect(() => { last.current = idx }, [idx])
+  // direction is fixed at the moment the story changes, so re-renders mid-animation can't flip the leaving card
+  const last = useRef(idx), dirRef = useRef(1)
+  if (idx !== last.current) { if (idx != null && last.current != null) dirRef.current = idx < last.current ? -1 : 1; last.current = idx }
+  const dir = dirRef.current
   useEffect(() => { setProg(0) }, [i])
   const next = () => (i < story.slides.length - 1 ? setI(i + 1) : idx < stories.length - 1 ? setIdx(idx + 1) : onClose())
   const prev = () => (i > 0 ? setI(i - 1) : idx > 0 && setIdx(idx - 1))
@@ -238,7 +240,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
   const btn = 'grid h-9 w-9 place-items-center rounded-full text-white hover:bg-white/15'
   return (
     <AnimatePresence>{story && (
-      <motion.div data-overlay className="fixed inset-0 z-[70] flex items-center justify-center gap-6 bg-[#0c0c0d]/95 px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }}>
+      <motion.div data-overlay className="fixed inset-0 z-[70] flex items-center justify-center gap-6 bg-[#0c0c0d] px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }}>
         <button onClick={onClose} aria-label="بستن" className="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full text-2xl text-white hover:bg-white/10"><CloseIcon /></button>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden">{[idx - 2, idx - 1].filter((k) => k >= 0).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
         {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button> : <span className="w-9" />}

@@ -75,14 +75,15 @@ export function Dialog({ open, title, text, okText = 'حذف', danger = true, on
 }
 
 // portfolio row lives at top level so re-renders of the list never remount it (which replayed its animations)
-function PortRow({ x, reorder, onPick, cols, sym, amtCell }) {
+function PortRow({ x, reorder, onPick, cols, sym, amtCell, onDetail }) {
   const controls = useDragControls()
   const body = (
-    <div onClick={() => !reorder && onPick(x)} className={`grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${cols} ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${!reorder && sym.s === x.s ? 'bg-brand/10' : ''}`}>
+    <div data-sym={x.s} data-list="port" onClick={() => !reorder && onPick(x)} onDoubleClick={() => !reorder && onDetail?.(x.s)} className={`grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${cols} ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${!reorder && sym.s === x.s ? 'bg-brand/10' : ''}`}>
       <span className="flex items-center gap-1.5">{reorder && <span onPointerDown={(e) => { e.preventDefault(); window.getSelection()?.removeAllRanges(); controls.start(e) }} className="cursor-grab touch-none text-muted">{I.grip}</span>}<i className={`h-2 w-2 rounded-sm ${x.c >= 0 ? 'bg-up' : 'bg-down'}`} /><b className="text-sm">{x.s}</b></span>
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(x.price)}</span><Pct v={x.c} className="text-[10px]" /></span>
       {amtCell(x.plAmt, x.pl, x.pl >= 0)}
       {amtCell(x.val, x.w, null)}
+      {reorder ? <span /> : <button onClick={(e) => { e.stopPropagation(); onDetail?.(x.s) }} aria-label={`جزئیات ${x.s}`} title="جزئیات و ویرایش" className="-mr-1 grid h-7 w-5 place-items-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-ink">{chevIco}</button>}
     </div>
   )
   return reorder ? <Reorder.Item value={x.s} dragListener={false} dragControls={controls} className="bg-surface" whileDrag={{ zIndex: 5, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)' }}>{body}</Reorder.Item> : body
@@ -94,10 +95,10 @@ export function Tip({ text, children }) {
 }
 
 /* ---------------- one table row (with drag handle in reorder mode) ---------------- */
-function Row({ r, cols, active, reorder, onPick }) {
+function Row({ r, cols, active, reorder, onPick, onRemove }) {
   const controls = useDragControls()
   const body = (
-    <div data-sym={r.s} onClick={() => !reorder && onPick(r)} style={{ gridTemplateColumns: cols }} className={`grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${active ? 'bg-brand/10' : ''}`}>
+    <div data-sym={r.s} data-list="watch" onClick={() => !reorder && onPick(r)} style={{ gridTemplateColumns: cols }} className={`group/row relative grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${active ? 'bg-brand/10' : ''}`}>
       <span className="flex min-w-0 items-center gap-1.5">
         {reorder && <span onPointerDown={(e) => { e.preventDefault(); window.getSelection()?.removeAllRanges(); controls.start(e) }} className="cursor-grab touch-none text-muted active:cursor-grabbing" title="جابجایی">{I.grip}</span>}
         <i className={`h-2 w-2 shrink-0 rounded-sm ${r.c >= 0 ? 'bg-up' : 'bg-down'}`} />
@@ -106,6 +107,7 @@ function Row({ r, cols, active, reorder, onPick }) {
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(r.p)}</span><Pct v={r.c} className="text-[10px]" /></span>
       <span className="num overflow-hidden text-center leading-5 text-muted" dir="ltr"><span className="block text-ink">{big(r.vol)}</span>{big(r.avg)}</span>
       {cols.split(' ').length === 4 && <span className="flex min-w-0 flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
+      {!reorder && onRemove && <button onClick={(e) => { e.stopPropagation(); onRemove(r.s) }} aria-label={`حذف ${r.s}`} title="حذف از دیده‌بان" className="absolute left-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg border border-line bg-surface text-muted opacity-0 shadow-sm transition-all hover:border-down/40 hover:text-down focus-visible:opacity-100 group-hover/row:opacity-100">{trashIco}</button>}
     </div>
   )
   return reorder
@@ -153,26 +155,40 @@ function Board({ r, fav, toggleFav, onPick, active }) {
 /* ---------------- portfolio ---------------- */
 const HOLD = { 'فولاد': [42000, 5810], 'شستا': [120000, 1295], 'خودرو': [60000, 3050], 'فارس': [8000, 10600], 'فملی': [15000, 6600], 'کگل': [20000, 4800], 'وبملت': [50000, 3400], 'شپنا': [6000, 8100], 'خساپا': [30000, 2500], 'رمپنا': [9000, 5900] }
 const FEE = 0.00575
-function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
+// the last row of a list: add a symbol (also the N key)
+function AddRow({ onClick }) {
+  return (
+    <button onClick={onClick} className="group flex w-full items-center gap-3 border-b border-line/60 px-3 py-2.5 text-right transition-colors hover:bg-brand/5">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-dashed border-brand/50 text-brand-light transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white">{I.plus}</span>
+      <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">افزودن نماد</b><span className="block truncate text-[11px] text-muted">جستجو و انتخاب از همه نمادهای بازار</span></span>
+      <kbd className="grid h-6 min-w-6 place-items-center rounded-md border border-line bg-surface2 px-1.5 font-sans text-[11px] font-bold text-muted">N</kbd>
+    </button>
+  )
+}
+const trashIco = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+const chevIco = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
+const todayFa = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+
+function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onAdd, onDetail }) {
   const [period, setPeriod] = useState('day')     // day | total | value
   const [hold, setHold] = useState(false), [sum, setSum] = useState(false)
   useEffect(() => { if (hold) return; const t = setInterval(() => setPeriod((x) => ({ day: 'total', total: 'value', value: 'day' })[x]), 4000); return () => clearInterval(t) }, [hold, period])
   const [unit, setUnit] = useState('pct')         // pct | amt
   const rows = useMemo(() => {
     const r = items.map((s) => SYMBOLS.find((x) => x.s === s)).filter(Boolean).map((x) => {
-      const [q, avg] = HOLD[x.s] || [10000, x.p * .9]
+      const { q, avg } = holds[x.s] || { q: 10000, avg: x.p * .9 }
       const price = settings.by === 'close' ? Math.round(x.p * (1 - x.c / 300)) : x.p
       const val = q * price * (settings.fee ? 1 - FEE : 1), cost = q * avg
       return { ...x, q, avg, price, val, plAmt: val - cost, pl: (val - cost) / cost * 100, dayAmt: val * x.c / (100 + x.c) }
     })
     const tot = r.reduce((a, x) => a + x.val, 0)
     return r.map((x) => ({ ...x, w: x.val / tot * 100 }))
-  }, [items, settings])
+  }, [items, settings, holds])
   const [sorted, st, toggle] = useSort(rows, { s: (x) => x.s, p: (x) => x.c, pl: (x) => x.pl, w: (x) => x.w })
   const total = rows.reduce((a, x) => a + x.val, 0)
   const dayAmt = rows.reduce((a, x) => a + x.dayAmt, 0), allAmt = rows.reduce((a, x) => a + x.plAmt, 0), cost = rows.reduce((a, x) => a + x.q * x.avg, 0)
   const [amt, pct] = period === 'total' ? [allAmt, allAmt / cost * 100] : [dayAmt, dayAmt / (total - dayAmt) * 100]
-  const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)]'
+  const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)_16px]'
   const amtCell = (a, p, up) => unit === 'amt'
     ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(Math.abs(a))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
@@ -208,11 +224,12 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings }) {
       </AnimatePresence>
       <div className={`sticky top-12 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[11px] text-muted ${cols}`}>
         <SortHead label="نماد" k="s" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} align="start" /><SortHead label="آخرین قیمت" k="p" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
-        <SortHead label="سود / زیان" k="pl" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><SortHead label="٪ از پرتفوی" k="w" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
+        <SortHead label="سود / زیان" k="pl" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><SortHead label="٪ از پرتفوی" k="w" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><span />
       </div>
       {reorder
-        ? <Reorder.Group axis="y" values={items} onReorder={setItems} className="select-none">{items.map((s) => { const x = rows.find((r) => r.s === s); return x && <PortRow key={s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} /> })}</Reorder.Group>
-        : sorted.map((x) => <PortRow key={x.s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} />)}
+        ? <Reorder.Group axis="y" values={items} onReorder={setItems} className="select-none">{items.map((s) => { const x = rows.find((r) => r.s === s); return x && <PortRow key={s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} onDetail={onDetail} /> })}</Reorder.Group>
+        : sorted.map((x) => <PortRow key={x.s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} onDetail={onDetail} />)}
+      {!reorder && <AddRow onClick={onAdd} />}
       {!rows.length && <EmptyState icon="list" t="این پرتفوی هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
     </>
   )
@@ -230,6 +247,8 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const [plists, setPlists] = useState([{ id: 'p', name: 'پرتفوی پیش‌فرض', items: Object.keys(HOLD), fixed: true }])
   const [pcur, setPcur] = useState('p')
   const [pset, setPset] = useState({ fee: false, by: 'last' })
+  const [holds, setHolds] = useState(() => Object.fromEntries(Object.entries(HOLD).map(([k, [q, avg]], i) => [k, { q, avg, date: `۱۴۰۴/۰${1 + (i % 9)}/${String(10 + i * 2).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])}` }])))
+  const [pdetail, setPdetail] = useState(null), [pdel, setPdel] = useState(null)
   const plist = plists.find((l) => l.id === pcur) || plists[0]
   const setPItems = (items) => setPlists((ls) => ls.map((l) => (l.id === plist.id ? { ...l, items } : l)))
   const [board, setBoard] = useState(false)
@@ -252,11 +271,16 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const symRef = useRef(sym); symRef.current = sym
   const order = sub === 'watch' ? sorted.map((r) => r.s) : plist.items
   const orderRef = useRef(order); orderRef.current = order
+  const subRef = useRef(sub); subRef.current = sub
+  const listRef = useRef(list); listRef.current = list
+  const plistRef = useRef(plist); plistRef.current = plist
   useEffect(() => {
     const step = ({ detail: d }) => { const o = orderRef.current; if (!o.length) return; const i = o.indexOf(symRef.current?.s); const next = SYMBOLS.find((x) => x.s === o[i < 0 ? 0 : (i + d + o.length) % o.length]); if (next) { setSym(next); requestAnimationFrame(() => document.querySelector(`[data-sym="${next.s}"]`)?.scrollIntoView({ block: 'nearest' })) } }
-    const add = () => setSheet('add')
-    addEventListener('wl-step', step); addEventListener('wl-add', add)
-    return () => { removeEventListener('wl-step', step); removeEventListener('wl-add', add) }
+    const add = () => setSheet(subRef.current === 'port' ? 'padd' : 'add')
+    const rm = ({ detail: x }) => { const code = x || symRef.current?.s; if (subRef.current === 'port') { if (plistRef.current.items.includes(code)) setPdel(code) } else if (listRef.current.items.includes(code)) setDel(code) }
+    const det = ({ detail: x }) => setPdetail(x)
+    addEventListener('wl-step', step); addEventListener('wl-add', add); addEventListener('wl-remove', rm); addEventListener('port-detail', det)
+    return () => { removeEventListener('wl-step', step); removeEventListener('wl-add', add); removeEventListener('wl-remove', rm); removeEventListener('port-detail', det) }
   }, [])
   const showChart = opts.chart   // same columns in reorder mode: only the handle appears
   // inline template: dynamic Tailwind class names would not be generated at build time
@@ -313,11 +337,12 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
                   <Reorder.Group axis="y" values={list.items} onReorder={setItems} className="select-none">
                     {list.items.map((s) => { const r = rows.find((x) => x.s === s); return r && <Row key={s} r={r} cols={cols} reorder active={false} onPick={setSym} /> })}
                   </Reorder.Group>
-                ) : sorted.map((r) => <Row key={r.s} r={r} cols={cols} active={sym.s === r.s} onPick={setSym} />)}
+                ) : sorted.map((r) => <Row key={r.s} r={r} cols={cols} active={sym.s === r.s} onPick={setSym} onRemove={setDel} />)}
               </>
             )}
             {!rows.length && <EmptyState icon="list" t="این دیده‌بان هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
-            {!reorder && <button onClick={() => setSheet('add')} className="group flex w-full items-center gap-3 border-b border-line/60 px-3 py-2.5 text-right transition-colors hover:bg-brand/5">
+            {!reorder && <AddRow onClick={() => setSheet('add')} />}
+            {false && <button onClick={() => setSheet('add')} className="group flex w-full items-center gap-3 border-b border-line/60 px-3 py-2.5 text-right transition-colors hover:bg-brand/5">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-dashed border-brand/50 text-brand-light transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white">{I.plus}</span>
               <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">افزودن نماد</b><span className="block truncate text-[11px] text-muted">جستجو و انتخاب از همه نمادهای بازار</span></span>
               <kbd className="grid h-6 min-w-6 place-items-center rounded-md border border-line bg-surface2 px-1.5 font-sans text-[11px] font-bold text-muted">N</kbd>
@@ -326,7 +351,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
 
         </>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><Portfolio sym={sym} onPick={setSym} items={plist.items} setItems={setPItems} reorder={reorder}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><Portfolio sym={sym} onPick={setSym} items={plist.items} setItems={setPItems} reorder={reorder} holds={holds} onAdd={() => setSheet('padd')} onDetail={setPdetail}
           settings={{ ...pset, done: startReorder, toolbar: <>
             <Tip text="جابجایی ردیف‌ها"><button onClick={startReorder} aria-label="جابجایی ردیف‌ها" className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${reorder ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{I.move}</button></Tip>
             <Tip text="تنظیمات پرتفوی"><button onClick={() => setSheet('plists')} aria-label="تنظیمات پرتفوی" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I.gear}</button></Tip>
@@ -350,6 +375,12 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
         onOk={() => { setItems(list.items.filter((x) => x !== del)); say(`نماد ${del} از ${list.name} حذف شد`); setDel(null) }} onCancel={() => setDel(null)} />
       <StrategySheet open={sheet === 'strategy'} close={() => setSheet(null)} target={sub === 'watch' ? list : plist} onRun={(name, n) => say(`استراتژی «${name}» روی ${fa(n)} نماد اجرا شد`)} />
       <AddSheet open={sheet === 'add'} close={() => setSheet(null)} items={list.items} setItems={setItems} name={list.name} say={say} />
+      <PortAddSheet open={sheet === 'padd'} close={() => setSheet(null)} name={plist.name} have={plist.items}
+        onAdd={(code, h) => { setHolds((x) => ({ ...x, [code]: h })); if (!plist.items.includes(code)) setPItems([...plist.items, code]); say(`نماد ${code} به ${plist.name} اضافه شد`) }} />
+      <PortDetail code={pdetail} hold={holds[pdetail]} items={plist.items} holds={holds} fee={pset.fee} close={() => setPdetail(null)}
+        save={(h) => { setHolds((x) => ({ ...x, [pdetail]: h })); say(`تغییرات ${pdetail} ثبت شد`) }} remove={() => setPdel(pdetail)} />
+      <Dialog open={!!pdel} title="حذف نماد" text={`آیا از حذف نماد «${pdel ?? ''}» از «${plist.name}» مطمئن هستید؟`} okText="حذف" danger
+        onOk={() => { setPItems(plist.items.filter((x) => x !== pdel)); say(`نماد ${pdel} از ${plist.name} حذف شد`); setPdel(null); setPdetail(null) }} onCancel={() => setPdel(null)} />
       <Modal side open={sheet === 'settings'} title="تنظیمات دیده‌بان" onClose={() => setSheet(null)} closeText="تایید" primary>
         <div className="space-y-3">
           {[['vol', 'نمایش ستون حجم معامله'], ['chart', 'نمایش نمودار ۱ ماهه']].map(([k, t]) => (
@@ -423,6 +454,91 @@ function ListRow({ l, on, pick, editing, editField, onEdit, onDelete }) {
           : <button onClick={onDelete} title="حذف" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/15 hover:text-down">{I.trash}</button>}
       </>}
     </Reorder.Item>
+  )
+}
+
+// add a holding: pick a symbol, then quantity, buy price and date
+function PortAddSheet({ open, close, name, have, onAdd }) {
+  const [q, setQ] = useState(''), [pick, setPick] = useState(null)
+  const [n, setN] = useState(''), [price, setPrice] = useState(''), [date, setDate] = useState('')
+  useEffect(() => { if (open) { setQ(''); setPick(null) } }, [open])
+  const choose = (x) => { setPick(x); setN(''); setPrice(String(x.p)); setDate(todayFa()) }
+  const num = (v) => +String(v).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d.]/g, '')
+  const ok = pick && num(n) > 0 && num(price) > 0
+  const found = SYMBOLS.filter((x) => x.s.includes(q) || x.n.includes(q))
+  const field = 'h-11 w-full rounded-xl border border-line bg-surface2/50 px-4 text-sm outline-none transition-colors focus:border-brand/60'
+  return (
+    <Modal side open={open} title={pick ? `افزودن ${pick.s}` : `افزودن نماد به «${name}»`} onClose={close}
+      actions={pick && <>
+        <button onClick={() => setPick(null)} className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:bg-surface2">بازگشت</button>
+        <button disabled={!ok} onClick={() => { onAdd(pick.s, { q: num(n), avg: num(price), date }); close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">افزودن به پرتفوی</button>
+      </>}>
+      {!pick ? <>
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد..." className={`mb-3 ${field}`} />
+        <div className="space-y-1">
+          {found.map((x) => { const on = have.includes(x.s); return (
+            <button key={x.s} onClick={() => choose(x)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm hover:bg-surface2">
+              <b>{x.s}</b><span className="min-w-0 flex-1 truncate text-xs text-muted">{x.n}</span>
+              {on ? <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] text-brand-light">در پرتفوی</span> : <span className="text-muted">{chevIco}</span>}
+            </button>) })}
+        </div>
+      </> : <div className="space-y-4">
+        <div className="flex items-center justify-between rounded-xl bg-surface2/50 px-4 py-3 text-sm"><span><b>{pick.s}</b> <span className="text-xs text-muted">{pick.n}</span></span><span className="num text-xs text-muted">آخرین: <b className="text-ink">{fa(pick.p)}</b></span></div>
+        {have.includes(pick.s) && <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs leading-6 text-amber-500">این نماد در پرتفوی هست؛ با ثبت، اطلاعات خرید قبلی جایگزین می‌شود.</p>}
+        <label className="block text-xs text-muted">تعداد سهم<input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} placeholder="مثلا ۱۰۰۰" className={`mt-1.5 text-ink ${field}`} /></label>
+        <label className="block text-xs text-muted">قیمت خرید (ریال)<input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={`mt-1.5 text-ink ${field}`} /></label>
+        <label className="block text-xs text-muted">تاریخ خرید<input value={date} onChange={(e) => setDate(e.target.value)} placeholder="۱۴۰۵/۰۱/۰۱" className={`mt-1.5 text-ink ${field}`} /></label>
+        {ok && <p className="num text-xs text-muted">ارزش خرید: <b className="text-ink">{fa(num(n) * num(price))}</b> ریال</p>}
+      </div>}
+    </Modal>
+  )
+}
+
+// one holding: numbers, edit and remove
+function PortDetail({ code, hold, items, holds, fee, close, save, remove }) {
+  const x = SYMBOLS.find((y) => y.s === code)
+  const [edit, setEdit] = useState(false), [n, setN] = useState(''), [price, setPrice] = useState('')
+  useEffect(() => { setEdit(false) }, [code])
+  const last = useRef(null); if (x && hold) last.current = { x, hold }
+  const v = last.current
+  const num = (s) => +String(s).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d.]/g, '')
+  let body = null
+  if (v) {
+    const { x: y, hold: h } = v
+    const close_ = Math.round(y.p * (1 - y.c / 300))
+    const val = h.q * y.p, cost = h.q * h.avg, tradeFee = Math.round(cost * 0.00375), pl = val - cost - (fee ? val * FEE : 0)
+    const tot = items.reduce((a, s) => { const z = SYMBOLS.find((t) => t.s === s); const hh = holds[s]; return a + (z && hh ? hh.q * z.p : 0) }, 0) || val
+    const cell = (k, val_, cls = '') => <div className="flex items-center justify-between gap-3 py-2.5"><span className="text-xs text-muted">{k}</span><span className={`num text-sm font-bold ${cls}`}>{val_}</span></div>
+    const field = 'h-9 w-28 rounded-lg border border-brand/50 bg-surface2 px-2 text-center text-sm outline-none focus:border-brand'
+    body = <>
+      <div className="mb-4 text-center"><h4 className="text-lg font-black">{y.s}</h4><p className="num mt-0.5 text-xs text-muted">تاریخ خرید: {h.date || '—'}</p></div>
+      <div className="grid grid-cols-1 divide-y divide-line/60 sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0">
+        <div className="divide-y divide-line/60">
+          {edit ? <div className="flex items-center justify-between gap-3 py-2"><span className="text-xs text-muted">تعداد خرید</span><input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} className={field} /></div> : cell('تعداد خرید', fa(h.q))}
+          {cell('ارزش فعلی', big(val))}
+          {cell(<span className="inline-flex items-center gap-1">هزینه معامله<Tip text="کارمزد خرید که هنگام معامله از شما کسر شده؛ کارمزد خرید و فروش این سهم ۰٫۰۰۰۳۷۵ است"><span className="grid h-4 w-4 cursor-help place-items-center rounded-full border border-line text-[10px]">؟</span></Tip></span>, fa(tradeFee))}
+          {cell('درصد از پرتفوی', fa(val / tot * 100, 2) + '٪')}
+        </div>
+        <div className="divide-y divide-line/60">
+          {edit ? <div className="flex items-center justify-between gap-3 py-2"><span className="text-xs text-muted">قیمت خرید</span><input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={field} /></div> : cell('قیمت خرید', fa(h.avg))}
+          {cell('آخرین', <>{fa(y.p)} <Pct v={y.c} className="text-[10px]" /></>)}
+          {cell('پایانی', fa(close_))}
+          {cell(pl >= 0 ? 'سود' : 'ضرر', <span dir="ltr">{big(Math.abs(pl))} ({sgn(pl / cost * 100)})</span>, pl >= 0 ? 'text-up' : 'text-down')}
+        </div>
+      </div>
+    </>
+  }
+  return (
+    <Modal side open={!!(code && hold)} title="جزئیات نماد" onClose={close}
+      actions={v && (edit ? <>
+        <button onClick={() => setEdit(false)} className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:bg-surface2">انصراف</button>
+        <button disabled={!(num(n) > 0 && num(price) > 0)} onClick={() => { save({ ...v.hold, q: num(n), avg: num(price) }); setEdit(false) }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40">ثبت تغییرات</button>
+      </> : <>
+        <button onClick={remove} className="flex h-11 items-center gap-1.5 rounded-xl border border-down/30 px-4 text-sm font-bold text-down hover:bg-down/10">{trashIco}حذف نماد</button>
+        <button onClick={() => { setN(String(v.hold.q)); setPrice(String(v.hold.avg)); setEdit(true) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark">ویرایش</button>
+      </>)}>
+      {body}
+    </Modal>
   )
 }
 

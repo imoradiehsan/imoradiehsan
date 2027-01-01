@@ -16,7 +16,7 @@ const GO = [
 ]
 export const KEYS = [
   ['عمومی', [[['Ctrl', 'K'], 'جستجوی نماد'], [['/'], 'جستجوی نماد'], [['?'], 'نمایش میانبرها'], [['Esc'], 'بستن پنجره یا منو'], [['T'], 'تغییر تم روشن و تیره'], [['['], 'باز و بسته کردن پنل راست']]],
-  ['دیده‌بان', [[['↑'], 'نماد قبلی'], [['↓'], 'نماد بعدی'], [['A'], 'هشدار قیمت برای نماد فعلی'], [['N'], 'افزودن نماد به دیده‌بان'], [['W'], 'رفتن به دیده‌بان'], [['P'], 'رفتن به پرتفوی']]],
+  ['دیده‌بان', [[['↑'], 'نماد قبلی'], [['↓'], 'نماد بعدی'], [['A'], 'هشدار قیمت برای نماد فعلی'], [['N'], 'افزودن نماد به فهرست فعلی'], [['Delete'], 'حذف نماد فعلی از فهرست'], [['W'], 'رفتن به دیده‌بان'], [['P'], 'رفتن به پرتفوی']]],
   ['رفتن به صفحه', GO.map(([k, , t]) => [['G', k.toUpperCase()], t, true])],
 ]
 
@@ -53,6 +53,8 @@ const IC = {
   panel: ico('M4 5h16v14H4zM15 5v14'),
   keys: ico('M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8'),
   back: ico('M9 6l6 6-6 6'),
+  edit: ico('M4 20h4L19 9l-4-4L4 16zM13 7l4 4'),
+  trash: ico('M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'),
 }
 
 function Menu({ at, items, onClose }) {
@@ -67,15 +69,17 @@ function Menu({ at, items, onClose }) {
     document.addEventListener('mousedown', down, true); addEventListener('keydown', key, true); addEventListener('scroll', onClose, true); addEventListener('resize', onClose)
     return () => { document.removeEventListener('mousedown', down, true); removeEventListener('keydown', key, true); removeEventListener('scroll', onClose, true); removeEventListener('resize', onClose) }
   }, [])
-  return createPortal(
+  return createPortal(<>
+    {/* soft dim + blur behind the menu; clicking it closes the menu */}
+    <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .15 }} onContextMenu={(e) => { e.preventDefault(); onClose() }} className="fixed inset-0 z-[119] bg-black/25 backdrop-blur-[3px]" />
     <motion.div ref={ref} role="menu" data-floating initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .12 }}
       style={{ left: pos.x, top: pos.y, transformOrigin: 'top right' }} className="fixed z-[120] min-w-[220px] rounded-xl border border-line bg-surface p-1.5 shadow-2xl shadow-black/30" onContextMenu={(e) => e.preventDefault()}>
       {items.map((it, i) => it === '-' ? <div key={i} className="my-1 h-px bg-line" /> : it.head ? <div key={i} className="px-3 pb-1 pt-1.5 text-[11px] font-bold text-muted">{it.head}</div> : (
-        <button key={i} role="menuitem" onClick={() => { onClose(); it.run() }} className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-right text-sm outline-none transition-colors hover:bg-surface2 focus-visible:bg-surface2">
-          <span className="text-muted">{it.icon}</span><span className="flex-1">{it.t}</span>{it.k && <span dir="ltr" className="num text-[11px] text-muted">{it.k}</span>}
+        <button key={i} role="menuitem" onClick={() => { onClose(); it.run() }} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-right text-sm outline-none transition-colors ${it.danger ? 'text-down hover:bg-down/10 focus-visible:bg-down/10' : 'hover:bg-surface2 focus-visible:bg-surface2'}`}>
+          <span className={it.danger ? '' : 'text-muted'}>{it.icon}</span><span className="flex-1">{it.t}</span>{it.k && <span dir="ltr" className="num text-[11px] text-muted">{it.k}</span>}
         </button>
       ))}
-    </motion.div>, document.body)
+    </motion.div></>, document.body)
 }
 
 export default function Shortcuts({ toggleTheme, togglePanel }) {
@@ -95,7 +99,8 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
       else if (e.key === '[') togglePanel()
       else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); app('wl-step', e.key === 'ArrowDown' ? 1 : -1) }
       else if (k === 'a') app('sym-alert')
-      else if (k === 'n') { app('open-tab', 'watch'); setTimeout(() => app('wl-add'), 60) }
+      else if (e.key === 'Delete') app('wl-remove')
+      else if (k === 'n') app('wl-add')
       else if (k === 'w') app('open-tab', 'watch')
       else if (k === 'p') app('open-tab', 'port')
     }
@@ -110,6 +115,8 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
         { t: 'هشدار قیمت', icon: IC.bell, k: 'A', run: () => { app('open-sym', s); setTimeout(() => app('sym-alert'), 50) } },
         '-',
         { t: 'کپی نام نماد', icon: IC.copy, run: () => navigator.clipboard?.writeText(s).then(() => toast('نام نماد کپی شد'), () => toast('کپی انجام نشد', 'error')) },
+        ...(el.dataset.list === 'port' ? [{ t: 'جزئیات و ویرایش', icon: IC.edit, run: () => app('port-detail', s) }] : []),
+        ...(el.dataset.list ? ['-', { t: el.dataset.list === 'port' ? 'حذف از پرتفوی' : 'حذف از دیده‌بان', icon: IC.trash, k: 'Del', danger: true, run: () => app('wl-remove', s) }] : []),
       ] : [
         { t: 'جستجوی نماد', icon: IC.search, k: 'Ctrl K', run: () => app('open-search') },
         { t: 'نمای بازار', icon: IC.home, k: 'G H', run: () => feat('home') },
