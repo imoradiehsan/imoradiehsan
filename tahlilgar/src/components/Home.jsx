@@ -354,7 +354,7 @@ function Breadth({ up, flat, down, buyQ, sellQ }) {
 // ---- market status (Tehran: Sat–Wed, 09:00–12:30) ----
 const DAYS = ['یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه']
 const OPEN_M = 9 * 60, CLOSE_M = 12 * 60 + 30
-function marketNow() {
+export function marketNow() {
   const t = new Date(demoNow() + 3.5 * 3600e3), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes()
   const at = (n) => new Date(+t + n * 864e5)
   const trading = (n) => { const d = at(n).getUTCDay(); return d !== 4 && d !== 5 && !holidayOf(at(n)) }
@@ -366,6 +366,8 @@ function marketNow() {
 }
 const span = (w) => { const d = Math.floor(w / 1440), h = Math.floor(w % 1440 / 60), mi = w % 60; return [d && `${fa(d)} روز`, h && `${fa(h)} ساعت`, !d && mi && `${fa(mi)} دقیقه`].filter(Boolean).join(' و ') || 'کمتر از یک دقیقه' }
 const hm = (m) => `${fa(Math.floor(m / 60)).padStart(2, '۰')}:${fa(m % 60).padStart(2, '۰')}`
+// market-trend pages of a plan that only gets end-of-day data: today stays closed until the session is over
+export const dayNotOver = () => { const n = marketNow(); return n.today && n.m < CLOSE_M }
 export function MarketStatus() {
   const [st, setSt] = useState(marketNow)
   const [on, setOn] = useState(false)

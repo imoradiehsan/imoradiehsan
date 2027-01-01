@@ -15,7 +15,7 @@ import { Modal } from './SitePanel'
 import { Ico } from './Industry'
 import Opinions from './Social'
 import TVChart from './TVChart'
-import { MarketStatus } from './Home'
+import { MarketStatus, dayNotOver } from './Home'
 
 const KEYS = ['bourse', 'fara', 'eq']
 // equal-weight index: each sampled point carries a demand-trend class (strong buy → strong sell)
@@ -112,7 +112,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         </div>
         <div className="flex h-[300px] flex-col">
         {isEq && (
-          <button onClick={() => { if (!needPlan('روند عرضه و تقاضا', 'برنزی، نقره‌ای یا طلایی')) setHelp(true) }} className="mt-3 flex shrink-0 items-center gap-2 self-start rounded-xl bg-amber-400/10 px-3 py-1.5 text-xs text-amber-400 hover:bg-amber-400/15">
+          <button onClick={() => { if (!needPlan('روند عرضه و تقاضا', dayNotOver() ? 'نقره‌ای یا طلایی' : 'برنزی، نقره‌ای یا طلایی')) setHelp(true) }} className="mt-3 flex shrink-0 items-center gap-2 self-start rounded-xl bg-amber-400/10 px-3 py-1.5 text-xs text-amber-400 hover:bg-amber-400/15">
             در ۵ دقیقه اخیر تغییری در روند عرضه و تقاضا مشاهده نشده
             <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.help} /></svg>
           </button>
