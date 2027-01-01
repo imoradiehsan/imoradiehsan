@@ -98,7 +98,7 @@ export function Intraday({ sym, dark }) {
         <AnimatePresence>{tip && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
             className="pointer-events-none absolute z-10" style={{ left: tip.x > tip.w / 2 ? tip.x - 14 : tip.x + 14, top: 8, transform: tip.x > tip.w / 2 ? 'translateX(-100%)' : undefined }}>
-            <HoverCard title={'ساعت ' + new Date(tip.time * 1000).toISOString().slice(11, 16)} rows={(mode === 'شمعی'
+            <HoverCard title={new Date(tip.time * 1000).toISOString().slice(11, 16)} rows={(mode === 'شمعی'
               ? [['اولین', tip.open], ['آخرین', tip.close], ['بیشترین', tip.high], ['کمترین', tip.low], ['حجم', tip.v]]
               : [['قیمت', tip.close, '#3C7CFF'], ['حجم', tip.v]]).map(([k, v, c]) => [k, fa(Math.round(v)), c])} />
           </motion.div>
