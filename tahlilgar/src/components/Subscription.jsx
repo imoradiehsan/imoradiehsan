@@ -177,7 +177,16 @@ const Mark = ({ v }) => v === true
     : v === 'نامحدود'
       ? <span role="img" aria-label="نامحدود" title="نامحدود" className="mx-auto grid h-5 place-items-center text-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 12c-2-2.7-3.8-4-6-4a4 4 0 0 0 0 8c2.2 0 4-1.3 6-4Zm0 0c2 2.7 3.8 4 6 4a4 4 0 0 0 0-8c-2.2 0-4 1.3-6 4Z" /></svg></span>
       : <span className="num">{v}</span>
-const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', adfree: 'bg-gradient-to-br from-[#5E8B3A] to-[#A8D483]', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]', option: 'bg-gradient-to-br from-[#2E62FF] to-[#5BC0F8]' }
+// brushed-metal disc per plan: [light, mid, dark]
+const METAL = { adfree: ['#D3F5BE', '#8CCB6C', '#5C9A45'], bronze: ['#F0B27E', '#C5733A', '#8C4A20'], silver: ['#F1F4FA', '#AEB6C6', '#7C8598'], gold: ['#FFE68A', '#DDAE2B', '#A87A12'], option: ['#A5E6FF', '#4BA3FA', '#2467E8'] }
+function PlanDisc({ k, size = 20 }) {
+  const m = METAL[k]
+  if (!m) return <i aria-hidden className="block rounded-full border border-dashed border-muted" style={{ width: size, height: size }} />
+  const [l, c, d] = m
+  return <i aria-hidden className="relative block rounded-full" style={{ width: size, height: size, background: `linear-gradient(145deg, ${l}, ${d})`, boxShadow: `0 1px 3px ${d}73` }}>
+    <i className="absolute inset-[9%] rounded-full" style={{ background: `conic-gradient(from 20deg, ${c}, ${l} 11%, ${c} 22%, ${d} 34%, ${c} 44%, ${l} 58%, ${c} 70%, ${d} 84%, ${c})` }} />
+  </i>
+}
 let cOpen = new Set([COMPARE[0][0]]); const cSubs = new Set()
 const setCOpen = (f) => { cOpen = typeof f === 'function' ? f(cOpen) : f; cSubs.forEach((x) => x()) }
 const useCOpen = () => useSyncExternalStore((f) => (cSubs.add(f), () => cSubs.delete(f)), () => cOpen)
@@ -203,7 +212,7 @@ export function CompareTable() {
         <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface`}>
                     <span />{TIERS.map(([k, t]) => (
             <span key={k} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[9px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
-              <i className={`h-4 w-4 rounded-full ${TIER_DOT[k]}`} /><b>{SHORT[k] || t}</b>
+              <PlanDisc k={k} /><b>{SHORT[k] || t}</b>
             </span>
           ))}
         </div>
