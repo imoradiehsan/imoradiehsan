@@ -302,11 +302,17 @@ function Security() {
                 <DeviceLogo name={t} />
                 {me && <i className="absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-surface bg-up" />}
               </span>
-              <div className="min-w-0 flex-1">
-                <b className="flex items-center gap-2 text-sm"><span dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }}>{t} · {app}</span>{me && <span className="rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] font-medium text-up">این دستگاه</span>}</b>
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted"><svg strokeLinejoin="round" strokeLinecap="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>{city}<i className="opacity-40">·</i>{me ? <span className="text-up">آنلاین</span> : <span>آخرین فعالیت {seen}</span>}<i className="opacity-40">·</i><span dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }}>IP {ip}</span></span>
+              {/* three aligned columns: what, where, when */}
+              <div className="min-w-0 flex-1 text-right">
+                <b dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }} className="block truncate text-right text-sm">{t}</b>
+                <span dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }} className="mt-0.5 block truncate text-right text-xs text-muted">{app}</span>
               </div>
-              {!me && <button onClick={() => setAsk(t)} className="h-9 rounded-xl border border-line px-4 text-xs text-muted transition-colors hover:border-down/50 hover:bg-down/10 hover:text-down">خروج</button>}
+              <div className="w-32 shrink-0 text-right">
+                <span className="block text-xs">{city}</span>
+                <span dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }} className="mt-0.5 block text-right text-[11px] text-muted">{ip}</span>
+              </div>
+              <span className={`w-24 shrink-0 text-xs ${me ? 'font-medium text-up' : 'text-muted'}`}>{me ? 'همین دستگاه' : seen}</span>
+              <span className="flex w-16 shrink-0 justify-end">{!me && <button onClick={() => setAsk(t)} className="h-9 rounded-xl px-3 text-xs text-muted transition-colors hover:bg-down/10 hover:text-down">خروج</button>}</span>
             </div>
           </motion.div>
         ))}</AnimatePresence>
