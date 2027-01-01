@@ -116,7 +116,7 @@ export default function App() {
 
       <SitePanel pageReq={pageReq} ui={ui} setUi={setUi} appTab={tab} indView={indView} setIndView={setIndView} openIndustry={(name, mode) => { setIndView({ name, mode }); setTab('ind'); setCollapsed(false) }} sym={sym} dark={dark} setDark={setDark} setSym={setSym} openApp={(t) => { setTab(t); setCollapsed(false) }} alertIntro={alertIntro} newAlert={(preset) => { setTab('alert'); setCollapsed(false); setAlertReq({ preset, n: Date.now() }) }} />
       {!online && <div className="fixed inset-x-0 top-0 z-[200] flex h-8 items-center justify-center gap-2 bg-amber-500 text-xs font-bold text-black"><i className="h-2 w-2 rounded-full bg-black/60" />اتصال اینترنت قطع است؛ اطلاعات نمایش‌داده‌شده ممکن است به‌روز نباشد</div>}
-      <Toaster /><GlobalTip /><SegFit /><PlanDialog /><DemoSwitch /><Shortcuts toggleTheme={toggleTheme} togglePanel={togglePanel} />
+      <Toaster /><GlobalTip /><SegFit /><PlanDialog /><DemoSwitch dark={dark} setDark={setDark} online={online} /><Shortcuts toggleTheme={toggleTheme} togglePanel={togglePanel} />
     </div>
   )
 }
