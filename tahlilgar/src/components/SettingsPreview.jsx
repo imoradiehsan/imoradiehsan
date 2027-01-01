@@ -1,10 +1,9 @@
 import GL from './glyphs'
 import { AnimatePresence, motion } from 'framer-motion'
 import { fa } from '../data/market'
-import { PLAN_NAMES } from '../data/session'
 import DeviceLogo from './DeviceLogo'
 
-// one fixed sample area for every settings page: same place, same height (px, so it never moves while the text size changes)
+// one fixed sample area for the settings pages that have one: same place, same height (px, so it never moves while the text size changes)
 export default function Preview({ hint, children }) {
   return (
     <section aria-label="نمونه" className="flex h-[272px] shrink-0 flex-col overflow-hidden rounded-2xl border border-dashed border-brand/40 bg-brand/[.04] p-4">
@@ -93,36 +92,6 @@ export function DataPreview({ d }) {
           <motion.svg key={d.range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .25 }} viewBox="0 0 200 60" preserveAspectRatio="none" className="mt-1 min-h-0 w-full flex-1">
             <path d={path + ' V60 H0Z'} fill={up} opacity=".14" /><path d={path} fill="none" stroke={up} strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
           </motion.svg>
-        </div>
-      </div>
-    </Preview>
-  )
-}
-
-/* ---------- account: where the name and email show up ---------- */
-const initials = (s) => s.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join(' ') || '؟'
-export function AccountPreview({ f, plan, okMail }) {
-  const name = f.name.trim() || 'بدون نام'
-  const Av = ({ c }) => <span className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark font-bold text-white ${c}`}>{initials(f.name)}</span>
-  return (
-    <Preview hint="نام و ایمیل شما در این بخش‌ها دیده می‌شود">
-      <div className="grid h-full grid-cols-3 gap-3">
-        <div className={`${box} flex flex-col items-center justify-center p-3 text-center`}>
-          <span className="mb-2 text-[10px] text-muted">کارت حساب</span>
-          <Av c="h-14 w-14 text-base" /><b className="mt-2 w-full truncate text-sm">{name}</b>
-          <span className={`mt-1.5 rounded-md px-2 py-0.5 text-[10px] ${plan === 'free' ? 'bg-brand/10 text-brand-light' : 'bg-amber-400/15 text-amber-400'}`}>{plan === 'free' ? 'بدون اشتراک' : 'اشتراک ' + PLAN_NAMES[plan]}</span>
-        </div>
-        <div className={`${box} flex flex-col p-3`}>
-          <span className="mb-2 text-[10px] text-muted">نظر شما</span>
-          <div className="flex items-center gap-2"><Av c="h-8 w-8 text-[10px]" /><span className="min-w-0"><b className="block truncate text-xs">{name}</b><span className="block text-[10px] text-muted">همین حالا</span></span></div>
-          <p className="mt-2 line-clamp-3 text-[11px] leading-5 text-muted">حجم معاملات فولاد امروز بالاتر از میانگین ماه بود.</p>
-          <span className="mt-auto w-max rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] text-brand-light">فولاد</span>
-        </div>
-        <div className={`${box} flex flex-col p-3`}>
-          <span className="mb-2 text-[10px] text-muted">فاکتور خرید</span>
-          {[['خریدار', name], ['موبایل', '۰۹۱۲ ••• ۴۵۶۷', 1], ['ایمیل', !f.email ? 'ثبت نشده' : okMail ? f.email : 'نامعتبر', f.email && okMail]].map(([t, v, ltr]) => (
-            <div key={t} className="flex min-h-0 flex-1 items-center justify-between gap-2 border-t border-line/60 text-[11px]"><span className="shrink-0 text-muted">{t}</span><span dir={ltr ? 'ltr' : undefined} className={`min-w-0 truncate ${v === 'نامعتبر' ? 'text-down' : v === 'ثبت نشده' ? 'text-muted' : ''}`}>{v}</span></div>
-          ))}
         </div>
       </div>
     </Preview>

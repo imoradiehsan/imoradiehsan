@@ -1,12 +1,13 @@
 import GL from './glyphs'
-import { useSession } from '../data/session'
+import { useSession, PLAN_NAMES } from '../data/session'
+import Avatar from './Avatar'
 import DeviceLogo from './DeviceLogo'
 import { Dropdown, Modal } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, watchlist } from '../data/market'
 import { toast } from './Toast'
-import Preview, { NotifPreview, DataPreview, AccountPreview, SecurityPreview } from './SettingsPreview'
+import Preview, { NotifPreview, DataPreview, SecurityPreview } from './SettingsPreview'
 
 export const SIZES = [['s', 'کوچک', 14], ['m', 'متوسط', 16], ['l', 'بزرگ', 17], ['xl', 'خیلی بزرگ', 18]]
 const MIN = 13, MAX = 20
@@ -235,14 +236,18 @@ function DataDisplay() {
 const field = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none transition-colors focus:border-brand'
 function Account() {
   const sess = useSession()
-  const [a, set] = usePref('set-account', { name: 'کاربر تحلیل‌گر', email: '' })
+  const [a, set] = usePref('set-account', { name: 'احسان مرادی', email: '' })
   const [f, setF] = useState(a)
-  const okMail = !f.email || /^\S+@\S+\.\S+$/.test(f.email), dirty = f.name !== a.name || f.email !== a.email
+  const okMail = !f.email || /^\S+@\S+\.\S+$/.test(f.email), dirty = f.name !== a.name || f.email !== a.email, can = dirty && okMail && !!f.name.trim()
   return (
-    <Page head={<Head t="حساب کاربری" d="اطلاعاتی که در برنامه و فاکتورها نمایش داده می‌شود">
-        <button disabled={!dirty || !okMail || !f.name.trim()} onClick={() => { set(f); toast('اطلاعات حساب ذخیره شد') }} className="h-10 rounded-xl bg-brand px-5 text-sm font-bold text-white disabled:opacity-40">ذخیره تغییرات</button>
-      </Head>}
-      preview={<AccountPreview f={f} plan={sess.plan} okMail={okMail} />}>
+    <Page head={<Head t="حساب کاربری" d="اطلاعاتی که در برنامه و فاکتورها نمایش داده می‌شود" />}>
+      <form onSubmit={(e) => { e.preventDefault(); if (!can) return; set(f); toast('اطلاعات حساب ذخیره شد') }} className="mx-auto w-full max-w-xl">
+        {/* who this account is; the name follows the field below */}
+        <div className="flex flex-col items-center pb-6 pt-2 text-center">
+          <Avatar me size={96} />
+          <b className="mt-3 max-w-full truncate text-lg font-black">{f.name.trim() || 'بدون نام'}</b>
+          <span className="mt-1 text-xs text-muted">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]} · <span className="num">{fa(sess.days)}</span> روز مانده</>}</span>
+        </div>
         <div className="space-y-4 rounded-2xl border border-line bg-surface2/20 p-5">
           <label className="block"><span className="mb-1.5 block text-xs text-muted">نام و نام خانوادگی</span><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></label>
           <label className="block"><span className="mb-1.5 block text-xs text-muted">شماره موبایل</span>
@@ -250,7 +255,9 @@ function Account() {
           </label>
           <label className="block"><span className="mb-1.5 block text-xs text-muted">ایمیل (اختیاری)</span><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@example.com" dir="ltr" className={field + (okMail ? '' : ' !border-down')} />
             {!okMail && <span className="mt-1 block text-[11px] text-down">ایمیل معتبر نیست</span>}</label>
+          <button type="submit" disabled={!can} className="h-11 w-full rounded-xl bg-brand text-sm font-bold text-white transition-opacity disabled:opacity-40">ذخیره تغییرات</button>
         </div>
+      </form>
     </Page>
   )
 }
