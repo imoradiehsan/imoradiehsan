@@ -23,7 +23,7 @@ export default function PlanRing({ tier, size, children }) {
   const pt = (deg) => [c + r * Math.cos(deg * Math.PI / 180), c + r * Math.sin(deg * Math.PI / 180)]
   const text = size >= 40
   return (
-    <span className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }} title={`اشتراک ${({ gold: 'طلایی', silver: 'نقره‌ای', bronze: 'برنزی', option: 'آپشن' })[tier]}`}>
+    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} title={`اشتراک ${({ gold: 'طلایی', silver: 'نقره‌ای', bronze: 'برنزی', option: 'آپشن' })[tier]}`}>
       {children}
       {/* the band: an angular gradient cut to a ring, so the colour stays even along the arc and only the two ends fade */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full" style={{
