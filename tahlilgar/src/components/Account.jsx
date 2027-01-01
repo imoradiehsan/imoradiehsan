@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import { createStore } from '../data/store'
 import GL from './glyphs'
@@ -205,7 +206,7 @@ export function InboxView({ openSupport }) {
   const setVote = (k) => { setIb((s) => ({ vote: { ...s.vote, [cur.id]: mine === k ? null : k } })); if (mine !== k) toast(k === 'up' ? 'خوشحالیم که مفید بود' : 'ممنون؛ بازخوردتان ثبت شد') }
   return (
     <>
-      <AnimatePresence mode="wait">
+      <Swap>
         <motion.article key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .18 }} className="scroll-y h-full">
           <div className="px-8 pb-6 pt-2">
             <div className="flex items-start gap-3">
@@ -242,7 +243,7 @@ export function InboxView({ openSupport }) {
             )}
           </div>
         </motion.article>
-      </AnimatePresence>
+      </Swap>
       <Dialog open={del != null} title="حذف پیام" text="آیا از حذف پیام مطمئن هستید؟" okText="حذف" danger
         onOk={() => { let was; setIb((s) => { was = s.list; return { list: s.list.filter((m) => m.id !== del), sel: null } }); setDel(null); toast.undo('پیام حذف شد', () => setIb(() => ({ list: was, sel: del }))) }} onCancel={() => setDel(null)} />
     </>

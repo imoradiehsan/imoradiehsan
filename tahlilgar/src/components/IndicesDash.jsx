@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import GL from './glyphs'
 import { ChartTip } from './Tooltip'
@@ -109,7 +110,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
           </button>
         )}
         <div className="min-h-0 flex-1 pt-3" dir="ltr">
-          <AnimatePresence mode="wait">
+          <Swap>
             <motion.div key={sel + range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="h-full">
               <ResponsiveContainer>
                 <AreaChart data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
@@ -124,7 +125,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
                 </AreaChart>
               </ResponsiveContainer>
             </motion.div>
-          </AnimatePresence>
+          </Swap>
         </div>
         {isEq && range === 'd' && (
           <div className="mt-2 flex shrink-0 flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">{DEMAND.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{t}</span>)}</div>

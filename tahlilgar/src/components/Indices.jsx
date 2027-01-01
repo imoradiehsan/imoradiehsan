@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import { ico as _ico } from './Icon'
 import { ChartTip } from './Tooltip'
@@ -163,11 +164,11 @@ export default function Indices({ setSym }) {
         ))}
       </div>
       <div className="scroll-y min-h-0 flex-1">
-        <AnimatePresence mode="wait" initial={false}>
+        <Swap>
           <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }}>
             {tab === 'ind' ? <Industries setSym={setSym} /> : <Overview k={tab} />}
           </motion.div>
-        </AnimatePresence>
+        </Swap>
       </div>
     </div>
   )

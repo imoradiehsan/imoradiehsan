@@ -2,12 +2,13 @@ import { useId } from 'react'
 import { motion, PresenceContext } from 'framer-motion'
 
 // The one segmented control of the app: pick one of a few options.
-// items: [value, label, icon?, title?]. `full` stretches it to the container; give `label` when nothing next to it names it.
+// items: [value, label, icon?, title?]. `full` stretches it to the container.
+// Two heights: 32px beside toolbar buttons, 40px when it stands on its own (`full` or `big`); give `label` when nothing next to it names it.
 // When room runs out, SegFit shrinks the text so it stays on one line.
-export default function Segment({ items, value, onChange, full, label, className = '' }) {
+export default function Segment({ items, value, onChange, full, big = full, label, className = '' }) {
   const id = useId()
   return (
-    <div role="group" aria-label={label} className={`seg ${full ? 'w-full' : 'shrink-0'} ${className}`}>
+    <div role="group" aria-label={label} className={`seg ${big ? 'seg-big' : ''} ${full ? 'w-full' : 'shrink-0'} ${className}`}>
       {items.map(([k, t, icon, title]) => {
         const on = value === k
         return (

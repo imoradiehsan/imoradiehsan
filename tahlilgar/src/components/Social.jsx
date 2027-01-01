@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import GL from './glyphs'
 import { needPlan } from '../data/session'
 import { spend } from '../data/session'
@@ -266,7 +267,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
           <div className="relative flex-1" style={{ background: `linear-gradient(160deg, ${story.slides[i][1]}, #05070f)` }} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)}>
             <button aria-label="قبلی" className="absolute inset-y-0 right-0 z-[1] w-1/3" onClick={prev} />
             <button aria-label="بعدی" className="absolute inset-y-0 left-0 z-[1] w-2/3" onClick={next} />
-            <AnimatePresence mode="wait"><motion.p key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-3xl font-extrabold leading-relaxed text-white">{story.slides[i][0]}</motion.p></AnimatePresence>
+            <Swap><motion.p key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-3xl font-extrabold leading-relaxed text-white">{story.slides[i][0]}</motion.p></Swap>
             {story.slides[i][2] && <StoryPoll poll={story.slides[i][2]} vote={votes[`${story.u}-${i}`]} setVote={(k) => { setVotes({ ...votes, [`${story.u}-${i}`]: k }); say('رأی شما ثبت شد') }} />}
           </div>
           <AnimatePresence>{report && (

@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import GL from './glyphs'
 // دیده‌بان و پرتفوی: جدول، حالت تابلو، جابجایی ردیف‌ها، چند دیده‌بان، افزودن نماد، تنظیمات
@@ -199,7 +200,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}>
+      <Swap>
       {reorder ? (
         <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-surface bg-gradient-to-b from-brand/10 to-brand/10 px-3 text-xs">
           <span className="text-brand-light">{I.move}</span><span className="flex-1">ردیف‌ها را با دستگیره بکشید و جابجا کنید</span>
@@ -226,7 +227,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
         {settings.toolbar}
       </motion.div>
       )}
-      </AnimatePresence>
+      </Swap>
       <div className={`sticky top-12 z-10 grid items-center gap-2 border-b border-line bg-surface2 px-3 py-2 text-[11px] text-muted ${cols}`}>
         <SortHead label="نماد" k="s" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} align="start" /><SortHead label="آخرین قیمت" k="p" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} />
         <SortHead label="سود / زیان" k="pl" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><SortHead label="٪ از پرتفوی" k="w" s={reorder ? null : st} toggle={reorder ? () => {} : toggle} /><span />
@@ -310,7 +311,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* toolbar: view switch on one side, row tools on the other; reorder mode replaces it with a clear "done" bar */}
-          <AnimatePresence mode="wait" initial={false}>
+          <Swap>
             {reorder ? (
               <motion.div key="re" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-brand/40 bg-surface bg-gradient-to-b from-brand/10 to-brand/10 px-3 text-xs">
                 <span className="text-brand-light">{I.move}</span><span className="flex-1">ردیف‌ها را با دستگیره بکشید و جابجا کنید</span>
@@ -324,7 +325,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
                 <Tip text="تنظیمات ستون‌ها"><button onClick={() => setSheet('settings')} aria-label="تنظیمات ستون‌ها" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I.gear}</button></Tip>
               </motion.div>
             )}
-          </AnimatePresence>
+          </Swap>
             {board ? (
               <div className="space-y-2.5 p-3">{sorted.map((r) => <Board key={r.s} r={r} active={sym.s === r.s} onPick={setSym} fav toggleFav={() => setDel(r.s)} />)}</div>
             ) : (
