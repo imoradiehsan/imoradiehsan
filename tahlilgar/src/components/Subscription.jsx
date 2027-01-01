@@ -110,7 +110,7 @@ const EXTRAS = [
   ['broker', 'اشتراک پیشرو', 'با معامله در کارگزاری پیشرو اشتراک رایگان بگیرید', 'bg-amber-400/10 text-amber-400', <path key="b" d={GL['bar-chart']} />],
 ]
 
-function Extras({ k, close }) {
+export function Extras({ k, close }) {
   const [v, setV] = useState(''), [copied, setCopied] = useState(false), [info, setInfo] = useState(false)
   const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
   const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'

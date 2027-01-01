@@ -15,9 +15,9 @@ import { AlertIntro } from './Alerts'
 import MarketMap from './MarketMap'
 import MarketTrend from './MarketTrend'
 import IndicesDash from './IndicesDash'
-import Subscription from './Subscription'
-import { Credit, InboxView, Support, useInbox, inboxUnread } from './Account'
-import Settings from './Settings'
+import Subscription, { Extras } from './Subscription'
+import { Credit, useCredit, InboxView, Support, useInbox, inboxUnread } from './Account'
+import Settings, { SECTIONS, setSettingsSec } from './Settings'
 import { LearnView, FaqView, DocView } from './Learn'
 import { ProfileView } from './Profile'
 import { IndustryView } from './Industry'
@@ -266,6 +266,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
   const wideH = hw >= 1260, midH = hw >= 700, tightH = hw < 860
   const newMsgs = inboxUnread(useInbox())
+  const [bal] = useCredit()
   const [srch, setSrch] = useState(false), srchBtn = useRef(null), closeSrch = useCallback(() => setSrch(false), [])
   useEffect(() => {
     const srch = () => setSrch(true)
@@ -318,7 +319,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <div className="relative" {...hover('profile')}>
           <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-10 w-10 place-items-center rounded-full"><Avatar me size={40} />{newMsgs > 0 && <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}</button>
           <AnimatePresence>{menu === 'profile' && (
-            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 scroll-y max-h-[calc(100vh-64px)] w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
               <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-bl ${PLAN_GRAD[sess.plan]} px-3 pb-3 pt-3 text-white transition hover:brightness-105`}>
                 <PlanBackdrop crown={84} crownClass="-bottom-5 left-16" />
@@ -340,16 +341,16 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               </div>
                                           </div>
               <div className="mb-1" />
-              {/* links */}
-              <div>
-                {[['inbox', 'پیام‌ها', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.mail} /></svg>, newMsgs ? fa(newMsgs) : null], ['credit', 'اعتبار', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.card} /></svg>], ['support', 'پشتیبانی', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.comment} /></svg>], ['settings', 'تنظیمات', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.settings} /></svg>]].map(([k, t, svg, badge]) => (
-                  <button key={k} onClick={() => { setMenu(null); setPage(k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-[13px] transition-colors hover:bg-surface2/60">
-                    <span className="grid h-7 w-7 place-items-center rounded-lg text-muted transition-colors group-hover:text-brand-light">{svg}</span><span className="flex-1 text-right">{t}</span>
-                    {badge && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{badge}</span>}
+              {/* links: what is mine first, then the account's own pages */}
+              {[[['social', 'پروفایل من', GL.user], ['inbox', 'پیام‌ها', GL.mail, newMsgs ? <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{fa(newMsgs)}</span> : null], ['credit', 'اعتبار', GL.card, <span className="text-[11px] text-muted"><span className="num">{fa(bal)}</span> تومان</span>], ['invite', 'دعوت از دوستان', GL.gift]],
+                [['security', 'امنیت و دستگاه‌ها', GL['shield-check']], ['support', 'پشتیبانی', GL.comment], ['settings', 'تنظیمات', GL.settings]]].map((g, n) => (
+                <div key={n} className={n ? 'mt-1 border-t border-line pt-1' : ''}>{g.map(([k, t, d, extra]) => (
+                  <button key={k} onClick={() => { setMenu(null); if (k === 'invite') return setDlg('invite'); if (k === 'security') setSettingsSec('security'); if (k === 'settings') setSettingsSec(SECTIONS[0][0]); setPage(k === 'security' ? 'settings' : k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-[13px] transition-colors hover:bg-surface2/60">
+                    <span className="grid h-7 w-7 place-items-center rounded-lg text-muted transition-colors group-hover:text-brand-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span><span className="flex-1 text-right">{t}</span>
+                    {extra}
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted/70 transition-transform group-hover:-translate-x-0.5 group-hover:text-ink"><path d={GL['chevron-left']} /></svg>
                   </button>
-                ))}
-              </div>
+                ))}</div>))}
               <div className="my-2 border-t border-line" />
               <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (آزمایشی)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
                 <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div>
@@ -365,10 +366,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
       </Modal>
-      <Modal side open={dlg === 'invite'} onClose={() => setDlg(null)} title="معرفی به دوستان" actions={<button onClick={() => { toast.copy('https://tahlilgar.app/r/AR2481', 'لینک دعوت کپی شد'); setDlg(null) }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white">کپی لینک دعوت</button>}>
-        <p className="text-sm leading-7 text-muted">با هر دوستی که با لینک شما اشتراک بخرد، <b className="text-ink">۷ روز اشتراک هدیه</b> می‌گیرید.</p>
-        <div className="mt-3 flex h-11 items-center justify-between rounded-xl border border-dashed border-line bg-surface2/40 px-3 text-sm"><span className="text-muted">کد معرف</span><b className="num tracking-widest">AR2481</b></div>
-      </Modal>
+      <Extras key={dlg === 'invite' ? 'invite' : 'none'} k={dlg === 'invite' ? 'gift' : null} close={() => setDlg(null)} />
       </header>
 
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
