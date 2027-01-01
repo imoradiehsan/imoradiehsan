@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Modal } from './SitePanel'
+import { toast } from './Toast'
+
+// keyboard shortcuts and the right-click menu, mounted once in App
+const typing = (el) => !!el?.closest?.('input, textarea, select, [contenteditable="true"]')
+const feat = (k) => window.dispatchEvent(new CustomEvent('open-feature', { detail: k }))
+const app = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }))
+
+// g + key jumps to a page
+const GO = [
+  ['h', 'home', 'نمای بازار'], ['m', 'map', 'نقشه بازار'], ['i', 'indices', 'شاخص‌ها'], ['f', 'filter', 'فیلترنویسی'],
+  ['s', 'strategy', 'استراتژی'], ['o', 'option', 'آپشن'], ['c', 'feed', 'نظرات'], ['l', 'learn', 'آموزش'], ['p', 'settings', 'تنظیمات'],
+]
+export const KEYS = [
+  ['عمومی', [[['Ctrl', 'K'], 'جستجوی نماد'], [['/'], 'جستجوی نماد'], [['?'], 'نمایش میانبرها'], [['Esc'], 'بستن پنجره یا منو'], [['T'], 'تغییر تم روشن و تیره'], [['['], 'باز و بسته کردن پنل راست']]],
+  ['دیده‌بان', [[['↑'], 'نماد قبلی'], [['↓'], 'نماد بعدی'], [['A'], 'هشدار قیمت برای نماد فعلی'], [['N'], 'افزودن نماد به دیده‌بان'], [['W'], 'رفتن به دیده‌بان'], [['P'], 'رفتن به پرتفوی']]],
+  ['رفتن به صفحه', GO.map(([k, , t]) => [['G', k.toUpperCase()], t, true])],
+]
+
+const Kbd = ({ children }) => <kbd className="num inline-grid h-6 min-w-6 place-items-center rounded-md border border-line bg-surface2 px-1.5 font-sans text-[11px] font-bold text-ink shadow-[0_1px_0_rgb(var(--line))]">{children}</kbd>
+
+export function KeysDialog({ open, onClose }) {
+  return (
+    <Modal side open={open} onClose={onClose} title="میانبرهای صفحه‌کلید">
+      <div className="space-y-6">
+        {KEYS.map(([g, rows]) => (
+          <section key={g}>
+            <h4 className="mb-2 text-xs font-bold text-muted">{g}</h4>
+            <ul className="divide-y divide-line/60">
+              {rows.map(([keys, t, seq]) => <li key={t + keys.join()} className="flex items-center justify-between py-2.5 text-sm"><span>{t}</span><span className="flex items-center gap-1" dir="ltr">{keys.map((k, i) => <span key={i} className="flex items-center gap-1">{i > 0 && <span className="text-[10px] text-muted">{seq ? 'سپس' : '+'}</span>}<Kbd>{k}</Kbd></span>)}</span></li>)}
+            </ul>
+          </section>
+        ))}
+        <p className="rounded-xl bg-surface2/50 p-3 text-xs leading-6 text-muted">روی هر نماد راست‌کلیک کنید تا گزینه‌های سریع مثل هشدار و کپی نماد باز شود.</p>
+      </div>
+    </Modal>
+  )
+}
+
+/* ---- right-click menu ---- */
+const ico = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const IC = {
+  open: ico('M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'),
+  bell: ico('M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0'),
+  chart: ico('M4 19h16M7 15l3-4 3 2 4-6'),
+  copy: ico('M9 9h10v10H9zM5 15V5h10'),
+  search: ico('M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4'),
+  home: ico('M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z'),
+  theme: ico('M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'),
+  panel: ico('M4 5h16v14H4zM15 5v14'),
+  keys: ico('M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8'),
+  back: ico('M9 6l6 6-6 6'),
+}
+
+function Menu({ at, items, onClose }) {
+  const ref = useRef(null), [pos, setPos] = useState({ x: at.x, y: at.y })
+  useEffect(() => { const r = ref.current.getBoundingClientRect(); setPos({ x: Math.max(8, Math.min(at.x - r.width, innerWidth - r.width - 8)), y: Math.max(8, Math.min(at.y, innerHeight - r.height - 8)) }) }, [at])
+  useEffect(() => {
+    const down = (e) => !ref.current?.contains(e.target) && onClose()
+    const key = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose() }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const bs = [...ref.current.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]?.focus() }
+    }
+    document.addEventListener('mousedown', down, true); addEventListener('keydown', key, true); addEventListener('scroll', onClose, true); addEventListener('resize', onClose)
+    return () => { document.removeEventListener('mousedown', down, true); removeEventListener('keydown', key, true); removeEventListener('scroll', onClose, true); removeEventListener('resize', onClose) }
+  }, [])
+  return createPortal(
+    <motion.div ref={ref} role="menu" data-floating initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .12 }}
+      style={{ left: pos.x, top: pos.y, transformOrigin: 'top right' }} className="fixed z-[120] min-w-[220px] rounded-xl border border-line bg-surface p-1.5 shadow-2xl shadow-black/30" onContextMenu={(e) => e.preventDefault()}>
+      {items.map((it, i) => it === '-' ? <div key={i} className="my-1 h-px bg-line" /> : it.head ? <div key={i} className="px-3 pb-1 pt-1.5 text-[11px] font-bold text-muted">{it.head}</div> : (
+        <button key={i} role="menuitem" onClick={() => { onClose(); it.run() }} className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-right text-sm outline-none transition-colors hover:bg-surface2 focus-visible:bg-surface2">
+          <span className="text-muted">{it.icon}</span><span className="flex-1">{it.t}</span>{it.k && <span dir="ltr" className="num text-[11px] text-muted">{it.k}</span>}
+        </button>
+      ))}
+    </motion.div>, document.body)
+}
+
+export default function Shortcuts({ toggleTheme, togglePanel }) {
+  const [keys, setKeys] = useState(false)
+  const [menu, setMenu] = useState(null)
+  useEffect(() => {
+    let g = 0
+    const kd = (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return
+      if (document.querySelector('[data-overlay]') && e.key !== '?') return   // a dialog owns the keyboard
+      const k = e.key.toLowerCase()
+      if (g && Date.now() - g < 1200) { g = 0; const hit = GO.find((x) => x[0] === k); if (hit) { e.preventDefault(); feat(hit[1]) } return }
+      if (k === 'g') { g = Date.now(); return }
+      if (e.key === '?') { e.preventDefault(); setKeys((v) => !v) }
+      else if (e.key === '/') { e.preventDefault(); app('open-search') }
+      else if (k === 't') toggleTheme()
+      else if (e.key === '[') togglePanel()
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); app('wl-step', e.key === 'ArrowDown' ? 1 : -1) }
+      else if (k === 'a') app('sym-alert')
+      else if (k === 'n') { app('open-tab', 'watch'); setTimeout(() => app('wl-add'), 60) }
+      else if (k === 'w') app('open-tab', 'watch')
+      else if (k === 'p') app('open-tab', 'port')
+    }
+    const cm = (e) => {
+      if (typing(e.target) || String(window.getSelection()) || e.target.closest?.('canvas')) return   // keep the browser menu for text
+      e.preventDefault()
+      const el = e.target.closest?.('[data-sym]'), s = el?.dataset.sym
+      const items = s ? [
+        { head: s },
+        { t: 'باز کردن صفحه نماد', icon: IC.open, run: () => app('open-sym', s) },
+        { t: 'نمودار تکنیکال', icon: IC.chart, run: () => app('open-sym', { s, tab: 'tech' }) },
+        { t: 'هشدار قیمت', icon: IC.bell, k: 'A', run: () => { app('open-sym', s); setTimeout(() => app('sym-alert'), 50) } },
+        '-',
+        { t: 'کپی نام نماد', icon: IC.copy, run: () => navigator.clipboard?.writeText(s).then(() => toast('نام نماد کپی شد'), () => toast('کپی انجام نشد', 'error')) },
+      ] : [
+        { t: 'جستجوی نماد', icon: IC.search, k: 'Ctrl K', run: () => app('open-search') },
+        { t: 'نمای بازار', icon: IC.home, k: 'G H', run: () => feat('home') },
+        '-',
+        { t: 'تغییر تم', icon: IC.theme, k: 'T', run: toggleTheme },
+        { t: 'باز و بسته کردن پنل راست', icon: IC.panel, k: '[', run: togglePanel },
+        { t: 'میانبرهای صفحه‌کلید', icon: IC.keys, k: '?', run: () => setKeys(true) },
+      ]
+      setMenu({ at: { x: e.clientX, y: e.clientY }, items })
+    }
+    addEventListener('keydown', kd); addEventListener('contextmenu', cm)
+    return () => { removeEventListener('keydown', kd); removeEventListener('contextmenu', cm) }
+  }, [toggleTheme, togglePanel])
+  useEffect(() => { const f = () => setKeys(true); addEventListener('open-keys', f); return () => removeEventListener('open-keys', f) }, [])
+  return <>
+    <AnimatePresence>{menu && <Menu key={menu.at.x + ',' + menu.at.y} at={menu.at} items={menu.items} onClose={() => setMenu(null)} />}</AnimatePresence>
+    <KeysDialog open={keys} onClose={() => setKeys(false)} />
+  </>
+}

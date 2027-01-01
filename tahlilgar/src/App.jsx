@@ -1,10 +1,11 @@
 import { PlanDialog } from './components/Gate'
+import Shortcuts from './components/Shortcuts'
 import SegFit from './components/SegFit'
 import { Toaster } from './components/Toast'
 import GlobalTip from './components/GlobalTip'
 import { prefs } from './data/market'
 import { SIZES } from './components/Settings'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import AppPanel from './components/AppPanel'
 import SitePanel from './components/SitePanel'
 import Login from './components/Login'
@@ -34,6 +35,9 @@ export default function App() {
   const [rightW, setRightW] = useState(DEFAULT)  // always opens at 390; dragging changes it only for this visit
   const [drag, setDrag] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const toggleTheme = useCallback(() => setDark((d) => !d), [])
+  const togglePanel = useCallback(() => setCollapsed((c) => !c), [])
+  useEffect(() => { const f = ({ detail: t }) => { setTab(t); setCollapsed(false) }; addEventListener('open-tab', f); return () => removeEventListener('open-tab', f) }, [])
   const [alertIntro, setAlertIntro] = useState(false)   // alert tab with no alerts → site panel shows the intro
   const [pageReq, setPageReq] = useState(null)   // app-panel buttons that open a site-panel page (e.g. rail settings)
   const [indView, setIndView] = useState(null)     // selected industry {name, mode}: list on the right, content on the left
@@ -101,7 +105,7 @@ export default function App() {
 
       <SitePanel pageReq={pageReq} ui={ui} setUi={setUi} appTab={tab} indView={indView} setIndView={setIndView} openIndustry={(name, mode) => { setIndView({ name, mode }); setTab('ind'); setCollapsed(false) }} sym={sym} dark={dark} setDark={setDark} setSym={setSym} openApp={(t) => { setTab(t); setCollapsed(false) }} alertIntro={alertIntro} newAlert={(preset) => { setTab('alert'); setCollapsed(false); setAlertReq({ preset, n: Date.now() }) }} />
       {!online && <div className="fixed inset-x-0 top-0 z-[200] flex h-8 items-center justify-center gap-2 bg-amber-500 text-xs font-bold text-black"><i className="h-2 w-2 rounded-full bg-black/60" />اتصال اینترنت قطع است؛ اطلاعات نمایش‌داده‌شده ممکن است به‌روز نباشد</div>}
-      <Toaster /><GlobalTip /><SegFit /><PlanDialog />
+      <Toaster /><GlobalTip /><SegFit /><PlanDialog /><Shortcuts toggleTheme={toggleTheme} togglePanel={togglePanel} />
     </div>
   )
 }

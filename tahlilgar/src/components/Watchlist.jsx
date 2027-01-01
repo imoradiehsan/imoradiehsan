@@ -97,7 +97,7 @@ export function Tip({ text, children }) {
 function Row({ r, cols, active, reorder, onPick }) {
   const controls = useDragControls()
   const body = (
-    <div onClick={() => !reorder && onPick(r)} style={{ gridTemplateColumns: cols }} className={`grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${active ? 'bg-brand/10' : ''}`}>
+    <div data-sym={r.s} onClick={() => !reorder && onPick(r)} style={{ gridTemplateColumns: cols }} className={`grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${active ? 'bg-brand/10' : ''}`}>
       <span className="flex min-w-0 items-center gap-1.5">
         {reorder && <span onPointerDown={(e) => { e.preventDefault(); window.getSelection()?.removeAllRanges(); controls.start(e) }} className="cursor-grab touch-none text-muted active:cursor-grabbing" title="جابجایی">{I.grip}</span>}
         <i className={`h-2 w-2 shrink-0 rounded-sm ${r.c >= 0 ? 'bg-up' : 'bg-down'}`} />
@@ -248,6 +248,16 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const rows = useMemo(() => list.items.map((s) => SYMBOLS.find((x) => x.s === s)).filter(Boolean).map(rowData), [list.items])
   const [sorted, st, toggle] = useSort(rows, { s: (r) => r.s, p: (r) => r.c, v: (r) => r.vol, m: (r) => r.m1 })
   const setItems = (items) => setLists((ls) => ls.map((l) => (l.id === list.id ? { ...l, items } : l)))
+  // keyboard: ↑/↓ move through the list, N opens add-symbol
+  const symRef = useRef(sym); symRef.current = sym
+  const order = sub === 'watch' ? sorted.map((r) => r.s) : plist.items
+  const orderRef = useRef(order); orderRef.current = order
+  useEffect(() => {
+    const step = ({ detail: d }) => { const o = orderRef.current; if (!o.length) return; const i = o.indexOf(symRef.current?.s); const next = SYMBOLS.find((x) => x.s === o[i < 0 ? 0 : (i + d + o.length) % o.length]); if (next) { setSym(next); requestAnimationFrame(() => document.querySelector(`[data-sym="${next.s}"]`)?.scrollIntoView({ block: 'nearest' })) } }
+    const add = () => setSheet('add')
+    addEventListener('wl-step', step); addEventListener('wl-add', add)
+    return () => { removeEventListener('wl-step', step); removeEventListener('wl-add', add) }
+  }, [])
   const showChart = opts.chart   // same columns in reorder mode: only the handle appears
   // inline template: dynamic Tailwind class names would not be generated at build time
   const cols = ['minmax(52px,1.3fr)', 'minmax(60px,1fr)', opts.vol ? 'minmax(56px,1fr)' : '0px', showChart ? 'minmax(56px,1fr)' : null].filter(Boolean).join(' ')
@@ -307,9 +317,11 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
               </>
             )}
             {!rows.length && <EmptyState icon="list" t="این دیده‌بان هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
-            <div className="flex justify-center py-3">
-              <button onClick={() => setSheet('add')} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-brand-light hover:bg-brand/10">{I.plus} افزودن نماد</button>
-            </div>
+            {!reorder && <button onClick={() => setSheet('add')} className="group flex w-full items-center gap-3 border-b border-line/60 px-3 py-2.5 text-right transition-colors hover:bg-brand/5">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-dashed border-brand/50 text-brand-light transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white">{I.plus}</span>
+              <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">افزودن نماد</b><span className="block truncate text-[11px] text-muted">جستجو و انتخاب از همه نمادهای بازار</span></span>
+              <kbd className="grid h-6 min-w-6 place-items-center rounded-md border border-line bg-surface2 px-1.5 font-sans text-[11px] font-bold text-muted">N</kbd>
+            </button>}
           </div>
 
         </>
@@ -486,13 +498,18 @@ function ChipRail({ items, active, pick, manage }) {
   // wheel scrolls sideways; drag with the mouse to scroll, and a real drag swallows the click that follows it
   useEffect(() => { const el = ref.current; const w = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft -= e.deltaY } }; el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w) }, [])
   const drag = useRef(null)
-  const onDown = (e) => { if (e.pointerType !== 'mouse') return; drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false } }
-  const onMove = (e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; if (d.moved) ref.current.scrollLeft = d.left - dx }
-  const onUp = () => { setTimeout(() => (drag.current = null), 0) }
+  // the drag follows the mouse on the whole window, so leaving the bar mid-drag doesn't drop it
+  const onDown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false }
+    const move = (ev) => { const d = drag.current; if (!d) return; const dx = ev.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; if (d.moved) ref.current.scrollLeft = d.left - dx }
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); setTimeout(() => (drag.current = null), 0) }
+    addEventListener('pointermove', move); addEventListener('pointerup', up)
+  }
   const mask = `linear-gradient(to left, ${edge.start ? 'transparent, #000 24px' : '#000, #000'}, ${edge.end ? '#000 calc(100% - 24px), transparent' : '#000'})`
   return (
     <>
-      <div ref={ref} onScroll={measure} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}
+      <div ref={ref} onScroll={measure} onPointerDown={onDown}
         onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }} onDragStart={(e) => e.preventDefault()}
         className="flex min-w-0 flex-1 cursor-grab select-none items-center gap-1 overflow-x-auto [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden" style={{ maskImage: mask, WebkitMaskImage: mask }}>
         {items.map((l) => {
