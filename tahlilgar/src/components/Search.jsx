@@ -7,6 +7,8 @@ import { createStore } from '../data/store'
 import { searchMarkets, CoinIcon, PairIcon, Disc } from './Tools'
 import { SymTile, Dropdown } from './SitePanel'
 import EmptyState from './Empty'
+import { ico } from './Icon'
+import { Search as SearchIcon } from 'react-iconly'
 
 const T = { duration: .34, ease: [.32, .72, 0, 1] }
 const recent = createStore('recent-search', [])
@@ -16,11 +18,13 @@ const norm = (t = '') => String(t).toLowerCase().replace(/ي/g, 'ی').replace(/�
 // best match first: whole name, then its beginning, then anywhere
 const rank = (t, ...fields) => Math.min(...fields.map((f, i) => { const v = norm(f); return v === t ? 0 : v.startsWith(t) ? 1 + i : v.includes(t) ? 5 + i : 99 }))
 
+const PAD = 8   // space between the field and its frame
 const KINDS = [['stock', 'سهام'], ['crypto', 'کریپتو'], ['forex', 'فارکس'], ['goods', 'طلا، ارز و کالا']]
 const POPULAR = ['فولاد', 'شستا', 'خودرو', 'وبملت', 'crBTC', 'gدلار', 'gطلای ۱۸ عیار', 'fxEURUSD']
 const Pct = ({ v }) => <span dir="ltr" className={`num text-[11px] ${v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-muted'}`}>{v > 0 ? '+' : v < 0 ? '−' : ''}{fa(Math.abs(v), 2)}٪</span>
 
-// the header's search button grows into a framed card: the field on top, symbols under it
+// the header's search button opens a frame right where it is: the field stays put and looks the same,
+// the frame grows around it (down and to the left) and keeps one size whatever is typed
 export default function Search({ open, close, from, area, onSymbol, onMarket }) {
   const n = useRef(0), was = useRef(false)   // every opening is a fresh box, even while the last one is still closing
   if (open && !was.current) n.current++
@@ -30,9 +34,15 @@ export default function Search({ open, close, from, area, onSymbol, onMarket }) 
 
 function Box({ close, from, area, onSymbol, onMarket }) {
   const rectOf = (r) => { const b = r.current?.getBoundingClientRect(); return b && { left: b.left, width: b.width, top: b.top, height: b.height } }
-  const wide = () => { const a = rectOf(area) || { left: 0, width: innerWidth }, w = Math.min(640, a.width - 24); return { left: a.left + (a.width - w) / 2, width: w, top: 8 } }
-  const [a] = useState(() => rectOf(from) || { ...wide(), height: 36 }), [b, setB] = useState(wide)
-  useEffect(() => { const f = () => setB(wide()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  const btn = () => { const r = rectOf(from); return r?.width ? r : { left: innerWidth / 2 - 80, width: 160, top: 10, height: 36 } }
+  const frame = () => {
+    const r = btn(), ar = rectOf(area) || { left: 0, width: innerWidth }, right = r.left + r.width + PAD, top = Math.max(0, r.top - PAD)
+    const w = Math.min(560, Math.max(right - ar.left - 12, Math.min(360, ar.width - 24)))
+    return { left: Math.max(ar.left + 12, right - w), width: w, top, height: Math.min(640, innerHeight - top - 16) }
+  }
+  const [a] = useState(() => { const r = btn(); return { left: r.left - PAD, width: r.width + PAD * 2, top: Math.max(0, r.top - PAD), height: r.height + PAD * 2, small: r.width < 60 } }), [b, setB] = useState(frame)
+  const { small, ...start } = a
+  useEffect(() => { const f = () => setB(frame()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   const [kind, setKind] = useState(null), [ind, setInd] = useState(null)
   const [q, setQ] = useState(''), [i, setI] = useState(0)
   const [rec, setRec] = recent.use()
@@ -43,7 +53,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
   const inds = useMemo(() => [[null, 'همه صنایع'], ...[...new Set(SYMBOLS.map((x) => x.ind))].map((x) => [x, x])], [])
   const byId = (ids) => ids.map((id) => all.find((x) => x.id === id)).filter(Boolean)
   const rows = useMemo(() => {
-    if (idle) return []
+    if (idle) return byId(POPULAR)
     const base = all.filter((x) => (!kind || x.kind === kind) && (kind !== 'stock' || !ind || x.sub === ind))
     return t ? base.map((x) => [rank(t, x.s, x.n, x.sub), x]).filter(([r]) => r < 99).sort((m, n) => m[0] - n[0]).map(([, x]) => x) : base
   }, [t, kind, ind, all, idle])
@@ -65,37 +75,32 @@ function Box({ close, from, area, onSymbol, onMarket }) {
   }
   const filter = (k) => { setKind(kind === k ? null : k); setInd(null); input.current?.focus() }
   const chip = 'flex h-9 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors'
-  const Group = ({ title, xs, trend, clear }) => (
+  const Group = ({ title, xs, clear }) => (
     <section>
-      <div className="mb-2.5 flex items-center justify-between"><h3 className="text-sm font-bold">{title}</h3>{clear && <button onClick={clear} className="text-xs text-muted transition-colors hover:text-ink">پاک کردن</button>}</div>
-      <div className="flex flex-wrap gap-2">{xs.map((x) => <button key={x.id} onClick={() => pick(x)} className={`${chip} border-line hover:border-brand/50 hover:bg-surface2`}>{trend && <span className="text-muted"><G d={GL.trend || 'M3 17l6-6 4 4 8-8M15 7h6v6'} s={15} /></span>}{x.s}{trend && <Pct v={x.c} />}</button>)}</div>
+      <div className="mb-2.5 flex items-center justify-between"><h3 className="text-sm font-bold">{title}</h3><button onClick={clear} className="text-xs text-muted transition-colors hover:text-ink">پاک کردن</button></div>
+      <div className="flex flex-wrap gap-2">{xs.map((x) => <button key={x.id} onClick={() => pick(x)} className={`${chip} border-line hover:border-brand/50 hover:bg-surface2`}>{x.s}</button>)}</div>
     </section>
   )
 
   return (
     <div data-overlay dir="rtl" role="dialog" aria-modal="true" aria-label="جست‌وجوی نماد" className="fixed inset-0 z-[90]">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }} onMouseDown={close} className="absolute inset-0 bg-black/75 backdrop-blur-md" />
-      {/* starts exactly on the header button and returns to it */}
-      <motion.div initial={{ ...a, borderRadius: 18, padding: 0 }} animate={{ ...b, height: 'auto', borderRadius: 24, padding: 10 }} exit={{ ...a, borderRadius: 18, padding: 0, opacity: [1, 1, 0], transition: { ...T, duration: .28 } }} transition={T}
-        className="fixed overflow-hidden bg-surface shadow-2xl ring-1 ring-line">
-        <div className="flex h-11 items-center gap-2 rounded-full bg-surface2 px-3.5 text-sm">
-          <span className="shrink-0 text-muted"><G d={GL.search} /></span>
-          <input ref={input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={keys} placeholder="نماد یا نام شرکت" aria-label="جست‌وجوی نماد" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} onMouseDown={close} className="absolute inset-0 bg-black/60" />
+      <motion.div initial={{ ...start, borderRadius: 26 }} animate={{ ...b, borderRadius: 26 }} exit={{ ...start, borderRadius: 26, opacity: [1, 1, 0], transition: { ...T, duration: .26 } }} transition={T}
+        className="fixed flex flex-col overflow-clip bg-surface shadow-2xl ring-1 ring-line" style={{ padding: PAD }}>
+        <div className={`flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface2/60 text-[13px] ${small ? 'px-[9px]' : 'px-3'}`}>
+          <span className="shrink-0 text-muted">{ico(SearchIcon, 18)}</span>
+          <input ref={input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={keys} placeholder="جست‌وجو" aria-label="جست‌وجوی نماد" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
           {q && <button onClick={() => { setQ(''); input.current?.focus() }} className="shrink-0 text-xs text-muted transition-colors hover:text-ink">پاک کردن</button>}
-          <button onClick={close} aria-label="بستن" className="-ml-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"><G d={GL.close} s={16} /></button>
+          <button onClick={close} aria-label="بستن" className="-ml-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"><G d={GL.close} s={16} /></button>
         </div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: .14, duration: .2 } }} exit={{ opacity: 0, transition: { duration: .08 } }} style={{ width: b.width - 20 }}>
-          <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-4">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: .14, duration: .2 } }} exit={{ opacity: 0, transition: { duration: .08 } }} className="flex min-h-0 flex-1 flex-col" style={{ width: b.width - PAD * 2 }}>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 px-2 pb-1 pt-4">
             {KINDS.filter(([k]) => !kind || k === kind).map(([k, l]) => <button key={k} aria-pressed={kind === k} onClick={() => filter(k)} className={`${chip} ${kind === k ? 'border-transparent bg-ink font-bold text-surface' : 'border-transparent bg-surface2/70 text-muted hover:bg-surface2 hover:text-ink'}`}>{l}{kind === k && <G d={GL.close} s={13} />}</button>)}
             {kind === 'stock' && <Dropdown value={ind} options={inds} onChange={setInd} />}
           </div>
-          {idle ? (
-            <div className="space-y-6 px-2 pb-3 pt-4">
-              {recents.length > 0 && <Group title="جست‌وجوهای اخیر" xs={recents} clear={() => setRec([])} />}
-              <Group title="نمادهای پرطرفدار" xs={byId(POPULAR)} trend />
-            </div>
-          ) : (
-            <div ref={list} className="scroll-y -mx-1 mt-1 px-1 pb-1" style={{ maxHeight: 'min(440px, calc(100vh - 160px))' }}>
+          {idle && recents.length > 0 && <div className="shrink-0 px-2 pt-4"><Group title="جست‌وجوهای اخیر" xs={recents.slice(0, 5)} clear={() => setRec([])} /></div>}
+          {idle && <h3 className="shrink-0 px-2 pb-1 pt-5 text-sm font-bold">نمادهای پرطرفدار</h3>}
+            <div ref={list} className="scroll-y -mx-1 mt-1 min-h-0 flex-1 px-1 pb-1">
               {!rows.length && <EmptyState compact icon="search" t={`برای «${q.trim()}» نمادی پیدا نشد`} d={kind ? 'فیلتر را بردارید یا نام دیگری بنویسید.' : 'نام دیگری بنویسید.'} />}
               {rows.map((x, k) => (
                 <button key={x.id} data-on={k === i || undefined} onMouseMove={() => i !== k && setI(k)} onClick={() => pick(x)} className={`flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-right transition-colors ${k === i ? 'bg-surface2' : ''}`}>
@@ -104,7 +109,6 @@ function Box({ close, from, area, onSymbol, onMarket }) {
                   <span className="shrink-0 text-left"><b className="num block text-sm">{fa(x.p, x.d)}</b><Pct v={x.c} /></span>
                 </button>))}
             </div>
-          )}
         </motion.div>
       </motion.div>
     </div>
