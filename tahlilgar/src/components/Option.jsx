@@ -7,13 +7,13 @@ import { useSession } from '../data/session'
 import { Dropdown, Modal } from './SitePanel'
 import { useSort, SortHead } from './sort'
 import { toast } from './Toast'
-import { squarify } from './MarketMap'
+import MarketMap from './MarketMap'
 import { ChartTip } from './Tooltip'
 import Opinions from './Social'
 import { ARTICLES, ArticleBody } from './Learn'
 
 /* ---------- shared selection: right panel picks, left panel shows ---------- */
-let st = { sec: 'map', strat: 0, art: 0 }; const subs = new Set()
+let st = { sec: 'map', strat: 0, art: 0, chainU: 'شپنا' }; const subs = new Set()
 export const setOpt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useOpt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
@@ -195,41 +195,22 @@ export function OptionView() {
   )
 }
 
-/* ----- option market map ----- */
-const GROUPS = [['صندوق سرمایه‌گذاری قابل معامله', ['اهرم', 'موج', 'اطلس', 'توان', 'فیروزه']], ['خودرو و ساخت قطعات', ['خودرو', 'خساپا']], ['بانک‌ها و موسسات اعتباری', ['وبملت', 'وتجارت', 'وبصادر']],
-  ['فلزات اساسی', ['فملی', 'فولاد', 'ذوب', 'فزر', 'فنقره']], ['فراورده‌های نفتی', ['شپنا']], ['شرکت‌های چندرشته‌ای صنعتی', ['شستا']], ['سایر', ['سامان', 'امتیاز', 'اخابر', 'خبهمن', 'بساما', 'دارونو', 'طعام']]]
-const tone = (c) => c >= 8 ? '#15A04A' : c >= 3 ? '#1E7F45' : c > -.5 && c < .5 ? '#3A4150' : c > -3 ? '#8B2C38' : c > -8 ? '#B0283A' : '#D0213B'
+/* ----- option market map: the stock map with option data ----- */
+const GROUPS = [['صندوق سرمایه‌گذاری قابل معامله', ['اهرم', 'موج', 'اطلس', 'توان', 'فیروزه', 'کاریس', 'جوانه کوچک', 'هم تراز']], ['خودرو و ساخت قطعات', ['خودرو', 'خساپا', 'خبهمن']], ['بانک‌ها و موسسات اعتباری', ['وبملت', 'وتجارت', 'وبصادر']],
+  ['فلزات اساسی', ['فملی', 'فولاد', 'ذوب', 'فزر', 'فنقره']], ['فراورده‌های نفتی', ['شپنا']], ['شرکت‌های چندرشته‌ای صنعتی', ['شستا']], ['بانک و بیمه و سرمایه‌گذاری', ['سامان', 'امتیاز', 'فرابورس', 'اتکاسا']],
+  ['سایر', ['اخابر', 'بساما', 'دارونو', 'طعام', 'تابان', 'تاپیکو', 'تاصیکو', 'دزاگرس', 'دوایکس']]]
+const OPT_MAP = {
+  key: 'omCfg', fontK: .72, title: 'تنظیمات نقشه بازار آپشن', groups: ['اختیار خرید', 'اختیار فروش'],
+  build: () => GROUPS.map(([ind, us]) => ({
+    ind, items: ALL.filter((c) => us.includes(c.name) && c.vol > 400).map((c) => {
+      const r = rnd(hash(c.sym)), pick = () => +((r() - .45) * 10).toFixed(2), val = c.vol * c.last
+      return { s: c.sym, ind, name: c.name, grp: c.side === 'c' ? 'اختیار خرید' : 'اختیار فروش', size: { val, cap: c.oi * c.last, vol: c.vol, sus: r() < .2 ? val * 2 : val * .2, eq: 1 },
+        color: { last: +c.lastP.toFixed(2), close: +c.closeP.toFixed(2), realPow: pick(), legalPow: pick(), press: pick(), flow: pick() } }
+    }),
+  })),
+}
 function OptMap() {
-  const ref = useRef(null), [sz, setSz] = useState({ w: 0, h: 0 }), [side, setSide] = useState('all')
-  useEffect(() => { const ro = new ResizeObserver(([e]) => setSz({ w: e.contentRect.width, h: e.contentRect.height })); ro.observe(ref.current); return () => ro.disconnect() }, [])
-  const layout = useMemo(() => {
-    if (!sz.w) return []
-    const gs = GROUPS.map(([t, us]) => ({ t, items: ALL.filter((c) => us.includes(c.name) && (side === 'all' || c.side === side) && c.vol > 800).map((c) => ({ ...c, v: c.vol * c.last + 1 })) })).filter((g) => g.items.length)
-    return squarify(gs.map((g) => ({ ...g, v: g.items.reduce((a, b) => a + b.v, 0) })), 0, 0, sz.w, sz.h).map((g) => ({ ...g, cells: squarify(g.items, g.x + 1, g.y + 20, Math.max(0, g.w - 2), Math.max(0, g.h - 21)) }))
-  }, [sz, side])
-  return (
-    <div className="flex min-h-0 flex-1 flex-col px-5 pb-5">
-      <div className="mb-3 flex items-center gap-2">
-        <div className="seg">{[['all', 'همه'], ['c', 'اختیار خرید'], ['p', 'اختیار فروش']].map(([k, t]) => <button key={k} onClick={() => setSide(k)} className="seg-item">{side === k && <motion.span layoutId="om-side" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}<span className={`relative ${side === k ? 'font-bold text-brand-light' : ''}`}>{t}</span></button>)}</div>
-        <span className="text-[11px] text-muted">اندازه: ارزش معاملات · رنگ: درصد تغییر آخرین قیمت</span>
-      </div>
-      <div ref={ref} className="relative min-h-[420px] flex-1 overflow-hidden rounded-2xl bg-black/80">
-        {layout.map((g) => (
-          <div key={g.t}>
-            <div className="absolute truncate border border-black/70 bg-[#2a2f3a] px-2 text-center text-[11px] leading-5 text-white/90" style={{ left: g.x, top: g.y, width: g.w, height: 20 }}>{g.t}</div>
-            {g.cells.map((c) => {
-              const big = c.w > 64 && c.h > 34
-              return (
-                <div key={c.sym} title={`${c.sym} · ${fa(c.last)} (${fa(c.lastP, 2)}٪)`} className="absolute grid place-items-center overflow-hidden border border-black/70 text-center text-white transition-[filter] hover:brightness-125" style={{ left: c.x, top: c.y, width: c.w, height: c.h, background: tone(c.lastP) }}>
-                  {big && <span className="leading-tight"><b className="block text-[12px]">{c.sym}</b><span className="num text-[11px]" dir="ltr">{c.lastP >= 0 ? '+' : '-'}{fa(Math.abs(c.lastP), 2)}٪</span></span>}
-                </div>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+  return <div className="min-h-0 flex-1"><MarketMap variant={OPT_MAP} openSym={(s) => { const c = ALL.find((x) => x.sym === s); if (c) setOpt({ sec: 'chain', chainU: c.name }) }} /></div>
 }
 
 /* ----- option chain ----- */
@@ -239,7 +220,7 @@ function VolBar({ v, max, kind }) {
   return <span className="inline-flex items-center gap-1.5"><span className={`num grid h-6 place-items-center rounded-full text-[11px] ${kind === 'bid' ? 'bg-up/20 text-up' : 'bg-down/20 text-down'}`} style={{ width: w + 18 }}>{v ? fa(v) : ''}</span></span>
 }
 function Chain() {
-  const [u, setU] = useState('شپنا'), [ei, setEi] = useState(0), [side, setSide] = useState('c'), [pctBy, setPctBy] = useState('chg')
+  const o = useOpt(), u = o.chainU, setU = (x) => setOpt({ chainU: x }), [ei, setEi] = useState(0), [side, setSide] = useState('c'), [pctBy, setPctBy] = useState('chg')
   const [full, setFull] = useState(false), [cfg, setCfg] = useState(false), [draft, setDraft] = useState('chg')
   useEffect(() => { if (!full) return; const k = (e) => e.key === 'Escape' && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [full])
   const P = UNDER.find((x) => x[0] === u)[2]
