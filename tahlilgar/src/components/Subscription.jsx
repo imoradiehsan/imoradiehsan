@@ -200,7 +200,7 @@ export function CompareTable() {
           <span className="px-3 py-2 text-[11px] text-muted">امکان</span>
           {TIERS.map(([k, t]) => (
             <span key={k} className={`flex flex-col items-center gap-1 py-2 text-[11px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
-              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>{k === 'option' && <span className="-mt-0.5 text-[9px] text-muted">جداگانه</span>}
+              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>{k === 'option' && <span className="-mt-0.5 text-[10px] text-muted">جداگانه</span>}
             </span>
           ))}
         </div>

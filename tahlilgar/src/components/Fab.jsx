@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 // one size for every floating action button in the app
 export const FAB = 'pointer-events-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand text-white shadow-glow transition-colors hover:bg-brand-dark disabled:opacity-40'
 export const FAB_TEXT = 'pointer-events-auto flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-brand pl-5 pr-4 text-sm font-bold text-white shadow-glow transition-colors hover:bg-brand-dark disabled:opacity-40'
-export const FAB_GHOST = 'pointer-events-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted shadow-lg transition-colors hover:text-ink'
+export const FAB_GHOST = 'pointer-events-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted shadow-lg transition-colors hover:text-ink glass'
 
 // hide while scrolling down, come back on scroll up (same as the comments compose button)
 export function useFabHidden(ref) {

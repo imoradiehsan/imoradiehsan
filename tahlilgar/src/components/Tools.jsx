@@ -841,7 +841,7 @@ export function PairIcon({ s, size = 32 }) {
 }
 const Chg = ({ c, p, d }) => (
   <span className={`num flex items-center gap-1 text-xs ${c > 0 ? 'text-up' : c < 0 ? 'text-down' : 'text-muted'}`} dir="ltr">
-    {c !== 0 && <span className="text-[9px]">{c > 0 ? '▲' : '▼'}</span>}{fa(c, d)} ({pctS(p)})
+    {c !== 0 && <span className="text-[10px]">{c > 0 ? '▲' : '▼'}</span>}{fa(c, d)} ({pctS(p)})
   </span>
 )
 

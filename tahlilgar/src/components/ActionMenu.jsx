@@ -19,7 +19,7 @@ export default function ActionMenu({ rect, items, onClose }) {
     <div className="fixed inset-0 z-[90]" onClick={onClose} />
     <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .12 }}
       style={{ left: Math.max(8, Math.min(rect.left, innerWidth - 216)), ...(up ? { bottom: innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }), transformOrigin: up ? 'bottom left' : 'top left' }}
-      className="fixed z-[91] min-w-[200px] overflow-hidden rounded-xl border border-line/70 bg-surface/70 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl backdrop-saturate-150">
+      className="fixed z-[91] min-w-[200px] overflow-hidden rounded-xl glass border border-line bg-surface p-1.5">
       {items.map(([t, ic, f, danger], i) => (<Fragment key={t}>
         {danger && i > 0 && !items[i - 1][3] && <div className="mx-2 my-1 h-px bg-line" />}
         <button onClick={() => { onClose(); f() }} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-right text-sm transition-colors ${danger ? 'text-down hover:bg-down/10' : 'hover:bg-surface2'}`}>
