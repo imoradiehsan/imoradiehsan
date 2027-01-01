@@ -76,6 +76,10 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   }, [])
   // Each rail tab has its own page stack, like a phone app: root page + pushed sub-pages
   const [stack, setStack] = useState([])
+  // a page opened from elsewhere (header, a button in the left panel) switches the tab too: start it at its root,
+  // never on a sub-page left open in the previous tab
+  const [stackTab, setStackTab] = useState(tab)
+  if (stackTab !== tab) { setStackTab(tab); setStack([]) }
   const [dir, setDir] = useState(1)
   const [alerts, setAlerts] = useState([{ id: 1, s: 'خودرو', type: 'general', cond: 'از بین رفتن صف خرید' }, { id: 2, s: 'فولاد', type: 'value', metric: 'قیمت آخرین معامله', op: 'بزرگتر از', val: '۶۵۰۰' }])
   const [help, setHelp] = useState(false)

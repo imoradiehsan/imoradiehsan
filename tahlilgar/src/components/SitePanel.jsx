@@ -355,11 +355,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             <div className="flex h-12 items-center gap-1.5 text-xs text-muted">
               <button onClick={() => setPage('home')} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
               <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
-              <i className="mx-1 h-4 w-px bg-line" /><div className="flex items-center gap-0.5">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
-                  <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
-                  <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 15)}</button>
-                  <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 15)}</button>
+              <i className="mx-1 h-5 w-px bg-line" /><div className="flex items-center gap-1">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-down/15" title="در حال معامله"><i className="h-3 w-3 animate-pulse rounded-full bg-down" /></span>
+                  <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={20} primaryColor="currentColor" /></motion.button>
+                  <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 20)}</button>
+                  <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 20)}</button>
                 </div>
             </div>
             <div className="mt-3 flex flex-wrap items-stretch justify-between gap-4">

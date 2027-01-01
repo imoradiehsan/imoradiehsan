@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { ChevronLeft, Setting } from 'react-iconly'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts'
 import { fa } from '../data/market'
-import { useSession } from '../data/session'
+import { PLAN_DAYS, useSession } from '../data/session'
 import { Dropdown, Modal } from './SitePanel'
 import { useSort, SortHead } from './sort'
 import { toast } from './Toast'
@@ -26,7 +26,7 @@ const readUntil = () => +(localStorage.getItem(subKey) || 0)
 const usePlan = () => {
   const until = useSyncExternalStore((f) => (planSubs.add(f), () => planSubs.delete(f)), readUntil)
   const s = useSession()
-  return { active: until > Date.now() || s.plan === 'option', until, trialUsed: !!localStorage.getItem('optTrial') }
+  return { active: until > Date.now() || s.plan === 'option', until: s.plan === 'option' ? Date.now() + PLAN_DAYS * 864e5 : until, trialUsed: !!localStorage.getItem('optTrial') }
 }
 const startTrial = () => {
   localStorage.setItem(subKey, String(Date.now() + 5 * 864e5)); localStorage.setItem('optTrial', '1')
