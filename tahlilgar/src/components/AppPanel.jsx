@@ -21,6 +21,7 @@ import { FilterSide, FilterList } from './Filters'
 import { StrategySide, StrategyList } from './Strategies'
 import { ToolsList, TOOLS, useTools, toolTitle } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
+import { CompareToggle } from './Subscription'
 import { selectInboxMsg } from './Account'
 import { InboxList, useInbox, inboxUnread } from './Account'
 import { OptionSide, OptionList } from './Option'
@@ -136,6 +137,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             </AnimatePresence>
           </div>
           {!page && tab === 'tools' && bar}
+          {!page && tab === 'sub' && <CompareToggle />}
           {!page && tab === 'alert' && <>
             <button onClick={() => push({ k: 'alertHistory', title: 'سابقه هشدارها' })} title="سابقه هشدارها" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><TimeCircle set="light" size={20} primaryColor="currentColor" /></button>
             <button onClick={() => setHelp(true)} title="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>

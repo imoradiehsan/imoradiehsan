@@ -45,14 +45,6 @@ export function SubSide() {
   const pl = PLANS.find((p) => p.k === k)
   return (
     <div className="scroll-y h-full space-y-4 p-3">
-      {!pl ? <div className="rounded-2xl border border-line p-4"><div className="text-[11px] text-muted">اشتراک فعلی شما</div><b className="text-lg">بدون اشتراک</b><p className="mt-1 text-[11px] text-muted">روی هر پلن بروید تا امکاناتش را اینجا مقایسه کنید.</p></div> :
-      <motion.div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${pl.grad} p-4 text-white transition-colors`}>
-        <div className="flex items-center justify-between">
-          <div><div className="text-[11px] opacity-80">{isCur ? 'اشتراک فعلی شما' : pl.separate ? 'اشتراک جداگانه' : 'در حال مقایسه'}</div><b className="text-lg">{pl.t}</b></div>
-          {isCur && <div className="text-left text-xs"><b className="num block text-lg">{fa(CURRENT.days)}</b>روز باقی‌مانده</div>}
-        </div>
-        {!isCur && pl.separate && <p className="mt-1 text-[11px] opacity-85">امکانات آپشن جدا از جدول زیر است و به اشتراک فعلی اضافه می‌شود.</p>}
-      </motion.div>}
       <CompareTable />
     </div>
   )
