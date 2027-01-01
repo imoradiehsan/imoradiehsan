@@ -17,6 +17,20 @@ const ico = (I, s = 20) => _ico(I, s)
 // ---- live simulation: one shared tick every 3s while the page is visible
 let tick = 0; const subs = new Set()
 setInterval(() => { if (document.hidden) return; tick++; subs.forEach((f) => f(tick)) }, 3000)
+// a chart screenshot as posted with an analysis: candles, a trend line and a target zone
+function AnalysisShot({ seed, up }) {
+  const W = 160, H = 100, n = 26, pts = walk(seed, n, up ? 1.4 : -1.4)
+  const lo = Math.min(...pts) - 2, hi = Math.max(...pts) + 2, y = (v) => 8 + (hi - v) / (hi - lo) * (H - 22), x = (i) => 6 + i * (W - 26) / n
+  const a = y(pts[3]), b = y(pts[n - 3]), tz = up ? y(hi - 1) : y(lo + 1)
+  return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+    {[.25, .5, .75].map((g) => <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="#ffffff10" strokeWidth=".5" />)}
+    <rect x={W * .62} y={Math.min(tz, tz + (up ? 10 : -10))} width={W * .38} height="10" fill={up ? '#22c55e22' : '#ef444422'} />
+    {pts.map((v, i) => { const o = i ? pts[i - 1] : v, c = v >= o ? '#22c55e' : '#ef4444', t = y(Math.max(o, v)), bt = y(Math.min(o, v)); return <g key={i}><line x1={x(i) + 1.6} x2={x(i) + 1.6} y1={t - 2} y2={bt + 2} stroke={c} strokeWidth=".6" /><rect x={x(i)} y={t} width="3.2" height={Math.max(1, bt - t)} fill={c} /></g> })}
+    <line x1={x(3)} y1={a} x2={x(n - 3)} y2={b} stroke="#5B8CFF" strokeWidth="1.1" strokeDasharray="3 2" />
+    <line x1="0" x2={W} y1={H - 10} y2={H - 10} stroke="#ffffff14" strokeWidth=".5" />
+  </svg>
+}
+
 function useTick() { const [t, setT] = useState(tick); useEffect(() => { subs.add(setT); return () => subs.delete(setT) }, []); return t }
 const jit = (seed, t, amp) => { const x = Math.sin(seed * 12.9898 + t * 78.233) * 43758.5453; return (x - Math.floor(x) - .5) * 2 * amp }
 // value that flashes green/red when it moves
@@ -257,16 +271,16 @@ const IDEAS = [
 function Ideas() {
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">ایده‌های برتر کاربران</h3><button onClick={() => go('social')} className="flex items-center text-[11px] text-muted hover:text-brand-light">شبکه اجتماعی<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
+      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">تحلیل‌های برتر</h3><button onClick={() => go('social')} className="flex items-center text-[11px] text-muted hover:text-brand-light">شبکه اجتماعی<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {IDEAS.map(([s, u, t, d, likes, when], i) => (
           <motion.button key={s} whileHover={{ y: -3 }} onClick={() => go('social')} className={`${card} group overflow-hidden text-right transition-colors hover:border-brand/40`}>
-            <div className={`relative h-24 bg-surface2/40 px-2 pt-3 ${d > 0 ? 'text-up' : 'text-down'}`}>
-              <Spark data={walk(i * 5 + 11, 30, d * 1.2)} up={d > 0} />
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#0d1117]">
+              <AnalysisShot seed={i * 7 + 3} up={d > 0} />
               <span className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${d > 0 ? 'bg-up' : 'bg-down'}`}>{s} · {d > 0 ? 'خرید' : 'فروش'}</span>
             </div>
             <div className="p-3">
-              <b className="line-clamp-2 text-xs leading-5 transition-colors group-hover:text-brand-light">{t}</b>
+              <b className="line-clamp-2 h-10 text-xs leading-5 transition-colors group-hover:text-brand-light">{t}</b>
               <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
                 <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-[10px] font-bold text-white">{u[0]}</span>{u}</span>
                 <span className="num">♥ {fa(likes)} · {when}</span>
