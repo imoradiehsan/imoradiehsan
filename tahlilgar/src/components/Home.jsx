@@ -2,6 +2,7 @@ import { useSession } from '../data/session'
 import { ico as _ico } from './Icon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
@@ -304,8 +305,7 @@ export function MarketStatus() {
         <span className={`h-2 w-2 rounded-full ${open ? 'animate-pulse bg-up' : 'bg-muted'}`} />{open ? `بازار باز است · تا ${hm(CLOSE_M)}` : 'بازار بسته است'}
       </button>
       <AnimatePresence>{on && (
-        <motion.div initial={{ opacity: 0, y: -6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .97 }} transition={{ duration: .15 }}
-          className="absolute left-0 top-full z-50 mt-2 w-80 origin-top-left rounded-2xl border border-line bg-surface p-4 shadow-2xl">
+        <Floating gap={8} onClose={() => setOn(false)} className="w-80 rounded-2xl border border-line bg-surface p-4 shadow-2xl">
           <div className="flex items-center gap-2.5">
             <span className={`grid h-8 w-8 place-items-center rounded-xl ${open ? 'bg-up/15 text-up' : 'bg-surface2 text-muted'}`}>
               {ico(open ? Activity : TimeCircle, 18)}
@@ -323,7 +323,7 @@ export function MarketStatus() {
           </div>
           <div className="mt-1.5 flex justify-between pr-[68px] text-[10px] text-muted" dir="ltr"><span className="num">۰۰:۰۰</span><span className="num">{hm(OPEN_M)}–{hm(CLOSE_M)}</span><span className="num">۲۴:۰۰</span></div>
           <p className="mt-3 text-center text-[10px] text-muted">ساعت معاملات: شنبه تا چهارشنبه · به وقت تهران</p>
-        </motion.div>
+        </Floating>
       )}</AnimatePresence>
     </div>
   )

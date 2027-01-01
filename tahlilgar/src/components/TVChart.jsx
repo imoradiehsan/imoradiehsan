@@ -2,6 +2,7 @@
 import Tooltip from './Tooltip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createChart, CrosshairMode, LineStyle } from 'lightweight-charts'
+import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 
@@ -57,8 +58,7 @@ function Menu({ label, open, setOpen, children, w = 'w-52' }) {
     <div className="relative">
       <button onClick={() => setOpen(!open)} className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs transition-colors hover:bg-surface2 ${open ? 'bg-surface2 text-ink' : 'text-muted'}`}>{label}<Icon size={12}><path d="m6 9 6 6 6-6" /></Icon></button>
       <AnimatePresence>{open && (
-        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }}
-          className={`absolute right-0 top-9 z-40 ${w} overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-2xl`} dir="rtl">{children}</motion.div>
+        <Floating align="right" onClose={() => setOpen(false)} className={`${w} overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-2xl`}>{children}</Floating>
       )}</AnimatePresence>
     </div>
   )

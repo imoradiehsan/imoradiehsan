@@ -4,6 +4,7 @@ import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { COMPARE, TIERS } from '../data/compare'
 import { toast } from './Toast'
+import { useSession } from '../data/session'
 import EmptyState from './Empty'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
@@ -21,7 +22,10 @@ export const PLANS = [
     top: ['دسترسی کامل به بخش آپشن', 'نقشه بازار آپشن', 'استراتژی‌های اختیار معامله'], more: [] },
 ]
 export const REF = 'AAIAWPJ8'
-export const CURRENT = { k: 'gold', days: 6975, expires: '۱۴۲۴/۱۰/۲۲' }
+// the signed-in user's plan follows the session: none on the free plan or as a guest
+const DAYS = 74
+export const currentPlan = (s) => s.guest || s.plan === 'free' ? null : { k: 'gold', days: DAYS, expires: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now() + DAYS * 864e5) }
+export const useCurrent = () => currentPlan(useSession())
 const price = (pl, per) => { const [, , m, off] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
 const T = (n) => fa(n) + ' تومان'
 const Check = ({ c = 'text-up' }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -41,7 +45,7 @@ export const planFeatures = (k) => {
 
 function PlanCard({ pl, per, onBuy, i }) {
   const [open, setOpen] = useState(false)
-  const p = price(pl, per), cur = CURRENT.k === pl.k
+  const CURRENT = useCurrent(), p = price(pl, per), cur = CURRENT?.k === pl.k
   return (
     <motion.div onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06, y: { type: 'spring', stiffness: 400, damping: 28 } }} whileHover={{ y: -6 }}
       className={`relative flex flex-col overflow-hidden rounded-3xl border bg-surface2/20 transition-[box-shadow,border-color,background-color] duration-200 hover:bg-surface2/40 hover:shadow-[0_18px_40px_-12px_rgba(46,98,255,.45)] ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line hover:border-brand/60'}`}>
@@ -175,14 +179,15 @@ const Mark = ({ v }) => v === true
   : v === false
     ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span>
     : <span className="num">{v}</span>
-const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]' }
+const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]', option: 'bg-gradient-to-br from-[#2E62FF] to-[#5BC0F8]' }
 export function CompareTable() {
+  const CURRENT = useCurrent()
   const [open, setOpen] = useState(() => new Set([COMPARE[0][0]]))
   const hk = useHoverPlan()
-  const cols = 'grid grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))] items-center'
+  const cols = 'grid grid-cols-[minmax(0,1.5fr)_repeat(5,minmax(0,1fr))] items-center'
   // hovered plan's column stands out, the others fade back
   const focus = TIERS.some(([k]) => k === hk) ? hk : null
-  const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10 opacity-100' : 'opacity-30') : k === CURRENT.k ? 'bg-brand/[.06]' : ''}`
+  const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10 opacity-100' : 'opacity-30') : k === CURRENT?.k ? 'bg-brand/[.06]' : ''}`
   const groups = COMPARE.map(([g, rows]) => [g, rows]).filter(([, r]) => r.length)
   const toggle = (g) => setOpen((o) => { const n = new Set(o); n.has(g) ? n.delete(g) : n.add(g); return n })
   const allOpen = groups.every(([g]) => open.has(g))
@@ -194,8 +199,8 @@ export function CompareTable() {
         <div className={`${cols} sticky -top-3 z-10 border-b border-line bg-surface shadow-[0_-12px_0_rgb(var(--surface))]`}>
           <span className="px-3 py-2 text-[11px] text-muted">امکان</span>
           {TIERS.map(([k, t]) => (
-            <span key={k} className={`flex flex-col items-center gap-1 py-2 text-[11px] ${colCls(k)}`}>
-              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>
+            <span key={k} className={`flex flex-col items-center gap-1 py-2 text-[11px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
+              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>{k === 'option' && <span className="-mt-0.5 text-[9px] text-muted">جداگانه</span>}
             </span>
           ))}
         </div>
@@ -212,7 +217,7 @@ export function CompareTable() {
                   {rows.map((r) => (
                     <div key={r[0]} className={`${cols} border-t border-line/60 text-center`}>
                       <span className="px-3 py-2 text-right text-[11px] leading-5">{r[0]}</span>
-                      {r.slice(1).map((v, i) => <span key={i} className={`grid self-stretch place-items-center px-0.5 py-2 text-[10px] leading-4 ${colCls(TIERS[i][0])}`}><Mark v={v} /></span>)}
+                      {TIERS.map(([tk], i) => { const v = r[i + 1]; return <span key={tk} className={`grid self-stretch place-items-center px-0.5 py-2 text-[10px] leading-4 ${colCls(tk)} ${tk === 'option' ? 'border-r border-line/60' : ''}`}>{v === undefined ? <span title="جزو اشتراک آپشن نیست؛ از اشتراک اصلی شما می‌آید" className="text-muted/60">—</span> : <Mark v={v} />}</span> })}
                     </div>
                   ))}
                 </motion.div>
@@ -227,16 +232,20 @@ export function CompareTable() {
 }
 
 export default function Subscription() {
+  const CURRENT = useCurrent()
   const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
   return (
     <div className="scroll-y h-full">
       <div className="w-full space-y-6 p-6">
         {/* current plan: one slim line */}
-        <div className="flex items-center gap-3 rounded-2xl border border-[#F2C55C]/25 bg-[#F2C55C]/5 px-4 py-3">
+        {CURRENT ? <div className="flex items-center gap-3 rounded-2xl border border-[#F2C55C]/25 bg-[#F2C55C]/5 px-4 py-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
           <span className="min-w-0 flex-1 truncate text-sm">اشتراک <b>طلایی</b> <span className="text-xs text-muted">· تا <span className="num">{CURRENT.expires}</span></span></span>
           <span className="shrink-0 text-xs text-muted"><b className="num text-sm text-ink">{fa(CURRENT.days)}</b> روز مانده</span>
-        </div>
+        </div> : <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5ZM5 20h14" /></svg></span>
+          <span className="min-w-0 flex-1 text-sm">اشتراک فعالی ندارید <span className="text-xs text-muted">· یکی از پلن‌های زیر را انتخاب کنید</span></span>
+        </div>}
 
         {/* billing period */}
         <div className="flex flex-wrap items-center justify-between gap-3">
