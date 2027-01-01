@@ -204,15 +204,15 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
         </motion.div>
       ) : (
       <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num glass-bar sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3 text-xs text-muted">
-        <div className="relative ml-2 min-w-0 flex-1" onMouseEnter={() => { setHold(true); setSum(true) }} onMouseLeave={() => { setHold(false); setSum(false) }}>
-        <button aria-label="خلاصه بازده پرتفوی" className="relative h-9 w-full overflow-hidden rounded-xl border border-line/70 bg-surface2/40 text-right transition-colors hover:border-brand/40 hover:bg-surface2">
+        <div className="relative -mr-2 ml-2 min-w-0 flex-1" onMouseEnter={() => { setHold(true); setSum(true) }} onMouseLeave={() => { setHold(false); setSum(false) }}>
+        <button aria-label="خلاصه بازده پرتفوی" className="relative block h-8 w-full overflow-hidden rounded-lg text-right transition-colors hover:bg-surface2 focus-visible:bg-surface2">
           <AnimatePresence initial={false}>
-            <motion.span key={period} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1.5 whitespace-nowrap px-3">
+            <motion.span key={period} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: .35, ease: 'easeOut' }} className="absolute inset-0 flex items-center gap-1.5 whitespace-nowrap px-2">
               {period === 'value' ? <>ارزش روز: <b className="text-ink" dir="ltr">{big(total)}</b></> : <>{period === 'day' ? 'بازده روز' : 'بازده فعلی'}: <b className={amt >= 0 ? 'text-up' : 'text-down'} dir="ltr">{amt >= 0 ? '+' : '−'}{big(Math.abs(amt))} ({sgn(pct)})</b></>}
             </motion.span>
           </AnimatePresence>
         </button>
-        {sum && <div className="absolute inset-x-0 top-full z-40 mt-1"><HoverCard className="w-full !min-w-0" title="خلاصه پرتفوی" rows={[
+        {sum && <div className="absolute inset-x-0 top-full z-40 mt-1"><HoverCard className="solid w-full !min-w-0" title="خلاصه پرتفوی" rows={[
           ['بازده روز', `${dayAmt >= 0 ? '+' : '−'}${big(Math.abs(dayAmt))} (${sgn(dayAmt / (total - dayAmt) * 100)})`, dayAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
           ['بازده فعلی', `${allAmt >= 0 ? '+' : '−'}${big(Math.abs(allAmt))} (${sgn(allAmt / cost * 100)})`, allAmt >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'],
           ['ارزش روز', fa(Math.round(total))],
