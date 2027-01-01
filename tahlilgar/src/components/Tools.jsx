@@ -186,7 +186,7 @@ function useAuto(items) {
 function Item({ it, children }) {
   const { item } = useTools(), on = item?.key === it.key
   return (
-    <button onClick={() => pick(it)} className={`group block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{children}</button>
+    <button onClick={() => pick(it)} className={`group block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{(it.sym?.s || it.s) && !it.sym?.disc && !it.sym?.pair && !['funds', 'news', 'patterns'].includes(it.mode) && /^[\u0600-\u06FF]/.test(it.sym?.s || it.s) ? <div className="flex items-start gap-3"><SymTile s={it.sym?.s || it.s} size={40} /><div className="min-w-0 flex-1">{children}</div></div> : children}</button>
   )
 }
 const Head = ({ s, m, t }) => <div className="flex items-center justify-between gap-2 text-xs"><SymM s={s} m={m} /><span className="num shrink-0 text-[11px] text-muted">{t}</span></div>
@@ -863,7 +863,7 @@ function GoodsIcon({ n, size = 32 }) {
 function Commodities() {
   const [t, setT] = useState('cur')
   const label = GOODS_T.find((x) => x[0] === t)[1]
-  const items = useMemo(() => GOODS[t].map(([n, p, c, pc, tm, dt]) => ({ key: 'g' + n, s: n, name: n, p, c, pc, d: dec(p), cd: dec(c), mode: 'symbol', time: tm, date: dt || '۱۴۰۵/۰۹/۲۲', sym: cs(n, n, p, c, pc, label, goodsSvg(n) && svgUri(goodsSvg(n))) })), [t, label])
+  const items = useMemo(() => GOODS[t].map(([n, p, c, pc, tm, dt]) => ({ key: 'g' + n, s: n, name: n, p, c, pc, d: dec(p), cd: dec(c), mode: 'symbol', time: tm, date: dt || '۱۴۰۵/۰۹/۲۲', sym: { ...cs(n, n, p, c, pc, label, goodsSvg(n) && svgUri(goodsSvg(n))), disc: goodsSvg(n) } })), [t, label])
   return (
     <>
       <Tabs id="gd-t" v={t} set={setT} opts={GOODS_T} />
@@ -1088,7 +1088,7 @@ function Crypto() {
     return () => setToolBar(null)
   }, [t])
   const items = useMemo(() => (t === 'crypto'
-    ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'symbol', sym: cs(s, n, p, c, pc, 'کریپتو', COIN_ICONS[s] && svgUri(COIN_ICONS[s])), time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
+    ? CRYPTO.map(([s, n, p, c, pc], i) => ({ key: 'cr' + s, s, name: n, p, c, pc, d: dec(p), cd: dec(c), fx: false, mode: 'symbol', sym: { ...cs(s, n, p, c, pc, 'کریپتو', COIN_ICONS[s] && svgUri(COIN_ICONS[s])), disc: COIN_ICONS[s] }, time: `۱۲:${fa(40 + i % 20)}:${fa(10 + (i * 7) % 50)}` }))
     : FOREX.map(([s, p, c, pc], i) => ({ key: 'fx' + s, s, name: `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, d: dec(p), cd: dec(c), fx: true, mode: 'symbol', sym: { ...cs(s, `${s.slice(0, 3)} / ${s.slice(3)}`, p, c, pc, 'فارکس'), pair: s }, time: `۱۲:${fa(47 + i % 9)}:${fa(10 + (i * 7) % 50)}` }))), [t])
   return (
     <>
