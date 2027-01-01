@@ -737,20 +737,18 @@ function PatternGrid({ kind, t }) {
 }
 
 function Rights() {
-  const [sort, setSort] = useState({ k: 0, d: 1 })
   const { item } = useTools()
-  const cols = [['نماد', 0], ['قیمت حق تقدم', 2], ['قیمت سهم', 3], ['حاشیه سود', 5]]
-  const rows = useMemo(() => [...RIGHTS].sort((a, b) => { const x = a[sort.k] ?? -1, y = b[sort.k] ?? -1; return (x > y ? 1 : x < y ? -1 : 0) * sort.d })
+  const cols = [['نماد', 's'], ['قیمت حق تقدم', 'rp'], ['قیمت سهم', 'sp'], ['حاشیه سود', 'mp']]
+  const base = useMemo(() => RIGHTS
     .map(([s, m, rp, sp, mg, mp, up]) => ({ key: 'rt' + s, s, m, base: rp, mode: 'plain', rp, sp, mg, mp, up,
-      info: [['قیمت حق تقدم', fa(rp)], ['قیمت سهم', fa(sp)], ['حاشیه سود', mg == null ? '-' : <>{fa(mg)} <span className="text-xs text-up">({fa(mp, 2)}٪)</span></>], ['بازار', MK[m]]] })), [sort])
+      info: [['قیمت حق تقدم', fa(rp)], ['قیمت سهم', fa(sp)], ['حاشیه سود', mg == null ? '-' : <>{fa(mg)} <span className="text-xs text-up">({fa(mp, 2)}٪)</span></>], ['بازار', MK[m]]] })), [])
+  const [rows, so, tg] = useSort(base, { s: (r) => r.s, rp: (r) => r.rp, sp: (r) => r.sp, mp: (r) => r.mp })
   useAuto(rows)
   return (
     <div className="-mx-3 -mt-3">
       <table className="w-full text-xs">
         <thead className="bg-surface2/50 text-[11px] text-muted"><tr>{cols.map(([t, k]) => (
-          <th key={t} onClick={() => setSort((s) => ({ k, d: s.k === k ? -s.d : 1 }))} className="cursor-pointer select-none whitespace-nowrap px-2 py-2.5 text-right font-medium hover:text-ink">
-            <span className={`inline-flex items-center gap-1 ${sort.k === k ? 'font-bold text-brand-light' : ''}`}>{t}<svg width="8" height="12" viewBox="0 0 8 12" className="shrink-0"><path d="M4 1 7 4.5H1Z" fill="currentColor" opacity={sort.k === k && sort.d > 0 ? 1 : .3} /><path d="M4 11 1 7.5h6Z" fill="currentColor" opacity={sort.k === k && sort.d < 0 ? 1 : .3} /></svg></span>
-          </th>
+          <th key={t} className="whitespace-nowrap px-2 py-2.5 font-medium"><SortHead label={t} k={k} s={so} toggle={tg} align="start" /></th>
         ))}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.key} onClick={() => pick(r)} className={`cursor-pointer border-t border-line/60 ${item?.key === r.key ? 'bg-brand/10' : 'hover:bg-surface2/30'}`}>

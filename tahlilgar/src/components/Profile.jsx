@@ -67,7 +67,7 @@ export function ProfileSide({ push }) {
         </button>))}</div>
 
       <Modal side open={edit} onClose={() => setEdit(false)} title="ویرایش پروفایل"
-        actions={<><button disabled={!okName} onClick={() => { setSt({ me: draft }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button><button onClick={() => setEdit(false)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">بستن</button></>}>
+        actions={<><button disabled={!okName} onClick={() => { setSt({ me: draft }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button></>}>
         <div className="space-y-4 text-sm">
           <div className="flex items-center gap-3"><Avatar n={draft.name || '؟'} s={56} /><button onClick={() => toast('در نسخه نهایی، انتخاب تصویر باز می‌شود', 'info')} className="text-sm font-bold text-brand-light">تغییر تصویر پروفایل</button></div>
           <div><label className="mb-1.5 block text-xs font-bold">نام کاربری</label>

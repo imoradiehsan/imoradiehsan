@@ -1,3 +1,4 @@
+import { useSort, SortHead } from './sort'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
@@ -277,6 +278,7 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
   const seed = [...(f.id + key(v))].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)
   const rows = (() => { const R = rng(seed); const syms = [...SYMBOLS].sort(() => R() - .5).slice(0, 14 + Math.floor(R() * 10)); return syms.map((x) => { const mx = 15 + R() * 60, cur = mx - R() * 14, dd = R() < .2 ? -(R() * 6) : R() * 3; return { s: x.s, cur, mx, dd } }) })()
   const repRows = rep && (() => { const R = rng(seed + rep.s.length * 97); let acc = 0, mx = 0; return PERIODS.map((t, i) => { acc += i === 0 ? 3 + R() * 7 : R() * 12; mx = Math.max(mx, acc + R() * 4); return [t, acc, mx, R() * 3] }) })()
+  const [vRows, vSo, vTg] = useSort(rows, { s: (r) => r.s, cur: (r) => r.cur, mx: (r) => r.mx, dd: (r) => r.dd })
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-xs text-muted">
@@ -286,9 +288,9 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
         <span className="rounded-md bg-surface2 px-2 py-0.5">اعتبارسنجی باقی‌مانده <b className="num text-ink">{fa(left)}</b> از <span className="num">{fa(10)}</span></span>
       </div>
           <table className="w-full text-sm">
-            <thead className="sticky top-0 z-10 bg-surface text-[11px] text-muted shadow-[0_1px_0_rgb(var(--line))]"><tr>{['نماد', 'سود فعلی', 'بیشترین سود', 'بیشترین ضرر', ''].map((h, i) => <th key={h + i} className={`py-2.5 font-normal ${i ? 'px-2 text-center' : 'px-5 text-right'}`}>{h}</th>)}</tr></thead>
+            <thead className="sticky top-0 z-10 bg-surface text-[11px] text-muted shadow-[0_1px_0_rgb(var(--line))]"><tr>{[['نماد', 's'], ['سود فعلی', 'cur'], ['بیشترین سود', 'mx'], ['بیشترین ضرر', 'dd'], ['', null]].map(([h, k], i) => <th key={h + i} className={`py-2.5 font-normal ${i ? 'px-2 text-center' : 'px-5 text-right'}`}>{k ? <SortHead label={h} k={k} s={vSo} toggle={vTg} align={i ? 'center' : 'start'} /> : h}</th>)}</tr></thead>
             <tbody>
-              {rows.map((r) => [
+              {vRows.map((r) => [
                 <tr key={r.s} onClick={() => setRep(rep?.s === r.s ? null : r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
                   <td className="px-5 py-2.5"><b className="flex items-center gap-2"><i className={`h-2 w-2 rounded-sm ${r.cur >= 0 ? 'bg-up' : 'bg-down'}`} />{r.s}</b></td>
                   <td className="px-2 text-center">{pct(r.cur)}</td><td className="px-2 text-center">{pct(r.mx)}</td><td className="px-2 text-center">{pct(r.dd)}</td>
@@ -360,8 +362,8 @@ function CommonRun({ mode, list, close }) {
           </div>
         )}
         <div className="flex gap-2 border-t border-line p-4">
-          {res && <button onClick={() => setRes(null)} className="h-11 rounded-xl border border-line px-4 text-sm text-muted hover:text-ink">تغییر</button>}
-          <button disabled={!res && picked.length < 2} onClick={res ? close : run} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">{res ? 'بستن' : picked.length < 2 ? 'حداقل ۲ فیلتر انتخاب کنید' : 'اجرای فیلترها'}</button>
+          {res && <button onClick={() => setRes(null)} className="h-11 flex-1 rounded-xl border border-line px-4 text-sm font-bold hover:border-brand/40">تغییر انتخاب‌ها</button>}
+          {!res && <button disabled={picked.length < 2} onClick={run} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">{picked.length < 2 ? 'حداقل ۲ فیلتر انتخاب کنید' : 'اجرای فیلترها'}</button>}
         </div>
       </div>
     </Modal>
@@ -570,6 +572,7 @@ function RunResult() {
   const [watch, setWatch] = useState({})
   const m = { tf: 'روزانه', date: null, ...((run && meta[run]) || {}) }
   const rows = f ? (() => { const seed = [...(f.id + (m.date ? key(m.date) : 't') + m.tf + JSON.stringify(conds[f.id] || ''))].reduce((a, c) => a * 31 + c.charCodeAt(0), 5); const R = rng(seed); const n = Math.floor(R() * 9); return [...SYMBOLS].sort(() => R() - .5).slice(0, n).map((x) => ({ ...x, close: Math.round(x.p * (1 + (R() - .5) * .02)) })) })() : []
+  const [lRows, lSo, lTg] = useSort(rows, { s: (x) => x.s, p: (x) => x.c, close: (x) => x.close })
   return (
     <Modal side bare open={!!f} onClose={() => setSt({ run: null })} title={f ? `اجرای ${f.t.startsWith('فیلتر') ? f.t : `فیلتر ${f.t}`}` : ''}>
       {f && <div className="flex h-full flex-col">
@@ -580,8 +583,8 @@ function RunResult() {
         </div>
         <div className="scroll-y min-h-0 flex-1">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-surface2 text-xs text-muted"><tr><th className="px-5 py-2.5 text-right font-normal">نماد</th><th className="px-3 py-2.5 font-normal">آخرین قیمت</th><th className="px-3 py-2.5 font-normal">قیمت پایانی</th><th className="px-5 py-2.5 text-left font-normal">دیده‌بان</th></tr></thead>
-            <tbody className="divide-y divide-line">{rows.map((x) => (
+            <thead className="sticky top-0 bg-surface2 text-xs text-muted"><tr><th className="px-5 py-2.5 text-right font-normal"><SortHead label="نماد" k="s" s={lSo} toggle={lTg} align="start" /></th><th className="px-3 py-2.5 font-normal"><SortHead label="آخرین قیمت" k="p" s={lSo} toggle={lTg} /></th><th className="px-3 py-2.5 font-normal"><SortHead label="قیمت پایانی" k="close" s={lSo} toggle={lTg} /></th><th className="px-5 py-2.5 text-left font-normal">دیده‌بان</th></tr></thead>
+            <tbody className="divide-y divide-line">{lRows.map((x) => (
               <tr key={x.s} className="hover:bg-surface2/40">
                 <td className="px-5 py-3"><b>{x.s}</b><div className="text-[11px] text-muted">{x.n}</div></td>
                 <td className="num px-3 text-center"><span>{fa(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>

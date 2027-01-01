@@ -32,7 +32,7 @@ import { fa, SYMBOLS } from '../data/market'
 import { symbolData } from '../data/symbol'
 import EmptyState from './Empty'
 import MarketHome from './Home'
-import { GateCard } from './Gate'
+import { GateCard, FeatureLanding } from './Gate'
 import { useSession, NEED_AUTH, NEED_PLAN, setPlan } from '../data/session'
 
 // one line icon per header menu item (keyed by item id)
@@ -407,7 +407,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <div className="min-h-0 flex-1"><IndustryView view={indView} setView={setIndView} dark={dark} pick={(x) => { setIndBack(null); setIndView(null); setTab('نمای کلی'); setSym(x) }} /></div>
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence>{alertIntro && !page && (
+      <AnimatePresence>{appTab === 'alert' && !page && !sess.guest && sess.plan === 'free' && (
+        <motion.div key="alert-lock" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
+          <FeatureLanding k="alert" name="هشدار" />
+        </motion.div>
+      )}</AnimatePresence>
+      <AnimatePresence>{alertIntro && !page && !(!sess.guest && sess.plan === 'free') && (
         <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
           <AlertIntro create={newAlert} />
         </motion.div>
@@ -422,7 +427,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       </Modal>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : !sess.guest && sess.plan === 'free' && NEED_PLAN.has(gk) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1"><GateCard kind={g} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /></div></> })()
+          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : !sess.guest && sess.plan === 'free' && NEED_PLAN.has(gk) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1">{g === 'plan' ? <FeatureLanding k={gk} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /> : <GateCard kind={g} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} />}</div></> })()
           || (page === 'home'
             ? <MarketHome openSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} />
             : page === 'settings'
@@ -928,7 +933,7 @@ function SymSearch({ open, close, pick }) {
 }
 
 const MODAL_STACK = []
-export function Modal({ open, title, onClose, children, closeText = 'بستن', visible = false, actions, primary = false, side = false, bare = false }) {
+export function Modal({ open, title, onClose, children, closeText, visible = false, actions, primary = false, side = false, bare = false }) {
   useScrollLock(open)
   const closeRef = useRef(onClose); closeRef.current = onClose
   useEffect(() => {
@@ -954,7 +959,8 @@ export function Modal({ open, title, onClose, children, closeText = 'بستن', 
               <button onClick={onClose} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-lg text-muted hover:bg-surface2 hover:text-ink"><CloseIcon /></button>
             </div>
             <div className={`min-h-0 ${bare ? '' : 'px-5 py-4 '}${side ? 'flex flex-1 flex-col ' : ''}${visible ? '' : 'scroll-y'}`}>{children}</div>
-            {!bare && <div className="flex items-center gap-2 border-t border-line px-5 py-3.5">
+            {/* the header ✕ already closes: a footer only when there is a real action */}
+            {!bare && (actions || closeText) && <div className="flex items-center gap-2 border-t border-line px-5 py-3.5">
               {actions || <motion.button whileTap={{ scale: .97 }} onClick={onClose} className={`h-11 flex-1 rounded-xl font-bold transition-colors ${primary ? 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow' : 'border border-line bg-surface2/50 hover:border-brand/40'}`}>{closeText}</motion.button>}
             </div>}
           </motion.div>
