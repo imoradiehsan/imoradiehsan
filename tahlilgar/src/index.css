@@ -136,3 +136,32 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 @keyframes live-in { from { opacity: 0; } }
 @keyframes live-pulse { from { transform: scale(1); opacity: .55; } 80%, to { transform: scale(3.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .live-dot-ring { animation: none; opacity: 0; } }
+/* top banner + three shortcut cards. Sized by the panel's own width (it can be dragged), not the window's:
+   narrow: cards in a row under the banner · middle: compact cards beside it · wide: full cards. The radius never changes. */
+.promo-wrap { container-type: inline-size; }
+.promo-grid { display: grid; gap: 12px; }
+.promo-list { display: flex; gap: 12px; }
+.promo { padding: 14px 8px; }
+.promo-main { flex-direction: column; gap: 8px; width: 100%; text-align: center; }
+.promo-ico { width: 40px; height: 40px; }
+.promo-t { font-size: 13px; line-height: 20px; }
+.promo-d, .promo-cta { display: none; }
+@container (min-width: 520px) {
+  .promo-grid { grid-template-columns: 1.75fr 1fr; }
+  .promo-side { position: relative; }
+  .promo-list { position: absolute; inset: 0; flex-direction: column; }
+  .promo { padding: 0 12px; }
+  .promo-main { flex-direction: row; gap: 10px; text-align: right; }
+  .promo-ico { width: 36px; height: 36px; border-radius: 12px; }
+  .promo-ico svg { width: 20px; height: 20px; }
+  .promo-t { font-size: 14px; }
+}
+@container (min-width: 720px) { .promo-d { display: block; } }
+@container (min-width: 860px) {
+  .promo { padding: 0 20px; }
+  .promo-main { gap: 12px; }
+  .promo-ico { width: 48px; height: 48px; border-radius: 16px; }
+  .promo-ico svg { width: 26px; height: 26px; }
+  .promo-t { font-size: 18px; line-height: 28px; }
+  .promo-cta { display: flex; }
+}

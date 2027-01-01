@@ -371,11 +371,11 @@ function AdCarousel() {
   const [[i, dir], set] = useState([0, 1]), n = BANNERS.length, setI = (k, d) => set(([c]) => [k, d ?? (k > c ? 1 : -1)]), [hover, setHover] = useState(false)
   useEffect(() => { if (n < 2) return; if (hover) return; const id = setInterval(() => set(([c]) => [(c + 1) % n, 1]), 5000); return () => clearInterval(id) }, [n, hover])
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="relative aspect-[15/8] w-full overflow-hidden rounded-3xl">
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="relative aspect-[15/8] w-full overflow-hidden rounded-2xl">
       {n ? <AnimatePresence initial={false} custom={dir}>
           <motion.img key={i} src={BANNERS[i]} alt="" draggable={false} custom={dir} variants={{ in: (d) => ({ x: d > 0 ? '-100%' : '100%' }), on: { x: 0 }, out: (d) => ({ x: d > 0 ? '100%' : '-100%' }) }} initial="in" animate="on" exit="out" transition={{ duration: .55, ease: [.32, .72, 0, 1] }} drag={n > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={.25} onDragEnd={(_, { offset, velocity }) => { const sw = offset.x + velocity.x * .2; if (sw > 60) setI((i + 1) % n, 1); else if (sw < -60) setI((i - 1 + n) % n, -1) }} style={{ cursor: n > 1 ? 'grab' : 'default', touchAction: 'pan-y' }} className="absolute inset-0 h-full w-full object-cover" />
         </AnimatePresence>
-        : <div className="grid h-full w-full place-items-center rounded-3xl border-2 border-dashed border-line bg-surface2/20 text-center text-muted">
+        : <div className="grid h-full w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface2/20 text-center text-muted">
             <span><b className="block text-sm text-ink/80">محل بنر تبلیغاتی</b><span className="num text-[11px]">اندازه ۱۲۰۰ × ۶۴۰ پیکسل (نسبت ۱۵ به ۸)</span></span>
           </div>}
       {n > 1 && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5" dir="ltr">{BANNERS.map((_, k) => (
@@ -387,16 +387,16 @@ function AdCarousel() {
 
 function Promo({ t, d, cta, k, g, art }) {
   return (
-    <motion.button data-feat={k} whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`group relative flex flex-1 overflow-hidden rounded-3xl bg-gradient-to-br ${g} p-5 text-right text-white`}>
+    <motion.button data-feat={k} whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`promo group relative flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl bg-gradient-to-br ${g} text-right text-white`}>
       {/* soft decoration */}
       <i aria-hidden className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-110" />
       <i aria-hidden className="pointer-events-none absolute -bottom-14 left-24 h-28 w-28 rounded-full bg-white/[.06]" />
-      <span className="relative my-auto flex w-full items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.35)] ring-1 ring-white/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">{art}</span>
-          <span className="min-w-0"><b className="block text-lg leading-7">{t}</b><span className="block truncate text-xs text-white/80">{d}</span></span>
+      <span className="relative my-auto flex w-full min-w-0 items-center justify-between gap-3">
+        <span className="promo-main flex min-w-0 items-center">
+          <span className="promo-ico grid shrink-0 place-items-center rounded-2xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.35)] ring-1 ring-white/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">{art}</span>
+          <span className="min-w-0"><b className="promo-t block truncate">{t}</b><span className="promo-d block truncate text-xs text-white/80">{d}</span></span>
         </span>
-        <span className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-white px-4 text-xs font-bold text-[#14161c] shadow-lg transition-transform group-hover:-translate-x-1">{cta}<ChevronLeft set="light" size={14} primaryColor="currentColor" /></span>
+        <span className="promo-cta h-10 shrink-0 items-center gap-1 rounded-full bg-white px-4 text-xs font-bold text-[#14161c] shadow-lg transition-transform group-hover:-translate-x-1">{cta}<ChevronLeft set="light" size={14} primaryColor="currentColor" /></span>
       </span>
     </motion.button>
   )
@@ -437,16 +437,16 @@ function MiniTrend() {
 
 function TopPromos() {
   return (
-    <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr]">
+    <div className="promo-wrap"><div className="promo-grid">
       <AdCarousel />
-      <div className="relative min-h-[320px] lg:min-h-0">
-        <div className="absolute inset-0 flex flex-col gap-3">
+      <div className="promo-side">
+        <div className="promo-list">
           <Promo k="map" t="نقشه بازار" d="کل بازار در یک نگاه" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} />
           <Promo k="trend" t="روند بازار" d="ورود و خروج پول" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} />
           <Promo k="feed" t="تحلیل‌ها" d="تحلیل‌ها و دنبال‌شده‌ها" cta="مشاهده" g="from-[#9333EA] via-[#7C3AED] to-[#4C1D95]" art={ART_FEED} />
         </div>
       </div>
-    </div>
+    </div></div>
   )
 }
 
