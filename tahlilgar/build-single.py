@@ -8,7 +8,8 @@ css = re.sub(r'url\([^)]*IRANYekanX[^)]*\.woff2\)', 'url(' + font + ')', css); a
 bn1 = 'data:image/jpeg;base64,' + base64.b64encode(open('public/banner-1.jpg', 'rb').read()).decode()
 bn2 = 'data:image/jpeg;base64,' + base64.b64encode(open('public/banner-2.jpg', 'rb').read()).decode()
 hero = 'data:image/jpeg;base64,' + base64.b64encode(open('public/login-hero.jpg', 'rb').read()).decode()
-js = js.replace('./banner-1.jpg', bn1).replace('./banner-2.jpg', bn2).replace('./login-hero.jpg', hero).replace('./logo.png', logo).replace('</script', '<\\/script')
+me = 'data:image/webp;base64,' + base64.b64encode(open('public/me.webp', 'rb').read()).decode()
+js = js.replace('./me.webp', me).replace('./banner-1.jpg', bn1).replace('./banner-2.jpg', bn2).replace('./login-hero.jpg', hero).replace('./logo.png', logo).replace('</script', '<\\/script')
 html = f'''<title>تحلیلگر بورس</title>
 <style>{css}
 :root{{color-scheme:dark}} html:not(.dark){{color-scheme:light}}
