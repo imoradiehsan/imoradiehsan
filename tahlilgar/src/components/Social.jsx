@@ -1,3 +1,4 @@
+import PlanRing, { tierOf } from './PlanRing'
 import { FAB_TEXT } from './Fab'
 import { createPortal } from 'react-dom'
 // نظرات نماد: استوری‌ها، تب‌های آخرین/برگزیده/تحلیل، کارت نظر با لایک/دیس‌لایک، منو، گزارش، نوشتن نظر
@@ -11,11 +12,12 @@ import EmptyState from './Empty'
 import ActionMenu, { MI } from './ActionMenu'
 
 const COLORS = ['#2E62FF', '#14B8A6', '#F59E0B', '#A855F7', '#EC4899', '#22C55E', '#0EA5E9']
-const Avatar = ({ name, size = 40, ring }) => (
+const Avatar_ = ({ name, size = 40, ring }) => (
   <span className="grid shrink-0 place-items-center rounded-full font-bold text-white" style={{ width: size, height: size, fontSize: size * .38, background: COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length], boxShadow: ring ? '0 0 0 2px rgb(var(--surface)), 0 0 0 4px #3C7CFF' : undefined }}>
     {name.replace(/[_\d]/g, '').slice(0, 1).toUpperCase()}
   </span>
 )
+const Avatar = ({ name, size = 40, ring }) => <PlanRing tier={tierOf(name, name === 'احسان' || name === ME)} size={size}><Avatar_ name={name} size={size} ring={ring} /></PlanRing>
 const Ico = {
   eye: <svg strokeLinejoin="round" strokeLinecap="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>,
   up: (f) => <svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill={f ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7" /></svg>,
