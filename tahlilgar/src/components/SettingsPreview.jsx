@@ -18,16 +18,16 @@ function Preview({ children }) {
 const S = ({ d, size = 16 }) => <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d={d} /></svg>
 
 /* appearance: real text and numbers, so size, weight, digits and theme show by themselves */
-export function LookPreview() {
+export function LookPreview({ zoom = 1 }) {
   return (
     <Preview>
       <div className="flex min-w-0 flex-1 items-center justify-between gap-4 px-5">
-        <div className="min-w-0">
+        <div className="min-w-0" style={{ zoom }}>
           <b className="block truncate text-base">فولاد</b>
           <span className="block truncate text-xs text-muted">فولاد مبارکه اصفهان</span>
           <span className="block truncate text-xs">حجم معاملات <span className="num">{fa(142.6, 1)}</span> میلیون</span>
         </div>
-        <div className="shrink-0 text-left">
+        <div className="shrink-0 text-left" style={{ zoom }}>
           <b className="num block text-xl">{fp(6420)}</b>
           <span dir="ltr" className="num block text-xs text-up">+{fa(2.84, 2)}٪</span>
         </div>

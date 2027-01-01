@@ -14,11 +14,11 @@ export function useSession() {
   return s
 }
 // pages a guest cannot open, and pages that need a paid plan
-export const NEED_AUTH = new Set(['watch', 'port', 'alert', 'filter', 'strategy', 'social', 'settings', 'inbox', 'credit', 'sub', 'support', 'profile', 'option'])
+export const NEED_AUTH = new Set(['watch', 'port', 'alert', 'filter', 'strategy', 'social', 'settings', 'inbox', 'credit', 'sub', 'support', 'profile', 'option', 'trend', 't:sr', 't:pullback', 't:patterns', 't:diverge', 't:growth', 't:holders'])
 // pages a plan does not include → the plans that do (per the plan comparison table).
 // filter writing, strategies and alerts are in every plan with limits; the ready-made filters need bronze or higher
 const BSG = 'برنزی، نقره‌ای یا طلایی'
-export const NEED_PLAN = { 't:sr': BSG, 't:pullback': BSG, 't:patterns': BSG, 't:diverge': BSG, 't:growth': BSG, 't:holders': BSG }
+export const NEED_PLAN = { 't:sr': BSG, 't:pullback': BSG, 't:patterns': BSG, 't:diverge': BSG, 't:growth': BSG, 't:holders': BSG, trend: BSG }
 
 // plans in order; the stored plan is one of these keys
 export const PLAN_KEYS = ['free', 'adfree', 'bronze', 'silver', 'gold', 'option']
@@ -35,8 +35,8 @@ export const hasPlan = (plans, s = read()) => !s.guest && plansIn(plans).include
 // an action inside a page that the current plan does not include: ask to upgrade instead of running it.
 // returns true when it was blocked (the caller then stops)
 export const needPlan = (name, plans = 'نقره‌ای یا طلایی') => {
-  const s = read(); if (s.guest || plansIn(plans).includes(s.plan)) return false
-  window.dispatchEvent(new CustomEvent('need-plan', { detail: { name, plans } })); return true
+  const s = read(); if (!s.guest && plansIn(plans).includes(s.plan)) return false
+  window.dispatchEvent(new CustomEvent('need-plan', { detail: { name, plans, guest: s.guest } })); return true
 }
 
 export const planBlocked = (k, s = read()) => !s.guest && !!NEED_PLAN[k] && !hasPlan(NEED_PLAN[k], s)
@@ -75,7 +75,7 @@ const over = (k) => {
   const s = read(), m = limitOf(k, s), up = ['bronze', 'silver', 'gold'].filter((p) => LIMITS[k][1][PLAN_KEYS.indexOf(p)] > m).map((p) => PLAN_NAMES[p])
   if (!up.length) { toast(`به سقف ${faD(m)} ${LIMITS[k][0]} رسیده‌اید`, 'warn'); return true }
   const plans = up.length > 1 ? `${up.slice(0, -1).join('، ')} یا ${up[up.length - 1]}` : up[0]
-  window.dispatchEvent(new CustomEvent('need-plan', { detail: { name: `سقف شما: ${faD(m)} ${LIMITS[k][0]}`, plans, limit: true } })); return true
+  window.dispatchEvent(new CustomEvent('need-plan', { detail: { name: `سقف شما: ${faD(m)} ${LIMITS[k][0]}`, plans, limit: true, guest: s.guest } })); return true
 }
 // call before adding one more; true = blocked (and the user was told). What is already there is never removed
 export const atLimit = (k, count) => count >= limitOf(k) && over(k)

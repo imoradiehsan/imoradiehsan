@@ -75,9 +75,10 @@ const TOOLS = {
   patterns: ['الگوها', 'الگوهای نمودار را', 'بدون جست‌وجوی دستی ببینید', 'پرچم، کنج و مثلث در نمودار نمادها پیدا می‌شوند و روی همان نمودار نمایش داده می‌شوند.', ['شناسایی خودکار الگو', 'رسم الگو روی نمودار', 'تفکیک صعودی و نزولی'], 'وبملت، الگوی مثلث'],
   diverge: ['واگرایی', 'اختلاف قیمت و اندیکاتور را', 'زودتر از بازار ببینید', 'وقتی قیمت کف پایین‌تر می‌سازد ولی اندیکاتور بالا می‌رود، احتمال برگشت روند بیشتر است. این نمادها را یک‌جا ببینید.', ['واگرایی مثبت و منفی', 'مقایسه با اندیکاتور', 'فهرست به‌روز نمادها'], 'خودرو، واگرایی مثبت'],
   growth: ['مستعد رشد', 'نمادهای آماده برگشت را', 'کنار هم ببینید', 'نمادهایی که روی حمایت نشانه برگشت داده‌اند، مثل کندل چکش، ماروبوزو یا واگرایی، در یک فهرست جمع می‌شوند تا بررسی را از آن‌ها شروع کنید.', ['چکش، ماروبوزو و واگرایی', 'بازه حمایت هر نماد', 'ورود مستقیم به نمودار'], 'نشانه‌های برگشت', [['فملی', 'چکش روی حمایت'], ['شپنا', 'ماروبوزو صعودی'], ['وبملت', 'واگرایی مثبت']]],
+  trend: ['روند بازار', 'حال‌وهوای کل بازار را', 'در یک صفحه ببینید', 'شاخص کل، ورود و خروج پول حقیقی و قدرت خریدار و فروشنده را کنار هم ببینید و با روزهای قبل مقایسه کنید.', ['جریان پول حقیقی', 'خرید در برابر فروش', 'سابقه روزهای گذشته'], 'روند امروز بازار'],
   holders: ['سهامداران عمده', 'خرید و فروش بزرگان را', 'دنبال کنید', 'ببینید سهامداران عمده هر نماد چه کسانی‌اند و سهمشان کم شده یا زیاد؛ ورود و خروج‌های بزرگ از چشمتان دور نمی‌ماند.', ['تغییر سهم هر سهامدار', 'ورود و خروج‌های تازه', 'سابقه هر نماد'], 'تغییرات سهامداران', [['صندوق سرمایه‌گذاری', '+۱٫۲٪'], ['شرکت سرمایه‌گذاری', '−۰٫۸٪'], ['سهامدار حقیقی', '+۰٫۴٪']]],
 }
-for (const [k, [tag, title, accent, d, pts, head, rows]] of Object.entries(TOOLS)) FEAT['t:' + k] = { tag, title, accent, d, pts, plans: ['برنزی', 'نقره‌ای', 'طلایی'], planText: 'از اشتراک برنزی', demo: { head, rows, chart: rows ? null : k } }
+for (const [k, [tag, title, accent, d, pts, head, rows]] of Object.entries(TOOLS)) FEAT[k === 'trend' ? k : 't:' + k] = { tag, title, accent, d, pts, plans: ['برنزی', 'نقره‌ای', 'طلایی'], planText: 'از اشتراک برنزی', demo: { head, rows, chart: rows ? null : k } }
 // cheapest plan price that includes a feature (plans come as Persian names)
 const PLAN_PRICE = { 'برنزی': 140000, 'نقره‌ای': 280000, 'طلایی': 560000, 'آپشن': 390000 }
 const faN = (n) => n.toLocaleString('fa-IR')
@@ -181,6 +182,7 @@ const GUEST = {
 GUEST.profile = GUEST.social
 // a price line that draws itself, with the lines the tool adds: [x1, y1, x2, y2, tone, label]
 const CHARTS = {
+  trend: ['M0 70 L30 58 L60 64 L95 40 L130 46 L165 28 L200 34 L240 18 L270 24 L300 10', [[0, 50, 300, 50, 'brand', 'شروع روز']], 'M0 88 L30 84 L60 90 L95 76 L130 80 L165 68 L200 74 L240 62 L270 66 L300 58'],
   sr: ['M0 60 L25 78 L45 40 L70 22 L95 48 L120 79 L150 50 L180 21 L210 46 L240 78 L270 52 L300 34', [[0, 20, 300, 20, 'down', 'مقاومت'], [0, 80, 300, 80, 'up', 'حمایت']]],
   pullback: ['M0 84 L30 62 L55 74 L85 52 L110 64 L145 24 L170 18 L205 49 L235 34 L265 20 L300 8', [[0, 51, 300, 51, 'brand', 'سطح شکسته‌شده']]],
   patterns: ['M0 90 L30 14 L70 76 L110 26 L148 66 L182 35 L212 56 L240 42 L270 22 L300 6', [[30, 13, 240, 43, 'brand', 'مثلث'], [0, 92, 240, 47, 'brand']]],
@@ -273,7 +275,7 @@ const ORBIT = [PERKS[0][0], PERKS[1][0], PERKS[2][0]]
 export function PlanDialog() {
   const [ask, setAsk] = useState(null)
   useEffect(() => { const f = (e) => setAsk(e.detail); window.addEventListener('need-plan', f); return () => window.removeEventListener('need-plan', f) }, [])
-  const go = () => { setAsk(null); window.dispatchEvent(new CustomEvent('open-feature', { detail: 'sub' })) }
+  const go = () => { const g = ask.guest; setAsk(null); window.dispatchEvent(g ? new Event('logout') : new CustomEvent('open-feature', { detail: 'sub' })) }
   return (
     <Modal bare open={!!ask} onClose={() => setAsk(null)} title="ارتقای اشتراک">
       {ask && <div className="px-6 pb-5 pt-2">
@@ -308,12 +310,12 @@ export function PlanDialog() {
         </ul>
 
         <motion.button whileTap={{ scale: .98 }} onClick={go} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-white transition-colors hover:bg-brand-dark">
-          شروع ۵ روز رایگان
+          {ask.guest ? 'ورود / ثبت‌نام' : 'شروع ۵ روز رایگان'}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={GL['chevron-left']} /></svg>
         </motion.button>
-        <p className="mt-3 text-center text-xs text-muted">
+        {ask.guest ? <p className="mt-3 text-center text-xs text-muted">فقط با شماره موبایل، در چند ثانیه</p> : <p className="mt-3 text-center text-xs text-muted">
           سپس از <b className="num text-ink">{fromPrice(ask.plans)}</b> تومان در ماه<span className="mx-2 text-line">|</span><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button>
-        </p>
+        </p>}
       </div>}
     </Modal>
   )
