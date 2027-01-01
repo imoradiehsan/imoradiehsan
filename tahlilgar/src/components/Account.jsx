@@ -1,3 +1,4 @@
+import { createStore } from '../data/store'
 import GL from './glyphs'
 import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
 import { useEffect, useMemo, useState, useSyncExternalStore , useRef } from 'react'
@@ -39,8 +40,12 @@ export const TxRow = ({ x }) => (
   </div>
 )
 const SUBC = [['اشتراک برنزی ۱ ماهه', 140000], ['اشتراک نقره‌ای ۱ ماهه', 280000], ['اشتراک طلایی ۱ ماهه', 560000]]
+// balance, shared with the account menu
+const credit = createStore('credit', TX.reduce((n, x) => n + x.a, 0))   // starts at what the history adds up to
+export const useCredit = () => credit.use()
+
 export function Credit({ openSub }) {
-  const [bal, setBal] = useState(0), [m, setM] = useState(null), [who, setWho] = useState({ n: '', c: '', b: '' }), [pick, setPick] = useState(0), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState(''), [txf, setTxf] = useState('all')
+  const [bal, setBal] = useCredit(), [m, setM] = useState(null), [who, setWho] = useState({ n: '', c: '', b: '' }), [pick, setPick] = useState(0), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState(''), [txf, setTxf] = useState('all')
   const sheba = iban.replace(/\s/g, '').toUpperCase(), okSheba = /^(IR)?\d{24}$/.test(sheba)
   const extras = [
     ['pending', 'تکمیل پرداخت قبلی', 'مبلغ از حساب کسر شده ولی اعتبار افزایش نیافته؟', 'bg-down/10 text-down', <path key="a" d={GL.warning} />],
