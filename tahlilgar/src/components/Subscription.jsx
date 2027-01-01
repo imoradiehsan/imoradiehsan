@@ -199,7 +199,7 @@ export function CompareTable() {
   const open = useCOpen(), setOpen = setCOpen
   const hk = useHoverPlan()
   // plan columns grow with the panel: 36px at the narrowest, about a tenth of the width each when it is wide
-  const cols = 'grid grid-cols-[minmax(0,1.6fr)_repeat(6,minmax(36px,.4fr))] items-center gap-x-0'
+  const cols = 'grid grid-cols-[minmax(0,1.6fr)_repeat(6,minmax(36px,.4fr))] items-center gap-x-0 px-3'
   const SHORT = { adfree: 'بی‌تبلیغ' }
   // hovered plan's column stands out, the others fade back
   const focus = TIERS.some(([k]) => k === hk) ? hk : null
@@ -207,7 +207,7 @@ export function CompareTable() {
   const groups = COMPARE.map(([g, rows]) => [g, rows]).filter(([, r]) => r.length)
   const toggle = (g) => setOpen((o) => { const n = new Set(o); n.has(g) ? n.delete(g) : n.add(g); return n })
     return (
-    <section>
+    <section className="-mx-3">
       <div>
         <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface`}>
                     <span />{TIERS.map(([k, t]) => (
@@ -220,7 +220,7 @@ export function CompareTable() {
           const on = open.has(g)
           return (
             <div key={g} className="border-b border-line last:border-0">
-              <button onClick={() => toggle(g)} className="group/g flex w-full items-center justify-between px-1 py-2.5 text-right">
+              <button onClick={() => toggle(g)} className="group/g flex w-full items-center justify-between px-4 py-2.5 text-right">
                 <b className="text-xs text-brand-light transition-colors group-hover/g:text-ink">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
                 <motion.span animate={{ rotate: on ? 180 : 0 }} className="grid h-6 w-6 place-items-center rounded-full text-brand-light transition-colors group-hover/g:bg-brand/15"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m6 9 6 6 6-6" /></svg></motion.span>
               </button>
