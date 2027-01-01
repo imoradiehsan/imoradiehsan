@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -24,11 +25,11 @@ toast.promise = (p, { loading, success, error }) => {
 }
 
 const ICON = {
-  ok: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></>,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
-  warn: <><path d="M12 4 2.5 20h19L12 4Z" /><path d="M12 10v4M12 17h.01" /></>,
-  error: <><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8l5-5Z" /><path d="m9 9 6 6M15 9l-6 6" /></>,
-  loading: <path d="M21 12a9 9 0 1 1-6.2-8.6" />,
+  ok: <path d={GL.success} />,
+  info: <path d={GL.info} />,
+  warn: <path d={GL.warning} />,
+  error: <path d={GL.error} />,
+  loading: <path d={GL.loading} />,
 }
 const TONE = { ok: 'text-up', info: 'text-brand-light', warn: 'text-amber-500', error: 'text-down', loading: 'animate-spin text-muted' }
 const GAP = 10, PEEK = 10, EASE = { duration: .42, ease: [0.22, 1, 0.36, 1] }
@@ -47,10 +48,10 @@ function Card({ t, i, y, front, h, open, onSize }) {
       style={{ zIndex: 10 - i, transformOrigin: 'top center', willChange: 'transform, opacity' }}
       className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none glass toast-glass overflow-hidden rounded-2xl border border-line text-ink shadow-lg active:cursor-grabbing">
       <div ref={ref} className={`flex items-center gap-3 p-4 transition-opacity duration-200 ${i && !open ? 'opacity-0' : ''}`}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${TONE[t.kind]}`}>{ICON[t.kind]}</svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${TONE[t.kind]}`}>{ICON[t.kind]}</svg>
         <div className="min-w-0 flex-1"><div className="text-sm font-medium leading-6">{t.text}</div>{t.description && <div className="text-xs leading-5 text-muted">{t.description}</div>}</div>
         {t.action && <button onClick={() => { t.action.onClick?.(); toast.close(t.id) }} className="h-8 shrink-0 rounded-lg border border-line px-3 text-xs font-medium transition-colors hover:bg-surface2">{t.action.label}</button>}
-        <button onClick={() => toast.close(t.id)} aria-label="بستن" className="-ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <button onClick={() => toast.close(t.id)} aria-label="بستن" className="-ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.close} /></svg></button>
       </div>
     </motion.div>
   )

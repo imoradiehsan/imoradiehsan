@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { needPlan, session } from '../data/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -84,7 +85,7 @@ function SettingsPanel({ cfg, set, all, close, v }) {
   const DEF = defOf(v)
   const [q, setQ] = useState('')
   const inds = cfg.inds || all
-  const tick = <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+  const tick = <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.check} /></svg>
   const sec = (title, children, aside) => (
     <section className="border-b border-line px-4 py-4">
       <div className="mb-2.5 flex items-center justify-between"><h4 className="text-xs font-bold text-muted">{title}</h4>{aside}</div>
@@ -102,7 +103,7 @@ function SettingsPanel({ cfg, set, all, close, v }) {
       data-overlay className="glass glass-drawer fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
         <b>{v.title}</b>
-        <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
+        <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.close} /></svg></button>
       </div>
       <div className="scroll-y min-h-0 flex-1">
         {sec('نوع نقشه', <div className="seg !h-9 w-full">{[[false, 'نمادها'], [true, 'صنایع']].map(([k, t]) => (
@@ -191,7 +192,7 @@ export default function MarketMap({ openSym, variant = STOCK }) {
                   {(cfg.allLabels ? d.w > 14 && d.h > 10 : d.w > 34 * k && d.h > 22 * k) && (
                     <span className="text-center leading-tight">
                       <b className="block" style={{ fontSize: fs }}>{d.s}</b>
-                      {(cfg.allLabels || d.h > fs * 2.2) && <span className="num block opacity-90" style={{ fontSize: fs * .7 }} dir="ltr">{d.c >= 0 ? '+' : ''}{fa(d.c, 2)}٪</span>}
+                      {(cfg.allLabels || d.h > fs * 2.2) && <span className="num block" style={{ fontSize: fs * .7 }} dir="ltr">{d.c >= 0 ? '+' : ''}{fa(d.c, 2)}٪</span>}
                     </span>
                   )}
                 </button>
@@ -211,7 +212,7 @@ export default function MarketMap({ openSym, variant = STOCK }) {
           </button>
         ))}</div>
         <button onClick={() => setSetOpen(!setOpen)} className={`btn !h-8 ${setOpen ? 'btn-on' : ''}`}>
-          <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>تنظیمات
+          <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.sliders} /></svg>تنظیمات
         </button>
         {/* active settings as clear, clickable chips (each opens the settings drawer) */}
         <div className="flex flex-wrap items-center gap-1.5">

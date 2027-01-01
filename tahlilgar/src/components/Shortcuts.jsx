@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -63,28 +64,28 @@ export function KeysDialog({ open, onClose }) {
 }
 
 /* ---- right-click menu ---- */
-const ico = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const ico = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const IC = {
-  open: ico('M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'),
-  bell: ico('M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0'),
-  chart: ico('M4 19h16M7 15l3-4 3 2 4-6'),
-  copy: ico('M9 9h10v10H9zM5 15V5h10'),
-  search: ico('M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4'),
-  home: ico('M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z'),
-  theme: ico('M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'),
-  panel: ico('M4 5h16v14H4zM15 5v14'),
-  keys: ico('M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8'),
-  back: ico('M9 6l6 6-6 6'),
-  pin: ico('M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v5'),
-  unpin: ico('M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v5M4 4l16 16'),
-  full: ico('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),
-  menu: ico('M4 6h16M4 12h16M4 18h10'),
-  image: ico('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'),
-  table: ico('M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'),
-  row: ico('M4 9h16v6H4z'),
-  list: ico('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'),
-  edit: ico('M4 20h4L19 9l-4-4L4 16zM13 7l4 4'),
-  trash: ico('M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'),
+  open: ico(GL['external-link']),
+  bell: ico(GL.bell),
+  chart: ico(GL['line-chart-base']),
+  copy: ico(GL.copy),
+  search: ico(GL.search),
+  home: ico(GL.home),
+  theme: ico(GL.moon),
+  panel: ico(GL.panel),
+  keys: ico(GL.keyboard),
+  back: ico(GL['chevron-right']),
+  pin: ico(GL.pin),
+  unpin: ico(GL.unpin),
+  full: ico(GL.fullscreen),
+  menu: ico(GL['menu-left']),
+  image: ico(GL.image),
+  table: ico(GL.table),
+  row: ico(GL.row),
+  list: ico(GL.list),
+  edit: ico(GL.pencil),
+  trash: ico(GL.trash),
 }
 
 function Menu({ at, items, onClose }) {

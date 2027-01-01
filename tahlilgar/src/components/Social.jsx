@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { needPlan } from '../data/session'
 import { spend } from '../data/session'
 import { avatarUri } from '../data/avatar'
@@ -24,20 +25,20 @@ const Avatar = ({ name, size = 40 }) => <PlanRing tier={tierOf(name, name === '�
 const ringCut = 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))'
 const StoryRing = ({ seen, children }) => <span className="relative grid shrink-0 rounded-full p-[5px]"><i aria-hidden className={`absolute inset-0 rounded-full ${seen ? 'bg-muted/50' : 'bg-gradient-to-tr from-brand via-violet-500 to-fuchsia-500'}`} style={{ mask: ringCut, WebkitMask: ringCut }} />{children}</span>
 const Ico = {
-  eye: <svg strokeLinejoin="round" strokeLinecap="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>,
-  up: (f) => <svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill={f ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7" /></svg>,
-  chat: <svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>,
-  more: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>,
-  user: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="3" width="16" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5" /></svg>,
-  copy: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>,
-  share: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" /></svg>,
-  flag: <svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6 18v-6a6 6 0 0 1 12 0v6M4 18h16M12 3v2M4.5 6.5l1.4 1.4M19.5 6.5l-1.4 1.4" /></svg>,
-  pen: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>,
-  cam: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>,
-  poll: <svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 20h16M6 16V9M11 16V5M16 16v-4" /></svg>,
-  q: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1V13M12 16h.01" /></svg>,
-  live: <svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8 8a5.6 5.6 0 0 0 0 8M16 8a5.6 5.6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" /></svg>,
-  send: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 21 3l-8 18-2-8-8-2Z" /></svg>,
+  eye: <svg strokeLinejoin="round" strokeLinecap="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL.eye} /></svg>,
+  up: (f) => <svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill={f ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={GL['like-filled']} /></svg>,
+  chat: <svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={GL.chat} /></svg>,
+  more: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL.more} /></svg>,
+  user: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL['user-card']} /></svg>,
+  copy: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL.copy} /></svg>,
+  share: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL.share} /></svg>,
+  flag: <svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.report} /></svg>,
+  pen: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.pencil} /></svg>,
+  cam: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL.camera} /></svg>,
+  poll: <svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['bar-chart']} /></svg>,
+  q: <svg strokeLinejoin="round" strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL['chat-question']} /></svg>,
+  live: <svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.live} /></svg>,
+  send: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={GL['send-filled']} /></svg>,
 }
 
 function seedPosts(sym) {
@@ -75,7 +76,7 @@ function MiniChart() {
     <>
       <button onClick={() => setBig(true)} title="بزرگ‌نمایی" className="group relative mt-2 block aspect-square w-44 overflow-hidden rounded-xl border border-line bg-surface2/40">
         <ChartSvg cls="h-full w-full" />
-        <span className="absolute inset-0 grid place-items-center bg-black/0 opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg></span>
+        <span className="absolute inset-0 grid place-items-center bg-black/0 opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d={GL['zoom-in']} /></svg></span>
       </button>
       {big && createPortal(
         <div onClick={() => setBig(false)} className="fixed inset-0 z-[80] grid place-items-center bg-black/80 p-8">
@@ -134,19 +135,19 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
     <Modal side open={open} title={<>نظر <bdi>{p.u}</bdi></>} onClose={onClose}
       actions={<div className="w-full">
         {to && <div className="mb-2.5 flex items-center gap-3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-brand-light"><path d="M10 5 3 12l7 7v-4.2c5 0 8.3 1.6 11 5.2-1-5.1-4-10.1-11-11.1z" /></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-brand-light"><path d={GL['reply-filled']} /></svg>
           <span className="min-w-0 flex-1 border-r-2 border-brand pr-3"><b className="block text-xs text-brand-light">پاسخ به <bdi>{to.u}</bdi></b><span className="block truncate text-xs text-muted">{to.t}</span></span>
-          <button onClick={() => setTo(null)} aria-label="لغو پاسخ" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+          <button onClick={() => setTo(null)} aria-label="لغو پاسخ" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.close} /></svg></button>
         </div>}
         <div className="flex items-center gap-2">
-          <button onClick={send} disabled={!txt.trim()} aria-label="ارسال" title="ارسال" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-white transition-colors hover:bg-brand-dark disabled:opacity-40"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 3.5 3 10.2l7.2 2.6 2.6 7.2z" /><path d="m10.2 12.8 4.3-4.3" /></svg></button>
+          <button onClick={send} disabled={!txt.trim()} aria-label="ارسال" title="ارسال" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-white transition-colors hover:bg-brand-dark disabled:opacity-40"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.send} /></svg></button>
           <input ref={inp} value={txt} onChange={(e) => setTxt(e.target.value.slice(0, 500))} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="ثبت پاسخ…" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" />
         </div>
       </div>}>
       <Post p={p} me={me} onMenu={onMenu} toggle={toggle} inThread />
       <div className="mt-3 rounded-2xl border border-line bg-surface2/25 dark:bg-card">
         <button onClick={() => setFold(!fold)} className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-bold">پاسخ‌ها<span className="num mr-1.5 font-normal text-muted">({fa(list.length)})</span><span className="flex-1" />
-          <motion.svg animate={{ rotate: fold ? 0 : 180 }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-muted"><path d="m6 9 6 6 6-6" /></motion.svg></button>
+          <motion.svg animate={{ rotate: fold ? 0 : 180 }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-muted"><path d={GL['chevron-down']} /></motion.svg></button>
         {!fold && (list.length ? <div className="divide-y divide-line/60 border-t border-line/60">{list.map((r) => {
           const v = votes[r.id]
           return (
@@ -162,7 +163,7 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
               <div className="mt-2 flex items-center gap-5 pr-12 text-xs text-muted">
                 <button onClick={() => vote(r.id, 'up')} className={`flex items-center gap-1 ${v === 'up' ? 'text-up' : 'hover:text-ink'}`}>{Ico.up(v === 'up')}<span className="num">{fa(r.up + (v === 'up' ? 1 : 0))}</span></button>
                 <button onClick={() => vote(r.id, 'dn')} className={`flex items-center gap-1 ${v === 'dn' ? 'text-down' : 'hover:text-ink'}`}><span className="rotate-180">{Ico.up(v === 'dn')}</span><span className="num">{fa(r.dn + (v === 'dn' ? 1 : 0))}</span></button>
-                <button onClick={() => { setTo(r); inp.current?.focus() }} aria-label="پاسخ" title="پاسخ" className="hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 5 5v1" /></svg></button>
+                <button onClick={() => { setTo(r); inp.current?.focus() }} aria-label="پاسخ" title="پاسخ" className="hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.reply} /></svg></button>
                 <button onClick={(e) => setMenu({ r, rect: e.currentTarget.getBoundingClientRect() })} aria-label="گزینه‌ها" className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 hover:text-ink">{Ico.more}</button>
                 <span className="num mr-auto">{r.d}</span>
               </div>
@@ -249,7 +250,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
       <motion.div data-overlay className="fixed inset-0 z-[70] flex items-center justify-center gap-6 bg-[#0c0c0d] px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }}>
         <button onClick={onClose} aria-label="بستن" className="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full text-2xl text-white hover:bg-white/10"><CloseIcon /></button>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden">{[idx - 2, idx - 1].filter((k) => k >= 0).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
-        {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button> : <span className="w-9" />}
+        {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['chevron-right']} /></svg></button> : <span className="w-9" />}
 
         <AnimatePresence mode="popLayout" initial={false} custom={dir}><motion.div key={story.u} custom={dir} variants={SWAP} initial="in" animate="on" exit="out" transition={{ type: 'spring', stiffness: 260, damping: 30 }} className="relative flex h-[min(94vh,820px)] w-[min(94vw,440px)] shrink-0 flex-col overflow-hidden rounded-2xl bg-black shadow-2xl">
           <div className="absolute inset-x-3 top-3 z-10 flex gap-1" dir="ltr">
@@ -260,11 +261,11 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
             {story.u !== ME && <button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="mr-1 h-7 shrink-0 whitespace-nowrap rounded-full bg-white/15 px-3 text-[11px] font-bold backdrop-blur hover:bg-white/25">مشاهده پروفایل</button>}
             <span className="flex-1" />
             <button onClick={() => setMuted(!muted)} title={muted ? 'صدا' : 'بی‌صدا'} className={btn}>{muted
-              ? <svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM22 9l-6 6M16 9l6 6" /></svg>
-              : <svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>}</button>
+              ? <svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.mute} /></svg>
+              : <svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.volume} /></svg>}</button>
             <button onClick={() => setPaused(!paused)} title={paused ? 'پخش' : 'توقف'} className={btn}>{paused
-              ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8Z" /></svg>
-              : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>}</button>
+              ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={GL.play} /></svg>
+              : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={GL.pause} /></svg>}</button>
             <button onClick={() => { setPaused(true); setReport(true) }} title="گزارش استوری" aria-label="گزارش استوری" className={btn}>{Ico.flag}</button>
           </div>
           <div className="relative flex-1" style={{ background: `linear-gradient(160deg, ${story.slides[i][1]}, #05070f)` }} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)}>
@@ -286,12 +287,12 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
           )}</AnimatePresence>
           <form onSubmit={(e) => { e.preventDefault(); if (msg.trim()) { say(`پیام برای ${story.label} ارسال شد`); setMsg('') } }} className="flex items-center gap-2 bg-black p-3">
             <input value={msg} onChange={(e) => setMsg(e.target.value)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} placeholder={`پاسخ به ${story.label}…`} className="h-11 flex-1 rounded-full border border-white/40 bg-transparent px-4 text-sm text-white outline-none placeholder:text-white/60 focus:border-white" />
-            <motion.button type="button" whileTap={{ scale: 1.3 }} onClick={() => setLiked(!liked)} aria-label="پسندیدن" className={`grid h-10 w-10 place-items-center ${liked ? 'text-down' : 'text-white'}`}><svg strokeLinejoin="round" strokeLinecap="round" width="24" height="24" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11Z" /></svg></motion.button>
-            <button aria-label="ارسال" className="grid h-10 w-10 place-items-center text-white"><svg strokeLinecap="round" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2Z" /></svg></button>
+            <motion.button type="button" whileTap={{ scale: 1.3 }} onClick={() => setLiked(!liked)} aria-label="پسندیدن" className={`grid h-10 w-10 place-items-center ${liked ? 'text-down' : 'text-white'}`}><svg strokeLinejoin="round" strokeLinecap="round" width="24" height="24" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5"><path d={GL['heart-filled']} /></svg></motion.button>
+            <button aria-label="ارسال" className="grid h-10 w-10 place-items-center text-white"><svg strokeLinecap="round" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={GL.send} /></svg></button>
           </form>
         </motion.div></AnimatePresence>
 
-        {idx < stories.length - 1 ? <button onClick={() => setIdx(idx + 1)} aria-label="بعدی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button> : <span className="w-9" />}
+        {idx < stories.length - 1 ? <button onClick={() => setIdx(idx + 1)} aria-label="بعدی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></button> : <span className="w-9" />}
         <div className="flex min-w-0 flex-1 items-center justify-start gap-4 overflow-hidden">{[idx + 1, idx + 2].filter((k) => k < stories.length).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
       </motion.div>
     )}</AnimatePresence>
@@ -346,7 +347,7 @@ export default function Opinions({ sym, feed, bleed }) {
       <div className="flex gap-4 overflow-x-auto border-b border-line px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button onClick={() => (mine ? openStory(stories.indexOf(mine)) : setSheet('story'))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
           <span className="relative">{mine ? <StoryRing seen={seen.includes(mine.u)}><Avatar name="احسان" size={50} /></StoryRing> : <span className="grid h-[60px] w-[60px] place-items-center"><Avatar name="احسان" size={56} /></span>}
-            <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -right-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-surface bg-brand leading-none text-white"><svg className="block shrink-0" strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span></span>
+            <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -right-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-surface bg-brand leading-none text-white"><svg className="block shrink-0" strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d={GL.plus} /></svg></span></span>
           استوری شما
         </button>
         {stories.filter((s) => s.u !== ME).map((s) => (
@@ -421,8 +422,8 @@ export default function Opinions({ sym, feed, bleed }) {
         <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { const r = new FileReader(); r.onload = () => setDraft((d) => ({ ...d, img: r.result })); r.readAsDataURL(f) } }}
           className={`relative mx-auto grid aspect-square w-56 cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${draft.img ? 'border-transparent' : 'border-line hover:border-brand/50'}`}>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files[0]; if (f) { const r = new FileReader(); r.onload = () => setDraft((d) => ({ ...d, img: r.result })); r.readAsDataURL(f) } }} />
-          {draft.img ? <><img src={draft.img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" /><span className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-lg bg-black/75 px-2.5 text-xs font-bold text-white ring-1 ring-white/25 backdrop-blur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>تغییر تصویر</span><button type="button" title="حذف تصویر" aria-label="حذف تصویر" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setDraft((d) => ({ ...d, img: null })) }} className="absolute bottom-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-lg bg-black/75 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button></>
-            : <div className="text-center text-muted"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg><b className="mt-2 block text-sm text-ink">افزودن تصویر</b><span className="mt-1 block px-4 text-[11px] leading-5">اختیاری · مثلاً تصویر چارت<br />یا اینجا رها کنید</span></div>}
+          {draft.img ? <><img src={draft.img} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" /><span className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-lg bg-black/75 px-2.5 text-xs font-bold text-white ring-1 ring-white/25 backdrop-blur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.pencil} /></svg>تغییر تصویر</span><button type="button" title="حذف تصویر" aria-label="حذف تصویر" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setDraft((d) => ({ ...d, img: null })) }} className="absolute bottom-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-lg bg-black/75 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.trash} /></svg></button></>
+            : <div className="text-center text-muted"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto"><path d={GL.image} /></svg><b className="mt-2 block text-sm text-ink">افزودن تصویر</b><span className="mt-1 block px-4 text-[11px] leading-5">اختیاری · مثلاً تصویر چارت<br />یا اینجا رها کنید</span></div>}
         </label>
         <textarea autoFocus rows={8} maxLength={1000} value={draft.t} onChange={(e) => setDraft({ ...draft, t: e.target.value })} placeholder={draft.kind === 'تحلیل' ? 'حمایت، مقاومت، هدف و حد ضرر را بنویسید…' : 'نظرت درباره این نماد…'}
           className="mt-4 w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm leading-6 outline-none focus:border-brand" />

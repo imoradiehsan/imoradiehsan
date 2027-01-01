@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { HoverCard } from './Tooltip'
 // سابقه قدرت حقیقی: چهار نمودار هم‌زمان (قیمت، حقیقی، حقوقی، سرانه) با نشانگر مشترک
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -28,13 +29,13 @@ function RangeDrop({ value, set }) {
     <div className="relative">
       <button onClick={() => setOpen(!open)} className={`btn min-w-[78px] justify-between !px-2.5 ${open ? 'btn-on' : ''}`}>
         {value}
-        <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
+        <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d={GL['chevron-down']} /></motion.svg>
       </button>
       <AnimatePresence>{open && (
         <Floating onClose={() => setOpen(false)} className="w-32 rounded-xl border border-line bg-surface p-1 shadow-2xl">
           {RANGES.map(([t]) => (
             <button key={t} onClick={() => { set(t); setOpen(false) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2 ${t === value ? 'text-brand-light' : ''}`}>
-              {t}{t === value && <svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
+              {t}{t === value && <svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={GL.check} /></svg>}
             </button>
           ))}
         </Floating>

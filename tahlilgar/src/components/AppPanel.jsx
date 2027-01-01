@@ -1,5 +1,6 @@
+import GL from './glyphs'
 import Gate from './Gate'
-import { atLimit } from '../data/session'
+import { atLimit, useSession } from '../data/session'
 import Tooltip from './Tooltip'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from './Toast'
@@ -83,7 +84,9 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const [dir, setDir] = useState(1)
   const [alerts, setAlerts] = useState([{ id: 1, s: 'خودرو', type: 'general', cond: 'از بین رفتن صف خرید' }, { id: 2, s: 'فولاد', type: 'value', metric: 'قیمت آخرین معامله', op: 'بزرگتر از', val: '۶۵۰۰' }])
   const [help, setHelp] = useState(false)
-  const unread = inboxUnread(useInbox())
+  const guest = useSession().guest
+  const inboxN = inboxUnread(useInbox())
+  const unread = guest ? 0 : inboxN
   useEffect(() => { if (tab === 'ind' && !indView) setIndView({ name: 'فلزات اساسی', mode: 'list' }) }, [tab])
   useEffect(() => { setAlertIntro?.(tab === 'alert' && alerts.length === 0) }, [tab, alerts.length])
   useEffect(() => { if (alertReq) { setDir(1); setTimeout(() => setStack([{ k: 'newAlert', title: 'هشدار جدید', a: alertReq.preset }]), 0) } }, [alertReq])
@@ -110,7 +113,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             {(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) && <motion.span layoutId={ext ? 'tab-ext' : 'tab'} className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             {k === 'inbox' && unread > 0 && <span className="num pointer-events-none absolute right-[3px] top-[3px] z-10 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 pt-px text-[10px] font-bold leading-none text-white ring-[2.5px] ring-surface">{fa(unread)}</span>}
             <span className={`relative ${(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}>{k === TABS[0].k
-              ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" />{!collapsed && <path d="M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3z" fill="currentColor" fillOpacity=".25" stroke="none" />}<path d={collapsed ? 'M10.5 9.5 8 12l2.5 2.5' : 'M8 9.5 10.5 12 8 14.5'} /></svg>
+              ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL[collapsed ? 'panel-open' : 'panel-close']} /></svg>
               : <I set={tab === k && !collapsed ? 'bold' : 'light'} size={22} primaryColor="currentColor" />}</span>
             <Tooltip title={k === TABS[0].k ? (collapsed ? 'باز کردن پنل' : tab === k ? 'بستن پنل' : t) : t} side="left" />
           </button>
@@ -119,7 +122,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         <PinEditor open={edit} close={() => setEdit(false)} pins={pins} save={savePins} />
         <div className="min-h-2 flex-1" />
         <button title="ویرایش منو" aria-label="ویرایش منو" onClick={() => setEdit(true)} className="sticky bottom-0 shrink-0 bg-surface grid h-11 w-11 place-items-center rounded-xl text-muted transition-colors hover:bg-surface2 hover:text-ink">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" /></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.pencil} /></svg>
         </button>
       </nav>
 
@@ -130,7 +133,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             {stack.length > 0 && (
               <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 40 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }}
                 className="grid h-10 shrink-0 place-items-center overflow-hidden rounded-xl text-ink hover:bg-surface2 active:scale-90">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['arrow-right']} /></svg>
               </motion.button>
             )}
           </AnimatePresence>
@@ -142,8 +145,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             </AnimatePresence>
           </div>
           {!page && tab === 'tools' && bar}
-          {!page && tab === 'sub' && <CompareToggle />}
-          {!page && tab === 'alert' && <>
+          {!page && !guest && tab === 'sub' && <CompareToggle />}
+          {!page && !guest && tab === 'alert' && <>
             <button onClick={() => push({ k: 'alertHistory', title: 'سابقه هشدارها' })} title="سابقه هشدارها" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><TimeCircle set="light" size={20} primaryColor="currentColor" /></button>
             <button onClick={() => setHelp(true)} title="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>
           </>}
@@ -175,9 +178,9 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             ) : tab === 'credit' ? (
               <Gate k="credit" name="اعتبار" compact><CreditSide /></Gate>
             ) : tab === 'sub' ? (
-              <SubSide />
+              <Gate k="sub" name="اشتراک" compact><SubSide /></Gate>
             ) : tab === 'support' ? (
-              <SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} />
+              <Gate k="support" name="پشتیبانی" compact><SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} /></Gate>
             ) : tab === 'filter' ? (
               <Gate k="filter" name="فیلترنویسی" compact><FilterSide push={push} /></Gate>
             ) : tab === 'strategy' ? (
@@ -346,9 +349,9 @@ function PinEditor({ open, close, pins, save }) {
                     whileDrag={{ scale: 1.12, zIndex: 20, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}
                     className="group relative grid h-[clamp(30px,5vh,40px)] w-10 cursor-grab touch-none place-items-center rounded-xl bg-surface text-muted hover:bg-surface2 hover:text-ink active:cursor-grabbing">
                     <span className="transition-opacity group-hover:opacity-0">{ic(f[2], 20)}</span>
-                    <svg className="absolute opacity-0 transition-opacity group-hover:opacity-100" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+                    <svg className="absolute opacity-0 transition-opacity group-hover:opacity-100" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL['grip-dots']} /></svg>
                     <button onPointerDown={(e) => e.stopPropagation()} onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف"
-                      className="absolute -left-2 -top-2 z-10 grid h-[22px] w-[22px] scale-75 place-items-center rounded-full border-2 border-surface bg-down text-white opacity-0 shadow-md transition-all hover:brightness-110 group-hover:scale-100 group-hover:opacity-100"><svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
+                      className="absolute -left-2 -top-2 z-10 grid h-[22px] w-[22px] scale-75 place-items-center rounded-full border-2 border-surface bg-down text-white opacity-0 shadow-md transition-all hover:brightness-110 group-hover:scale-100 group-hover:opacity-100"><svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={GL.close} /></svg></button>
                     <span className="glass pointer-events-none absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] opacity-0 shadow-lg transition-opacity group-hover:opacity-100">{f[1]}</span>
                   </Reorder.Item>) })}
               </Reorder.Group>
@@ -374,8 +377,8 @@ function PinEditor({ open, close, pins, save }) {
                         <span className="line-clamp-2 min-w-0 flex-1 leading-4">{name}</span>
                         {soon ? <span className="shrink-0 rounded-md bg-surface2 px-1 py-px text-[10px] text-muted">به‌زودی</span>
                           : <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full transition-colors ${on ? 'bg-brand text-white' : 'border border-line text-transparent group-hover:border-brand/50 group-hover:text-brand-light'}`}>{on
-                            ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                            : <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>}</span>}
+                            ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={GL.check} /></svg>
+                            : <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={GL.plus} /></svg>}</span>}
                       </button>) })}
                   </div>
                 </section>) })}

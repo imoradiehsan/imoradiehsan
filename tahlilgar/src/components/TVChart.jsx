@@ -1,3 +1,4 @@
+import GL from './glyphs'
 // چارت مبتنی بر Lightweight Charts (کتابخانه متن‌باز TradingView، Apache-2.0)
 import Tooltip from './Tooltip'
 import { atLimit } from '../data/session'
@@ -21,13 +22,13 @@ const INDICATORS = [
   { k: 'vwap', t: 'میانگین وزنی حجم', d: 'VWAP', c: '#ec4899' },
 ]
 const TOOLS = [
-  { k: 'cursor', t: 'نشانگر', i: <path d="M5 3l14 8-6 2-2 6z" /> },
-  { k: 'trend', t: 'خط روند', i: <><path d="M4 20 20 4" /><circle cx="4" cy="20" r="2" /><circle cx="20" cy="4" r="2" /></> },
-  { k: 'ray', t: 'پرتو', i: <><path d="M4 18 22 6" /><circle cx="4" cy="18" r="2" /></> },
-  { k: 'hline', t: 'خط افقی', i: <><path d="M2 12h20" /><circle cx="12" cy="12" r="2" /></> },
-  { k: 'rect', t: 'مستطیل', i: <rect x="4" y="6" width="16" height="12" rx="1" /> },
-  { k: 'fib', t: 'فیبوناچی اصلاحی', i: <><path d="M3 5h18M3 10h18M3 14h18M3 19h18" /></> },
-  { k: 'measure', t: 'اندازه‌گیری', i: <><path d="M4 20 20 4M8 20H4v-4" /></> },
+  { k: 'cursor', t: 'نشانگر', i: <path d={GL.cursor} /> },
+  { k: 'trend', t: 'خط روند', i: <path d={GL['draw-trend-line']} /> },
+  { k: 'ray', t: 'پرتو', i: <path d={GL['draw-ray']} /> },
+  { k: 'hline', t: 'خط افقی', i: <path d={GL['draw-horizontal']} /> },
+  { k: 'rect', t: 'مستطیل', i: <path d={GL['draw-rectangle']} /> },
+  { k: 'fib', t: 'فیبوناچی اصلاحی', i: <path d={GL['draw-fibonacci']} /> },
+  { k: 'measure', t: 'اندازه‌گیری', i: <path d={GL['draw-arrow']} /> },
 ]
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]
 
@@ -52,12 +53,12 @@ const faDate = (t, withTime) => new Date(t * 1000).toLocaleString('fa-IR-u-ca-pe
 const css = (n) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim().replace(/ /g, ',')})`
 const cssa = (n, a) => css(n).replace('rgb(', 'rgba(').replace(')', `,${a})`)
 
-function Icon({ children, size = 20 }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{children}</svg> }
+function Icon({ children, size = 20 }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{children}</svg> }
 
 function Menu({ label, open, setOpen, children, w = 'w-52' }) {
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs transition-colors hover:bg-surface2 ${open ? 'bg-surface2 text-ink' : 'text-muted'}`}>{label}<Icon size={12}><path d="m6 9 6 6 6-6" /></Icon></button>
+      <button onClick={() => setOpen(!open)} className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs transition-colors hover:bg-surface2 ${open ? 'bg-surface2 text-ink' : 'text-muted'}`}>{label}<Icon size={12}><path d={GL['chevron-down']} /></Icon></button>
       <AnimatePresence>{open && (
         <Floating align="right" onClose={() => setOpen(false)} className={`${w} overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-2xl`}>{children}</Floating>
       )}</AnimatePresence>
@@ -224,7 +225,7 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
     <div ref={wrap} className="flex h-full flex-col" onClick={() => menu && setMenu(null)}>
       {/* Top toolbar (TradingView-style) */}
       <div className="flex shrink-0 flex-wrap items-center gap-0.5 border-b border-line/70 px-2 py-1" onClick={(e) => e.stopPropagation()}>
-        <span className="ml-2 flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold"><Icon size={16}><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></Icon>{sym.s}</span>
+        <span className="ml-2 flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold"><Icon size={16}><path d={GL.search} /></Icon>{sym.s}</span>
         <i className="mx-1 h-5 w-px bg-line" />
         {INTERVALS.map((x) => (
           <button key={x.k} onClick={() => setInterval_(x.k)} className={`rounded-lg px-2 py-1.5 text-xs transition-colors ${interval === x.k ? 'bg-brand/15 font-bold text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{x.t}</button>
@@ -233,7 +234,7 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
         <Menu label={typeLabel} open={menu === 'type'} setOpen={(o) => setMenu(o ? 'type' : null)}>
           {TYPES.map((x) => <button key={x.k} onClick={() => { setType(x.k); setMenu(null) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-surface2 ${type === x.k ? 'text-brand-light' : ''}`}>{x.t}{type === x.k && '✓'}</button>)}
         </Menu>
-        <Menu label={<span className="flex items-center gap-1"><Icon size={15}><path d="M3 17l5-6 4 4 8-9" /></Icon>اندیکاتورها {inds.length > 0 && <b className="num rounded bg-brand px-1 text-[10px] text-white">{fa(inds.length)}</b>}</span>} open={menu === 'ind'} setOpen={(o) => setMenu(o ? 'ind' : null)} w="w-72">
+        <Menu label={<span className="flex items-center gap-1"><Icon size={15}><path d={GL['line-chart-plain']} /></Icon>اندیکاتورها {inds.length > 0 && <b className="num rounded bg-brand px-1 text-[10px] text-white">{fa(inds.length)}</b>}</span>} open={menu === 'ind'} setOpen={(o) => setMenu(o ? 'ind' : null)} w="w-72">
           <input autoFocus value={indSearch} onChange={(e) => setIndSearch(e.target.value)} placeholder="جستجوی اندیکاتور..." className="mb-1 w-full rounded-lg bg-surface2 px-3 py-2 text-sm outline-none" />
           {INDICATORS.filter((x) => (x.t + x.d).toLowerCase().includes(indSearch.toLowerCase())).map((x) => {
             const on = inds.includes(x.k)
@@ -245,8 +246,8 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
           })}
         </Menu>
         <div className="flex-1" />
-        <button title="بازگرداندن نما" onClick={() => chart.current.timeScale().setVisibleLogicalRange({ from: bars.length - 120, to: bars.length + 6 })} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Icon size={17}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></Icon></button>
-        <button title="تمام صفحه" onClick={() => { const el = wrap.current; document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.().catch(() => {}) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Icon size={17}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Icon></button>
+        <button title="بازگرداندن نما" onClick={() => chart.current.timeScale().setVisibleLogicalRange({ from: bars.length - 120, to: bars.length + 6 })} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Icon size={17}><path d={GL.reset} /></Icon></button>
+        <button title="تمام صفحه" onClick={() => { const el = wrap.current; document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.().catch(() => {}) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Icon size={17}><path d={GL.fullscreen} /></Icon></button>
       </div>
 
       <div className="flex min-h-0 flex-1 bg-surface">
@@ -293,9 +294,9 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
             </button>
           ))}
           <i className="my-1 h-px w-6 bg-line" />
-          <button title="آهنربا" onClick={() => setMagnet(!magnet)} className={`grid h-9 w-9 place-items-center rounded-lg ${magnet ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}><Icon><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z" /></Icon></button>
-          <button title={hideDraw ? 'نمایش ترسیم‌ها' : 'پنهان کردن ترسیم‌ها'} onClick={() => setHideDraw(!hideDraw)} className={`grid h-9 w-9 place-items-center rounded-lg ${hideDraw ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}><Icon><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />{hideDraw && <path d="M3 3l18 18" />}</Icon></button>
-          <button title="حذف همه ترسیم‌ها" onClick={() => { setDrawings([]); setPending(null) }} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-down/15 hover:text-down"><Icon><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></Icon></button>
+          <button title="آهنربا" onClick={() => setMagnet(!magnet)} className={`grid h-9 w-9 place-items-center rounded-lg ${magnet ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}><Icon><path d={GL.magnet} /></Icon></button>
+          <button title={hideDraw ? 'نمایش ترسیم‌ها' : 'پنهان کردن ترسیم‌ها'} onClick={() => setHideDraw(!hideDraw)} className={`grid h-9 w-9 place-items-center rounded-lg ${hideDraw ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}><Icon><path d={GL[hideDraw ? 'eye-off' : 'eye']} /></Icon></button>
+          <button title="حذف همه ترسیم‌ها" onClick={() => { setDrawings([]); setPending(null) }} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-down/15 hover:text-down"><Icon><path d={GL.trash} /></Icon></button>
           {drawings.length > 0 && <span className="num mt-1 text-[10px] text-muted">{fa(drawings.length)}</span>}
         </div>
       </div>
@@ -358,8 +359,8 @@ function OscPane({ kind, setKind, bars, mainChart, dark }) {
           <button onClick={() => setMenu(!menu)} className="font-semibold hover:text-brand-light">{OSC[kind]}</button>
           {menu && <div className="glass absolute left-0 top-6 z-20 w-40 rounded-lg border border-line bg-surface p-1 shadow-xl">{Object.entries(OSC).map(([k, t]) => <button key={k} onClick={() => { setKind(k); setMenu(false) }} className={`block w-full rounded px-2 py-1.5 text-left hover:bg-surface2 ${k === kind ? 'text-brand-light' : ''}`}>{t}</button>)}</div>}
         </div>
-        <button title={hidden ? 'نمایش' : 'پنهان'} onClick={() => setHidden(!hidden)} className={`grid h-5 w-5 place-items-center rounded hover:bg-surface2 ${hidden ? 'text-brand-light' : 'text-muted'}`}><Icon size={13}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Icon></button>
-        <button title="حذف" onClick={() => setKind(null)} className="grid h-5 w-5 place-items-center rounded text-muted hover:bg-surface2 hover:text-down"><Icon size={13}><path d="M6 6l12 12M18 6 6 18" /></Icon></button>
+        <button title={hidden ? 'نمایش' : 'پنهان'} onClick={() => setHidden(!hidden)} className={`grid h-5 w-5 place-items-center rounded hover:bg-surface2 ${hidden ? 'text-brand-light' : 'text-muted'}`}><Icon size={13}><path d={GL.eye} /></Icon></button>
+        <button title="حذف" onClick={() => setKind(null)} className="grid h-5 w-5 place-items-center rounded text-muted hover:bg-surface2 hover:text-down"><Icon size={13}><path d={GL.close} /></Icon></button>
       </div>
     </div>
   )
