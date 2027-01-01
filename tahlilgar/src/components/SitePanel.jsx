@@ -915,29 +915,28 @@ function peerRows(sym) {
   })
 }
 // the one dropdown of the app: bordered trigger, chevron, surface2 panel with a check on the chosen item
-export function Dropdown({ value, options, onChange, up = false, full = false, small = false, icon = null, align = 'right', wide = false }) {
+export function Dropdown({ value, options, onChange, full = false, small = false, icon = null, align = 'right', wide = false }) {
   const [open, setOpen] = useState(false), ref = useRef(null)
-  useEffect(() => {
-    if (!open) return
-    const off = (e) => !ref.current?.contains(e.target) && setOpen(false)
-    document.addEventListener('pointerdown', off); return () => document.removeEventListener('pointerdown', off)
-  }, [open])
+  // a long list opens with the chosen item in view
+  const show = (el) => { const on = el?.querySelector('[aria-selected=true]'); if (on) el.scrollTop = on.offsetTop - el.clientHeight / 2 + on.offsetHeight / 2 }
   const cur = options.find((o) => o[0] === value)
   const h = full ? 'h-10 w-full px-3 text-sm' : small ? 'h-8 px-2.5 text-xs' : 'h-8 px-3 text-xs'
   return (
     <div ref={ref} className={`relative ${full ? 'w-full' : ''}`}>
-      <button type="button" onClick={() => setOpen(!open)} className={`flex items-center gap-1.5 rounded-xl border bg-surface2/40 text-ink transition-colors ${h} ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className={`flex items-center gap-1.5 rounded-xl border bg-surface2/40 text-ink transition-colors ${h} ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
         {icon}<b className={`min-w-0 truncate text-right ${full ? 'flex-1 font-medium' : ''}`}>{cur ? cur[1] : ''}</b>
         <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d={GL['chevron-down']} /></svg>
       </button>
       {open && (
-        <div className={`glass-2 scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full && !wide ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full ${wide ? 'w-72' : 'w-max max-w-[18rem]'}`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+        <Floating gap={4} align={align} onClose={() => setOpen(false)} className="overflow-hidden rounded-xl border border-line bg-surface2 shadow-2xl">
+          <div ref={show} role="listbox" style={{ minWidth: ref.current?.offsetWidth, width: full && !wide ? ref.current?.offsetWidth : undefined }} className={`scroll-y relative max-h-64 overflow-x-hidden py-1 ${wide ? 'w-72' : full ? '' : 'w-max max-w-[18rem]'}`}>
           {options.map(([k, t]) => (
-            <button type="button" key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-right ${full ? 'text-sm' : 'text-xs'} transition-colors hover:bg-surface ${k === value ? 'font-bold text-brand-light' : 'text-ink'}`}>
+            <button type="button" role="option" aria-selected={k === value} key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-right ${full ? 'text-sm' : 'text-xs'} transition-colors hover:bg-surface ${k === value ? 'font-bold text-brand-light' : 'text-ink'}`}>
               <span className="min-w-0 flex-1 whitespace-normal leading-5">{t}</span>{k === value && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0"><path d={GL.check} /></svg>}
             </button>
           ))}
-        </div>
+          </div>
+        </Floating>
       )}
     </div>
   )
