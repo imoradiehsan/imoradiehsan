@@ -1,3 +1,4 @@
+import Gate from './Gate'
 import Tooltip from './Tooltip'
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, Reorder } from 'framer-motion'
@@ -148,19 +149,19 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             ) : tab === 'watch' ? (
               <Watchlist sym={sym} setSym={setSym} initial="watch" />
             ) : tab === 'port' ? (
-              <Watchlist sym={sym} setSym={setSym} initial="port" />
+              <Gate k="port" name="پرتفوی" compact><Watchlist sym={sym} setSym={setSym} initial="port" /></Gate>
             ) : tab === 'credit' ? (
-              <CreditSide />
+              <Gate k="credit" name="اعتبار" compact><CreditSide /></Gate>
             ) : tab === 'sub' ? (
               <SubSide />
             ) : tab === 'support' ? (
               <SupportSide openInbox={(id) => { selectInboxMsg(id); goTab('inbox'); openPage?.('inbox') }} />
             ) : tab === 'filter' ? (
-              <FilterSide push={push} />
+              <Gate k="filter" name="فیلترنویسی" compact><FilterSide push={push} /></Gate>
             ) : tab === 'strategy' ? (
-              <StrategySide push={push} />
+              <Gate k="strategy" name="استراتژی" compact><StrategySide push={push} /></Gate>
             ) : tab === 'social' ? (
-              <ProfileSide push={push} />
+              <Gate k="social" name="پروفایل من" compact><ProfileSide push={push} /></Gate>
             ) : tab === 'learn' ? (
               <LearnSide push={push} />
             ) : tab === 'faq' ? (
@@ -170,13 +171,13 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             ) : tab === 'tools' ? (
               <ToolsList open={() => openPage?.('tools')} />
             ) : tab === 'settings' ? (
-              <SettingsNav openPage={() => openPage?.('settings')} />
+              <Gate k="settings" name="تنظیمات" compact><SettingsNav openPage={() => openPage?.('settings')} /></Gate>
             ) : tab === 'inbox' ? (
-              <InboxList openMsg={() => openPage?.('inbox')} openSupport={() => openPage?.('support')} />
+              <Gate k="inbox" name="صندوق پیام" compact><InboxList openMsg={() => openPage?.('inbox')} openSupport={() => openPage?.('support')} /></Gate>
             ) : tab === 'ind' ? (
               <IndustryList active={indView} onPick={(name, mode) => setIndView({ name, mode })} />
             ) : (
-              tab === 'alert' && <AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} />
+              tab === 'alert' && <Gate k="alert" name="هشدار" compact><AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} /></Gate>
             )}
           </motion.div>
         </>

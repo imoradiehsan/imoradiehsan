@@ -30,9 +30,13 @@ import { fa, SYMBOLS } from '../data/market'
 import { symbolData } from '../data/symbol'
 import EmptyState from './Empty'
 import MarketHome from './Home'
+import { GateCard } from './Gate'
+import { useSession, NEED_AUTH, NEED_PLAN, setPlan } from '../data/session'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
+  faq: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01',
+  about: 'M4 20V9l8-5 8 5v11M4 20h16M9.5 20v-5.5h5V20M12 10.5h.01',
   'map': 'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z',
   'indices': 'M3 3v18h18M7 15l4-4 3 3 5-6',
   'alert': 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
@@ -53,7 +57,6 @@ const MENU_PATHS = {
   'news': 'M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3',
   'social': 'M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12',
   'learn': 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6',
-  'about': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8h.01',
   'rules': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
   't:sr': 'M3 6h18M3 18h18M4 14l4-4 4 3 4-5 4 3',
   't:pullback': 'M3 9h18M4 18l5-7 3 3 3-6 3 5 2-2',
@@ -175,6 +178,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   // a symbol picked in the watchlist leaves the market summary
   useEffect(() => { const f = () => setPage_((p) => (p === 'home' ? null : p)); window.addEventListener('sym-picked', f); return () => window.removeEventListener('sym-picked', f) }, [])
   const setPage = (v) => startTransition(() => setPage_(v))
+  const sess = useSession()
   // a tool row that stands for a symbol opens the regular symbol page instead of the tool page
   const symFromTool = page === 'tools' && toolSt.item?.mode === 'symbol'
   useEffect(() => { if (symFromTool) setSym(toolSt.item.sym) }, [symFromTool, toolSt.item])
@@ -273,6 +277,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           ))}
         </nav>
         <div className="flex-1" />
+        {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
           <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">ا<i className="absolute -top-0.5 right-0 h-2.5 w-2.5 rounded-full bg-down ring-2 ring-surface" /></button>
           <AnimatePresence>{menu === 'profile' && (
@@ -282,8 +287,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
                 <div className="relative flex items-center gap-2.5">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/25 text-sm font-bold ring-2 ring-white/40">ا</span>
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">۲۴</b> روز</span></span>
-                  <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">تمدید</button>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">۲۴</b> روز</>}</span></span>
+                  <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
                 <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[80%] rounded-full bg-white" /></div>
               </div>
@@ -309,10 +314,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 ))}
               </div>
               <div className="my-2 border-t border-line" />
+              <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-muted hover:bg-surface2"><span className="flex-1">نمایش حالت بدون اشتراک</span><input type="checkbox" checked={sess.plan === 'free'} onChange={(e) => setPlan(e.target.checked ? 'free' : 'gold')} className="h-4 w-4 accent-[rgb(var(--brand))]" /></label>
               <button onClick={() => { setMenu(null); setDlg('logout') }} className="mt-1 flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
-        </div>
+        </div>}
         <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow whitespace-nowrap rounded-xl py-2 font-bold text-white shadow-glow ${tightH ? 'px-3 text-xs' : 'px-4 text-sm'}`}>{tightH ? 'ارتقا' : 'ارتقای اشتراک'}</motion.button>
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
@@ -414,7 +420,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       </Modal>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {page === 'home'
+          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : !sess.guest && sess.plan === 'free' && NEED_PLAN.has(gk) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1"><GateCard kind={g} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /></div></> })()
+          || (page === 'home'
             ? <MarketHome openSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} />
             : page === 'settings'
             ? <><PageBar title="تنظیمات" group="حساب کاربری" close={() => setPage(null)} /><div className="min-h-0 flex-1"><Settings ui={ui} setUi={setUi} dark={dark} setDark={setDark} /></div></>
@@ -448,7 +455,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             ? <><PageBar title="نقشه بازار" group="امکانات" close={() => setPage(null)} /><div className="min-h-0 flex-1"><MarketMap openSym={(code) => { const x = SYMBOLS.find((y) => y.s === code); if (x) { setPage(null); setTab('نمای کلی'); setSym(x) } else toast(`صفحه نماد ${code} در داده نمونه نیست`, 'info') }} /></div></>
             : page === 'holders'
             ? <MajorHolders close={() => setPage(null)} openSym={(code) => { setPage(null); setTab('نمای کلی'); setSym(toSymbol(code)) }} />
-            : <SoonPage k={page} close={() => setPage(null)} />}
+            : MENU_ITEMS[page] ? <SoonPage k={page} close={() => setPage(null)} /> : <NotFound close={() => setPage(null)} />)}
         </motion.div>
       )}</AnimatePresence>
       <Drawer k={drawer} close={() => setDrawer(null)} sym={sym} d={d} openSym={(code) => { setDrawer(null); setTab('نمای کلی'); setSym(toSymbol(code)) }} />
@@ -1593,6 +1600,22 @@ function PageBar({ title, close, group, children }) {
       </nav>
       {children}
     </div>
+  )
+}
+const PAGE_NAMES = { settings: 'تنظیمات', inbox: 'صندوق پیام', credit: 'اعتبار', sub: 'خرید اشتراک', support: 'پشتیبانی', profile: 'پروفایل' }
+function NotFound({ close }) {
+  return (
+    <>
+      <PageBar title="صفحه پیدا نشد" group="" close={close} />
+      <div className="grid flex-1 place-items-center p-8 text-center">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm">
+          <b className="num block bg-gradient-to-l from-brand-light to-brand-dark bg-clip-text text-7xl font-black text-transparent">۴۰۴</b>
+          <h2 className="mt-3 text-xl font-extrabold">این صفحه وجود ندارد</h2>
+          <p className="mt-2 text-sm leading-7 text-muted">ممکن است آدرس اشتباه باشد یا صفحه حذف شده باشد. از نمای بازار یا منوی بالا ادامه دهید.</p>
+          <button onClick={close} className="mt-5 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">بازگشت به نمای بازار</button>
+        </motion.div>
+      </div>
+    </>
   )
 }
 function SoonPage({ k, close }) {
