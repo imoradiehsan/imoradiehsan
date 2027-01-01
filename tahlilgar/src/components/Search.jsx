@@ -87,7 +87,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} onMouseDown={close} className="absolute inset-0 bg-black/60" />
       <motion.div initial={{ ...start, borderRadius: 26 }} animate={{ ...b, borderRadius: 26 }} exit={{ ...start, borderRadius: 26, opacity: [1, 1, 0], transition: { ...T, duration: .26 } }} transition={T}
         className="fixed flex flex-col overflow-clip bg-surface shadow-2xl ring-1 ring-line" style={{ padding: PAD }}>
-        <div className={`flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface2/60 text-[13px] ${small ? 'px-[9px]' : 'px-3'}`}>
+        <div className={`flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface2 text-[13px] ${small ? 'px-[9px]' : 'px-3'}`}>
           <span className="shrink-0 text-muted">{ico(SearchIcon, 18)}</span>
           <input ref={input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={keys} placeholder="جست‌وجو" aria-label="جست‌وجوی نماد" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
           {q && <button onClick={() => { setQ(''); input.current?.focus() }} className="shrink-0 text-xs text-muted transition-colors hover:text-ink">پاک کردن</button>}
