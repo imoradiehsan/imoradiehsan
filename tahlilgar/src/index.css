@@ -210,3 +210,7 @@ body:has([data-foot]) .toaster { bottom: 88px; }
 @keyframes flash-down { from { background-color: rgb(var(--down) / .35); } to { background-color: transparent; } }
 .flash-up { animation: flash-up .9s ease-out; }
 .flash-down { animation: flash-down .9s ease-out; }
+
+/* ---------- a title with its note underneath: the same 4px everywhere (dense 10px notes keep their own) ---------- */
+b.block:has(+ .text-muted:not(.text-\[10px\])) { margin-bottom: 4px; }
+b.block + .text-muted:not(.text-\[10px\]) { margin-top: 0; }

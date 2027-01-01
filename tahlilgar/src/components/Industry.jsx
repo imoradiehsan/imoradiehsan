@@ -1,3 +1,5 @@
+import { FeatureLanding } from './Gate'
+import { planBlocked, useSession } from '../data/session'
 import Sep from './Sep'
 import Swap from './Swap'
 import Segment from './Segment'
@@ -35,6 +37,11 @@ function industrySymbols(name) {
   })
 }
 
+// market trend is a paid page: without it the same place introduces it
+function TrendOrLanding() {
+  const s = useSession()
+  return s.guest || planBlocked('trend', s) ? <FeatureLanding k="trend" name="روند بازار" guest={s.guest} /> : <MarketTrend />
+}
 export const MODES = [['list', 'نمادها'], ['comments', 'نظرات'], ['trend', 'روند'], ['tech', 'تکنیکال']]
 const ICONS = {
   comments: <path d={GL.chat} />,
@@ -126,7 +133,7 @@ export function IndustryView({ view, setView, pick, dark }) {
       <Swap>
         <motion.div key={name + mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }} className="flex min-h-0 flex-1 flex-col">
           {mode === 'comments' ? <div className="scroll-y min-h-0 flex-1"><Opinions sym={pseudo} /></div>
-            : mode === 'trend' ? <div className="min-h-0 flex-1"><MarketTrend /></div>
+            : mode === 'trend' ? <div className="min-h-0 flex-1"><TrendOrLanding /></div>
             : mode === 'tech' ? <div className="min-h-0 flex-1 p-4" data-chart><div className="h-full overflow-hidden rounded-2xl border border-line"><TVChart sym={pseudo} dark={dark} technical /></div></div>
             : <>
               <div className="grid shrink-0 grid-cols-[1fr_140px_140px_90px] gap-2 border-b border-line bg-surface2 px-5 py-2 text-[11px] text-muted">

@@ -67,7 +67,7 @@ function PlanCard({ pl, per, onBuy, i }) {
       <motion.div key={per} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .18 }} className="my-4 w-full">
         <b className="num block whitespace-nowrap text-lg font-black leading-7">{fa(p ? p.pay : pl.monthly)}</b>
         <span className="block text-xs leading-5 text-muted">تومان</span>
-        <span className="block whitespace-nowrap text-xs leading-5 text-muted">{!p ? 'فقط ماهانه' : months > 1 ? <>ماهی <span className="num">{fa(Math.round(p.pay / months))}</span></> : 'ماهانه'}</span>
+        <span className="block whitespace-nowrap text-xs leading-5 text-muted">{!p ? 'فقط ماهیانه' : months > 1 ? <>ماهیانه <span className="num">{fa(Math.round(p.pay / months))}</span></> : 'ماهانه'}</span>
       </motion.div>
       <motion.button whileTap={{ scale: .97 }} onClick={() => onBuy(pl, p ? null : '1m')} aria-label={`${cur ? 'تمدید' : 'خرید'} اشتراک ${pl.t}`}
         className={`mt-auto h-10 w-full rounded-xl text-sm font-bold transition-colors ${cur || (pl.popular && !CURRENT) ? 'bg-brand text-white hover:bg-brand-light' : 'border border-line bg-surface text-ink hover:border-brand hover:bg-brand hover:text-white'}`}>{cur ? 'تمدید' : 'خرید'}</motion.button>

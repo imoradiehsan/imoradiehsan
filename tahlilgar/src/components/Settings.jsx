@@ -3,13 +3,13 @@ import Swap from './Swap'
 import Segment from './Segment'
 import { LookPreview, NotifPreview, DataPreview } from './SettingsPreview'
 import GL from './glyphs'
-import { useSession, PLAN_NAMES } from '../data/session'
+import { useSession, hasPlan, needPlan, PLAN_NAMES } from '../data/session'
 import { PALETTES, applyPalette } from '../data/palette'
 import { useMe, BIO_MAX } from '../data/me'
 import PhotoPicker from './PhotoPicker'
 import DeviceLogo from './DeviceLogo'
 import { Dropdown, Modal } from './SitePanel'
-import { useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
 import { display } from '../data/display'
@@ -54,43 +54,57 @@ const Theme = ({ dark, navy }) => (
   </span>
 )
 
+// kept outside Appearance: defined inside, every change would rebuild the slider and the mouse would lose it
+const LookRow = ({ title, desc, children }) => (
+  <div className="flex items-center justify-between gap-6 px-5 py-2.5">
+    <div className="min-w-0"><b className="block text-sm">{title}</b><span className="mt-0.5 block text-[11px] text-muted">{desc}</span></div>
+    {children}
+  </div>
+)
+
 function Appearance({ ui, setUi, dark, setDark }) {
   const [navy, setNavy] = useState(() => document.documentElement.classList.contains('navy'))
   const set = (k) => (v) => setUi({ ...ui, [k]: v })
   const px = typeof ui.size === 'number' ? ui.size : SIZES.find((x) => x[0] === ui.size)?.[2] || 16
+  // while the slider is held only the sample follows; the app itself resizes on release, so the slider stays under the mouse
+  const [held, setHeld] = useState(null), heldRef = useRef(null), show = held ?? px
+  const hold = () => {
+    heldRef.current = px; setHeld(px)
+    const end = () => {
+      removeEventListener('pointerup', end); removeEventListener('pointercancel', end)
+      const v = heldRef.current; heldRef.current = null; setHeld(null)
+      if (v !== px) setUi({ ...ui, size: v })
+    }
+    addEventListener('pointerup', end); addEventListener('pointercancel', end)
+  }
+  const slide = (v) => { if (heldRef.current == null) setUi({ ...ui, size: v }); else { heldRef.current = v; setHeld(v) } }
   const changed = px !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
   const reset = () => { setUi(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت') }
 
-  const Row = ({ title, desc, children }) => (
-    <div className="flex items-center justify-between gap-6 px-5 py-2.5">
-      <div className="min-w-0"><b className="block text-sm">{title}</b><span className="mt-0.5 block text-[11px] text-muted">{desc}</span></div>
-      {children}
-    </div>
-  )
   const dot = (c) => <i className={`h-3 w-3 rounded-full ring-1 ring-line ${c}`} />
 
   return (
-    <Page head={<Head t="ظاهر برنامه" d="تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند" />} preview={<LookPreview />}>
+    <Page head={<Head t="ظاهر برنامه" d="تغییرات روی همین دستگاه ذخیره می‌شوند" />} preview={<LookPreview zoom={show / px} />}>
         <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface2/25 dark:bg-card">
-          <Row title="اندازه متن" desc="اندازه همه نوشته‌ها و اعداد">
+          <LookRow title="اندازه متن" desc="اندازه همه نوشته‌ها و اعداد">
             <div className="flex w-64 shrink-0 items-center gap-3">
               <b className="text-xs text-muted">آ</b>
-              <input type="range" min={MIN} max={MAX} step={1} value={px} onChange={(e) => setUi({ ...ui, size: +e.target.value })} aria-label="اندازه متن"
-                className="range block min-w-0 flex-1" style={{ '--p': ((px - MIN) / (MAX - MIN)) * 100 + '%' }} />
+              <input type="range" min={MIN} max={MAX} step={1} value={show} onPointerDown={hold} onChange={(e) => slide(+e.target.value)} aria-label="اندازه متن"
+                className="range block min-w-0 flex-1" style={{ '--p': ((show - MIN) / (MAX - MIN)) * 100 + '%' }} />
               <b className="text-lg text-muted">آ</b>
-              <span dir="ltr" className="num w-12 shrink-0 rounded-lg bg-surface2 py-1 text-center text-[11px]">{fa(px)}px</span>
+              <span dir="ltr" className="num w-12 shrink-0 rounded-lg bg-surface2 py-1 text-center text-[11px]">{fa(show)}px</span>
             </div>
-          </Row>
-          <Row title="ضخامت متن" desc="ضخیم برای خوانایی در صفحه‌های کم‌نور">
+          </LookRow>
+          <LookRow title="ضخامت متن" desc="ضخیم برای خوانایی در صفحه‌های کم‌نور">
             <Segment big value={ui.weight} onChange={set('weight')} items={[['m', 'متوسط'], ['b', 'ضخیم']]} />
-          </Row>
-          <Row title="نمایش اعداد" desc="ارقام قیمت‌ها، درصدها و تاریخ‌ها">
+          </LookRow>
+          <LookRow title="نمایش اعداد" desc="ارقام قیمت‌ها، درصدها و تاریخ‌ها">
             <Segment big value={ui.digits} onChange={set('digits')} items={[['fa', 'فارسی ۱۲۳'], ['en', <>انگلیسی <Lat>123</Lat></>]]} />
-          </Row>
-          <Row title="پوسته" desc="رنگ کلی برنامه">
+          </LookRow>
+          <LookRow title="پوسته" desc="رنگ کلی برنامه">
             <Segment big value={!dark ? 'l' : navy ? 'n' : 'd'} onChange={(v) => { setDark(v !== 'l'); setNavy(v === 'n'); document.documentElement.classList.toggle('navy', v === 'n') }}
               items={[['d', 'مشکی', dot('bg-[#0A0A0C]')], ['n', 'سرمه‌ای', dot('bg-[#1B2A5C]')], ['l', 'روشن', dot('bg-white')]]} />
-          </Row>
+          </LookRow>
         </div>
         <button onClick={reset} disabled={!changed} className="btn self-end disabled:pointer-events-none disabled:opacity-40">بازگشت به پیش‌فرض</button>
     </Page>
@@ -116,7 +130,7 @@ export const SECTIONS = [
 export function SettingsNav({ openPage }) {
   const cur = useSec()
   return (
-    <div className="space-y-1 p-3">
+    <div className="space-y-2 p-3">
       {SECTIONS.map(([k, t, d, ic]) => {
         const on = cur === k
         return (
@@ -161,10 +175,10 @@ const Page = ({ head, preview, children }) => (
 
 const NOTIF_T = { alert: 'اعلان هشدارها', inbox: 'اعلان پاسخ پشتیبانی', ipo: 'اعلان عرضه اولیه', news: 'اعلان اخبار', sms: 'پیامک هشدارها', sound: 'صدای اعلان', quiet: 'ساعت سکوت' }
 function Notifications() {
-  const [n, set] = usePref('set-notif', { alert: true, sms: false, inbox: true, ipo: true, news: false, sound: true, quiet: false, from: '23', to: '07' })
+  const [n, set] = usePref('set-notif', { alert: true, sms: false, inbox: true, ipo: true, news: false, sound: true, quiet: false, from: '23', to: '07' }), sess = useSession(), sms = n.sms && hasPlan('طلایی', sess)
   const tg = (k) => <Toggle on={n[k]} set={(v) => { set({ [k]: v }); toast(`${NOTIF_T[k]} ${v ? 'روشن' : 'خاموش'} شد`, v ? 'ok' : 'info') }} />
   return (
-    <Page head={<Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />} preview={<NotifPreview n={n} />}>
+    <Page head={<Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />} preview={<NotifPreview n={{ ...n, sms }} />}>
       <div className="grid grid-cols-2 gap-3">
         <Card title="چه چیزهایی">
           <Row t="هشدارهای قیمت و دیده‌بان" d="وقتی شرط هشدار برقرار شد">{tg('alert')}</Row>
@@ -173,7 +187,7 @@ function Notifications() {
           <Row t="اخبار مهم بازار" d="خلاصه روزانه و رویدادها">{tg('news')}</Row>
         </Card>
         <Card title="چگونه">
-          <Row t="پیامک هشدارها" d="فقط در اشتراک نقره‌ای و بالاتر">{tg('sms')}</Row>
+          <Row t="پیامک هشدارها" d="فقط در اشتراک طلایی"><Toggle on={sms} set={(v) => { if (v && needPlan('پیامک هشدارها', 'طلایی')) return; set({ sms: v }); toast(`${NOTIF_T.sms} ${v ? 'روشن' : 'خاموش'} شد`, v ? 'ok' : 'info') }} /></Row>
           <Row t="صدای اعلان" d="پخش صدا هنگام رسیدن هشدار">{tg('sound')}</Row>
           <Row t="ساعت سکوت" d="در این بازه اعلانی ارسال نمی‌شود">{tg('quiet')}</Row>
           <Row t="بازه سکوت" d={n.quiet ? 'فعال' : 'برای تنظیم، ساعت سکوت را روشن کنید'}>
