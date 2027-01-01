@@ -1,4 +1,5 @@
 import { useSession, PLAN_NAMES } from '../data/session'
+import DeviceLogo from './DeviceLogo'
 import { Dropdown, Modal } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -281,7 +282,8 @@ function Account() {
 function Security() {
   const [s, set] = usePref('set-sec', { twofa: false })
   const [ask, setAsk] = useState(null)
-  const [devs, setDevs] = useState([['کروم · ویندوز', 'تهران · همین دستگاه', true], ['اپ اندروید', 'تهران · ۲ ساعت پیش'], ['سافاری · آیفون', 'اصفهان · ۳ روز پیش']])
+  // name (brand picks the logo), app, city, last seen, ip, is this device
+  const [devs, setDevs] = useState([['Windows 11', 'Chrome', 'تهران', '', '203.0.113.24', true], ['Xiaomi 13', 'Android App', 'تهران', '۲ ساعت پیش', '198.51.100.7'], ['iPhone 15', 'Safari', 'اصفهان', '۳ روز پیش', '192.0.2.61']])
   return (
     <Page>
       <Head t="امنیت و دستگاه‌ها" d="از حساب خود محافظت کنید" />
@@ -293,18 +295,16 @@ function Security() {
           <div><b className="text-sm">دستگاه‌های فعال</b><span className="mt-0.5 block text-xs text-muted"><span className="num">{fa(devs.length)}</span> دستگاه الان وارد حساب شما هستند</span></div>
           {devs.length > 1 && <button onClick={() => setAsk('all')} className="h-9 rounded-xl border border-down/30 px-3 text-xs font-bold text-down hover:bg-down/10">خروج از همه دستگاه‌های دیگر</button>}
         </div>
-        <AnimatePresence initial={false}>{devs.map(([t, d, me]) => (
+        <AnimatePresence initial={false}>{devs.map(([t, app, city, seen, ip, me]) => (
           <motion.div key={t} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="overflow-hidden">
             <div className={`flex items-center gap-4 border-b border-line/60 px-5 py-4 last:border-0 ${me ? 'bg-up/[.04]' : ''}`}>
-              <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl ${me ? 'bg-up/15 text-up' : 'bg-surface2 text-muted'}`}>
-                {/اندروید|آیفون/.test(t)
-                  ? <svg strokeLinejoin="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
-                  : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>}
+              <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface2 text-ink">
+                <DeviceLogo name={t} />
                 {me && <i className="absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-surface bg-up" />}
               </span>
               <div className="min-w-0 flex-1">
-                <b className="flex items-center gap-2 text-sm">{t}{me && <span className="rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] font-medium text-up">این دستگاه</span>}</b>
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted"><svg strokeLinejoin="round" strokeLinecap="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>{d.split(' · ')[0]}<i className="opacity-40">·</i>{me ? <span className="text-up">آنلاین</span> : <span>آخرین فعالیت {d.split(' · ')[1]}</span>}</span>
+                <b className="flex items-center gap-2 text-sm"><span dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }}>{t} · {app}</span>{me && <span className="rounded-md bg-up/15 px-1.5 py-0.5 text-[10px] font-medium text-up">این دستگاه</span>}</b>
+                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted"><svg strokeLinejoin="round" strokeLinecap="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>{city}<i className="opacity-40">·</i>{me ? <span className="text-up">آنلاین</span> : <span>آخرین فعالیت {seen}</span>}<i className="opacity-40">·</i><span dir="ltr" style={{ fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif' }}>IP {ip}</span></span>
               </div>
               {!me && <button onClick={() => setAsk(t)} className="h-9 rounded-xl border border-line px-4 text-xs text-muted transition-colors hover:border-down/50 hover:bg-down/10 hover:text-down">خروج</button>}
             </div>
@@ -313,7 +313,7 @@ function Security() {
       </div>
       <p className="text-[11px] leading-5 text-muted">دستگاهی را نمی‌شناسید؟ از آن خارج شوید و ورود دومرحله‌ای را فعال کنید.</p>
       <Modal open={!!ask} onClose={() => setAsk(null)} title={ask === 'all' ? 'خروج از همه دستگاه‌ها' : 'خروج از دستگاه'}
-        actions={<button onClick={() => { if (ask === 'all') { setDevs((l) => l.filter((x) => x[2])); toast('از همه دستگاه‌های دیگر خارج شدید', 'info') } else { setDevs((l) => l.filter((x) => x[0] !== ask)); toast('از دستگاه خارج شد', 'info') } setAsk(null) }} className="h-10 flex-1 rounded-xl bg-down text-sm font-bold text-white hover:opacity-90">خروج</button>}>
+        actions={<button onClick={() => { if (ask === 'all') { setDevs((l) => l.filter((x) => x[5])); toast('از همه دستگاه‌های دیگر خارج شدید', 'info') } else { setDevs((l) => l.filter((x) => x[0] !== ask)); toast('از دستگاه خارج شد', 'info') } setAsk(null) }} className="h-10 flex-1 rounded-xl bg-down text-sm font-bold text-white hover:opacity-90">خروج</button>}>
         <p className="text-sm leading-7">{ask === 'all' ? 'حساب شما در همه دستگاه‌ها به جز این دستگاه بسته می‌شود.' : <>حساب شما در «{ask}» بسته می‌شود و برای ورود دوباره کد تأیید لازم است.</>}</p>
       </Modal>
     </Page>
