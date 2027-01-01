@@ -1,3 +1,4 @@
+import { needPlan, session } from '../data/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createPortal } from 'react-dom'
@@ -69,6 +70,7 @@ const color = (c) => buckets().find(([t]) => c >= t)[1]
 const GROUPS = ['بورس', 'فرابورس', 'فرابورس پایه', 'حق تقدم']
 const FONT = [['xl', 'خیلی بزرگ', 1.45], ['l', 'بزرگ', 1.2], ['m', 'متوسط', 1], ['s', 'کوچک', .82], ['xs', 'خیلی کوچک', .68]]
 
+const PAID_COLOR = new Set(['realPow', 'legalPow', 'press', 'flow'])
 export const COLOR_OPTS = [['last', 'آخرین قیمت'], ['close', 'قیمت پایانی'], ['realPow', 'قدرت خریدار و فروشنده حقیقی'], ['legalPow', 'قدرت خریدار و فروشنده حقوقی'], ['press', 'فشار عرضه و تقاضا'], ['flow', 'تحرکات حقیقی و حقوقی']]
 export const SIZE_OPTS = [['val', 'ارزش معاملات'], ['cap', 'ارزش بازار'], ['vol', 'حجم معاملات'], ['sus', 'حجم مشکوک'], ['eq', 'یکسان']]
 const DEF0 = { color: 'last', size: 'val', inds: null, byInd: false, font: 'm', allLabels: false }
@@ -111,8 +113,8 @@ function SettingsPanel({ cfg, set, all, close, v }) {
         ))}</div>)}
         {sec('رنگ بر اساس', <>
           <div className="space-y-1">{COLOR_OPTS.map(([k, t]) => (
-            <button key={k} onClick={() => set({ color: k })} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-right text-xs transition-colors ${cfg.color === k ? 'bg-brand/10 font-bold text-ink' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
-              <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 ${cfg.color === k ? 'border-brand' : 'border-line'}`}>{cfg.color === k && <i className="h-1.5 w-1.5 rounded-full bg-brand" />}</span>{t}
+            <button key={k} onClick={() => (PAID_COLOR.has(k) && needPlan('فیلترهای نقشه بازار', 'برنزی، نقره‌ای یا طلایی')) || set({ color: k })} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-right text-xs transition-colors ${cfg.color === k ? 'bg-brand/10 font-bold text-ink' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
+              <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 ${cfg.color === k ? 'border-brand' : 'border-line'}`}>{cfg.color === k && <i className="h-1.5 w-1.5 rounded-full bg-brand" />}</span>{t}{PAID_COLOR.has(k) && session().plan === 'free' && <span className="mr-auto rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">اشتراک</span>}
             </button>
           ))}</div>
           <div className="mt-3 flex overflow-hidden rounded-lg" dir="ltr">{[...buckets()].reverse().map(([, c, t]) => <span key={t} title={t} className="h-2 flex-1" style={{ background: c }} />)}</div>

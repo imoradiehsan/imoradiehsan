@@ -1,4 +1,5 @@
 // دیده‌بان و پرتفوی: جدول، حالت تابلو، جابجایی ردیف‌ها، چند دیده‌بان، افزودن نماد، تنظیمات
+import { needPlan } from '../data/session'
 import Tooltip, { HoverCard } from './Tooltip'
 import { toast } from './Toast'
 import CloseIcon from './CloseIcon'
@@ -84,7 +85,7 @@ function PortRow({ x, reorder, onPick, cols, sym, amtCell }) {
       {amtCell(x.val, x.w, null)}
     </div>
   )
-  return reorder ? <Reorder.Item value={x.s} dragListener={false} dragControls={controls} className="bg-surface" whileDrag={{ scale: 1.02, zIndex: 5, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)' }}>{body}</Reorder.Item> : body
+  return reorder ? <Reorder.Item value={x.s} dragListener={false} dragControls={controls} className="bg-surface" whileDrag={{ zIndex: 5, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)' }}>{body}</Reorder.Item> : body
 }
 
 // small styled tooltip under icon buttons (replaces the native title bubble)
@@ -108,7 +109,7 @@ function Row({ r, cols, active, reorder, onPick }) {
     </div>
   )
   return reorder
-    ? <Reorder.Item value={r.s} dragListener={false} dragControls={controls} className="relative select-none bg-surface" whileDrag={{ scale: 1.02, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)', zIndex: 5 }}>{body}</Reorder.Item>
+    ? <Reorder.Item value={r.s} dragListener={false} dragControls={controls} className="relative select-none bg-surface" whileDrag={{ boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)', zIndex: 5 }}>{body}</Reorder.Item>
     : body
 }
 
@@ -247,7 +248,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const rows = useMemo(() => list.items.map((s) => SYMBOLS.find((x) => x.s === s)).filter(Boolean).map(rowData), [list.items])
   const [sorted, st, toggle] = useSort(rows, { s: (r) => r.s, p: (r) => r.c, v: (r) => r.vol, m: (r) => r.m1 })
   const setItems = (items) => setLists((ls) => ls.map((l) => (l.id === list.id ? { ...l, items } : l)))
-  const showChart = opts.chart && !reorder
+  const showChart = opts.chart   // same columns in reorder mode: only the handle appears
   // inline template: dynamic Tailwind class names would not be generated at build time
   const cols = ['minmax(52px,1.3fr)', 'minmax(60px,1fr)', opts.vol ? 'minmax(56px,1fr)' : '0px', showChart ? 'minmax(56px,1fr)' : null].filter(Boolean).join(' ')
   const startReorder = () => { const on = !reorder; setReorder(on); setBoard(false);  }
@@ -322,7 +323,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
 
       {/* list switcher (watchlists or portfolios) */}
       <div className="flex shrink-0 items-center gap-2 border-t border-line px-3 py-2">
-        <StrategyFab onClick={() => setSheet('strategy')} />
+        <StrategyFab onClick={() => needPlan('اجرای استراتژی') || (() => setSheet('strategy'))()} />
         <ChipRail items={sub === 'watch' ? lists : plists} active={sub === 'watch' ? cur : pcur}
           pick={(id) => { (sub === 'watch' ? setCur : setPcur)(id); setReorder(false) }} manage={() => setSheet(sub === 'watch' ? 'lists' : 'plists')} />
       </div>
@@ -392,7 +393,7 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
 function ListRow({ l, on, pick, editing, editField, onEdit, onDelete }) {
   const controls = useDragControls()
   return (
-    <Reorder.Item value={l} dragListener={false} dragControls={controls} whileDrag={{ scale: 1.02, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)', zIndex: 5 }}
+    <Reorder.Item value={l} dragListener={false} dragControls={controls} whileDrag={{ boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)', zIndex: 5 }}
       className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-sm transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line bg-surface2/30'}`}>
       <span onPointerDown={(e) => { e.preventDefault(); window.getSelection()?.removeAllRanges(); controls.start(e) }} title="برای جابجایی بکشید" className="grid h-8 w-6 shrink-0 cursor-grab touch-none place-items-center text-muted hover:text-ink active:cursor-grabbing">{I.grip}</span>
       {editing ? editField : (

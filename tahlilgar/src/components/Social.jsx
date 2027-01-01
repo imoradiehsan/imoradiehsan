@@ -204,6 +204,12 @@ function StoryPoll({ poll, vote, setVote }) {
 }
 
 const ME = 'احسان_مرادی'
+// story-to-story swap: the card slides out toward the side the user moved and the next slides in; no resizing
+const SWAP = {
+  in: (d) => ({ x: d * -260, opacity: 0 }),
+  on: { x: 0, opacity: 1 },
+  out: (d) => ({ x: d * 260, opacity: 0, pointerEvents: 'none' }),
+}
 function StoryViewer({ stories, idx, setIdx, onClose, say }) {
   const [votes, setVotes] = useState({})
   const [report, setReport] = useState(false)
@@ -212,6 +218,9 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
   const [msg, setMsg] = useState('')
   const story = idx != null ? stories[idx] : null
   useEffect(() => { setI(0); setProg(0); setLiked(false); setReport(false) }, [idx])
+  // which way the user moved: the next person comes in from the left (where their preview sits in RTL), the previous from the right
+  const last = useRef(idx), dir = idx != null && last.current != null && idx < last.current ? -1 : 1
+  useEffect(() => { last.current = idx }, [idx])
   useEffect(() => { setProg(0) }, [i])
   const next = () => (i < story.slides.length - 1 ? setI(i + 1) : idx < stories.length - 1 ? setIdx(idx + 1) : onClose())
   const prev = () => (i > 0 ? setI(i - 1) : idx > 0 && setIdx(idx - 1))
@@ -234,7 +243,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden">{[idx - 2, idx - 1].filter((k) => k >= 0).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>
         {idx > 0 ? <button onClick={prev} aria-label="قبلی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg></button> : <span className="w-9" />}
 
-        <motion.div key={story.u} initial={{ scale: .94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative flex h-[min(94vh,820px)] w-[min(94vw,440px)] shrink-0 flex-col overflow-hidden rounded-2xl bg-black shadow-2xl">
+        <AnimatePresence mode="popLayout" initial={false} custom={dir}><motion.div key={story.u} custom={dir} variants={SWAP} initial="in" animate="on" exit="out" transition={{ type: 'spring', stiffness: 260, damping: 30 }} className="relative flex h-[min(94vh,820px)] w-[min(94vw,440px)] shrink-0 flex-col overflow-hidden rounded-2xl bg-black shadow-2xl">
           <div className="absolute inset-x-3 top-3 z-10 flex gap-1" dir="ltr">
             {story.slides.map((_, k) => <span key={k} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: `${k < i ? 100 : k === i ? prog * 100 : 0}%` }} /></span>)}
           </div>
@@ -272,7 +281,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
             <motion.button type="button" whileTap={{ scale: 1.3 }} onClick={() => setLiked(!liked)} aria-label="پسندیدن" className={`grid h-10 w-10 place-items-center ${liked ? 'text-down' : 'text-white'}`}><svg strokeLinejoin="round" strokeLinecap="round" width="24" height="24" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11Z" /></svg></motion.button>
             <button aria-label="ارسال" className="grid h-10 w-10 place-items-center text-white"><svg strokeLinecap="round" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2Z" /></svg></button>
           </form>
-        </motion.div>
+        </motion.div></AnimatePresence>
 
         {idx < stories.length - 1 ? <button onClick={() => setIdx(idx + 1)} aria-label="بعدی" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button> : <span className="w-9" />}
         <div className="flex min-w-0 flex-1 items-center justify-start gap-4 overflow-hidden">{[idx + 1, idx + 2].filter((k) => k < stories.length).map((k) => <Preview key={stories[k].u} st={stories[k]} onClick={() => setIdx(k)} />)}</div>

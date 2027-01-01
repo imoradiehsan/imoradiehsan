@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { Modal } from './SitePanel'
 import { useSession, NEED_AUTH, NEED_PLAN } from '../data/session'
 
 const Lock = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5" /></svg>
@@ -94,5 +96,22 @@ export function FeatureLanding({ k, name }) {
         </motion.div>
       </div>
     </div>
+  )
+}
+
+// one dialog for every in-page action that needs a paid plan
+export function PlanDialog() {
+  const [ask, setAsk] = useState(null)
+  useEffect(() => { const f = (e) => setAsk(e.detail); window.addEventListener('need-plan', f); return () => window.removeEventListener('need-plan', f) }, [])
+  const go = () => { setAsk(null); window.dispatchEvent(new CustomEvent('open-feature', { detail: 'sub' })) }
+  return (
+    <Modal open={!!ask} onClose={() => setAsk(null)} title="نیاز به اشتراک"
+      actions={<motion.button whileTap={{ scale: .97 }} onClick={go} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">خرید اشتراک</motion.button>}>
+      {ask && <div className="flex items-start gap-4 py-1">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-400/15 text-amber-400"><Crown s={24} /></span>
+        <div><b className="block">«{ask.name}» مخصوص اشتراک‌های ویژه است</b>
+          <p className="mt-1.5 text-sm leading-7 text-muted">این امکان در اشتراک فعلی شما نیست. با خرید اشتراک {ask.plans} به آن دسترسی پیدا می‌کنید؛ ۵ روز اول رایگان است.</p></div>
+      </div>}
+    </Modal>
   )
 }
