@@ -208,9 +208,9 @@ export function CompareTable() {
           const on = open.has(g)
           return (
             <div key={g} className="border-b border-line last:border-0">
-              <button onClick={() => toggle(g)} className="flex w-full items-center justify-between rounded-lg px-1 py-2.5 text-right hover:bg-surface2/40">
-                <b className="text-xs text-brand-light">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
-                <motion.span animate={{ rotate: on ? 180 : 0 }} className="text-brand-light"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m6 9 6 6 6-6" /></svg></motion.span>
+              <button onClick={() => toggle(g)} className="group/g flex w-full items-center justify-between px-1 py-2.5 text-right">
+                <b className="text-xs text-brand-light transition-colors group-hover/g:text-ink">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
+                <motion.span animate={{ rotate: on ? 180 : 0 }} className="grid h-6 w-6 place-items-center rounded-full text-brand-light transition-colors group-hover/g:bg-brand/15"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m6 9 6 6 6-6" /></svg></motion.span>
               </button>
               <AnimatePresence initial={false}>{on && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .2 }} className="overflow-hidden">
