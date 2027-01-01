@@ -328,7 +328,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               </div>
               <div className="my-2 border-t border-line" />
               <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-muted hover:bg-surface2"><span className="flex-1">نمایش حالت بدون اشتراک</span><input type="checkbox" checked={sess.plan === 'free'} onChange={(e) => setPlan(e.target.checked ? 'free' : 'gold')} className="h-4 w-4 accent-[rgb(var(--brand))]" /></label>
-              <button onClick={() => { setMenu(null); setDlg('logout') }} className="mt-1 flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
+              <div className="my-2 border-t border-line" />
+              <button onClick={() => { setMenu(null); setDlg('logout') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
         </div>}

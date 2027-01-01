@@ -104,7 +104,7 @@ function Menu({ at, items, onClose }) {
     <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: .15 }} onContextMenu={(e) => { e.preventDefault(); onClose() }} className="fixed inset-0 z-[119]" />
     <motion.div ref={ref} role="menu" data-floating initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .97, pointerEvents: 'none', transition: { duration: .06 } }} transition={{ duration: .12 }}
       style={{ left: pos.x, top: pos.y, transformOrigin: 'top right' }} className="fixed z-[120] min-w-[220px] rounded-xl border border-line/70 bg-surface/70 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl backdrop-saturate-150" onContextMenu={(e) => e.preventDefault()}>
-      {items.map((it, i) => it === '-' ? <div key={i} className="my-1 h-px bg-line" /> : it.head ? <div key={i} className="px-3 pb-1 pt-1.5 text-[11px] font-bold text-muted">{it.head}</div> : (
+      {items.map((it, i) => it === '-' ? <div key={i} className="mx-2 my-1 h-px bg-line" /> : it.head ? <div key={i} className="px-3 pb-1 pt-1.5 text-[11px] font-bold text-muted">{it.head}</div> : (
         <button key={i} role="menuitem" onClick={() => { onClose(); it.run() }} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-right text-sm outline-none transition-colors ${it.danger ? 'text-down hover:bg-down/10 focus-visible:bg-down/10' : 'hover:bg-surface2 focus-visible:bg-surface2'}`}>
           <span className={it.danger ? '' : 'text-muted'}>{it.icon}</span><span className="flex-1">{it.t}</span>{it.k && <span dir="ltr" className="num text-[11px] text-muted">{it.k}</span>}
         </button>
@@ -157,11 +157,11 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
         { head: s },
         { t: 'باز کردن صفحه نماد', icon: IC.open, run: () => app('open-sym', s) },
         { t: 'نمودار تکنیکال', icon: IC.chart, run: () => app('open-sym', { s, tab: 'tech' }) },
-        { t: 'هشدار قیمت', icon: IC.bell, k: 'A', run: () => { app('open-sym', s); setTimeout(() => app('sym-alert'), 50) } },
         '-',
-        { t: 'کپی نام نماد', icon: IC.copy, run: () => copy(s, 'نام نماد کپی شد') },
-        ...(!el.dataset.list ? [{ t: 'افزودن به دیده‌بان', icon: IC.list, run: () => app('wl-add-sym', s) }] : []),
         ...(el.dataset.list === 'port' ? [{ t: 'جزئیات و ویرایش', icon: IC.edit, run: () => app('port-detail', s) }] : []),
+        { t: 'هشدار قیمت', icon: IC.bell, k: 'A', run: () => { app('open-sym', s); setTimeout(() => app('sym-alert'), 50) } },
+        ...(!el.dataset.list ? [{ t: 'افزودن به دیده‌بان', icon: IC.list, run: () => app('wl-add-sym', s) }] : []),
+        { t: 'کپی نام نماد', icon: IC.copy, run: () => copy(s, 'نام نماد کپی شد') },
         ...(el.dataset.list ? ['-', { t: el.dataset.list === 'port' ? 'حذف از پرتفوی' : 'حذف از دیده‌بان', icon: IC.trash, k: 'Del', danger: true, run: () => app('wl-remove', s) }] : []),
       ] : [
         { t: 'جستجوی نماد', icon: IC.search, k: 'Ctrl K', run: () => app('open-search') },
