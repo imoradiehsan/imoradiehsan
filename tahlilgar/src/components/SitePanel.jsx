@@ -279,9 +279,16 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   return (
     <section className="glass-panel relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
-      <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
-        <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
+      <header ref={hdrRef} className="grid h-14 shrink-0 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
+        <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 justify-self-start rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
         <SymSearch open={srch} close={() => setSrch(false)} pick={(x) => { setSrch(false); setPage(null); setTab('نمای کلی'); setSym(x) }} />
+        <div className="flex items-center gap-3">
+        {/* search and menus are centred between the logo and the account; the search shrinks to an icon on narrower screens */}
+        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-64' : hw >= 980 ? '!w-52' : '!w-40') + ' !px-3 bg-surface2/60' : ''}`}>
+          <span className="shrink-0">{ico(Search, 18)}</span>
+          <span className={`w-0 min-w-0 flex-1 truncate text-right text-[13px] opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
+          {hw >= 980 && <kbd className="shrink-0 font-sans rounded-full bg-surface px-2 py-0.5 text-[10px] leading-4 text-muted" dir="ltr">Ctrl K</kbd>}
+        </button>
         <nav className="hidden items-center gap-0.5 lg:flex">
           {MENUS.map(([t, items]) => (
             <div key={t} className="relative" {...hover(t)}>
@@ -302,13 +309,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             </div>
           ))}
         </nav>
-        <div className="flex-1" />
-        {/* search sits with the account actions, so the menus follow the logo directly; it shrinks to an icon on narrower screens */}
-        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-72' : !tightH ? '!w-60' : '!w-44') + ' !px-3 bg-surface2/60' : ''}`}>
-          <span className="shrink-0">{ico(Search, 18)}</span>
-          <span className={`w-0 min-w-0 flex-1 truncate text-right text-[13px] opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
-          {midH && !tightH && <kbd className="shrink-0 font-sans rounded-md bg-surface px-1.5 py-0.5 text-[10px] leading-4 text-muted" dir="ltr">Ctrl K</kbd>}
-        </button>
+        </div>
+        <div className="flex items-center gap-3 justify-self-end">
         {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
           <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" /></button>
@@ -357,6 +359,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           )}</AnimatePresence>
         </div>}
         {!sess.guest && <PlanCta sess={sess} tight={tightH} onClick={() => { setMenu(null); setPage('sub') }} />}
+        </div>
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
       </Modal>
