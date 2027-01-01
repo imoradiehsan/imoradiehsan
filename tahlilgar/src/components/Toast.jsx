@@ -45,7 +45,7 @@ function Card({ t, i, y, front, h, open, onSize }) {
       onDragEnd={(_, d) => { if (d.offset.x < -80 || d.velocity.x < -500) toast.close(t.id) }}
       initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: open ? -y : h - front - i * PEEK, scale: shrink }} exit={{ pointerEvents: 'none', opacity: 0, x: -60, transition: { duration: .2 } }} transition={EASE}
       style={{ zIndex: 10 - i, transformOrigin: 'top center', willChange: 'transform, opacity' }}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none glass overflow-hidden rounded-2xl border border-line text-ink shadow-lg active:cursor-grabbing">
+      className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none glass toast-glass overflow-hidden rounded-2xl border border-line text-ink shadow-lg active:cursor-grabbing">
       <div ref={ref} className={`flex items-center gap-3 p-4 transition-opacity duration-200 ${i && !open ? 'opacity-0' : ''}`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${TONE[t.kind]}`}>{ICON[t.kind]}</svg>
         <div className="min-w-0 flex-1"><div className="text-sm font-medium leading-6">{t.text}</div>{t.description && <div className="text-xs leading-5 text-muted">{t.description}</div>}</div>

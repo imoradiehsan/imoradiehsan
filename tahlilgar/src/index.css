@@ -121,3 +121,8 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background-color: rgb(var(--surface)) !important; } .glass-2 { background-color: rgb(var(--surface2)) !important; } }
 /* a card inside an already-frosted bar can't blur what is behind that bar, so it is filled instead */
 .solid.solid { background-color: rgb(var(--surface)) !important; }
+/* toasts sit on live content: a thinner tint so the blur behind them is visible */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass.toast-glass { background-color: rgb(var(--surface2) / .5) !important; }
+  :root:not(.dark) .glass.toast-glass { background-color: rgb(255 255 255 / .55) !important; }
+}
