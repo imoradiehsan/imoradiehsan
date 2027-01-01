@@ -27,7 +27,7 @@ const CATS = [
 ]
 
 const OPT = (t, x, d) => ({ cat: 'option', t: `آپشن برای همه (${t})`, x, d })
-const ARTICLES = [
+export const ARTICLES = [
   { ...OPT('کسب سود اهرمی در بازار پرنوسان', '«کسب سود اهرمی در بازار پرنوسان» این امکان را به شما می‌دهد که از یک حرکت بزرگ قیمتی سهم سود ببرید، فارغ از اینکه آن حرکت به سمت بالا باشد یا پایین.', '۱۴۰۵/۰۶/۱۸'), full: true },
   OPT('سود مضاعف از سهامداری', '«سود مضاعف از سهامداری» این امکان را به شما می‌دهد که از سهمی که در اختیار دارید، علاوه بر رشد احتمالی قیمتش، یک درآمد اضافه نیز به دست آورید.', '۱۴۰۵/۰۶/۱۸'),
   OPT('کسب سود لحظه آخری', '«کسب سود لحظه آخری» این امکان را به شما می‌دهد که در آخرین لحظات مانده به سررسید یک اختیار خرید، سهم پایه را با تخفیف نسبت به قیمت بازار بخرید.', '۱۴۰۵/۰۶/۱۸'),
@@ -145,6 +145,16 @@ export function LearnSide({ push }) {
       <ArtRows arr={ARTICLES.filter((a) => a.cat === 'option')} />
     </div>
   )
+}
+
+// one article's header and body (shared with the option lessons)
+export function ArticleBody({ a }) {
+  return <>
+    <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">{CATS.find((c) => c[0] === a.cat)[1]}</span>
+    <h1 className="mt-3 text-xl font-bold leading-9">{a.t}</h1>
+    <div className="mb-5 mt-1 flex gap-3 text-xs text-muted"><span className="num">{a.d}</span>{a.by && <span>نویسنده: {a.by}</span>}</div>
+    {a.full ? <Strangle /> : <p className="text-sm leading-8 text-ink/90">{a.x}</p>}
+  </>
 }
 
 export function LearnView() {
