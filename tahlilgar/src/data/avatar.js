@@ -1,0 +1,12 @@
+import { createAvatar } from '@dicebear/core'
+import { personas } from '@dicebear/collection'
+
+// sample illustrated avatar for a user name, drawn in the app (no network). Same name → same face.
+const BG = ['b6e3f4', 'c0aede', 'd1d4f9', 'ffd5dc', 'ffdfbf', 'c7f0d8', 'fde68a']
+const cache = new Map()
+const ME = new Set(['احسان', 'احسان_مرادی', 'احسان مرادی'])
+export function avatarUri(name = '') {
+  if (ME.has(name)) name = 'احسان مرادی'
+  if (!cache.has(name)) cache.set(name, createAvatar(personas, { seed: name, backgroundColor: BG, backgroundType: ['solid'] }).toDataUri())
+  return cache.get(name)
+}

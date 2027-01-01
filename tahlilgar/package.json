@@ -9,6 +9,8 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "@dicebear/collection": "^9.4.3",
+    "@dicebear/core": "^9.4.3",
     "framer-motion": "^11.11.17",
     "lightweight-charts": "^4.2.0",
     "react": "^18.3.1",

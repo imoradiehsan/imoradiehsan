@@ -1,3 +1,4 @@
+import { avatarUri } from '../data/avatar'
 import PlanRing, { tierOf } from './PlanRing'
 import { ico as _ico } from './Icon'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -20,8 +21,8 @@ let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'احسا
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
-const Avatar_ = ({ n, s = 40, img }) => (
-  <span style={{ width: s, height: s, fontSize: s * .38 }} className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${img || 'bg-gradient-to-br from-brand-light to-brand-dark'}`}>{n[0]}</span>
+const Avatar_ = ({ n, s = 40 }) => (
+  <img src={avatarUri(n)} alt="" width={s} height={s} className="shrink-0 rounded-full" style={{ width: s, height: s }} />
 )
 const Avatar = ({ n, s = 40, img, me: isMe }) => <PlanRing tier={tierOf(n, isMe || n === 'احسان مرادی')} size={s}><Avatar_ n={n} s={s} img={img} /></PlanRing>
 const openUser = (u) => (e) => { e?.stopPropagation(); window.dispatchEvent(new CustomEvent('open-user', { detail: u })) }
