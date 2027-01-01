@@ -42,7 +42,6 @@ const USERS = ['سهام‌یار', 'سهام_۱۴۰۵', 'سهام‌دار نم
 /* ---------- right panel ---------- */
 // followers / following: a side sheet with both lists as tabs
 const FOL_NAMES = ['بورس‌باز', 'سرمایه‌گذار_صبور', 'نوسان‌گیر', 'معامله‌گر_شب', 'پرایس‌اکشن', 'بنیادی‌کار', 'چارتیست', 'تریدر_تازه‌کار', 'موج‌سوار', 'سهام‌یار', 'سهام‌شناس', 'تحلیل‌دوست']
-export const PEOPLE = [...new Set([...USERS, ...FOL_NAMES])]
 const folList = (seed, n) => Array.from({ length: Math.min(n, 30) }, (_, i) => FOL_NAMES[(seed + i * 5) % FOL_NAMES.length] + (i >= FOL_NAMES.length ? '_' + fa(i) : ''))
 export function FollowSheet({ u, counts, tab, onTab, onClose }) {
   const [fol, setFol] = useState({})

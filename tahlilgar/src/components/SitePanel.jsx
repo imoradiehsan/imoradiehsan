@@ -130,7 +130,7 @@ export const MENUS = [
 ]
 // symbol-page drawers the free plan does not include (see the plan comparison)
 const PLAN_LINKS = { peers: 'برنزی، نقره‌ای یا طلایی', real: 'برنزی، نقره‌ای یا طلایی', history: 'برنزی، نقره‌ای یا طلایی', big: 'برنزی، نقره‌ای یا طلایی' }
-const TABS = ['نمای کلی', 'چارت', 'اخبار و اطلاعیه‌ها', 'حمایت/مقاومت', 'نظرات و تحلیل‌ها', 'تکنیکال']
+const TABS = ['نمای کلی', 'چارت', 'تکنیکال', 'حمایت/مقاومت', 'اخبار و اطلاعیه‌ها', 'نظرات و تحلیل‌ها']   // price first, then news and people
 const LINKS = [
   ['peers', 'هم‌گروه‌ها', TwoUsers], ['strategy', 'استراتژی', Discovery], ['option', 'آپشن', Category], ['details', 'جزئیات نماد', InfoCircle],
   ['real', 'قدرت حقیقی', Graph], ['history', 'سابقه معاملات', TimeCircle], ['big', 'سابقه سهامداران', People], ['holders', 'سهامداران', Work],
@@ -284,8 +284,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <header ref={hdrRef} className="grid h-14 shrink-0 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 justify-self-start rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
         <SearchBox open={srch} close={closeSrch} from={srchBtn} area={hdrRef}
-          onSymbol={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} onMarket={({ tool, item }) => { restoreTool(tool, item); setPage('tools') }}
-          onIdea={([s]) => { const x = SYMBOLS.find((y) => y.s === s); if (x) { setPage(null); setTab('نظرات و تحلیل‌ها'); setSym(x) } }} />
+          onSymbol={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} onMarket={({ tool, item }) => { restoreTool(tool, item); setPage('tools') }} />
         <div className="flex items-center gap-3">
         {/* search and menus are centred between the logo and the account; the search shrinks to an icon on narrower screens */}
         <button ref={srchBtn} type="button" onClick={() => setSrch(true)} title="جست‌وجو" className={`${srch ? 'invisible' : ''} group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-[9px] text-sm text-muted transition-[width,background-color,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:bg-surface2 hover:text-ink ${midH ? (wideH ? '!w-64' : hw >= 980 ? '!w-52' : '!w-40') + ' !px-3 bg-surface2/60' : ''}`}>
@@ -994,11 +993,11 @@ function PlanCta({ sess, tight, onClick }) {
   const size = tight ? 'px-3 text-xs' : 'px-4 text-sm', base = `h-9 shrink-0 whitespace-nowrap rounded-xl font-bold ${size}`
   if (free && !sess.ended) return <motion.button onClick={onClick} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow text-white shadow-glow ${base}`}>ارتقای اشتراک</motion.button>
   const name = PLAN_NAMES[sess.ended || sess.plan], last = free || sess.days <= 1
-  const left = free ? 'تمام شد' : last ? 'روز آخر' : `${fa(sess.days)} روز مانده`
+  const left = free ? 'تمام شد' : last ? 'روز آخر' : `${fa(sess.days)} روز`
   return (
     <motion.button onClick={onClick} whileTap={{ scale: .97 }} title={free ? `اشتراک ${name} شما تمام شده است` : `اشتراک ${name} شما ${last ? 'امروز تمام می‌شود' : `تا ${fa(sess.days)} روز دیگر تمام می‌شود`}`}
-      className={`flex items-center gap-2 transition-colors ${base} ${last ? 'bg-down/15 text-down hover:bg-down/25' : 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'}`}>
-      تمدید اشتراک{!tight && <><i className="h-3.5 w-px bg-current opacity-30" /><span className="text-xs font-medium">{left}</span></>}
+      className={`flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-bold transition-colors ${last ? 'bg-down/15 text-down hover:bg-down/25' : 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'}`}>
+      تمدید{!tight && <><i className="h-3 w-px bg-current opacity-30" /><span className="font-medium">{left}</span></>}
     </motion.button>
   )
 }
