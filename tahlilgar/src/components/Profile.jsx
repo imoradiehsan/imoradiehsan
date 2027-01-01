@@ -313,7 +313,7 @@ function Feed() {
   return (
     <div className="relative h-full">
     <div ref={ref} className="scroll-y h-full">
-      <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-surface">
+      <div className="glass-bar sticky top-0 z-10 grid grid-cols-3 border-b border-line bg-surface">
         {[['me', 'شخصی', view ? 0 : POSTS.length], ['pub', 'عمومی', view ? TXT.pub.length : 0], ['an', 'تحلیل', view ? TXT.an.length : 0]].map(([k, t, n]) => (
           <button key={k} onClick={() => setTab(k)} className={`relative py-3 text-sm ${tab === k ? 'font-bold text-brand-light' : 'text-muted hover:text-ink'}`}>
             <span className="grid"><b className="invisible col-start-1 row-start-1 font-bold">{t}</b><span className="col-start-1 row-start-1">{t}</span></span>{tab === k && <motion.span layoutId="pf-tab" className="absolute inset-x-6 -bottom-px h-0.5 rounded-full bg-brand-light" />}

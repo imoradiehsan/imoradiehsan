@@ -119,3 +119,7 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 .glass-2 { background-color: rgb(var(--surface2) / .78) !important; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-color: rgb(var(--line) / .7) !important; }
 :root:not(.dark) .glass-2 { background-color: rgb(255 255 255 / .8) !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background-color: rgb(var(--surface)) !important; } .glass-2 { background-color: rgb(var(--surface2)) !important; } }
+/* sticky bars that content scrolls under (tabs, table headers): frosted so rows show through softly */
+.glass-bar { background-color: rgb(var(--surface) / .74) !important; -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+.glass-bar-2 { background-color: rgb(var(--surface2) / .78) !important; -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-bar { background-color: rgb(var(--surface)) !important; } .glass-bar-2 { background-color: rgb(var(--surface2)) !important; } }

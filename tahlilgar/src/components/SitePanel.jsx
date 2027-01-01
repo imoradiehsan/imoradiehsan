@@ -383,7 +383,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         </AnimatePresence>
 
         {/* Symbol tabs */}
-        <div ref={tabsBar} data-symtabs className="sticky top-0 z-20 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface px-5">
+        <div ref={tabsBar} data-symtabs className="glass-bar sticky top-0 z-20 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface px-5">
           {(onlyTabs || TABS).map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`relative flex h-12 shrink-0 items-center whitespace-nowrap px-3 text-sm transition-colors ${tab === t ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
               {t}{tab === t && <motion.span layoutId="sym-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand-light" />}
@@ -422,12 +422,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       )}</AnimatePresence>
       <AnimatePresence>{appTab === 'alert' && !page && !sess.guest && sess.plan === 'free' && (
         <motion.div key="alert-lock" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
-          <FeatureLanding k="alert" name="هشدار" />
+          <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><FeatureLanding k="alert" name="هشدار" /></div></div>
         </motion.div>
       )}</AnimatePresence>
       <AnimatePresence>{alertIntro && !page && !(!sess.guest && sess.plan === 'free') && (
         <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
-          <AlertIntro create={newAlert} />
+          <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><AlertIntro create={newAlert} /></div></div>
         </motion.div>
       )}</AnimatePresence>
       <Modal side open={noteOpen} onClose={() => setNoteOpen(false)} title={`یادداشت ${sym.s}`}>
@@ -928,7 +928,7 @@ function Peers({ sym, openSym }) {
       </div>
       <div className="overflow-x-auto">
         <table className="num w-full min-w-[500px] text-[11px]">
-          <thead className="sticky top-0 z-10 bg-surface2 text-muted">
+          <thead className="glass-bar-2 sticky top-0 z-10 bg-surface2 text-muted">
             <tr className="text-center">
               <th className="px-3 py-2.5 font-normal"><SortHead label="نماد" k="s" s={st} toggle={toggle} align="start" /></th>
               <th className="font-normal"><SortHead label="قیمت" k="p" s={st} toggle={toggle} /></th>

@@ -241,7 +241,7 @@ function Chain() {
   const sum = [Math.round(1e6 + r() * 3e6), Math.round(2e7 + r() * 8e7)]
   const max = Math.max(...[...calls, ...puts].flatMap((c) => [c.bidV, c.askV]), 1)
   const bp = (c, k) => pctBy === 'chg' ? c[k + 'P'] : (c[k] / (c.side === 'c' ? P - c.K : c.K - P || 1) - 1) * 10
-  const th = 'sticky top-0 z-10 whitespace-nowrap bg-surface px-2.5 py-2.5 text-center text-[11px] font-medium text-muted'
+  const th = 'glass-bar sticky top-0 z-10 whitespace-nowrap bg-surface px-2.5 py-2.5 text-center text-[11px] font-medium text-muted'
   const td = 'whitespace-nowrap px-2.5 py-2 text-center text-xs'
   const uChg = +((rnd(hash(u + 'chg'))() - .45) * 6).toFixed(2)
   const divider = (n, key) => <tr key={key}><td colSpan={n} className="p-0"><div className="sticky right-0 flex w-[min(100%,calc(100vw-120px))] items-center gap-3 px-4 py-1.5"><span className="h-px flex-1 bg-brand/40" /><span className="flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-[11px] ring-1 ring-brand/30"><span className="text-muted">قیمت نماد پایه</span><b className="text-brand-light">{u}</b><b className="num">{fa(P)}</b><Pct inline v={uChg} /></span><span className="h-px flex-1 bg-brand/40" /></div></td></tr>
@@ -441,7 +441,7 @@ function Wizard({ s }) {
         : rows.length ? (
           <div className="scroll-y min-h-0 flex-1 overflow-x-auto">
             <table className="w-full border-collapse text-xs">
-              <thead><tr>{cols.map((c, i) => <th key={i} className="sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2.5 text-center text-[11px] font-medium text-muted">{c.s ? <SortHead label={c.h} k={c.s} s={so} toggle={toggle} /> : c.h}</th>)}</tr></thead>
+              <thead><tr>{cols.map((c, i) => <th key={i} className="glass-bar sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2.5 text-center text-[11px] font-medium text-muted">{c.s ? <SortHead label={c.h} k={c.s} s={so} toggle={toggle} /> : c.h}</th>)}</tr></thead>
               <tbody>{sorted.map((x, i) => <tr key={x.c.sym + (x.c2?.sym || '') + i} onClick={() => setChart(x)} className="cursor-pointer border-b border-line/60 transition-colors hover:bg-surface2/50">{cols.map((c, j) => <td key={j} className="whitespace-nowrap px-3 py-2.5 text-center">{c.chart
                 ? <span title="نمودار سود و زیان" className="mx-auto grid h-8 w-8 place-items-center rounded-lg text-brand-light">{I('M3 17l5-5 4 3 8-8M3 21h18', 18)}</span> : c.f(x)}</td>)}</tr>)}</tbody>
             </table>

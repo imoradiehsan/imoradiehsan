@@ -346,7 +346,7 @@ function AdCarousel() {
           </div>}
       {n > 1 && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5" dir="ltr">{BANNERS.map((_, k) => (
         <button key={k} onClick={() => setI(k)} aria-label={`بنر ${fa(k + 1)}`} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`} />))}</div>}
-      <span className="absolute left-3 top-3 rounded-md bg-black/40 px-1.5 py-0.5 text-[10px] text-white/80">تبلیغ</span>
+      <span className="absolute left-3 top-3 rounded-md bg-black/30 px-1.5 py-0.5 text-[10px] text-white/90 backdrop-blur-md">تبلیغ</span>
     </div>
   )
 }
