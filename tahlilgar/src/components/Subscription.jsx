@@ -176,7 +176,7 @@ const Mark = ({ v }) => v === true
     ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={GL.close} /></svg></span>
     : v === 'نامحدود'
       ? <span role="img" aria-label="نامحدود" title="نامحدود" className="mx-auto grid h-5 place-items-center text-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={GL.infinity} /></svg></span>
-      : <span className="num">{v}</span>
+      : <span className="num whitespace-nowrap" title={v === 'آخر روز' ? 'پس از پایان بازار' : undefined}>{v}</span>
 let cOpen = new Set([COMPARE[0][0]]); const cSubs = new Set()
 const setCOpen = (f) => { cOpen = typeof f === 'function' ? f(cOpen) : f; cSubs.forEach((x) => x()) }
 const useCOpen = () => useSyncExternalStore((f) => (cSubs.add(f), () => cSubs.delete(f)), () => cOpen)
