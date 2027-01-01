@@ -41,13 +41,7 @@ export function CreditSide() {
 
 /* ---------- subscription: current plan, its features, referral ---------- */
 export function SubSide() {
-  const CURRENT = useCurrent(), hk = useHoverPlan(), k = hk || CURRENT?.k, isCur = !!CURRENT && k === CURRENT.k
-  const pl = PLANS.find((p) => p.k === k)
-  return (
-    <div className="scroll-y h-full space-y-4 p-3">
-      <CompareTable />
-    </div>
-  )
+  return <div className="scroll-y h-full px-3 pb-3"><CompareTable /></div>
 }
 
 /* ---------- support: my tickets + FAQ ---------- */
