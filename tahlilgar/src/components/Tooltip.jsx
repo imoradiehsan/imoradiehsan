@@ -41,10 +41,10 @@ export default function Tooltip({ title, value, pct, tone = '', text, children, 
 
 // what every tooltip says, in one type scale: a lone label, or a muted heading over a value, a text or richer content
 export function TipBody({ title, value, pct, tone = '', text, children }) {
-  const lone = value == null && !text && !children
+  const lone = value == null && !text && !children, mid = value != null && !text && !children ? 'text-center justify-center' : ''   // a heading over one number is centred
   return <>
-    {title && <span className={`block ${lone ? 'whitespace-pre-line text-xs font-medium leading-5 text-ink' : 'text-[11px] leading-5 text-muted'}`}>{title}</span>}
-    {value != null && <span className="num flex items-center gap-2 whitespace-nowrap text-sm font-bold text-ink"><span>{value}</span>{pct && <span className={`text-xs ${tone}`} dir="ltr">{pct}</span>}</span>}
+    {title && <span className={`block ${lone ? 'whitespace-pre-line text-xs font-medium leading-5 text-ink' : `text-[11px] leading-5 text-muted ${mid}`}`}>{title}</span>}
+    {value != null && <span className={`num flex items-center gap-2 whitespace-nowrap text-sm font-bold text-ink ${mid}`}><span>{value}</span>{pct && <span className={`text-xs ${tone}`} dir="ltr">{pct}</span>}</span>}
     {text && <span className="mt-0.5 block text-xs leading-6 text-ink">{text}</span>}
     {children && <div className="mt-0.5 text-xs leading-6 text-ink">{children}</div>}
   </>
@@ -82,16 +82,16 @@ export function TipBubble({ anchor, side = 'top', wide, children }) {
 
 // Chart hover card in the same design as <Tooltip/>: recharts passes active/payload/label,
 // `rows(datum, label)` returns [[name, value, colour?]]; colour shows as a small series dot.
-// The one hover card for every chart: date header, then rows of [label, value, dot color]
+// The one hover card for every chart: the date or time centred on a soft band, then rows of [label, value, series colour]
 export function HoverCard({ title, rows, children, className = '', style }) {
   return (
-    <div dir="rtl" style={style} className={`tip pointer-events-none min-w-[168px] overflow-hidden ${className}`}>
-      {title != null && <div className="num border-b border-line px-3 py-1.5 text-[11px] leading-5 text-muted">{title}</div>}
-      <div className="space-y-1 px-3 py-2">
+    <div dir="rtl" style={style} className={`tip pointer-events-none min-w-[176px] overflow-hidden ${className}`}>
+      {title != null && <div className="num border-b border-line bg-brand/10 px-3 py-1.5 text-center text-xs font-bold leading-5 text-ink">{title}</div>}
+      <div className="space-y-1.5 px-3 py-2.5">
         {rows.filter((r) => r && r[1] != null).map(([k, v, c]) => (
-          <div key={k} className="flex items-center justify-between gap-5 text-xs">
-            <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full" style={{ background: c || 'rgb(var(--muted) / .5)' }} />{k}</span>
-            <b className="num text-[13px] text-ink" dir="ltr">{v}</b>
+          <div key={k} className="flex items-center justify-between gap-6 text-xs leading-5">
+            <span className="flex items-center gap-2 whitespace-nowrap text-muted"><i className="h-3 w-[3px] rounded-full" style={{ background: c || 'rgb(var(--muted) / .5)' }} />{k}</span>
+            <b className="num whitespace-nowrap text-[13px] text-ink" dir="ltr">{v}</b>
           </div>
         ))}
         {children}
