@@ -183,7 +183,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const [drawer, setDrawer] = useState(null)
   const [page, setPage_] = useState('home')
   // a symbol picked in the watchlist leaves the market summary
-  useEffect(() => { const f = () => setPage_((p) => (p === 'home' ? null : p)); window.addEventListener('sym-picked', f); return () => window.removeEventListener('sym-picked', f) }, [])
+  useEffect(() => { const f = () => { setPage_(null); setTab('نمای کلی') }; window.addEventListener('sym-picked', f); return () => window.removeEventListener('sym-picked', f) }, [])
   const setPage = (v) => startTransition(() => setPage_(v))
   const sess = useSession()
   // a tool row that stands for a symbol opens the regular symbol page instead of the tool page

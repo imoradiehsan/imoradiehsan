@@ -39,9 +39,30 @@ const DMS = [
 const USERS = ['سهام‌یار', 'سهام_۱۴۰۵', 'سهام‌دار نمونه', 'سهام‌شناس', 'سهام‌نگار', 'سهام_پلاس', 'سهام‌آموز', 'تحلیل‌دوست', 'بورس‌باز', 'چارت‌خوان', 'شاخص‌بین', 'نگاه_بازار']
 
 /* ---------- right panel ---------- */
+// followers / following: a side sheet with both lists as tabs
+const FOL_NAMES = ['بورس‌باز', 'سرمایه‌گذار_صبور', 'نوسان‌گیر', 'معامله‌گر_شب', 'پرایس‌اکشن', 'بنیادی‌کار', 'چارتیست', 'تریدر_تازه‌کار', 'موج‌سوار', 'سهام‌یار', 'سهام‌شناس', 'تحلیل‌دوست']
+const folList = (seed, n) => Array.from({ length: Math.min(n, 30) }, (_, i) => FOL_NAMES[(seed + i * 5) % FOL_NAMES.length] + (i >= FOL_NAMES.length ? '_' + fa(i) : ''))
+export function FollowSheet({ u, counts, tab, onTab, onClose }) {
+  const [fol, setFol] = useState({})
+  const seed = [...(u || '')].reduce((a, c) => a + c.charCodeAt(0), 0)
+  const n = tab === 'in' ? counts[0] : counts[1], list = folList(seed + (tab === 'in' ? 0 : 3), n)
+  return (
+    <Modal side open={!!tab} onClose={onClose} title={u}>
+      <div className="seg mb-3 w-full">{[['in', 'دنبال‌کننده', counts[0]], ['out', 'دنبال‌کرده', counts[1]]].map(([k, t, c]) => <button key={k} onClick={() => onTab(k)} className={`seg-item flex-1 ${tab === k ? 'bg-brand font-bold text-white hover:text-white' : ''}`}>{t} <span className="num opacity-70">{fa(c)}</span></button>)}</div>
+      {!list.length ? <div className="grid h-48 place-items-center text-center text-sm text-muted">{tab === 'in' ? 'هنوز کسی دنبال نکرده است' : 'هنوز کسی را دنبال نکرده است'}</div>
+        : <div className="-mx-2">{list.map((x, i) => (
+          <div key={x} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface2">
+            <button onClick={(e) => { onClose(); openUser(x)(e) }} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar n={x} s={38} img={TONES[i % TONES.length]} /><span className="min-w-0"><b className="block truncate text-sm">{x}</b><span className="text-[11px] text-muted">{fa((seed * (i + 3)) % 400 + 5)} دنبال‌کننده</span></span></button>
+            <button onClick={() => setFol({ ...fol, [x]: !fol[x] })} className={`h-8 shrink-0 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[x] ? 'border border-line text-muted' : 'bg-brand text-white hover:bg-brand-dark'}`}>{fol[x] ? 'دنبال شده' : 'دنبال کردن'}</button>
+          </div>))}
+          {n > list.length && <div className="py-3 text-center text-[11px] text-muted">و {fa(n - list.length)} نفر دیگر</div>}</div>}
+    </Modal>
+  )
+}
+
 export function ProfileSide({ push }) {
   const { me } = useSt()
-  const [edit, setEdit] = useState(false), [draft, setDraft] = useState(me)
+  const [edit, setEdit] = useState(false), [draft, setDraft] = useState(me), [fs, setFs] = useState(null)
   const okName = draft.name.trim().length >= 3 && /^[\u0600-\u06FFa-zA-Z0-9_ ]+$/.test(draft.name)
   const stats = [['تحلیل شخصی', 25], ['تحلیل کلی', 0], ['دنبال‌کننده', 569], ['دنبال‌کرده', 0]]
   const rows = [['dm', 'پیام‌های مستقیم', Chat, DMS.filter((x) => x.fresh).length], ['usearch', 'جستجوی کاربر', Search], ['blocked', 'کاربران مسدود شده', Danger]]
@@ -53,8 +74,8 @@ export function ProfileSide({ push }) {
           <div className="mx-auto w-fit rounded-full p-1 bg-surface dark:bg-card"><Avatar n={me.name} s={76} /></div>
           <b className="mt-2 flex items-center justify-center gap-1 text-base">{me.name}<svg width="18" height="18" viewBox="0 0 24 24" aria-label="تأییدشده" className="shrink-0"><path fill="#3C7CFF" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z" /><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
           <p className="mx-auto mt-1 max-w-[260px] text-xs leading-6 text-muted">{me.bio}</p>
-          <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (
-            <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
+          <div className="mt-4 grid grid-cols-4">{stats.map(([t, v], i) => i < 2 ? <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>
+            : <button key={t} onClick={() => setFs(i === 2 ? 'in' : 'out')} className="rounded-xl transition-colors hover:bg-surface2"><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></button>)}</div>
           <button onClick={() => { setDraft(me); setEdit(true) }} className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand/10 text-sm font-bold text-brand-light transition-colors hover:bg-brand/20">{ico(EditSquare, 16)}ویرایش پروفایل</button>
         </div>
       </div>
@@ -66,6 +87,7 @@ export function ProfileSide({ push }) {
           <span className="text-muted">{ico(ArrowLeft, 16)}</span>
         </button>))}</div>
 
+      <FollowSheet u={me.name} counts={[stats[2][1], stats[3][1]]} tab={fs} onTab={setFs} onClose={() => setFs(null)} />
       <Modal side open={edit} onClose={() => setEdit(false)} title="ویرایش پروفایل"
         actions={<><button disabled={!okName} onClick={() => { setSt({ me: draft }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button></>}>
         <div className="space-y-4 text-sm">
@@ -113,7 +135,7 @@ export function UserSearch({ push }) {
 
 export function UserProfile({ u, tone, back }) {
   const { blocked, muted } = useSt()
-  const [fol, setFol] = useState(false), [menu, setMenu] = useState(false), [ask, setAsk] = useState(false)
+  const [fol, setFol] = useState(false), [menu, setMenu] = useState(false), [ask, setAsk] = useState(false), [fs, setFs] = useState(null)
   const n = u.length * 37
   useEffect(() => { setSt({ view: u }); return () => setSt({ view: null, chat: null }) }, [u])
   const stats = [['تحلیل شخصی', 0], ['تحلیل کلی', n % 40], ['دنبال‌کننده', n % 90 + (fol ? 1 : 0)], ['دنبال‌کرده', n % 7]]
@@ -127,7 +149,8 @@ export function UserProfile({ u, tone, back }) {
           <div className="mx-auto w-fit rounded-full bg-surface p-1 dark:bg-card"><Avatar n={u} s={76} img={tone} /></div>
           <b className="mt-2 block text-base">{u}</b>
           {isBlocked && <span className="mt-1 inline-block rounded-full bg-down/15 px-2 py-0.5 text-[11px] font-bold text-down">مسدود شده</span>}
-          <div className="mt-4 grid grid-cols-4">{stats.map(([t, v]) => (<div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>))}</div>
+          <div className="mt-4 grid grid-cols-4">{stats.map(([t, v], i) => i < 2 ? <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>
+            : <button key={t} onClick={() => setFs(i === 2 ? 'in' : 'out')} className="rounded-xl transition-colors hover:bg-surface2"><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></button>)}</div>
           <div className="mt-4 flex gap-2">
             <button onClick={() => setFol(!fol)} className={`h-10 flex-1 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
             <button onClick={() => setSt({ chat: u })} className="h-10 flex-1 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">پیام</button>
@@ -136,6 +159,7 @@ export function UserProfile({ u, tone, back }) {
         </div>
       </div>
 
+      <FollowSheet u={u} counts={[stats[2][1], stats[3][1]]} tab={fs} onTab={setFs} onClose={() => setFs(null)} />
       <Modal side open={menu} onClose={() => setMenu(false)} title={u}>
         <div className="-mx-1 divide-y divide-line overflow-hidden rounded-xl border border-line">
           <button className={row} onClick={() => { setSt({ muted: isMuted ? muted.filter((x) => x !== u) : [...muted, u] }); setMenu(false); toast(isMuted ? 'صدای کاربر باز شد' : 'کاربر بی‌صدا شد') }}>{isMuted ? 'لغو بی‌صدا' : 'بی‌صدا کردن'}<svg strokeLinejoin="round" strokeLinecap="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
