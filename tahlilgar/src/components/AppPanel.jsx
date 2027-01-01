@@ -199,7 +199,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             ) : tab === 'about' || tab === 'rules' ? (
               <DocSide k={tab} />
             ) : tab === 'tools' ? (
-              <ToolsList open={() => openPage?.('tools')} />
+              <Gate k={'t:' + tool} name={toolTitle(tool)} compact><ToolsList open={() => openPage?.('tools')} /></Gate>
             ) : tab === 'settings' ? (
               <Gate k="settings" name="تنظیمات" compact><SettingsNav openPage={() => openPage?.('settings')} /></Gate>
             ) : tab === 'inbox' ? (

@@ -17,6 +17,7 @@ import { ChartTip } from './Tooltip'
 import Opinions from './Social'
 import { ARTICLES, ArticleBody } from './Learn'
 import EmptyState from './Empty'
+import { FeatureLanding } from './Gate'
 import { FabBar, FAB_TEXT, useFabHidden } from './Fab'
 
 /* ---------- shared selection: right panel picks, left panel shows ---------- */
@@ -153,10 +154,11 @@ export function OptionSide({ push }) {
       ) : (
         <div className="mb-1 border-b border-line px-1 pb-3">
           <p className="text-xs leading-6 text-muted">نقشه بازار و زنجیره آپشن با <b className="text-ink">اشتراک مخصوص آپشن</b> باز می‌شوند.</p>
-          <div className="mt-2 flex gap-2">
+          {/* on a locked part the landing beside this list already carries the buttons */}
+          {!SECS.find((x) => x[0] === o.sec)?.[4] && <div className="mt-2 flex gap-2">
             <button onClick={buy} className="h-9 flex-1 rounded-xl bg-brand text-xs font-bold text-white hover:bg-brand-dark">خرید اشتراک آپشن</button>
             {!plan.trialUsed && <button onClick={startTrial} className="h-9 flex-1 rounded-xl border border-line text-xs font-bold text-up hover:border-up/50 hover:bg-up/10">۵ روز رایگان</button>}
-          </div>
+          </div>}
         </div>
       )}
       {SECS.map(([k, t, d, tile, gated]) => <Row key={k} on={o.sec === k} onClick={() => pick(k, t)} ico={I(ICO[k])} tile={tile} t={t} d={d} locked={gated && !plan.active} />)}
@@ -181,19 +183,9 @@ export function OptionList({ c }) {
 }
 
 /* ---------- left panel ---------- */
-function OptGate() {
+function OptGate({ sec }) {
   const plan = usePlan()
-  return (
-    <div className="grid h-full min-h-[360px] place-items-center p-6 text-center">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-400/15 text-amber-400">{I(GL.warning, 30)}</span>
-        <h3 className="mt-4 text-lg font-extrabold">مخصوص اشتراک آپشن</h3>
-        <p className="mt-2 text-sm leading-7 text-muted">برای مشاهده این بخش نیاز به تهیه اشتراک مخصوص آپشن است.</p>
-        <button onClick={buy} className="mt-5 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">خرید اشتراک آپشن</button>
-        {!plan.trialUsed && <button onClick={startTrial} className="mt-2 h-11 w-full rounded-xl border border-up/50 text-sm font-bold text-up hover:bg-up/10">فعال‌سازی اشتراک رایگان ۵ روزه</button>}
-      </motion.div>
-    </div>
-  )
+  return <FeatureLanding k={sec === 'chain' ? 'optChain' : 'optMap'} name="آپشن" trial={plan.trialUsed ? null : startTrial} paid={plan.trialUsed} />
 }
 
 export function OptionView() {
@@ -201,7 +193,7 @@ export function OptionView() {
   const gated = SECS.find((x) => x[0] === o.sec)?.[4] && !plan.active
   return (
     <motion.div key={o.sec + (o.sec === 'forall' ? o.strat : o.sec === 'learn' ? o.art : '')} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .16 }} className="flex h-full min-h-0 flex-col">
-      {gated ? <OptGate />
+      {gated ? <OptGate sec={o.sec} />
         : o.sec === 'map' ? <OptMap />
         : o.sec === 'chain' ? <Chain />
         : o.sec === 'forall' ? <Wizard s={STRATS[o.strat]} />

@@ -47,6 +47,19 @@ const FEAT = {
     plans: ['نقره‌ای', 'طلایی'],
     demo: { head: 'استراتژی: شکست مقاومت', rows: [['بازده', '+۴۸٪'], ['بیشترین افت', '−۹٪'], ['معاملات موفق', '۶۳٪']], curve: true },
   },
+  // the option section has a landing per locked part
+  optMap: {
+    tag: 'نقشه بازار آپشن', title: 'کل بازار آپشن را', accent: 'در یک نگاه ببینید',
+    d: 'هر خانه یک قرارداد است؛ بزرگی آن ارزش معاملات و رنگش تغییر قیمت را نشان می‌دهد. بی‌درنگ می‌بینید پول کجا جمع شده و کدام قراردادها داغ‌اند.',
+    pts: ['قراردادهای پرمعامله', 'گروه‌بندی بر اساس صنعت', 'تنظیم رنگ و اندازه'],
+    plans: ['آپشن'], demo: { head: 'نقشه بازار آپشن' },
+  },
+  optChain: {
+    tag: 'زنجیره آپشن', title: 'همه قراردادهای یک نماد را', accent: 'کنار هم مقایسه کنید',
+    d: 'اختیار خرید و فروش هر قیمت اعمال روبه‌روی هم می‌نشینند. سررسید را انتخاب کنید و مناسب‌ترین قرارداد را با چند کلیک پیدا کنید.',
+    pts: ['خرید و فروش روبه‌روی هم', 'تفکیک سررسیدها', 'نمودار سود و زیان'],
+    plans: ['آپشن'], demo: { head: 'زنجیره آپشن اهرم' },
+  },
   alert: {
     tag: 'هشدار هوشمند', title: 'بازار را لحظه‌به‌لحظه نپایید؛', accent: 'ما خبرتان می‌کنیم',
     d: 'برای هر نماد شرط بسازید؛ از بین رفتن صف، عبور قیمت از یک عدد یا حجم مشکوک. همان لحظه اعلان یا پیامک می‌گیرید.',
@@ -55,6 +68,16 @@ const FEAT = {
     demo: { head: 'هشدارهای امروز', rows: [['فولاد', 'قیمت از ۶٬۵۰۰ گذشت'], ['خودرو', 'صف خرید از بین رفت'], ['شپنا', 'حجم ۳ برابر میانگین']] },
   },
 }
+// analysis tools that start with the bronze plan
+const TOOLS = {
+  sr: ['حمایت و مقاومت', 'نقطه‌های برگشت قیمت را', 'پیش از رسیدن بشناسید', 'سطح‌های مهم هر نماد خودکار رسم می‌شوند تا ببینید قیمت کجا معمولاً می‌ایستد، برمی‌گردد یا از آن عبور می‌کند.', ['رسم خودکار سطح‌ها', 'بازه ۱ تا ۱۲ ماهه', 'فهرست نمادهای نزدیک سطح'], 'فولاد، حمایت و مقاومت'],
+  pullback: ['پولبک', 'ورود بعد از شکست را', 'به‌موقع پیدا کنید', 'نمادهایی را ببینید که سطح مهمی را شکسته‌اند و به همان سطح برگشته‌اند؛ جایی که خیلی از معامله‌گران دنبال ورود دوباره‌اند.', ['پولبک‌های فعلی و گذشته', 'نمایش سطح روی نمودار', 'فهرست به‌روز نمادها'], 'شپنا، پولبک به سطح شکسته‌شده'],
+  patterns: ['الگوها', 'الگوهای نمودار را', 'بدون جست‌وجوی دستی ببینید', 'پرچم، کنج و مثلث در نمودار نمادها پیدا می‌شوند و روی همان نمودار نمایش داده می‌شوند.', ['شناسایی خودکار الگو', 'رسم الگو روی نمودار', 'تفکیک صعودی و نزولی'], 'وبملت، الگوی مثلث'],
+  diverge: ['واگرایی', 'اختلاف قیمت و اندیکاتور را', 'زودتر از بازار ببینید', 'وقتی قیمت کف پایین‌تر می‌سازد ولی اندیکاتور بالا می‌رود، احتمال برگشت روند بیشتر است. این نمادها را یک‌جا ببینید.', ['واگرایی مثبت و منفی', 'مقایسه با اندیکاتور', 'فهرست به‌روز نمادها'], 'خودرو، واگرایی مثبت'],
+  growth: ['مستعد رشد', 'نمادهای آماده برگشت را', 'کنار هم ببینید', 'نمادهایی که روی حمایت نشانه برگشت داده‌اند، مثل کندل چکش، ماروبوزو یا واگرایی، در یک فهرست جمع می‌شوند تا بررسی را از آن‌ها شروع کنید.', ['چکش، ماروبوزو و واگرایی', 'بازه حمایت هر نماد', 'ورود مستقیم به نمودار'], 'نشانه‌های برگشت', [['فملی', 'چکش روی حمایت'], ['شپنا', 'ماروبوزو صعودی'], ['وبملت', 'واگرایی مثبت']]],
+  holders: ['سهامداران عمده', 'خرید و فروش بزرگان را', 'دنبال کنید', 'ببینید سهامداران عمده هر نماد چه کسانی‌اند و سهمشان کم شده یا زیاد؛ ورود و خروج‌های بزرگ از چشمتان دور نمی‌ماند.', ['تغییر سهم هر سهامدار', 'ورود و خروج‌های تازه', 'سابقه هر نماد'], 'تغییرات سهامداران', [['صندوق سرمایه‌گذاری', '+۱٫۲٪'], ['شرکت سرمایه‌گذاری', '−۰٫۸٪'], ['سهامدار حقیقی', '+۰٫۴٪']]],
+}
+for (const [k, [tag, title, accent, d, pts, head, rows]] of Object.entries(TOOLS)) FEAT['t:' + k] = { tag, title, accent, d, pts, plans: ['برنزی', 'نقره‌ای', 'طلایی'], planText: 'از اشتراک برنزی', demo: { head, rows, chart: rows ? null : k } }
 // cheapest plan price that includes a feature (plans come as Persian names)
 const PLAN_PRICE = { 'برنزی': 140000, 'نقره‌ای': 280000, 'طلایی': 560000, 'آپشن': 390000 }
 const faN = (n) => n.toLocaleString('fa-IR')
@@ -110,8 +133,8 @@ function StrategyDemo() {
           <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="rgb(var(--up))" stopOpacity=".28" /><stop offset="1" stopColor="rgb(var(--up))" stopOpacity="0" /></linearGradient></defs>
           {[25, 50, 75].map((y) => <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgb(var(--line))" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />)}
           <motion.path key={'a' + t} d={d + ' L300 100 L0 100Z'} fill="url(#sg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: .8 }} />
-          <motion.path key={'l' + t} d={d} fill="none" stroke="rgb(var(--up))" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.8, ease: 'easeOut' }} />
         </svg>
+        <Wipe key={'l' + t} duration={1.8}><svg viewBox="0 0 300 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible"><path d={d} fill="none" stroke="rgb(var(--up))" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" /></svg></Wipe>
         {[[30, 20, 'خرید'], [62, 44, 'فروش'], [70, 30, 'خرید']].map(([x, b, l], k) => (
           <motion.span key={l + k + t} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5 + k * .45 }} style={{ left: x + '%', bottom: b + '%' }}
             className={`absolute -translate-x-1/2 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${l === 'خرید' ? 'bg-up' : 'bg-down'}`}>{l}</motion.span>))}
@@ -120,7 +143,27 @@ function StrategyDemo() {
     </div>
   )
 }
-const DEMO = { alert: AlertDemo, filter: FilterDemo, strategy: StrategyDemo }
+function OptMapDemo() {
+  // name, column span, row span, change per step
+  const T = [['ضهرم۱۱', 3, 2, [8.2, 9.1, 7.4]], ['ضخود۱۰', 2, 1, [-4.1, -5.6, -2.8]], ['ضسپا۱۲', 1, 1, [2.4, -.6, 1.9]], ['طهرم۱۱', 1, 1, [-6.3, -7.2, -5.1]], ['ضملی۱۰', 2, 1, [3.7, 4.9, 5.8]], ['ضستا۱۱', 2, 1, [1.2, 2.6, -.9]], ['طخود۱۲', 2, 1, [5.4, 6.8, 3.3]], ['ضملت۱۰', 2, 1, [-1.8, .7, 2.2]]]
+  const t = useTick(1900, 3)
+  return <div className="grid h-52 grid-cols-6 grid-rows-3 gap-1">{T.map(([n, w, h, v]) => { const c = v[t]
+    return <span key={n} style={{ gridColumn: `span ${w}`, gridRow: `span ${h}`, backgroundColor: `color-mix(in srgb, rgb(var(${c >= 0 ? '--up' : '--down'})) ${Math.round(18 + Math.min(8, Math.abs(c)) * 5)}%, rgb(var(--surface)))` }} className="grid min-w-0 place-content-center rounded-lg text-center transition-colors duration-700"><b className={`truncate ${h > 1 ? 'text-lg' : 'text-[11px]'}`}>{n}</b><span dir="ltr" className={`num ${h > 1 ? 'text-sm' : 'text-[10px]'}`}>{pct(c)}</span></span> })}</div>
+}
+const pct = (c) => (c >= 0 ? '+' : '−') + Math.abs(c).toLocaleString('fa-IR', { minimumFractionDigits: 1 }) + '٪'
+function OptChainDemo() {
+  const ROWS = [[24000, 4120, 6.1, 310, -8.2], [26000, 2680, 7.4, 790, -5.9], [28000, 1540, 8.2, 1620, -5.4], [30000, 760, 4.3, 2910, -3.7]]
+  const t = useTick(1700, ROWS.length)
+  const cell = (p, c) => <span className="flex items-baseline justify-between gap-2"><b className="num">{faN(p)}</b><span dir="ltr" className={`num text-[11px] ${c >= 0 ? 'text-up' : 'text-down'}`}>{pct(c)}</span></span>
+  return (
+    <div className="text-xs">
+      <div className="grid grid-cols-[1fr_76px_1fr] gap-3 px-3 pb-2 text-center text-[11px]"><span className="text-up">اختیار خرید</span><span className="text-muted">قیمت اعمال</span><span className="text-down">اختیار فروش</span></div>
+      <div className="space-y-1.5">{ROWS.map(([k, a, ac, b, bc], i) => (
+        <div key={k} className={`grid grid-cols-[1fr_76px_1fr] items-center gap-3 rounded-xl border px-3 py-3 transition-colors duration-500 ${i === t ? 'border-brand/40 bg-brand/10' : 'border-line'}`}>{cell(a, ac)}<b className="num rounded-lg bg-surface2/70 py-1 text-center">{faN(k)}</b>{cell(b, bc)}</div>))}</div>
+    </div>
+  )
+}
+const DEMO = { alert: AlertDemo, filter: FilterDemo, strategy: StrategyDemo, optMap: OptMapDemo, optChain: OptChainDemo }
 const PT_ICO = [<path d={GL.star} />, <path d={GL.lightning} />, <path d={GL.clock} />]
 
 // what a guest sees in the left panel for the sections that only need an account (sample data, same landing as the plan ones)
@@ -136,18 +179,43 @@ const GUEST = {
   support: { tag: 'پشتیبانی', title: 'سوالتان را بپرسید،', accent: 'جوابش همین‌جا می‌آید', d: 'درخواست ثبت کنید و پاسخ پشتیبانی را در همین بخش ببینید. همه درخواست‌های قبلی هم می‌مانند.', pts: ['ثبت درخواست ساده', 'پیگیری پاسخ', 'سوالات پرتکرار'], demo: { head: 'درخواست‌های نمونه', rows: [['راهنمای فیلتر', 'پاسخ داده شد'], ['فعال‌سازی اشتراک', 'در حال بررسی'], ['ورود به حساب', 'پاسخ داده شد']] } },
 }
 GUEST.profile = GUEST.social
+// a price line that draws itself, with the lines the tool adds: [x1, y1, x2, y2, tone, label]
+const CHARTS = {
+  sr: ['M0 60 L25 78 L45 40 L70 22 L95 48 L120 79 L150 50 L180 21 L210 46 L240 78 L270 52 L300 34', [[0, 20, 300, 20, 'down', 'مقاومت'], [0, 80, 300, 80, 'up', 'حمایت']]],
+  pullback: ['M0 84 L30 62 L55 74 L85 52 L110 64 L145 24 L170 18 L205 49 L235 34 L265 20 L300 8', [[0, 51, 300, 51, 'brand', 'سطح شکسته‌شده']]],
+  patterns: ['M0 90 L30 14 L70 76 L110 26 L148 66 L182 35 L212 56 L240 42 L270 22 L300 6', [[30, 13, 240, 43, 'brand', 'مثلث'], [0, 92, 240, 47, 'brand']]],
+  diverge: ['M0 12 L30 26 L60 46 L90 30 L130 38 L180 58 L215 38 L250 42 L300 22', [[60, 48, 180, 60, 'down', 'کف پایین‌تر'], [60, 92, 180, 80, 'up', 'اندیکاتور بالاتر']], 'M0 74 L30 82 L60 90 L90 76 L130 84 L180 78 L215 70 L250 74 L300 66'],
+}
+// uncovers a chart from left to right; a clip, because pathLength is measured wrongly with non-scaling strokes
+const Wipe = ({ delay = 0, duration = 1.5, children }) => <motion.div className="absolute inset-0" initial={{ clipPath: 'inset(-10px 100% -10px -4px)' }} animate={{ clipPath: 'inset(-10px -4px -10px -4px)' }} transition={{ delay, duration, ease: 'easeOut' }}>{children}</motion.div>
+function ChartDemo({ f }) {
+  const t = useTick(5200, 2), [d, lines, ind] = CHARTS[f.demo.chart]
+  const col = (c) => `rgb(var(--${c === 'brand' ? 'brand-light' : c}))`
+  const box = 'absolute inset-0 h-full w-full overflow-visible', vb = { viewBox: '0 0 300 100', preserveAspectRatio: 'none', fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+  return (
+    <div className="relative h-56" dir="ltr">
+      <svg {...vb} className={box}>{[25, 50, 75].map((y) => <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgb(var(--line))" opacity=".6" vectorEffect="non-scaling-stroke" />)}</svg>
+      <Wipe key={'p' + t}><svg {...vb} className={box}>
+        <path d={d} stroke="rgb(var(--ink))" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        {ind && <path d={ind} stroke="#F2C55C" strokeWidth="2" vectorEffect="non-scaling-stroke" />}</svg></Wipe>
+      <Wipe key={'l' + t} delay={1.4} duration={.7}><svg {...vb} className={box}>{lines.map(([a, b, c, e, tone], i) => <path key={i} d={`M${a} ${b} L${c} ${e}`} stroke={col(tone)} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}</svg></Wipe>
+      {lines.map(([a, b, , , tone, l], i) => l && <motion.span key={l + t} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 + i * .25 }} style={{ left: `${a / 3}%`, top: `${b}%`, color: col(tone) }} className="absolute -translate-y-1/2 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-bold">{l}</motion.span>)}
+    </div>
+  )
+}
 function RowsDemo({ f }) {
   const t = useTick(1800, f.demo.rows.length)
   return <div className="space-y-2">{f.demo.rows.map(([a, v], i) => (
     <div key={a} className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-sm transition-colors duration-500 ${i === t ? 'border-brand/40 bg-brand/10' : 'border-line'}`}><b>{a}</b><span className={`num ${/^\+/.test(v) ? 'text-up' : /^−/.test(v) ? 'text-down' : 'text-muted'}`}>{v}</span></div>))}</div>
 }
 
-export function FeatureLanding({ k, name, guest }) {
+// trial: starts the free days right here; without it the button opens the plans page. paid: the free days are already used
+export function FeatureLanding({ k, name, guest, trial, paid }) {
   const f = FEAT[k] || (guest && GUEST[k])
   if (!f) return <GateCard kind={guest ? 'auth' : 'plan'} name={name} />
   const rise = (d) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: .5, ease: [.2, .8, .2, 1] } })
   const go = () => window.dispatchEvent(guest ? new Event('logout') : new CustomEvent('open-feature', { detail: 'sub' }))
-  const Demo = DEMO[k] || RowsDemo
+  const Demo = DEMO[k] || (f.demo.chart ? ChartDemo : RowsDemo)
   return (
     <div className="relative h-full overflow-hidden">
       {/* pattern + slow light, all unfiltered so it stays smooth */}
@@ -158,7 +226,7 @@ export function FeatureLanding({ k, name, guest }) {
       <div className="relative mx-auto grid h-full max-w-[1240px] items-center gap-[clamp(20px,3.4vw,48px)] px-[clamp(20px,4vw,56px)] lg:grid-cols-[1fr_1fr]">
         <div>
           <motion.span {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1.5 text-xs font-bold backdrop-blur">
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white">{guest ? <Lock s={12} /> : <Crown s={12} />}</span>{f.tag}<span className="text-muted"><Sep />{guest ? 'با حساب کاربری' : `اشتراک ${f.plans.join(' و ')}`}</span></motion.span>
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white">{guest ? <Lock s={12} /> : <Crown s={12} />}</span>{f.tag}<span className="text-muted"><Sep />{guest ? 'با حساب کاربری' : f.planText || `اشتراک ${f.plans.join(' و ')}`}</span></motion.span>
           <motion.h2 {...rise(.08)} className="mt-[min(24px,2.4vh)] text-balance text-[clamp(22px,min(2.7vw,4.6vh),42px)] font-black leading-[1.3] text-ink">{f.title}<br />
             <span className="relative inline-block">{f.accent}
               <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 right-0 h-3 w-full overflow-visible"><motion.path d="M4 9 C 80 2, 180 14, 296 5" fill="none" stroke="rgb(var(--brand-light))" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: .6, duration: .8, ease: 'easeOut' }} /></svg>
@@ -168,12 +236,12 @@ export function FeatureLanding({ k, name, guest }) {
             {f.pts.map((t, i) => <div key={t} className="rounded-2xl border border-line bg-surface/60 p-[min(12px,1.3vh)] backdrop-blur"><span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-light">{svg(PT_ICO[i], 15)}</span><span className="mt-1.5 block text-balance text-[12px] font-bold leading-5">{t}</span></div>)}
           </motion.div>
           <motion.div {...rise(.32)} className="mt-[min(32px,3vh)] flex flex-wrap items-center gap-x-5 gap-y-3">
-            <motion.button whileTap={{ scale: .97 }} onClick={go} className="group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-2xl bg-brand px-7 font-bold text-white shadow-glow transition-colors hover:bg-brand-dark">
+            <motion.button whileTap={{ scale: .97 }} onClick={trial || go} className="group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-2xl bg-brand px-7 font-bold text-white shadow-glow transition-colors hover:bg-brand-dark">
               <motion.i aria-hidden className="absolute inset-y-0 w-14 -skew-x-12 bg-white/20" initial={{ x: -260 }} animate={{ x: 260 }} transition={{ duration: 1.3, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }} />
-              <span className="relative">{guest ? 'ورود / ثبت‌نام' : 'شروع ۵ روز رایگان'}</span>
+              <span className="relative">{guest ? 'ورود / ثبت‌نام' : paid ? `خرید اشتراک ${f.plans[0]}` : 'شروع ۵ روز رایگان'}</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="relative transition-transform group-hover:-translate-x-1"><path d={GL['arrow-left']} /></svg>
             </motion.button>
-            {guest ? <span className="text-xs text-muted">فقط با شماره موبایل، در چند ثانیه</span> : <span className="text-xs text-muted">سپس از <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه<Sep /><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>}
+            {guest ? <span className="text-xs text-muted">فقط با شماره موبایل، در چند ثانیه</span> : <span className="text-xs text-muted">{paid ? 'از' : 'سپس از'} <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه<Sep /><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>}
           </motion.div>
         </div>
 
@@ -183,7 +251,7 @@ export function FeatureLanding({ k, name, guest }) {
           <div className="relative rounded-3xl border border-line bg-card/80 p-5 shadow-2xl backdrop-blur">
             <div className="mb-4 flex items-center justify-between">
               <b className="text-sm">{f.demo.head}</b>
-              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface2/70 px-2 py-0.5 text-[11px] text-muted"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-up opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-up" /></span>{guest ? 'نمونه' : 'پیش‌نمایش زنده'}</span>
+              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface2/70 px-2 py-0.5 text-[11px] text-muted"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-up opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-up" /></span>نمونه</span>
             </div>
             <Demo f={f} />
           </div>
