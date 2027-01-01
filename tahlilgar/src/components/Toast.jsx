@@ -1,37 +1,69 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
-// App-wide toasts: call toast('متن', 'ok' | 'info' | 'warn' | 'error') from anywhere; <Toaster /> is mounted once in App
+// App-wide toasts, after shadcn/ui's Toast: a card in the corner; older ones peek out behind the newest,
+// hovering fans the stack out and pauses the timers, and a card can be swiped away or closed.
+//   toast('متن', 'ok' | 'info' | 'warn' | 'error' | 'loading', { description, action: { label, onClick }, timeout })
+//   toast.close(id)   toast.promise(promise, { loading, success, error })
+// <Toaster /> is mounted once in App
 const subs = new Set()
-let seq = 0
-export function toast(text, kind = 'ok') { const t = { id: ++seq, text, kind }; subs.forEach((f) => f(t)) }
+let seq = 0, list = []
+const emit = (l) => { list = l; subs.forEach((f) => f(l)) }
+const MAX = 3
+export function toast(text, kind = 'ok', opts = {}) {
+  const t = { id: ++seq, text, kind, timeout: kind === 'loading' ? 0 : 4000, ...opts }
+  emit([t, ...list].slice(0, MAX)); return t.id
+}
+toast.close = (id) => emit(list.filter((t) => t.id !== id))
+toast.update = (id, p) => emit(list.map((t) => (t.id === id ? { ...t, ...p } : t)))
+toast.promise = (p, { loading, success, error }) => {
+  const id = toast(loading, 'loading'), say = (m, v) => (typeof m === 'function' ? m(v) : m)
+  return p.then((v) => { toast.update(id, { text: say(success, v), kind: 'ok', timeout: 4000 }); return v }, (e) => { toast.update(id, { text: say(error, e), kind: 'error', timeout: 4000 }); throw e })
+}
 
 const ICON = {
-  ok: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  ok: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
   warn: <><path d="M12 4 2.5 20h19L12 4Z" /><path d="M12 10v4M12 17h.01" /></>,
-  error: <><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" /></>,
+  error: <><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8l5-5Z" /><path d="m9 9 6 6M15 9l-6 6" /></>,
+  loading: <path d="M21 12a9 9 0 1 1-6.2-8.6" />,
 }
-const TONE = { ok: 'text-up', info: 'text-brand-light', warn: 'text-amber-400', error: 'text-down' }
+const TONE = { ok: 'text-up', info: 'text-brand-light', warn: 'text-amber-500', error: 'text-down', loading: 'animate-spin text-muted' }
+const GAP = 12, PEEK = 12, EASE = { duration: .5, ease: [0.22, 1, 0.36, 1] }
+
+function Card({ t, i, y, front, open, onSize }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => { onSize(t.id, ref.current.offsetHeight) }, [t.text, t.description])
+  // the timer waits while the stack is open
+  useEffect(() => { if (open || !t.timeout) return; const x = setTimeout(() => toast.close(t.id), t.timeout); return () => clearTimeout(x) }, [open, t.timeout, t.id])
+  const shrink = open ? 1 : 1 - i * .1
+  return (
+    <motion.div data-toast role={t.kind === 'error' ? 'alert' : 'status'} drag="x" dragSnapToOrigin dragElastic={{ left: .9, right: .1 }} dragConstraints={{ left: 0, right: 0 }}
+      onDragEnd={(_, d) => { if (d.offset.x < -80 || d.velocity.x < -500) toast.close(t.id) }}
+      initial={{ opacity: 0, y: 90 }} animate={{ opacity: 1, y: open ? -y : -i * PEEK, scale: shrink, height: open ? 'auto' : front }} exit={{ pointerEvents: 'none', opacity: 0, x: -60, transition: { duration: .2 } }} transition={EASE}
+      style={{ zIndex: 10 - i, transformOrigin: 'top center' }}
+      className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-lg active:cursor-grabbing">
+      <div ref={ref} className={`flex items-center gap-3 p-4 transition-opacity duration-200 ${i && !open ? 'opacity-0' : ''}`}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${TONE[t.kind]}`}>{ICON[t.kind]}</svg>
+        <div className="min-w-0 flex-1"><div className="text-sm font-medium leading-6">{t.text}</div>{t.description && <div className="text-xs leading-5 text-muted">{t.description}</div>}</div>
+        {t.action && <button onClick={() => { t.action.onClick?.(); toast.close(t.id) }} className="h-8 shrink-0 rounded-lg border border-line px-3 text-xs font-medium transition-colors hover:bg-surface2">{t.action.label}</button>}
+        <button onClick={() => toast.close(t.id)} aria-label="بستن" className="-ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </div>
+    </motion.div>
+  )
+}
 
 export function Toaster() {
-  const [list, setList] = useState([])
-  useEffect(() => {
-    const on = (t) => {
-      setList((l) => [...l.slice(-2), t])
-      setTimeout(() => setList((l) => l.filter((x) => x.id !== t.id)), 2800)
-    }
-    subs.add(on); return () => subs.delete(on)
-  }, [])
+  const [items, setItems] = useState(list), [open, setOpen] = useState(false), [h, setH] = useState({})
+  useEffect(() => { subs.add(setItems); return () => subs.delete(setItems) }, [])
+  useEffect(() => { if (!items.length) setOpen(false) }, [items.length])
+  const size = (t) => (h[t.id] || 58) + 2, onSize = (id, v) => setH((x) => (x[id] === v ? x : { ...x, [id]: v }))
+  const ys = items.map((_, i) => items.slice(0, i).reduce((a, t) => a + size(t) + GAP, 0))
+  const total = items.length ? (open ? ys[items.length - 1] + size(items[items.length - 1]) : size(items[0]) + (items.length - 1) * PEEK) : 0
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[100] flex flex-col items-center gap-2 px-4">
-      <AnimatePresence initial={false}>{list.map((t) => (
-        <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: 8, scale: .96 }} transition={{ duration: .2 }}
-          role="status" className="glass-2 flex max-w-md items-center gap-2.5 rounded-2xl border border-line bg-surface2 px-4 py-2.5 text-sm shadow-2xl">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${TONE[t.kind]}`}>{ICON[t.kind]}</svg>
-          <span>{t.text}</span>
-        </motion.div>
-      ))}</AnimatePresence>
+    <div aria-live="polite" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} style={{ height: total }}
+      className={`fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-sm sm:left-4 sm:right-auto sm:mx-0 sm:w-full ${items.length ? '' : 'pointer-events-none'}`}>
+      <AnimatePresence>{items.map((t, i) => <Card key={t.id} t={t} i={i} y={ys[i]} front={size(items[0])} open={open} onSize={onSize} />)}</AnimatePresence>
     </div>
   )
 }

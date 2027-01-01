@@ -1,4 +1,5 @@
 import { avatarUri } from '../data/avatar'
+import { atLimit, spend } from '../data/session'
 import { OptionView } from './Option'
 import { ico as _ico } from './Icon'
 import { FilterView } from './Filters'
@@ -394,7 +395,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 
         <AnimatePresence mode="wait">
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .2 }} className="space-y-4 p-5">
-            {tab === 'نمای کلی' && <Overview sym={sym} d={d} open={setDrawer} dark={dark} />}
+            {tab === 'نمای کلی' && <Overview sym={sym} d={d} open={(k) => { if (k === 'details' && spend('detail', sym.s)) return; setDrawer(k) }} dark={dark} />}
             {tab === 'چارت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} /></div>}
             {tab === 'اخبار و اطلاعیه‌ها' && <News d={d} />}
             {tab === 'حمایت/مقاومت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><SRChart sym={sym} dark={dark} /></div>}
@@ -435,7 +436,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <p className="mb-3 text-xs leading-6 text-muted">یادداشت شخصی شما فقط روی همین دستگاه ذخیره می‌شود.</p>
         <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={10} placeholder={`مثلاً: حد ضرر ${sym.s}، دلیل خرید، هدف قیمتی…`} className="w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm leading-7 outline-none focus:border-brand" />
         <div className="mt-3 flex gap-2">
-          <button onClick={() => { note.trim() ? localStorage.setItem('note:' + sym.s, note) : localStorage.removeItem('note:' + sym.s); setNoteOpen(false); toast('یادداشت ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button>
+          <button onClick={() => { const mk = 'note:' + sym.s; if (note.trim() && !localStorage.getItem(mk) && atLimit('note', Object.keys(localStorage).filter((x) => x.startsWith('note:')).length)) return; note.trim() ? localStorage.setItem('note:' + sym.s, note) : localStorage.removeItem('note:' + sym.s); setNoteOpen(false); toast('یادداشت ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button>
           {note && <button onClick={() => { setNote(''); localStorage.removeItem('note:' + sym.s); toast('یادداشت حذف شد') }} className="btn !h-11">حذف</button>}
         </div>
       </Modal>

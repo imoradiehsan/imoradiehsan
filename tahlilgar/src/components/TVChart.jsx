@@ -1,5 +1,6 @@
 // چارت مبتنی بر Lightweight Charts (کتابخانه متن‌باز TradingView، Apache-2.0)
 import Tooltip from './Tooltip'
+import { atLimit } from '../data/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createChart, CrosshairMode, LineStyle } from 'lightweight-charts'
 import Floating from './Floating'
@@ -236,7 +237,7 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
           <input autoFocus value={indSearch} onChange={(e) => setIndSearch(e.target.value)} placeholder="جستجوی اندیکاتور..." className="mb-1 w-full rounded-lg bg-surface2 px-3 py-2 text-sm outline-none" />
           {INDICATORS.filter((x) => (x.t + x.d).toLowerCase().includes(indSearch.toLowerCase())).map((x) => {
             const on = inds.includes(x.k)
-            return <button key={x.k} onClick={() => setInds(on ? inds.filter((y) => y !== x.k) : [...inds, x.k])} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2">
+            return <button key={x.k} onClick={() => { if (!on && atLimit('ind', inds.length)) return; setInds(on ? inds.filter((y) => y !== x.k) : [...inds, x.k]) }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2">
               <span className={`grid h-4 w-4 place-items-center rounded border text-[10px] ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{on && '✓'}</span>
               <span className="flex-1">{x.t}<span className="block text-[11px] text-muted" dir="ltr" style={{ textAlign: 'right' }}>{x.d}</span></span>
               {x.c && <i className="h-2 w-2 rounded-full" style={{ background: x.c }} />}

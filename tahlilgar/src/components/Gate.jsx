@@ -206,7 +206,7 @@ export function PlanDialog() {
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand-light">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>{ask.name}</span>
-          <h3 className="mt-3 text-lg font-black leading-7 text-ink">این امکان در اشتراک {ask.plans} است</h3>
+          <h3 className="mt-3 text-lg font-black leading-7 text-ink">{ask.limit ? <>برای تعداد بیشتر، اشتراک {ask.plans} بگیرید</> : <>این امکان در اشتراک {ask.plans} است</>}</h3>
           <p className="mt-1 text-[13px] leading-6 text-muted">با اشتراک، همه‌ی ابزارهای حرفه‌ای تحلیل‌گر برایتان باز می‌شود.</p>
         </div>
 

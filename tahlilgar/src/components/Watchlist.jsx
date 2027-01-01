@@ -1,5 +1,6 @@
 // دیده‌بان و پرتفوی: جدول، حالت تابلو، جابجایی ردیف‌ها، چند دیده‌بان، افزودن نماد، تنظیمات
 import { needPlan } from '../data/session'
+import { atLimit, limitText, spend } from '../data/session'
 import Tooltip, { HoverCard } from './Tooltip'
 import { toast } from './Toast'
 import CloseIcon from './CloseIcon'
@@ -280,7 +281,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
     const add = () => setSheet(subRef.current === 'port' ? 'padd' : 'add')
     const rm = ({ detail: x }) => { const code = x || symRef.current?.s; if (subRef.current === 'port') { if (plistRef.current.items.includes(code)) setPdel(code) } else if (listRef.current.items.includes(code)) setDel(code) }
     const det = ({ detail: x }) => setPdetail(x)
-    const addSym = ({ detail: code }) => { const L = listRef.current; if (L.items.includes(code)) return toast(`${code} در «${L.name}» هست`, 'info'); setLists((ls) => ls.map((l) => (l.id === L.id ? { ...l, items: [...l.items, code] } : l))); toast(`نماد ${code} به ${L.name} اضافه شد`) }
+    const addSym = ({ detail: code }) => { const L = listRef.current; if (L.items.includes(code)) return toast(`${code} در «${L.name}» هست`, 'info'); if (atLimit('watchCap', L.items.length)) return; setLists((ls) => ls.map((l) => (l.id === L.id ? { ...l, items: [...l.items, code] } : l))); toast(`نماد ${code} به ${L.name} اضافه شد`) }
     addEventListener('wl-step', step); addEventListener('wl-add', add); addEventListener('wl-remove', rm); addEventListener('port-detail', det); addEventListener('wl-add-sym', addSym)
     return () => { removeEventListener('wl-step', step); removeEventListener('wl-add', add); removeEventListener('wl-remove', rm); removeEventListener('port-detail', det); removeEventListener('wl-add-sym', addSym) }
   }, [])
@@ -374,11 +375,11 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
           <span className="flex items-center gap-2 text-muted">ارزش بر حسب:<Dropdown up value={pset.by} options={[['last', 'آخرین قیمت'], ['close', 'قیمت پایانی']]} onChange={(v) => setPset({ ...pset, by: v })} /></span>
         </div>} />
       <Dialog open={!!del} title="حذف نماد" text={`آیا از حذف نماد «${del ?? ''}» از «${list.name}» مطمئن هستید؟`} okText="حذف" danger
-        onOk={() => { setItems(list.items.filter((x) => x !== del)); say(`نماد ${del} از ${list.name} حذف شد`); setDel(null) }} onCancel={() => setDel(null)} />
+        onOk={() => { const { id, items } = list; setItems(items.filter((x) => x !== del)); toast(`نماد ${del} حذف شد`, 'ok', { description: `از «${list.name}»`, action: { label: 'بازگرداندن', onClick: () => setLists((ls) => ls.map((l) => (l.id === id ? { ...l, items } : l))) } }); setDel(null) }} onCancel={() => setDel(null)} />
       <StrategySheet open={sheet === 'strategy'} close={() => setSheet(null)} target={sub === 'watch' ? list : plist} onRun={(name, n) => say(`استراتژی «${name}» روی ${fa(n)} نماد اجرا شد`)} />
       <AddSheet open={sheet === 'add'} close={() => setSheet(null)} items={list.items} setItems={setItems} name={list.name} say={say} />
       <PortAddSheet open={sheet === 'padd'} close={() => setSheet(null)} name={plist.name} have={plist.items}
-        onAdd={(code, h) => { setHolds((x) => ({ ...x, [code]: h })); if (!plist.items.includes(code)) setPItems([...plist.items, code]); say(`نماد ${code} به ${plist.name} اضافه شد`) }} />
+        onAdd={(code, h) => { if (!plist.items.includes(code) && atLimit('portCap', plist.items.length)) return false; setHolds((x) => ({ ...x, [code]: h })); if (!plist.items.includes(code)) setPItems([...plist.items, code]); say(`نماد ${code} به ${plist.name} اضافه شد`) }} />
       <PortDetail code={pdetail} hold={holds[pdetail]} items={plist.items} holds={holds} fee={pset.fee} close={() => setPdetail(null)}
         save={(h) => { setHolds((x) => ({ ...x, [pdetail]: h })); say(`تغییرات ${pdetail} ثبت شد`) }} remove={() => setPdel(pdetail)} />
       <Dialog open={!!pdel} title="حذف نماد" text={`آیا از حذف نماد «${pdel ?? ''}» از «${plist.name}» مطمئن هستید؟`} okText="حذف" danger
@@ -396,6 +397,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
 
 // manage lists: pick with a radio, rename inline, drag the handle to reorder, add from a dashed row; "تایید" applies the pick
 function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دیده‌بان', extra }) {
+  const lk = kind === 'پرتفوی' ? 'port' : 'watch'
   const [pick, setPick] = useState(cur)
   const [edit, setEdit] = useState(null), [name, setName] = useState('')
   const [adding, setAdding] = useState(false), [newName, setNewName] = useState('')
@@ -406,7 +408,7 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
   const confirmDel = () => { const rest = lists.filter((l) => l.id !== delId); setLists(rest); if (pick === delId) setPick(rest[0].id); if (cur === delId) setCur(rest[0].id); setDelId(null) }
   const field = 'h-9 min-w-0 flex-1 rounded-lg border border-brand/50 bg-surface2 px-3 text-sm outline-none'
   return (
-    <Modal side open={open} title={kind === 'پرتفوی' ? 'پرتفوی‌ها' : 'دیده‌بان‌ها'} onClose={close}
+    <Modal side open={open} title={`${kind === 'پرتفوی' ? 'پرتفوی‌ها' : 'دیده‌بان‌ها'} (${limitText(lk, lists.length)})`} onClose={close}
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { setCur(pick); close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">تایید</motion.button>}>
       <Reorder.Group axis="y" values={lists} onReorder={setLists} className="select-none space-y-2">
         {lists.map((l) => <ListRow key={l.id} l={l} on={pick === l.id} pick={() => setPick(l.id)} editing={edit === l.id}
@@ -422,7 +424,7 @@ function ListsSheet({ open, close, lists, setLists, cur, setCur, kind = 'دید�
             <button onClick={() => { setAdding(false); setNewName('') }} aria-label="انصراف" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button>
           </motion.div>
         ) : (
-          <motion.button key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .15 }} onClick={() => setAdding(true)}
+          <motion.button key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .15 }} onClick={() => !atLimit(lk, lists.length) && setAdding(true)}
             className="absolute inset-0 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-line text-sm text-muted transition-colors hover:border-brand/60 hover:text-brand-light">
             {I.plus} {kind === 'پرتفوی' ? 'پرتفوی جدید' : 'دیده‌بان جدید'}
           </motion.button>
@@ -473,7 +475,7 @@ function PortAddSheet({ open, close, name, have, onAdd }) {
     <Modal side open={open} title={pick ? `افزودن ${pick.s}` : `افزودن نماد به «${name}»`} onClose={close}
       actions={pick && <>
         <button onClick={() => setPick(null)} className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:bg-surface2">بازگشت</button>
-        <button disabled={!ok} onClick={() => { onAdd(pick.s, { q: num(n), avg: num(price), date }); close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">افزودن به پرتفوی</button>
+        <button disabled={!ok} onClick={() => { if (onAdd(pick.s, { q: num(n), avg: num(price), date }) !== false) close() }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">افزودن به پرتفوی</button>
       </>}>
       {!pick ? <>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد..." className={`mb-3 ${field}`} />
@@ -548,11 +550,11 @@ function AddSheet({ open, close, items, setItems, name, say }) {
   const [q, setQ] = useState('')
   const found = SYMBOLS.filter((x) => x.s.includes(q) || x.n.includes(q))
   return (
-    <Modal side open={open} title={`افزودن نماد به «${name}»`} onClose={close} closeText="تایید" primary>
+    <Modal side open={open} title={`افزودن نماد به «${name}» (${limitText('watchCap', items.length)})`} onClose={close} closeText="تایید" primary>
       <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد..." className="mb-3 h-11 w-full rounded-xl border border-line bg-surface2/50 px-4 text-sm outline-none focus:border-brand/60" />
       <div className="space-y-1">
         {found.map((x) => { const on = items.includes(x.s); return (
-          <button key={x.s} onClick={() => { setItems(on ? items.filter((s) => s !== x.s) : [...items, x.s]); say(on ? `نماد ${x.s} از ${name} حذف شد` : `نماد ${x.s} به ${name} اضافه شد`) }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm hover:bg-surface2">
+          <button key={x.s} onClick={() => { if (!on && atLimit('watchCap', items.length)) return; setItems(on ? items.filter((s) => s !== x.s) : [...items, x.s]); say(on ? `نماد ${x.s} از ${name} حذف شد` : `نماد ${x.s} به ${name} اضافه شد`) }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm hover:bg-surface2">
             <span className={`grid h-5 w-5 place-items-center rounded-md border text-[11px] ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{on && '✓'}</span>
             <b>{x.s}</b><span className="truncate text-xs text-muted">{x.n}</span>
           </button>) })}
@@ -588,7 +590,7 @@ function StrategySheet({ open, close, target, onRun }) {
   const cur = STRATS.find((x) => x[0] === pick)
   return (
     <Modal side open={open} title="اجرای استراتژی" onClose={close}
-      actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { onRun(cur[1], target.items.length); close() }} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">{I.play} اجرا روی «{target.name}» ({fa(target.items.length)} نماد)</motion.button>}>
+      actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { if (spend('listRun')) return; onRun(cur[1], target.items.length); close() }} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">{I.play} اجرا روی «{target.name}» ({fa(target.items.length)} نماد)</motion.button>}>
       <div className="space-y-2">
         {STRATS.map(([k, t, d]) => (
           <button key={k} onClick={() => setPick(k)} className={`flex w-full items-start gap-3 rounded-xl border p-3 text-right transition-colors ${pick === k ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/30'}`}>

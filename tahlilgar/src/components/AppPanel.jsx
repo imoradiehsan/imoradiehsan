@@ -1,4 +1,5 @@
 import Gate from './Gate'
+import { atLimit } from '../data/session'
 import Tooltip from './Tooltip'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from './Toast'
@@ -82,7 +83,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   useEffect(() => { if (tab === 'ind' && !indView) setIndView({ name: 'فلزات اساسی', mode: 'list' }) }, [tab])
   useEffect(() => { setAlertIntro?.(tab === 'alert' && alerts.length === 0) }, [tab, alerts.length])
   useEffect(() => { if (alertReq) { setDir(1); setTimeout(() => setStack([{ k: 'newAlert', title: 'هشدار جدید', a: alertReq.preset }]), 0) } }, [alertReq])
-  const saveAlert = (a) => { setAlerts((al) => (al.some((b) => b.id === a.id) ? al.map((b) => (b.id === a.id ? a : b)) : [...al, a])); back() }
+  const saveAlert = (a) => { if (!alerts.some((b) => b.id === a.id) && atLimit('alert', alerts.length)) return false; setAlerts((al) => (al.some((b) => b.id === a.id) ? al.map((b) => (b.id === a.id ? a : b)) : [...al, a])); back() }
   useEffect(() => {
     const f = (e) => { window.dispatchEvent(new CustomEvent('open-page', { detail: 'social' })); setTimeout(() => { setDir(1); setStack([{ k: 'uprof', u: e.detail, title: e.detail }]) }, 60) }
     window.addEventListener('open-user', f); return () => window.removeEventListener('open-user', f)
@@ -196,7 +197,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             ) : tab === 'ind' ? (
               <IndustryList active={indView} onPick={(name, mode) => setIndView({ name, mode })} />
             ) : (
-              tab === 'alert' && <Gate k="alert" name="هشدار" compact><AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} /></Gate>
+              tab === 'alert' && <Gate k="alert" name="هشدار" compact><AlertsHome sym={sym} setSym={setSym} list={alerts} setList={setAlerts} add={() => !atLimit('alert', alerts.length) && push({ k: 'newAlert', title: 'هشدار جدید' })} edit={(i) => push({ k: 'newAlert', title: 'ویرایش هشدار', a: alerts[i] })} /></Gate>
             )}
           </motion.div>
         </>
