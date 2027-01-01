@@ -298,7 +298,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
               <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br ${PLAN_GRAD[sess.plan]} px-3 pb-2.5 pt-3 text-white transition hover:brightness-105`}>
-                <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
+                <i aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgba(255,255,255,.22),transparent_60%)]" />
                 <div className="relative flex items-center gap-2.5">
                   <img src={avatarUri('احسان مرادی')} alt="" className="h-10 w-10 shrink-0 rounded-full ring-2 ring-white/40" />
                   <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan !== 'free' && <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>}{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
