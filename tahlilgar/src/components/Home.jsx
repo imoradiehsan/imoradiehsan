@@ -1,3 +1,4 @@
+import Avatar from './Avatar'
 import { holidayOf } from '../data/holidays'
 import GL from './glyphs'
 import { jp, MONTHS, TODAY } from '../data/jalali'
@@ -304,7 +305,7 @@ function Ideas() {
             <div className="p-3">
               <b className="line-clamp-2 h-10 text-xs leading-5 transition-colors group-hover:text-brand-light">{t}</b>
               <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
-                <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-[10px] font-bold text-white">{u[0]}</span>{u}</span>
+                <span className="flex items-center gap-1.5"><Avatar name={u} size={24} />{u}</span>
                 <span className="num">♥ {fa(likes)} · {when}</span>
               </div>
             </div>

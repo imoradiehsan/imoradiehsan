@@ -2,6 +2,7 @@ import GL from './glyphs'
 import BackButton, { useNavHistory } from './NavBack'
 import PlanDisc from './PlanDisc'
 import { avatarUri } from '../data/avatar'
+import Avatar from './Avatar'
 import { atLimit, spend } from '../data/session'
 import { OptionView } from './Option'
 import { ico as _ico } from './Icon'
@@ -24,7 +25,7 @@ import { IndustryView } from './Industry'
 import { TOOLS, TOOL_KEYS, selectTool, ToolView, useTools, restoreTool, MENU_TOOLS, toolTitle, PairIcon, Disc } from './Tools'
 import CloseIcon from './CloseIcon'
 import { motion, AnimatePresence } from 'framer-motion'
-import { InfoSquare, ChevronDown, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
+import { InfoSquare, Star, Notification, EditSquare, Search, TwoUsers, Discovery, Category, InfoCircle, Graph, TimeCircle, People, Work, Chart, Paper, Activity, Chat, Show } from 'react-iconly'
 import TVChart, { makeBars } from './TVChart'
 import { useSort, SortHead } from './sort'
 import SRChart from './SRChart'
@@ -295,8 +296,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <nav className="hidden items-center gap-0.5 lg:flex">
           {MENUS.map(([t, items]) => (
             <div key={t} className="relative" {...hover(t)}>
-              <button onClick={() => setMenu(t)} className={`flex items-center gap-1 whitespace-nowrap rounded-lg py-2 text-sm transition-colors ${tightH ? 'px-1.5' : 'px-2.5'} ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
-                {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
+              <button onClick={() => setMenu(t)} aria-haspopup="menu" aria-expanded={menu === t} className={`flex items-center whitespace-nowrap rounded-lg py-2 text-sm transition-colors ${tightH ? 'px-2.5' : 'px-3.5'} ${menu === t ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink'}`}>
+                {t}
               </button>
               <AnimatePresence>{menu === t && (
                 <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} ref={(el) => { if (!el) return; el.style.right = '0px'; const box = el.closest('section')?.getBoundingClientRect() || { left: 0, right: innerWidth }; if (el.offsetWidth > 700 && box.right - box.left < 860) { el.style.width = '560px'; el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))' } const r = el.getBoundingClientRect(); const lack = box.left + 12 - r.left; if (lack > 0) el.style.right = -Math.min(lack, Math.max(0, box.right - 12 - r.right)) + 'px' }} className={`absolute right-0 top-11 z-50 grid max-h-[calc(100vh-130px)] max-w-[calc(100vw-24px)] overflow-y-auto gap-x-2 gap-y-1 rounded-2xl border border-line bg-surface p-3 shadow-2xl glass ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
@@ -316,7 +317,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <div className="flex items-center gap-3 justify-self-end">
         {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
-          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" />{newMsgs > 0 && <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}</button>
+          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-10 w-10 place-items-center rounded-full"><Avatar me size={40} />{newMsgs > 0 && <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}</button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}

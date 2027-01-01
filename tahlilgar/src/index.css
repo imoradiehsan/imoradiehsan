@@ -124,6 +124,16 @@ html.en-digits .num { font-feature-settings: "tnum"; }
   .glass.toast-glass { background-color: rgb(var(--surface2) / .86) !important; }
   :root:not(.dark) .glass.toast-glass { background-color: rgb(255 255 255 / .9) !important; }
 }
+/* the one tooltip surface (labels, explanations, chart hover cards). Nearly solid, so coloured cells behind never tint it */
+.tip, .tip-arrow { background-color: rgb(var(--surface2)); border-color: rgb(var(--line)); border-style: solid; }
+.tip { border-width: 1px; border-radius: 12px; color: rgb(var(--ink)); text-align: right; box-shadow: 0 12px 28px -8px rgb(0 0 0 / .5); }
+:root:not(.dark) .tip, :root:not(.dark) .tip-arrow { background-color: #fff; }
+:root:not(.dark) .tip { box-shadow: 0 12px 28px -10px rgb(15 30 80 / .28); }
+/* current-plan banner: the line pattern drifts slowly */
+.plan-weave { opacity: .55; -webkit-mask-image: linear-gradient(to right, #000 45%, transparent); mask-image: linear-gradient(to right, #000 45%, transparent); }
+.plan-weave path { animation: weave 9s ease-in-out infinite alternate; }
+@keyframes weave { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { .plan-weave path { animation: none; } }
 /* side drawers hold long text over the dimmed page: same blur, a little more tint */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass.glass-drawer { background-color: rgb(var(--surface) / .9) !important; }

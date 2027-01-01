@@ -33,7 +33,7 @@ const price = (pl, per) => { if (pl.no?.includes(per)) return null; const [, , m
 const T = (n) => fa(n) + ' تومان'
 const Check = ({ c = 'text-up' }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d={GL.check} /></svg>
 
-/* plan under the pointer, shown in the app panel's «اشتراک من» view */
+/* plan under the pointer, shown in the app panel's «مقایسه اشتراک‌ها» view */
 let hov = null
 const hsubs = new Set()
 export const setHoverPlan = (k) => { if (hov !== k) { hov = k; hsubs.forEach((f) => f()) } }
@@ -234,6 +234,29 @@ export function CompareTable() {
   )
 }
 
+// current plan: woven line pattern and a large crown in the plan's colour, with the days left as a bar (of a 3-month period)
+function PlanBanner({ c }) {
+  const total = Math.max(90, c.days), left = Math.round(c.days / total * 100)
+  return (
+    <div className={`plan-banner relative overflow-hidden rounded-2xl bg-gradient-to-bl ${PLAN_GRAD[c.k]} px-5 py-4 text-white`}>
+      <i aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/40 via-black/25 to-black/10" />
+      <svg aria-hidden className="plan-weave pointer-events-none absolute inset-y-0 left-0 h-full w-3/5" preserveAspectRatio="xMinYMid slice" viewBox="0 0 420 100" fill="none" stroke="#fff" strokeWidth="1">
+        {Array.from({ length: 13 }, (_, n) => <path key={n} opacity={.5 - n * .025} d={`M-60 ${-20 + n * 11} C 40 ${-50 + n * 14}, 110 ${60 + n * 6}, 210 ${10 + n * 9} S 380 ${-30 + n * 13}, 480 ${30 + n * 8}`} />)}
+      </svg>
+      <svg aria-hidden className="pointer-events-none absolute -bottom-7 left-28 -rotate-12 opacity-15" width="124" height="124" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg>
+      <div className="relative flex items-center gap-3.5">
+        <PlanDisc k={c.k} size={44} flat className="relative shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></PlanDisc>
+        <div className="min-w-0 flex-1">
+          <b className="block truncate text-base font-black">اشتراک {PLAN_NAMES[c.k]}</b>
+          <span className="block truncate text-xs text-white/90">فعال تا <span className="num">{c.expires}</span></span>
+        </div>
+        <span className="shrink-0 text-left text-xs text-white/90"><b className="num block text-2xl font-black leading-7 text-white">{fa(c.days)}</b>روز مانده</span>
+      </div>
+      <div className="relative mt-3.5 h-1.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-label="روزهای باقی‌مانده اشتراک" aria-valuenow={left} aria-valuemin={0} aria-valuemax={100}><i className="block h-full rounded-full bg-white" style={{ width: `${left}%` }} /></div>
+    </div>
+  )
+}
+
 export default function Subscription() {
   const CURRENT = useCurrent()
   const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
@@ -241,11 +264,7 @@ export default function Subscription() {
     <div className="scroll-y h-full">
       <div className="w-full space-y-4 px-6 pb-6 pt-2">
         {/* current plan: one slim line */}
-        {CURRENT ? <div className={`relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br ${PLAN_GRAD[CURRENT.k]} px-4 py-3 text-white`}>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/20"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></span>
-          <span className="min-w-0 flex-1 truncate text-sm">اشتراک <b>{PLAN_NAMES[CURRENT.k]}</b> <span className="text-xs text-white/85">· تا <span className="num">{CURRENT.expires}</span></span></span>
-          <span className="shrink-0 text-xs text-white/85"><b className="num text-sm text-white">{fa(CURRENT.days)}</b> روز مانده</span>
-        </div> : <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
+        {CURRENT ? <PlanBanner c={CURRENT} /> : <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.crown} /></svg></span>
           <span className="min-w-0 flex-1 text-sm">اشتراک فعالی ندارید <span className="text-xs text-muted">· یکی از پلن‌های زیر را انتخاب کنید</span></span>
         </div>}

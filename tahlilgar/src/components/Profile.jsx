@@ -1,6 +1,5 @@
 import GL from './glyphs'
-import { avatarUri } from '../data/avatar'
-import PlanRing, { tierOf } from './PlanRing'
+import Avatar from './Avatar'
 import { ico as _ico } from './Icon'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
@@ -22,10 +21,6 @@ let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'احسا
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
-const Avatar_ = ({ n, s = 40 }) => (
-  <img src={avatarUri(n)} alt="" width={s} height={s} className="shrink-0 rounded-full" style={{ width: s, height: s }} />
-)
-const Avatar = ({ n, s = 40, img, me: isMe }) => <PlanRing tier={tierOf(n, isMe || n === 'احسان مرادی')} size={s}><Avatar_ n={n} s={s} img={img} /></PlanRing>
 const openUser = (u) => (e) => { e?.stopPropagation(); window.dispatchEvent(new CustomEvent('open-user', { detail: u })) }
 const TONES = ['bg-gradient-to-br from-emerald-500 to-teal-700', 'bg-gradient-to-br from-amber-400 to-orange-600', 'bg-gradient-to-br from-pink-500 to-rose-700', 'bg-gradient-to-br from-violet-500 to-indigo-700', 'bg-surface2 !text-muted']
 
@@ -53,7 +48,7 @@ export function FollowSheet({ u, counts, tab, onTab, onClose }) {
       {!list.length ? <div className="grid h-48 place-items-center text-center text-sm text-muted">{tab === 'in' ? 'هنوز کسی دنبال نکرده است' : 'هنوز کسی را دنبال نکرده است'}</div>
         : <div className="-mx-2">{list.map((x, i) => (
           <div key={x} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface2">
-            <button onClick={(e) => { onClose(); openUser(x)(e) }} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar n={x} s={38} img={TONES[i % TONES.length]} /><span className="min-w-0"><b className="block truncate text-sm">{x}</b><span className="text-[11px] text-muted">{fa((seed * (i + 3)) % 400 + 5)} دنبال‌کننده</span></span></button>
+            <button onClick={(e) => { onClose(); openUser(x)(e) }} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar name={x} size={38} /><span className="min-w-0"><b className="block truncate text-sm">{x}</b><span className="text-[11px] text-muted">{fa((seed * (i + 3)) % 400 + 5)} دنبال‌کننده</span></span></button>
             <button onClick={() => { const was = !!fol[x]; setFol({ ...fol, [x]: !was }); toast.follow(x, was, () => setFol((f) => ({ ...f, [x]: true }))) }} className={`h-8 shrink-0 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[x] ? 'border border-line text-muted' : 'bg-brand text-white hover:bg-brand-dark'}`}>{fol[x] ? 'دنبال شده' : 'دنبال کردن'}</button>
           </div>))}
           {n > list.length && <div className="py-3 text-center text-[11px] text-muted">و {fa(n - list.length)} نفر دیگر</div>}</div>}
@@ -72,7 +67,7 @@ export function ProfileSide({ push }) {
       <div className={`${card} overflow-hidden text-center`}>
         <div className="relative h-20 overflow-hidden bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /><i aria-hidden className="absolute right-10 top-8 h-16 w-16 rounded-full bg-white/10" /></div>
         <div className="relative -mt-10 px-4 pb-4">
-          <div className="mx-auto w-fit rounded-full p-1 bg-surface dark:bg-card"><Avatar n={me.name} s={76} /></div>
+          <div className="mx-auto w-fit rounded-full p-1 bg-surface dark:bg-card"><Avatar me name={me.name} size={76} /></div>
           <b className="mt-2 flex items-center justify-center gap-1 text-base">{me.name}<svg width="18" height="18" viewBox="0 0 24 24" aria-label="تأییدشده" className="shrink-0"><path fill="#3C7CFF" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z" /><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
           <p className="mx-auto mt-1 max-w-[260px] text-xs leading-6 text-muted">{me.bio}</p>
           <div className="mt-4 grid grid-cols-4">{stats.map(([t, v], i) => i < 2 ? <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>
@@ -92,7 +87,7 @@ export function ProfileSide({ push }) {
       <Modal side open={edit} onClose={() => setEdit(false)} title="ویرایش پروفایل"
         actions={<><button disabled={!okName} onClick={() => { setSt({ me: draft }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button></>}>
         <div className="space-y-4 text-sm">
-          <div className="flex items-center gap-3"><Avatar n={draft.name || '؟'} s={56} /><button onClick={() => toast('در نسخه نهایی، انتخاب تصویر باز می‌شود', 'info')} className="text-sm font-bold text-brand-light">تغییر تصویر پروفایل</button></div>
+          <div className="flex items-center gap-3"><Avatar me name={draft.name} size={56} /><button onClick={() => toast('در نسخه نهایی، انتخاب تصویر باز می‌شود', 'info')} className="text-sm font-bold text-brand-light">تغییر تصویر پروفایل</button></div>
           <div><label className="mb-1.5 block text-xs font-bold">نام کاربری</label>
             <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 outline-none focus:border-brand/60" />
             <ul className="mt-2 space-y-1 text-[11px] leading-5 text-muted"><li>• نام کاربری تا یک ماه قابل تعویض نیست.</li><li className={draft.name && !okName ? 'text-down' : ''}>• حداقل ۳ حرف و فقط حروف فارسی و انگلیسی، اعداد و _</li></ul></div>
@@ -110,7 +105,7 @@ export function DmList() {
   return (
     <div className="scroll-y h-full p-2">{DMS.map((x) => (
       <button key={x.u} onClick={() => setSt({ chat: x.u })} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-right transition-colors ${chat === x.u ? 'bg-brand/10' : 'hover:bg-surface2'}`}>
-        <span role="button" title="مشاهده پروفایل" onClick={openUser(x.u)}><Avatar n={x.u} s={40} img={x.tone} /></span>
+        <span role="button" title="مشاهده پروفایل" onClick={openUser(x.u)}><Avatar name={x.u} size={40} /></span>
         <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{x.u}</b><span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">{x.fresh && <i className="h-1.5 w-1.5 rounded-full bg-brand" />}{x.d}</span></span>
           <span className={`mt-0.5 block truncate text-xs ${x.fresh ? 'text-ink' : 'text-muted'}`}>{x.m}</span></span>
       </button>))}</div>
@@ -126,7 +121,7 @@ export function UserSearch({ push }) {
         {ico(Search, 18)}<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="نام کاربری را جستجو کنید…" className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" /></label></div>
       <div className="scroll-y min-h-0 flex-1 p-2">{list.map((u, i) => (
         <div key={u} className="flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-surface2">
-          <button onClick={() => push({ k: 'uprof', u, tone: TONES[i % TONES.length], title: u })} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar n={u} s={36} img={TONES[i % TONES.length]} /><b className="flex-1 truncate text-sm">{u}</b></button>
+          <button onClick={() => push({ k: 'uprof', u, tone: TONES[i % TONES.length], title: u })} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar name={u} size={36} /><b className="flex-1 truncate text-sm">{u}</b></button>
           <button onClick={() => { const was = !!fol[u]; setFol({ ...fol, [u]: !was }); toast.follow(u, was, () => setFol((f) => ({ ...f, [u]: true }))) }} className={`h-8 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[u] ? 'border border-line text-muted' : 'bg-brand text-white'}`}>{fol[u] ? 'دنبال شده' : 'دنبال کردن'}</button>
         </div>))}
         {!list.length && <div className="grid h-32 place-items-center text-xs text-muted">کاربری پیدا نشد</div>}</div>
@@ -147,7 +142,7 @@ export function UserProfile({ u, tone, back }) {
       <div className={`${card} overflow-hidden text-center`}>
         <div className="relative h-20 overflow-hidden bg-gradient-to-l from-brand-light via-brand to-brand-dark"><i aria-hidden className="absolute -left-6 -top-10 h-28 w-28 rounded-full bg-white/10" /></div>
         <div className="relative -mt-10 px-4 pb-4">
-          <div className="mx-auto w-fit rounded-full bg-surface p-1 dark:bg-card"><Avatar n={u} s={76} img={tone} /></div>
+          <div className="mx-auto w-fit rounded-full bg-surface p-1 dark:bg-card"><Avatar name={u} size={76} /></div>
           <b className="mt-2 block text-base">{u}</b>
           {isBlocked && <span className="mt-1 inline-block rounded-full bg-down/15 px-2 py-0.5 text-[11px] font-bold text-down">مسدود شده</span>}
           <div className="mt-4 grid grid-cols-4">{stats.map(([t, v], i) => i < 2 ? <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>
@@ -182,7 +177,7 @@ export function Blocked() {
   if (blocked.length) return (
     <div className="scroll-y h-full p-2">{blocked.map((u, i) => (
       <div key={u} className="flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-surface2">
-        <Avatar n={u} s={36} img={TONES[i % TONES.length]} /><b className="flex-1 truncate text-sm">{u}</b>
+        <Avatar name={u} size={36} /><b className="flex-1 truncate text-sm">{u}</b>
         <button onClick={() => { setSt({ blocked: blocked.filter((x) => x !== u) }); toast('کاربر از حالت مسدود خارج شد') }} className="h-8 rounded-lg border border-line px-3.5 text-xs font-bold hover:bg-surface2">رفع مسدودی</button>
       </div>))}</div>
   )
@@ -225,7 +220,7 @@ function PostSheet({ p, open, onClose }) {
   return (
     <Modal side open={open} onClose={onClose} title="پست">
       <div className="space-y-4 text-sm">
-        <div className="flex items-center gap-3"><Avatar n="ت" s={40} /><span className="flex-1"><b className="block">تحلیل‌گر بورس</b><span className="num text-xs text-muted">{p.d}</span></span></div>
+        <div className="flex items-center gap-3"><Avatar name="ت" size={40} /><span className="flex-1"><b className="block">تحلیل‌گر بورس</b><span className="num text-xs text-muted">{p.d}</span></span></div>
         <p className="whitespace-pre-line leading-7">{text}</p>
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-brand-light to-brand-dark p-5 text-white">
           <i aria-hidden className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
@@ -241,7 +236,7 @@ function PostSheet({ p, open, onClose }) {
           <span className="num mr-auto text-brand-light">{fa(p.v / 1000, 1)}k بازدید</span>
         </div>
         <div className="space-y-3">{cs.map(([u, t], i) => (
-          <div key={i} className="flex gap-2.5"><button title="مشاهده پروفایل" onClick={u === me.name ? undefined : (e) => { onClose(); openUser(u)(e) }} className="self-start"><Avatar n={u} s={32} img={TONES[i % TONES.length]} /></button><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
+          <div key={i} className="flex gap-2.5"><button title="مشاهده پروفایل" onClick={u === me.name ? undefined : (e) => { onClose(); openUser(u)(e) }} className="self-start"><Avatar name={u} size={32} /></button><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
         <div className="sticky bottom-0 flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 focus-within:border-brand">
           <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="نظر خود را بنویسید…" className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted" />
           <button onClick={send} disabled={!v.trim()} className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white disabled:opacity-40">{ico(Send, 18)}</button>
@@ -258,7 +253,7 @@ function Chat_({ u }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 pb-3">
-        <button title="مشاهده پروفایل" onClick={openUser(u)} className="flex flex-1 items-center gap-3 text-right"><Avatar n={u} s={40} img={x.tone} /><span className="flex-1"><b className="block text-sm hover:text-brand-light">{u}</b><span className="text-[11px] text-muted">آخرین بازدید {x.d}</span></span></button>
+        <button title="مشاهده پروفایل" onClick={openUser(u)} className="flex flex-1 items-center gap-3 text-right"><Avatar name={u} size={40} /><span className="flex-1"><b className="block text-sm hover:text-brand-light">{u}</b><span className="text-[11px] text-muted">آخرین بازدید {x.d}</span></span></button>
         <button onClick={() => setSt({ chat: null })} className="h-9 rounded-xl border border-line px-3 text-xs font-bold hover:bg-surface2">بستن گفت‌وگو</button>
       </div>
       <div className="scroll-y min-h-0 flex-1"><div className="space-y-2 px-5 py-4">{!msgs.length && <div className="grid h-48 place-items-center text-center"><div><b className="block text-sm">گفت‌وگو با {u}</b><span className="mt-1 block text-xs text-muted">اولین پیام خود را بنویسید</span></div></div>}{msgs.map((m, i) => (

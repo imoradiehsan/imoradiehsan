@@ -1,8 +1,7 @@
 import GL from './glyphs'
 import { needPlan } from '../data/session'
 import { spend } from '../data/session'
-import { avatarUri } from '../data/avatar'
-import PlanRing, { tierOf } from './PlanRing'
+import Avatar from './Avatar'
 import { FAB_TEXT } from './Fab'
 import { createPortal } from 'react-dom'
 // نظرات نماد: استوری‌ها، تب‌های آخرین/برگزیده/تحلیل، کارت نظر با لایک/دیس‌لایک، منو، گزارش، نوشتن نظر
@@ -16,10 +15,6 @@ import EmptyState from './Empty'
 import ActionMenu, { MI } from './ActionMenu'
 
 const COLORS = ['#2E62FF', '#14B8A6', '#F59E0B', '#A855F7', '#EC4899', '#22C55E', '#0EA5E9']
-const Avatar_ = ({ name, size = 40 }) => (
-  <img src={avatarUri(name)} alt="" width={size} height={size} className="shrink-0 rounded-full" style={{ width: size, height: size }} />
-)
-const Avatar = ({ name, size = 40 }) => <PlanRing tier={tierOf(name, name === 'احسان' || name === ME)} size={size}><Avatar_ name={name} size={size} /></PlanRing>
 // story ring: a thin line with a clear gap to the photo; grey once the story is seen
 // (cut with a mask, so the line is equally thick all the way round at any screen scale)
 const ringCut = 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))'
@@ -94,7 +89,7 @@ export function Post({ p, me, onMenu, toggle, inThread }) {
     <motion.article onContextMenu={(e) => { if (!onMenu || String(window.getSelection()) || e.target.closest('input, textarea, a[href]')) return; e.preventDefault(); onMenu(p, { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4">
       <div className="flex items-start gap-3">
         <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u }))} title="مشاهده پروفایل" className="flex min-w-0 flex-1 items-start gap-3 text-right">
-        <Avatar name={p.u} />
+        <Avatar name={p.u} me={p.u === ME} />
         <div className="min-w-0 flex-1">
           <b className="block truncate text-right hover:text-brand-light"><bdi>{p.u}</bdi></b>
           <span className="num text-xs text-muted">{p.edited ? 'ویرایش شده: ' : ''}{p.d}</span>
@@ -153,7 +148,7 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
           return (
             <div key={r.id} className="px-4 py-3.5" onContextMenu={(e) => { if (String(window.getSelection())) return; e.preventDefault(); setMenu({ r, rect: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY } }) }}>
               <div className="flex items-start gap-3">
-                <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: r.u }))} title="مشاهده پروفایل"><Avatar name={r.u} /></button>
+                <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: r.u }))} title="مشاهده پروفایل"><Avatar name={r.u} me={r.u === ME} /></button>
                 <div className="min-w-0 flex-1">
                   <b className="block text-sm"><bdi>{r.u}</bdi></b>
                   {r.q && <div className="mt-1.5 truncate rounded-lg bg-surface2/60 px-2.5 py-1.5 text-xs text-muted"><b className="text-ink/80"><bdi>{r.q.u}</bdi>:</b> {r.q.t}</div>}
@@ -185,7 +180,7 @@ function Preview({ st, onClick }) {
       className="relative hidden h-[min(56vh,440px)] w-48 shrink-0 overflow-hidden rounded-2xl opacity-60 transition-opacity hover:opacity-90 lg:block" style={{ background: `linear-gradient(160deg, ${st.slides[0][1]}, #0c0c0d)` }}>
       <p className="absolute inset-x-3 top-6 line-clamp-3 text-center text-xs font-bold text-white/70">{st.slides[0][0]}</p>
       <span className="absolute inset-0 grid place-content-center justify-items-center gap-1 bg-black/45 text-white">
-        <StoryRing><Avatar name={st.u} size={64} /></StoryRing>
+        <StoryRing><Avatar me={st.u === ME} name={st.u} size={64} /></StoryRing>
         <b className="text-sm">{st.label}</b><span className="text-xs opacity-80">{st.t}</span>
       </span>
     </button>)
@@ -257,7 +252,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
             {story.slides.map((_, k) => <span key={k} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"><span className="block h-full bg-white" style={{ width: `${k < i ? 100 : k === i ? prog * 100 : 0}%` }} /></span>)}
           </div>
           <div className="absolute inset-x-3 top-6 z-10 flex items-center gap-2 text-white">
-            <button onClick={() => { if (story.u === ME) return; onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="flex min-w-0 shrink items-center gap-2 text-right"><Avatar name={story.u} size={34} /><span className="min-w-0"><b className="block truncate whitespace-nowrap text-sm">{story.label}</b><span className="block whitespace-nowrap text-[11px] opacity-70">{story.t}</span></span></button>
+            <button onClick={() => { if (story.u === ME) return; onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="flex min-w-0 shrink items-center gap-2 text-right"><Avatar me={story.u === ME} name={story.u} size={34} /><span className="min-w-0"><b className="block truncate whitespace-nowrap text-sm">{story.label}</b><span className="block whitespace-nowrap text-[11px] opacity-70">{story.t}</span></span></button>
             {story.u !== ME && <button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('open-user', { detail: story.label })) }} className="mr-1 h-7 shrink-0 whitespace-nowrap rounded-full bg-white/15 px-3 text-[11px] font-bold backdrop-blur hover:bg-white/25">مشاهده پروفایل</button>}
             <span className="flex-1" />
             <button onClick={() => setMuted(!muted)} title={muted ? 'صدا' : 'بی‌صدا'} className={btn}>{muted
