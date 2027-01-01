@@ -353,9 +353,14 @@ function AdCarousel() {
 function Promo({ t, d, cta, k, g, art }) {
   return (
     <motion.button whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`group relative flex flex-1 overflow-hidden rounded-3xl bg-gradient-to-br ${g} p-5 text-right text-white`}>
-      <span className="pointer-events-none absolute -left-5 -top-5 opacity-40 transition-transform duration-300 group-hover:scale-110">{art}</span>
-      <span className="relative mt-auto flex w-full items-end justify-between gap-3">
-        <span><b className="block text-lg leading-7">{t}</b><span className="text-xs text-white/80">{d}</span></span>
+      {/* soft decoration */}
+      <i aria-hidden className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-110" />
+      <i aria-hidden className="pointer-events-none absolute -bottom-14 left-24 h-28 w-28 rounded-full bg-white/[.06]" />
+      <span className="relative mt-auto flex w-full items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.35)] ring-1 ring-white/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">{art}</span>
+          <span className="min-w-0"><b className="block text-lg leading-7">{t}</b><span className="block truncate text-xs text-white/80">{d}</span></span>
+        </span>
         <span className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-white px-4 text-xs font-bold text-[#14161c] shadow-lg transition-transform group-hover:-translate-x-1">{cta}<ChevronLeft set="light" size={14} primaryColor="currentColor" /></span>
       </span>
     </motion.button>
@@ -363,9 +368,9 @@ function Promo({ t, d, cta, k, g, art }) {
 }
 const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="m4 9 3.5 3L12 6l4.5 6L20 9l-1.5 9h-13z" fill="white" fillOpacity=".85" /><path d="M5.5 18h13" stroke="white" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" /></svg>
 const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M5 16l4-4 3 3 6-7" stroke="white" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="18" cy="8" r="1.6" fill="white" /><path d="M5 19h14" stroke="white" strokeOpacity=".5" strokeWidth="1.2" strokeLinecap="round" /></svg>
-const ART_MAP = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><rect x="5" y="5" width="7" height="8" rx="1" fill="white" fillOpacity=".85" /><rect x="13" y="5" width="6" height="5" rx="1" fill="white" fillOpacity=".55" /><rect x="13" y="11" width="6" height="8" rx="1" fill="white" fillOpacity=".7" /><rect x="5" y="14" width="7" height="5" rx="1" fill="white" fillOpacity=".45" /></svg>
-const ART_FEED = <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M8.5 13.5l2-2 2 1.5 3-3.5" /></svg>
-const ART_TREND = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M6 18v-4M10 18v-7M14 18v-5M18 18V7" stroke="white" strokeOpacity=".85" strokeWidth="2.2" strokeLinecap="round" /></svg>
+const ART_MAP = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="10" height="11" rx="2.2" fill="white" /><rect x="14.5" y="3" width="6.5" height="6.5" rx="2" fill="white" fillOpacity=".55" /><rect x="14.5" y="11" width="6.5" height="10" rx="2" fill="white" fillOpacity=".8" /><rect x="3" y="15.5" width="10" height="5.5" rx="2" fill="white" fillOpacity=".45" /></svg>
+const ART_FEED = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.6.5-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="white" fillOpacity=".3" stroke="white" strokeWidth="1.6" strokeLinejoin="round" /><path d="m7.5 11.5 2.5-2.5 2 1.8 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const ART_TREND = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 17.5 8.5 12l3.5 3.5L20 7.5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M15 7.5h5v5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M3 21h18" stroke="white" strokeOpacity=".45" strokeWidth="1.6" strokeLinecap="round" /></svg>
 function MiniMap() {
   const t = useTick()
   const groups = useMemo(() => { const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x) }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length).slice(0, 6) }, [])
@@ -401,9 +406,9 @@ function TopPromos() {
       <AdCarousel />
       <div className="relative min-h-[320px] lg:min-h-0">
         <div className="absolute inset-0 flex flex-col gap-3">
-          <Promo k="map" t="نقشه بازار" d="کل بازار را در یک نگاه ببینید" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} />
-          <Promo k="trend" t="روند بازار" d="ورود و خروج پول را دنبال کنید" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} />
-          <Promo k="feed" t="تحلیل‌ها" d="تحلیل‌ها و نظرات دنبال‌شده‌ها" cta="مشاهده" g="from-[#9333EA] via-[#7C3AED] to-[#4C1D95]" art={ART_FEED} />
+          <Promo k="map" t="نقشه بازار" d="کل بازار در یک نگاه" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} />
+          <Promo k="trend" t="روند بازار" d="ورود و خروج پول" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} />
+          <Promo k="feed" t="تحلیل‌ها" d="تحلیل‌ها و دنبال‌شده‌ها" cta="مشاهده" g="from-[#9333EA] via-[#7C3AED] to-[#4C1D95]" art={ART_FEED} />
         </div>
       </div>
     </div>
