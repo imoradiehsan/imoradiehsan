@@ -1,18 +1,19 @@
 import GL from './glyphs'
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { fa } from '../data/market'
 import { atLimit } from '../data/session'
 import { watchLists } from '../data/lists'
 import { notes as noteStore, noteDate } from '../data/notes'
 import { toast } from './Toast'
-import Floating from './Floating'
 import EmptyState from './Empty'
 import ActionMenu from './ActionMenu'
 import { Modal } from './SitePanel'
 
 const G = ({ d, s = 18, fill }) => <svg width={s} height={s} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const IconBtn = ({ on, children, ...p }) => <motion.button whileTap={{ scale: .85 }} {...p} className={`relative grid h-9 w-9 place-items-center rounded-xl transition-colors hover:bg-surface2 ${on ? 'text-amber-400' : 'text-muted hover:text-ink'}`}>{children}</motion.button>
+
+const primary = 'flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-40'
 
 /* ---------- star: choose which watchlists hold this symbol ---------- */
 export function WatchStar({ s }) {
@@ -36,31 +37,22 @@ export function WatchStar({ s }) {
     toast(`«${n}» ساخته شد و ${s} در آن قرار گرفت`)
   }
   return (
-    <div className="relative">
-      <IconBtn on={saved} onClick={() => setOpen((v) => !v)} title={saved ? 'ذخیره شده در دیده‌بان' : 'ذخیره در دیده‌بان'} aria-expanded={open}><G d={saved ? GL['star-filled'] : GL.star} fill={saved} s={20} /></IconBtn>
-      <AnimatePresence>{open && (
-        <Floating gap={8} onClose={() => setOpen(false)} className="w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
-          <div className="px-2 pb-2 pt-1 text-sm font-bold">ذخیره {s} در دیده‌بان</div>
-          <div className="scroll-y max-h-60">
-            {lists.map((l) => { const on = l.items.includes(s); return (
-              <button key={l.id} role="checkbox" aria-checked={on} onClick={() => flip(l)} className="flex h-11 w-full items-center gap-2 rounded-xl px-2 text-right text-sm transition-colors hover:bg-surface2">
-                <span className="min-w-0 flex-1 truncate">{l.name} <span className="num text-xs text-muted">({fa(l.items.length)})</span></span>
-                <motion.span key={on} initial={{ scale: .6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }} className={on ? 'text-amber-400' : 'text-muted'}><G d={on ? GL['star-filled'] : GL.star} fill={on} /></motion.span>
-              </button>) })}
-          </div>
-          <div className="mt-1 border-t border-line pt-1">
-            {adding ? (
-              <div className="flex h-11 items-center gap-2 px-1">
-                <input autoFocus value={name} maxLength={30} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') create(); if (e.key === 'Escape') { e.stopPropagation(); setAdding(false); setName('') } }} placeholder="نام دیده‌بان" className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2/50 px-3 text-sm outline-none focus:border-brand" />
-                <button onClick={create} disabled={!name.trim()} className="h-9 rounded-lg bg-brand px-3 text-xs font-bold text-white transition-opacity hover:bg-brand-dark disabled:opacity-40">ذخیره</button>
-              </div>
-            ) : (
-              <button onClick={() => { if (atLimit('watch', lists.length)) return setOpen(false); setAdding(true) }} className="flex h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-medium text-brand-light transition-colors hover:bg-brand/10"><G d={GL.plus} />ساخت دیده‌بان جدید</button>
-            )}
-          </div>
-        </Floating>
-      )}</AnimatePresence>
-    </div>
+    <>
+      <IconBtn on={saved} onClick={() => setOpen(true)} title={saved ? 'ذخیره شده در دیده‌بان' : 'ذخیره در دیده‌بان'} aria-haspopup="dialog"><G d={saved ? GL['star-filled'] : GL.star} fill={saved} s={20} /></IconBtn>
+      <Modal side open={open} onClose={() => setOpen(false)} title={`ذخیره ${s} در دیده‌بان`}
+        actions={adding
+          ? <><button onClick={create} disabled={!name.trim()} className={primary}>ساخت و ذخیره</button><button onClick={() => { setAdding(false); setName('') }} className="h-11 flex-1 rounded-xl border border-line text-sm font-bold transition-colors hover:bg-surface2">انصراف</button></>
+          : <button onClick={() => { if (atLimit('watch', lists.length)) return setOpen(false); setAdding(true) }} className={primary}><G d={GL.plus} />ساخت دیده‌بان جدید</button>}>
+        {adding && <input autoFocus value={name} maxLength={30} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') create(); if (e.key === 'Escape') { e.stopPropagation(); setAdding(false); setName('') } }} placeholder="نام دیده‌بان جدید" aria-label="نام دیده‌بان جدید" className="mb-3 h-11 w-full shrink-0 rounded-xl border border-line bg-surface2/40 px-4 text-sm outline-none transition-colors focus:border-brand" />}
+        <div className="divide-y divide-line">
+          {lists.map((l) => { const on = l.items.includes(s); return (
+            <button key={l.id} role="checkbox" aria-checked={on} onClick={() => flip(l)} className="group flex w-full items-center gap-3 py-3.5 text-right">
+              <span className="min-w-0 flex-1"><b className="block truncate text-sm transition-colors group-hover:text-brand-light">{l.name}</b><span className="num mt-0.5 block text-xs text-muted">{fa(l.items.length)} نماد</span></span>
+              <motion.span key={on} initial={{ scale: .6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }} className={`grid h-9 w-9 place-items-center ${on ? 'text-amber-400' : 'text-muted'}`}><G d={on ? GL['star-filled'] : GL.star} fill={on} s={20} /></motion.span>
+            </button>) })}
+        </div>
+      </Modal>
+    </>
   )
 }
 
@@ -87,7 +79,6 @@ export function NotesButton({ s, openSym }) {
   }
   const remove = (n) => { const i = all.indexOf(n); setAll((ns) => ns.filter((x) => x.id !== n.id)); toast('یادداشت حذف شد', 'info', { action: { label: 'بازگرداندن', onClick: () => setAll((ns) => (ns.some((x) => x.id === n.id) ? ns : [...ns.slice(0, i), n, ...ns.slice(i)])) } }) }
   const field = 'w-full rounded-xl border border-line bg-surface2/40 px-4 text-sm outline-none transition-colors focus:border-brand'
-  const primary = 'flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-40'
   return (
     <>
       <IconBtn onClick={show} title={mine.length ? `یادداشت‌ها (${fa(mine.length)})` : 'یادداشت'}><G d={GL.edit} s={20} />
