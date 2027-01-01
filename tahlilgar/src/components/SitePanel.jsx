@@ -169,6 +169,7 @@ let hoverT
 export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndView, openIndustry, sym, dark, setDark, setSym, openApp, alertIntro, newAlert }) {
   const toolSt = useTools()
   const [tab, setTab] = useState('نمای کلی')
+  const symRef = useRef(sym); symRef.current = sym
   const [menu, setMenu] = useState(null)
   useEffect(() => { const f = (e) => setMenu(e.detail); addEventListener('open-menu', f); return () => removeEventListener('open-menu', f) }, [])
   const [navy, setNavy] = useState(() => document.documentElement.classList.contains('navy'))
@@ -244,6 +245,13 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
   const wideH = hw >= 1260, midH = hw >= 980, tightH = hw < 860
   const [srch, setSrch] = useState(false)
+  useEffect(() => {
+    const srch = () => setSrch(true)
+    const alert = () => needPlan('هشدار', 'طلایی') || newAlert?.({ s: symRef.current.s })
+    const open = ({ detail }) => { const { s, tab: t } = typeof detail === 'string' ? { s: detail } : detail; const x = SYMBOLS.find((y) => y.s === s); if (!x) return toast('این نماد صفحه جداگانه ندارد', 'info'); setSym(x); setPage_(null); setTab(t === 'tech' ? 'تکنیکال' : 'نمای کلی') }
+    addEventListener('open-search', srch); addEventListener('sym-alert', alert); addEventListener('open-sym', open)
+    return () => { removeEventListener('open-search', srch); removeEventListener('sym-alert', alert); removeEventListener('open-sym', open) }
+  }, [])
   useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSrch(true) } }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])
   useEffect(() => { const f = (e) => setPage(e.detail); window.addEventListener('open-page', f); return () => window.removeEventListener('open-page', f) }, [])
   useEffect(() => { window.__curPage = page === 'tools' ? 't:' + toolSt.tool : page; window.dispatchEvent(new CustomEvent('page-changed', { detail: window.__curPage })) }, [page, toolSt.tool])
@@ -949,12 +957,13 @@ export function Modal({ open, title, onClose, children, closeText, visible = fal
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className={`fixed inset-0 z-[60] flex ${side ? 'justify-end' : 'items-end justify-center sm:items-center'}`}>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onClose} className={`absolute inset-0 ${side ? 'bg-black/50' : 'bg-black/60'}`} />
+        // the frame never takes clicks itself, so a closing dialog can never leave an invisible layer over the page
+        <div className={`pointer-events-none fixed inset-0 z-[60] flex ${side ? 'justify-end' : 'items-end justify-center sm:items-center'}`}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={onClose} className={`pointer-events-auto absolute inset-0 ${side ? 'bg-black/50' : 'bg-black/60'}`} />
           <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title}
             {...(side ? { initial: { x: '-100%' }, animate: { x: 0 }, exit: { pointerEvents: 'none', x: '-100%' }, transition: { duration: .24, ease: [.32, .72, 0, 1] }, style: { willChange: 'transform' } }
               : { initial: { y: 60, opacity: 0, scale: .97 }, animate: { y: 0, opacity: 1, scale: 1 }, exit: { pointerEvents: 'none', y: 60, opacity: 0, scale: .97 }, transition: { duration: .2, ease: [.32, .72, 0, 1] } })}
-            className={side ? 'relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
+            className={side ? 'pointer-events-auto relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `pointer-events-auto relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
             {!side && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />}
             <div className={`flex items-center gap-3 border-b border-line px-5 ${side ? 'h-14' : 'py-3.5'}`}>
               <h3 className="flex-1 font-bold">{title}</h3>
