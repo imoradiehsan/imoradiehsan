@@ -48,33 +48,36 @@ export const planFeatures = (k) => {
 function PlanCard({ pl, per, onBuy, i }) {
   const [open, setOpen] = useState(false)
   const CURRENT = useCurrent(), p = price(pl, per), cur = CURRENT?.k === pl.k
+  const feats = [...pl.top, ...(open ? pl.more : [])]
   return (
-    <motion.div onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06, y: { type: 'spring', stiffness: 400, damping: 28 } }} whileHover={{ y: -6 }}
-      className={`relative flex flex-col overflow-hidden rounded-3xl border bg-surface2/20 transition-[box-shadow,border-color,background-color] duration-200 hover:bg-surface2/40 hover:shadow-[0_18px_40px_-12px_rgba(46,98,255,.45)] ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line hover:border-brand/60'}`}>
-      {pl.popular && <span className="absolute left-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur">پرطرفدار</span>}
-      <div className={`bg-gradient-to-l ${pl.grad} px-5 pb-4 pt-5 text-white`}>
-        <div className="text-xs opacity-80">{pl.separate ? 'اشتراک جداگانه' : 'اشتراک'}</div>
-        <b className="text-xl font-black">{pl.t}</b>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
+    <motion.div onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05, y: { type: 'spring', stiffness: 400, damping: 28 } }} whileHover={{ y: -4 }}
+      className={`relative flex flex-col overflow-hidden rounded-2xl border bg-surface2/20 transition-[box-shadow,border-color,background-color] duration-200 hover:bg-surface2/40 hover:shadow-[0_14px_32px_-14px_rgba(46,98,255,.45)] ${pl.popular ? 'border-transparent ring-2 ' + pl.ring : 'border-line hover:border-brand/50'}`}>
+      <span className={`h-1 w-full bg-gradient-to-l ${pl.grad}`} />
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center gap-2">
+          <span className={`h-3 w-3 shrink-0 rounded-full bg-gradient-to-br ${pl.grad}`} />
+          <b className="truncate text-sm font-black">{pl.t}</b>
+          {pl.popular && <span className="mr-auto shrink-0 rounded-full bg-[#F2C55C]/15 px-2 py-0.5 text-[10px] font-bold text-[#F2C55C]">پرطرفدار</span>}
+          {pl.separate && <span className="mr-auto shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand-light">جداگانه</span>}
+        </div>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={per} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 4 }} transition={{ duration: .15 }}>
-            {!p ? <><div className="flex items-baseline gap-1.5"><span className="num text-2xl font-black">{fa(pl.monthly)}</span><span className="text-xs text-muted">تومان</span></div><div className="mt-1 flex h-5 items-center text-[11px] text-muted">این بازه ندارد؛ ماهانه یا سالانه</div></> : <>
-            <div className="flex items-baseline gap-1.5"><span className="num text-2xl font-black">{fa(p.pay)}</span><span className="text-xs text-muted">تومان</span></div>
-            <div className="mt-1 flex h-5 items-center gap-2 text-[11px]">
-              {p.off ? <><span className="num text-muted line-through">{fa(p.full)}</span><span className="num rounded-md bg-down px-1.5 font-bold text-white">٪{fa(p.off)}</span><span className="text-up">سود <b className="num">{fa(p.save)}</b></span></>
-                : <span className="text-muted">ماهانه، بدون تخفیف</span>}
-            </div></>}
+          <motion.div key={per} className="mt-3" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 4 }} transition={{ duration: .15 }}>
+            <div className="flex items-baseline gap-1"><span className="num text-xl font-black">{fa(p ? p.pay : pl.monthly)}</span><span className="text-[11px] text-muted">تومان{!p && ' / ماه'}</span></div>
+            <div className="mt-0.5 flex h-5 items-center gap-1.5 text-[11px]">
+              {!p ? <span className="text-muted">بازه ۳ ماهه ندارد</span>
+                : p.off ? <><span className="num text-muted line-through">{fa(p.full)}</span><span className="num rounded bg-up/15 px-1 font-bold text-up">٪{fa(p.off)}−</span></>
+                : <span className="text-muted">بدون تخفیف</span>}
+            </div>
           </motion.div>
         </AnimatePresence>
-        <div className="my-4 h-px bg-line" />
-        {pl.inherits && <div className="mb-2 flex gap-2 text-xs font-bold"><Check c="text-brand-light" />همه امکانات {pl.inherits}، به‌علاوه:</div>}
-        <ul className="space-y-2 text-xs">{[...pl.top, ...(open ? pl.more : [])].map((f) => <li key={f} className="flex gap-2"><Check />{f}</li>)}</ul>
-        {pl.more.length > 0 && <button onClick={() => setOpen(!open)} className="mt-2 self-start text-[11px] text-brand-light">{open ? 'کمتر' : `+${fa(pl.more.length)} امکان دیگر`}</button>}
+        <div className="my-3 h-px bg-line" />
+        {pl.inherits && <div className="mb-1.5 text-[11px] font-bold text-brand-light">همه امکانات {pl.inherits} +</div>}
+        <ul className="space-y-1.5 text-[11px] leading-5">{feats.map((f) => <li key={f} className="flex gap-1.5"><Check />{f}</li>)}</ul>
+        {pl.more.length > 0 && <button onClick={() => setOpen(!open)} className="mt-1.5 self-start text-[11px] text-brand-light hover:underline">{open ? 'کمتر' : `+${fa(pl.more.length)} امکان دیگر`}</button>}
         <div className="flex-1" />
-        <motion.button whileTap={{ scale: .97 }} disabled={!p} onClick={() => onBuy(pl)}
-          className={`mt-5 h-11 rounded-xl text-sm font-bold transition-colors ${cur ? 'border border-brand/50 bg-brand/10 text-brand-light hover:bg-brand/20' : 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow'} disabled:opacity-40`}>
-          {cur ? 'تمدید اشتراک فعلی' : 'خرید'}
+        <motion.button whileTap={{ scale: .97 }} onClick={() => onBuy(pl, p ? null : '1m')}
+          className={`mt-4 h-10 rounded-xl text-sm font-bold transition-colors ${cur ? 'border border-brand/50 bg-brand/10 text-brand-light hover:bg-brand/20' : 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow'}`}>
+          {cur ? 'تمدید' : p ? 'خرید' : 'خرید ماهانه'}
         </motion.button>
       </div>
     </motion.div>
@@ -187,7 +190,8 @@ export function CompareTable() {
   const CURRENT = useCurrent()
   const [open, setOpen] = useState(() => new Set([COMPARE[0][0]]))
   const hk = useHoverPlan()
-  const cols = 'grid grid-cols-[minmax(0,1.5fr)_repeat(6,minmax(0,1fr))] items-center'
+  const cols = 'grid grid-cols-6 items-center'
+  const SHORT = { adfree: 'بی‌تبلیغ' }
   // hovered plan's column stands out, the others fade back
   const focus = TIERS.some(([k]) => k === hk) ? hk : null
   const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10 opacity-100' : 'opacity-30') : k === CURRENT?.k ? 'bg-brand/[.06]' : ''}`
@@ -198,12 +202,11 @@ export function CompareTable() {
     <section>
       <div className="mb-2 flex items-center justify-between gap-2 px-1"><b className="text-xs text-muted">مقایسه کامل اشتراک‌ها</b>
         <button onClick={() => setOpen(allOpen ? new Set() : new Set(COMPARE.map(([g]) => g)))} className="text-[11px] text-brand-light">{allOpen ? 'بستن همه' : 'باز کردن همه'}</button></div>
-      <div className="overflow-clip rounded-2xl border border-line">
+      <div>
         <div className={`${cols} sticky -top-3 z-10 border-b border-line bg-surface shadow-[0_-12px_0_rgb(var(--surface))]`}>
-          <span className="px-3 py-2 text-[11px] text-muted">امکان</span>
-          {TIERS.map(([k, t]) => (
-            <span key={k} className={`flex flex-col items-center gap-1 py-2 text-[11px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
-              <i className={`h-5 w-5 rounded-full ${TIER_DOT[k]}`} /><b>{t}</b>{k === 'option' && <span className="-mt-0.5 text-[10px] text-muted">جداگانه</span>}
+                    {TIERS.map(([k, t]) => (
+            <span key={k} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[10px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
+              <i className={`h-4 w-4 rounded-full ${TIER_DOT[k]}`} /><b>{SHORT[k] || t}</b>
             </span>
           ))}
         </div>
@@ -211,17 +214,18 @@ export function CompareTable() {
           const on = open.has(g)
           return (
             <div key={g} className="border-b border-line last:border-0">
-              <button onClick={() => toggle(g)} className="flex w-full items-center justify-between bg-surface2/30 px-3 py-2.5 text-right hover:bg-surface2/60">
+              <button onClick={() => toggle(g)} className="flex w-full items-center justify-between rounded-lg px-1 py-2.5 text-right hover:bg-surface2/40">
                 <b className="text-xs text-brand-light">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
                 <motion.span animate={{ rotate: on ? 180 : 0 }} className="text-brand-light"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m6 9 6 6 6-6" /></svg></motion.span>
               </button>
               <AnimatePresence initial={false}>{on && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .2 }} className="overflow-hidden">
                   {rows.map((r) => (
-                    <div key={r[0]} className={`${cols} border-t border-line/60 text-center`}>
-                      <span className="px-3 py-2 text-right text-[11px] leading-5">{r[0]}</span>
+                    <div key={r[0]} className="border-t border-line/40">
+                      <div className="truncate px-1 pt-2 text-[11px] text-muted" title={r[0]}>{r[0]}</div>
+                      <div className={`${cols} text-center`}>
                       {TIERS.map(([tk], i) => { const v = r[i + 1]; return <span key={tk} className={`grid self-stretch place-items-center px-0.5 py-2 text-[10px] leading-4 ${colCls(tk)} ${tk === 'option' ? 'border-r border-line/60' : ''}`}>{v === undefined ? <span title="جزو اشتراک آپشن نیست؛ از اشتراک اصلی شما می‌آید" className="text-muted/60">—</span> : <Mark v={v} />}</span> })}
-                    </div>
+                    </div></div>
                   ))}
                 </motion.div>
               )}</AnimatePresence>
@@ -239,7 +243,7 @@ export default function Subscription() {
   const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
   return (
     <div className="scroll-y h-full">
-      <div className="w-full space-y-6 px-6 pb-6 pt-2">
+      <div className="w-full space-y-4 px-6 pb-6 pt-2">
         {/* current plan: one slim line */}
         {CURRENT ? <div className="flex items-center gap-3 rounded-2xl border border-[#F2C55C]/25 bg-[#F2C55C]/5 px-4 py-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
@@ -262,17 +266,17 @@ export default function Subscription() {
         </div>
 
         {/* plans */}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(176px,1fr))] gap-3">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={(pl, p) => { if (p) setPer(p); setBuy(pl) }} i={i} />)}</div>
         <p className="-mt-2 flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
 
         {/* other options */}
         <div>
-          <h3 className="mb-3 font-bold">سایر امکانات</h3>
-          <div className="grid gap-3 md:grid-cols-2">
+          <h3 className="mb-2 text-sm font-bold">سایر امکانات</h3>
+          <div className="grid gap-2 md:grid-cols-2">
             {EXTRAS.map(([k, t, d, tone, icon]) => (
               <button key={k} onClick={() => setExtra(k)}
-                className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
-                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
+                className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2/20 px-3 py-2.5 text-right transition-colors hover:border-brand/40">
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
                 <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="text-xs text-muted">{d}</span></span>
                 <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="text-muted transition-transform group-hover:-translate-x-1"><path d="m15 6-6 6 6 6" /></svg>
               </button>
