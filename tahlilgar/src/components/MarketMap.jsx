@@ -70,11 +70,15 @@ const FONT = [['xl', 'خیلی بزرگ', 1.45], ['l', 'بزرگ', 1.2], ['m', '
 
 export const COLOR_OPTS = [['last', 'آخرین قیمت'], ['close', 'قیمت پایانی'], ['realPow', 'قدرت خریدار و فروشنده حقیقی'], ['legalPow', 'قدرت خریدار و فروشنده حقوقی'], ['press', 'فشار عرضه و تقاضا'], ['flow', 'تحرکات حقیقی و حقوقی']]
 export const SIZE_OPTS = [['val', 'ارزش معاملات'], ['cap', 'ارزش بازار'], ['vol', 'حجم معاملات'], ['sus', 'حجم مشکوک'], ['eq', 'یکسان']]
-const DEF = { color: 'last', size: 'val', inds: null, byInd: false, groups: GROUPS, font: 'm', allLabels: false }
-const loadCfg = () => { try { const c = { ...DEF, ...JSON.parse(localStorage.getItem('mmCfg') || '{}') }; if (!c.groups?.length) c.groups = GROUPS; if (c.inds && !c.inds.length) c.inds = null; return c } catch { return DEF } }
+const DEF0 = { color: 'last', size: 'val', inds: null, byInd: false, font: 'm', allLabels: false }
+// the stock map; other maps (e.g. options) pass their own variant with data, groups and a storage key
+const STOCK = { key: 'mmCfg', title: 'تنظیمات نقشه بازار', groups: GROUPS, build: () => buildData() }
+const defOf = (v) => ({ ...DEF0, groups: v.groups })
+const loadCfg = (v) => { const DEF = defOf(v); try { const c = { ...DEF, ...JSON.parse(localStorage.getItem(v.key) || '{}') }; if (!c.groups?.length) c.groups = v.groups; if (c.inds && !c.inds.length) c.inds = null; return c } catch { return DEF } }
 
 // live settings side panel: every change applies to the map immediately and is remembered
-function SettingsPanel({ cfg, set, all, close }) {
+function SettingsPanel({ cfg, set, all, close, v }) {
+  const DEF = defOf(v)
   const [q, setQ] = useState('')
   const inds = cfg.inds || all
   const tick = <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -94,7 +98,7 @@ function SettingsPanel({ cfg, set, all, close }) {
     <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ duration: .24, ease: [.32, .72, 0, 1] }} style={{ willChange: 'transform' }}
       data-overlay className="fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
-        <b>تنظیمات نقشه بازار</b>
+        <b>{v.title}</b>
         <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
       </div>
       <div className="scroll-y min-h-0 flex-1">
@@ -118,7 +122,7 @@ function SettingsPanel({ cfg, set, all, close }) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی صنعت…" className="mb-2 h-9 w-full rounded-xl border border-line bg-surface2/40 px-3 text-xs outline-none placeholder:text-muted focus:border-brand/60" />
           <div className="flex flex-wrap gap-1.5">{all.filter((x) => x.includes(q)).map((x) => chip(inds.includes(x), x, () => togInd(x)))}</div>
         </>, <span className="flex gap-2 text-[11px]"><button onClick={() => set({ inds: null })} className="text-brand-light">همه</button><button onClick={() => set({ inds: [] })} className="text-muted hover:text-ink">هیچ</button></span>)}
-        {sec('گروه‌ها', <div className="flex flex-wrap gap-1.5">{GROUPS.map((g) => chip(cfg.groups.includes(g), g, () => set({ groups: cfg.groups.includes(g) ? cfg.groups.filter((x) => x !== g) : [...cfg.groups, g] })))}</div>)}
+        {sec('گروه‌ها', <div className="flex flex-wrap gap-1.5">{v.groups.map((g) => chip(cfg.groups.includes(g), g, () => set({ groups: cfg.groups.includes(g) ? cfg.groups.filter((x) => x !== g) : [...cfg.groups, g] })))}</div>)}
         {sec('اندازه متن', (() => {
           const asc = [...FONT].reverse(), i = Math.max(0, asc.findIndex((f) => f[0] === cfg.font))
           return <div>
@@ -145,15 +149,16 @@ function SettingsPanel({ cfg, set, all, close }) {
   )
 }
 
-export default function MarketMap({ openSym }) {
-  const [cfg, setCfg] = useState(loadCfg), [setOpen, setSetOpen] = useState(false)
-  const update = (patch) => setCfg((c) => { const n = { ...c, ...patch }; try { localStorage.setItem('mmCfg', JSON.stringify(n)) } catch {} return n })
+export default function MarketMap({ openSym, variant = STOCK }) {
+  const v = variant, DEF = defOf(v)
+  const [cfg, setCfg] = useState(() => loadCfg(v)), [setOpen, setSetOpen] = useState(false)
+  const update = (patch) => setCfg((c) => { const n = { ...c, ...patch }; try { localStorage.setItem(v.key, JSON.stringify(n)) } catch {} return n })
   const box = useRef(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [hover, setHover] = useState(null)
   const [mode, setMode] = useState('all')
   useEffect(() => { const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height })); ro.observe(box.current); return () => ro.disconnect() }, [])
-  const data = useMemo(buildData, [])
+  const data = useMemo(v.build, [v])
   const allInds = data.map((g) => g.ind)
   const filtered = useMemo(() => {
     let gs = data.filter((g) => !cfg.inds || cfg.inds.includes(g.ind)).map((g) => ({ ...g, items: g.items.filter((d) => cfg.groups.includes(d.grp)).map((d) => ({ ...d, v: d.size[cfg.size], c: d.color[cfg.color] })) })).filter((g) => g.items.length)
@@ -211,7 +216,7 @@ export default function MarketMap({ openSym }) {
               <div className="truncate bg-surface px-1.5 text-[11px] font-bold leading-[18px] text-ink/80">{g.ind}</div>
             </div>}
             {g.cells.map((d, i) => {
-              const k = FONT.find((f) => f[0] === cfg.font)[2], fs = Math.max(cfg.allLabels ? 7 : 9, Math.min(26, Math.sqrt(d.w * d.h) / 5 * k))
+              const k = FONT.find((f) => f[0] === cfg.font)[2] * (v.fontK || 1), fs = Math.max(cfg.allLabels ? 7 : 9, Math.min(26, Math.sqrt(d.w * d.h) / 5 * k))
               return (
                 <button key={d.s + cfg.size + cfg.byInd}
                   onMouseEnter={(e) => setHover({ d, x: d.x + d.w / 2, y: d.y })} onClick={() => (d.isInd ? update({ byInd: false, inds: [d.ind] }) : openSym(d.s))}
@@ -236,7 +241,7 @@ export default function MarketMap({ openSym }) {
           </div>
         )}
       </div>
-      <AnimatePresence>{setOpen && <SettingsPanel cfg={cfg} set={update} all={allInds} close={() => setSetOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{setOpen && <SettingsPanel cfg={cfg} set={update} all={allInds} close={() => setSetOpen(false)} v={v} />}</AnimatePresence>
       </div>
     </div>
   )
