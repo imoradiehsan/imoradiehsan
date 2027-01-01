@@ -293,7 +293,7 @@ function ValResult({ f, v, left, back: goBack, rerun }) {
         <span className="rounded-md bg-surface2 px-2 py-0.5">اعتبارسنجی باقی‌مانده <b className="num text-ink">{fa(left)}</b> از <span className="num">{fa(10)}</span></span>
       </div>
           <table className="w-full text-sm">
-            <thead className="glass-bar sticky top-0 z-10 bg-surface text-[11px] text-muted shadow-[0_1px_0_rgb(var(--line))]"><tr>{[['نماد', 's'], ['سود فعلی', 'cur'], ['بیشترین سود', 'mx'], ['بیشترین ضرر', 'dd'], ['', null]].map(([h, k], i) => <th key={h + i} className={`py-2.5 font-normal ${i ? 'px-2 text-center' : 'px-5 text-right'}`}>{k ? <SortHead label={h} k={k} s={vSo} toggle={vTg} align={i ? 'center' : 'start'} /> : h}</th>)}</tr></thead>
+            <thead className="sticky top-0 z-10 bg-surface text-[11px] text-muted shadow-[0_1px_0_rgb(var(--line))]"><tr>{[['نماد', 's'], ['سود فعلی', 'cur'], ['بیشترین سود', 'mx'], ['بیشترین ضرر', 'dd'], ['', null]].map(([h, k], i) => <th key={h + i} className={`py-2.5 font-normal ${i ? 'px-2 text-center' : 'px-5 text-right'}`}>{k ? <SortHead label={h} k={k} s={vSo} toggle={vTg} align={i ? 'center' : 'start'} /> : h}</th>)}</tr></thead>
             <tbody>
               {vRows.map((r) => [
                 <tr key={r.s} onClick={() => setRep(rep?.s === r.s ? null : r)} className={`cursor-pointer border-t border-line/60 hover:bg-surface2/40 ${rep?.s === r.s ? 'bg-brand/10' : ''}`}>
@@ -588,7 +588,7 @@ function RunResult() {
         </div>
         <div className="scroll-y min-h-0 flex-1">
           <table className="w-full text-sm">
-            <thead className="glass-bar-2 sticky top-0 bg-surface2 text-xs text-muted"><tr><th className="px-5 py-2.5 text-right font-normal"><SortHead label="نماد" k="s" s={lSo} toggle={lTg} align="start" /></th><th className="px-3 py-2.5 font-normal"><SortHead label="آخرین قیمت" k="p" s={lSo} toggle={lTg} /></th><th className="px-3 py-2.5 font-normal"><SortHead label="قیمت پایانی" k="close" s={lSo} toggle={lTg} /></th><th className="px-5 py-2.5 text-left font-normal">دیده‌بان</th></tr></thead>
+            <thead className="sticky top-0 bg-surface2 text-xs text-muted"><tr><th className="px-5 py-2.5 text-right font-normal"><SortHead label="نماد" k="s" s={lSo} toggle={lTg} align="start" /></th><th className="px-3 py-2.5 font-normal"><SortHead label="آخرین قیمت" k="p" s={lSo} toggle={lTg} /></th><th className="px-3 py-2.5 font-normal"><SortHead label="قیمت پایانی" k="close" s={lSo} toggle={lTg} /></th><th className="px-5 py-2.5 text-left font-normal">دیده‌بان</th></tr></thead>
             <tbody className="divide-y divide-line">{lRows.map((x) => (
               <tr key={x.s} className="hover:bg-surface2/40">
                 <td className="px-5 py-3"><b>{x.s}</b><div className="text-[11px] text-muted">{x.n}</div></td>

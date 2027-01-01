@@ -203,7 +203,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
           <button onClick={settings.done} className="btn btn-on !h-7">پایان</button>
         </motion.div>
       ) : (
-      <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num glass-bar sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3 text-xs text-muted">
+      <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="num sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3 text-xs text-muted">
         <div className="relative -mr-2 ml-2 min-w-0 flex-1" onMouseEnter={() => { setHold(true); setSum(true) }} onMouseLeave={() => { setHold(false); setSum(false) }}>
         <button aria-label="خلاصه بازده پرتفوی" className="relative block h-8 w-full overflow-hidden rounded-lg text-right transition-colors hover:bg-surface2 focus-visible:bg-surface2">
           <AnimatePresence initial={false}>
@@ -313,7 +313,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
                 <button onClick={startReorder} className="btn btn-on !h-7">پایان</button>
               </motion.div>
             ) : (
-              <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="glass-bar sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3">
+              <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3">
                 <div className="seg !h-8">{[[false, 'جدول'], [true, 'تابلو']].map(([k, t]) => (
                   <button key={t} onClick={() => setBoard(k)} className="seg-item !px-2.5">
                     {board === k && <motion.span layoutId="wl-view" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
