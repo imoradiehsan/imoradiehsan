@@ -171,9 +171,9 @@ function Extras({ k, close }) {
 
 /* full plan comparison: sticky tier header, collapsible categories */
 const Mark = ({ v }) => v === true
-  ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-up/15 text-up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={GL.check} /></svg></span>
+  ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-up/25 text-up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={GL.check} /></svg></span>
   : v === false
-    ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={GL.close} /></svg></span>
+    ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/20 text-down"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={GL.close} /></svg></span>
     : v === 'نامحدود'
       ? <span role="img" aria-label="نامحدود" title="نامحدود" className="mx-auto grid h-5 place-items-center text-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={GL.infinity} /></svg></span>
       : <span className="num whitespace-nowrap" title={v === 'آخر روز' ? 'پس از پایان بازار' : undefined}>{v}</span>
@@ -193,7 +193,7 @@ export function CompareTable() {
   const SHORT = { adfree: 'بی‌تبلیغ' }
   // hovered plan's column stands out, the others fade back
   const focus = TIERS.some(([k]) => k === hk) ? hk : null
-  const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10 opacity-100' : 'opacity-30') : k === CURRENT?.k ? 'bg-brand/[.06]' : ''}`
+  const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/20 opacity-100' : 'opacity-50') : k === CURRENT?.k ? 'bg-brand/[.14]' : ''}`
   const groups = COMPARE.map(([g, rows]) => [g, rows]).filter(([, r]) => r.length)
   const toggle = (g) => setOpen((o) => { const n = new Set(o); n.has(g) ? n.delete(g) : n.add(g); return n })
     return (
@@ -201,7 +201,7 @@ export function CompareTable() {
       <div>
         <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface2`}>
                     <span />{TIERS.map(([k, t]) => (
-            <span key={k} onMouseEnter={() => setHoverPlan(k)} onMouseLeave={() => setHoverPlan(null)} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[9px] transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10' : 'opacity-30') : ''} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
+            <span key={k} onMouseEnter={() => setHoverPlan(k)} onMouseLeave={() => setHoverPlan(null)} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[9px] transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/20' : 'opacity-50') : ''} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
               <PlanDisc k={k} flat /><b className={k === CURRENT?.k ? 'text-brand-light' : ''}>{SHORT[k] || t}</b>
             </span>
           ))}
@@ -210,16 +210,16 @@ export function CompareTable() {
           const on = open.has(g)
           return (
             <div key={g} className="border-b border-line last:border-0">
-              <button onClick={() => toggle(g)} className="group/g flex w-full items-center justify-between px-4 py-2.5 text-right">
-                <b className="text-xs text-brand-light transition-colors group-hover/g:text-ink">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
+              <button onClick={() => toggle(g)} className="group/g flex w-full items-center justify-between bg-surface2/60 px-4 py-2.5 text-right transition-colors hover:bg-surface2">
+                <b className="text-[13px] text-ink">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
                 <motion.span animate={{ rotate: on ? 180 : 0 }} className="grid h-6 w-6 place-items-center rounded-full text-brand-light transition-colors group-hover/g:bg-brand/15"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL['chevron-down']} /></svg></motion.span>
               </button>
               <AnimatePresence initial={false}>{on && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .2 }} className="overflow-hidden">
                   {rows.map((r) => (
-                    <div key={r[0]} className="border-t border-line/40">
-                      <div className={`${cols} text-center`}><span className="py-2 pl-2 pr-1 text-right text-[11px] leading-4 text-muted">{r[0]}</span>
-                      {TIERS.map(([tk], i) => { const v = r[i + 1]; return <span key={tk} onMouseEnter={() => setHoverPlan(tk)} onMouseLeave={() => setHoverPlan(null)} className={`grid self-stretch place-items-center px-0.5 py-2 text-[10px] leading-4 ${colCls(tk)} ${tk === 'option' ? 'border-r border-line/60' : ''}`}>{v === undefined ? <span title="جزو اشتراک آپشن نیست؛ از اشتراک اصلی شما می‌آید" className="text-muted/60">—</span> : <Mark v={v} />}</span> })}
+                    <div key={r[0]} className="border-t border-line/70">
+                      <div className={`${cols} text-center`}><span className="py-2 pl-2 pr-1 text-right text-xs leading-[18px] text-ink/85">{r[0]}</span>
+                      {TIERS.map(([tk], i) => { const v = r[i + 1]; return <span key={tk} onMouseEnter={() => setHoverPlan(tk)} onMouseLeave={() => setHoverPlan(null)} className={`grid self-stretch place-items-center px-0.5 py-2 text-[11px] font-medium leading-4 ${colCls(tk)} ${tk === 'option' ? 'border-r border-line/60' : ''}`}>{v === undefined ? <span title="جزو اشتراک آپشن نیست؛ از اشتراک اصلی شما می‌آید" className="text-muted/60">—</span> : <Mark v={v} />}</span> })}
                     </div></div>
                   ))}
                 </motion.div>
