@@ -382,7 +382,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <button onClick={() => setPage('home')} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
               <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
               <i className="mx-1 h-5 w-px bg-line" /><div className="flex items-center gap-1">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-down/15" title="در حال معامله"><i className="h-3 w-3 animate-pulse rounded-full bg-down" /></span>
                   {SYMBOLS.some((x) => x.s === sym.s) && <WatchStar s={sym.s} />}
                   <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 20)}</button>
                   <NotesButton s={sym.s} openSym={(x) => window.dispatchEvent(new CustomEvent('open-sym', { detail: x }))} />
