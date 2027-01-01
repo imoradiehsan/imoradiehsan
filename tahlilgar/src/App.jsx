@@ -1,3 +1,4 @@
+import NetBar from './components/NetBar'
 import DemoSwitch from './components/DemoSwitch'
 import { PlanDialog } from './components/Gate'
 import Shortcuts from './components/Shortcuts'
@@ -84,9 +85,11 @@ export default function App() {
 
   const nudge = (d) => { custom.current = true; setRightW((w) => clamp(w + d)) }
 
-  if (!authed) return <><Login onDone={({ keep, guest }) => { try { guest ? localStorage.setItem('auth', 'guest') : keep ? localStorage.setItem('auth', '1') : localStorage.removeItem('auth') } catch {} window.dispatchEvent(new Event('session')); setAuthed(true) }} /><Toaster /><GlobalTip /><SegFit /></>
+  if (!authed) return <div className="flex flex-col lg:h-full"><NetBar online={online} /><div className="min-h-0 flex-1"><Login onDone={({ keep, guest }) => { try { guest ? localStorage.setItem('auth', 'guest') : keep ? localStorage.setItem('auth', '1') : localStorage.removeItem('auth') } catch {} window.dispatchEvent(new Event('session')); setAuthed(true) }} /></div><Toaster /><GlobalTip /><SegFit /></div>
   return (
-    <div ref={root} className="app-ambient flex flex-col lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
+    <div className="flex flex-col lg:h-full">
+    <NetBar online={online} />
+    <div ref={root} className="app-ambient flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
       <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x, silent) => { setSym(x); if (!silent) window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={setCollapsed} />
 
       {/* Splitter: hover → blue, drag → resize, double-click → reset, arrows for keyboard */}
@@ -115,7 +118,7 @@ export default function App() {
       </div>
 
       <SitePanel pageReq={pageReq} ui={ui} setUi={setUi} appTab={tab} indView={indView} setIndView={setIndView} openIndustry={(name, mode) => { setIndView({ name, mode }); setTab('ind'); setCollapsed(false) }} sym={sym} dark={dark} setDark={setDark} setSym={setSym} openApp={(t) => { setTab(t); setCollapsed(false) }} alertIntro={alertIntro} newAlert={(preset) => { setTab('alert'); setCollapsed(false); setAlertReq({ preset, n: Date.now() }) }} />
-      {!online && <div className="fixed inset-x-0 top-0 z-[200] flex h-8 items-center justify-center gap-2 bg-amber-500 text-xs font-bold text-black"><i className="h-2 w-2 rounded-full bg-black/60" />اتصال اینترنت قطع است؛ اطلاعات نمایش‌داده‌شده ممکن است به‌روز نباشد</div>}
+    </div>
       <Toaster /><GlobalTip /><SegFit /><PlanDialog /><DemoSwitch dark={dark} setDark={setDark} online={online} /><Shortcuts toggleTheme={toggleTheme} togglePanel={togglePanel} />
     </div>
   )
