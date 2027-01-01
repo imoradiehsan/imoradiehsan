@@ -186,7 +186,7 @@ function useAuto(items) {
 function Item({ it, children }) {
   const { item } = useTools(), on = item?.key === it.key
   return (
-    <button onClick={() => pick(it)} className={`group block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{(it.sym?.s || it.s) && !it.sym?.disc && !it.sym?.pair && !['funds', 'news', 'patterns'].includes(it.mode) && /^[\u0600-\u06FF]/.test(it.sym?.s || it.s) ? <div className="flex items-start gap-3"><SymTile s={it.sym?.s || it.s} size={40} /><div className="min-w-0 flex-1">{children}</div></div> : children}</button>
+    <button onClick={() => pick(it)} className={`group block w-full rounded-2xl border p-3.5 text-right transition-colors ${on ? 'border-brand/70 bg-brand/10' : 'border-line bg-surface2/25 dark:bg-card hover:border-brand/40'}`}>{children}</button>
   )
 }
 const Head = ({ s, m, t }) => <div className="flex items-center justify-between gap-2 text-xs"><SymM s={s} m={m} /><span className="num shrink-0 text-[11px] text-muted">{t}</span></div>
