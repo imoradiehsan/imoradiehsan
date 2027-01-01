@@ -15,7 +15,6 @@ export function GateCard({ kind, name, compact, noCta, plans }) {
         <span className={`mx-auto grid h-16 w-16 place-items-center rounded-3xl ${guest ? 'bg-brand/10 text-brand-light' : 'bg-amber-400/15 text-amber-400'}`}>{guest ? <Lock /> : <Crown />}</span>
         <h3 className="mt-4 text-lg font-extrabold">{guest ? 'برای ادامه وارد شوید' : 'مخصوص اشتراک‌های ویژه'}</h3>
         <p className="mt-2 text-sm leading-7 text-muted">{guest ? `${name ? `«${name}» ` : 'این بخش '}به حساب کاربری نیاز دارد. ورود فقط با شماره موبایل و چند ثانیه طول می‌کشد.` : `${name ? `«${name}» ` : 'این امکان '}در اشتراک فعلی شما فعال نیست. با خرید اشتراک ${plans || 'نقره‌ای یا طلایی'} به آن دسترسی پیدا کنید.`}</p>
-        {noCta && plans && <div className="mt-5 flex flex-wrap justify-center gap-2">{plans.split(' یا ').map((pl) => <span key={pl} className="rounded-xl border border-line bg-surface2/40 px-3 py-2 text-xs"><b className="block">{pl}</b><span className="num text-muted">{faN(PLAN_PRICE[pl] || 0)} تومان</span></span>)}</div>}
         {noCta ? null : <button onClick={() => window.dispatchEvent(new CustomEvent(guest ? 'logout' : 'open-feature', { detail: 'sub' }))} className="mt-5 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">{guest ? 'ورود / ثبت‌نام' : 'مشاهده اشتراک‌ها'}</button>}
       </motion.div>
     </div>
