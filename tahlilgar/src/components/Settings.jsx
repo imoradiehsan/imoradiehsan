@@ -1,10 +1,11 @@
-import { useSession, PLAN_NAMES } from '../data/session'
+import { useSession } from '../data/session'
 import DeviceLogo from './DeviceLogo'
 import { Dropdown, Modal } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, watchlist } from '../data/market'
 import { toast } from './Toast'
+import Preview, { NotifPreview, DataPreview, AccountPreview, SecurityPreview } from './SettingsPreview'
 
 export const SIZES = [['s', 'کوچک', 14], ['m', 'متوسط', 16], ['l', 'بزرگ', 17], ['xl', 'خیلی بزرگ', 18]]
 const MIN = 13, MAX = 20
@@ -69,17 +70,9 @@ function Appearance({ ui, setUi, dark, setDark }) {
   const w = watchlist[0]
 
   return (
-    <div className="scroll-y h-full">
-      <div className="px-6 pb-6 pt-2">
-        <div className="mb-4 flex items-end justify-between">
-          <div><h2 className="text-lg font-bold">ظاهر برنامه</h2><p className="mt-0.5 text-xs text-muted">تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند</p></div>
-          {changed && <button onClick={reset} className="text-xs font-bold text-brand-light hover:underline">بازگشت به پیش‌فرض</button>}
-        </div>
-
-        {/* preview: what the choices look like */}
-        <div className="rounded-2xl border border-dashed border-brand/40 bg-brand/[.04] p-4">
-          <div className="mb-3 flex items-center gap-1.5 text-[11px] font-bold text-brand-light"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-light" />نمونه: برنامه با تنظیمات شما این‌طور دیده می‌شود</div>
-          <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-3">
+    <Page head={<Head t="ظاهر برنامه" d="تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند">{changed && <button onClick={reset} className="text-xs font-bold text-brand-light hover:underline">بازگشت به پیش‌فرض</button>}</Head>}
+      preview={<Preview hint="برنامه با تنظیمات شما این‌طور دیده می‌شود">
+          <div className="grid h-full grid-cols-[1.1fr_1fr_1fr] gap-3">
             <div className="overflow-hidden rounded-xl border border-line bg-surface dark:bg-card">
               <div className="flex items-center justify-between border-b border-line px-3 py-2"><b className="text-xs">دیده‌بان</b><span className="text-[10px] text-muted">{fa(3)} نماد</span></div>
               {watchlist.slice(0, 3).map((x) => (
@@ -101,10 +94,8 @@ function Appearance({ ui, setUi, dark, setDark }) {
               <p className="mt-1 line-clamp-3 text-[11px] leading-5 text-muted">شاخص کل با رشد {fa(1.2, 1)} درصدی به {fa(2148350)} واحد رسید و ارزش معاملات خرد از {fa(9)} هزار میلیارد تومان گذشت.</p>
             </div>
           </div>
-        </div>
-
-        {/* options */}
-        <div className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface2/25 dark:bg-card">
+</Preview>}>
+        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface2/25 dark:bg-card">
           <Row title="اندازه متن" desc="اندازه همه نوشته‌ها و اعداد">
             <div className="flex w-64 shrink-0 items-center gap-3">
               <b className="text-xs text-muted">آ</b>
@@ -125,8 +116,7 @@ function Appearance({ ui, setUi, dark, setDark }) {
               options={[['d', 'مشکی', dot('bg-[#0A0A0C]')], ['n', 'سرمه‌ای', dot('bg-[#1B2A5C]')], ['l', 'روشن', dot('bg-white')]]} />
           </Row>
         </div>
-      </div>
-    </div>
+    </Page>
   )
 }
 
@@ -190,14 +180,17 @@ const Seg = ({ value, set, opts }) => (
 const Head = ({ t, d, children }) => (
   <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-xs text-muted">{d}</p></div>{children}</div>
 )
-const Page = ({ children }) => <div className="h-full overflow-hidden"><div className="mx-0 flex h-full flex-col gap-3 px-6 py-5">{children}</div></div>
+// title and sample stay in place on every page; only the options scroll
+const Page = ({ head, preview, children }) => (
+  <div className="flex h-full flex-col px-6 pt-2">{head}{preview}<div className="scroll-y -mx-6 min-h-0 flex-1 px-6 pb-6 pt-4"><div className="flex flex-col gap-3">{children}</div></div></div>
+)
 
 function Notifications() {
   const [n, set] = usePref('set-notif', { alert: true, sms: false, inbox: true, ipo: true, news: false, sound: true, quiet: false, from: '23', to: '07' })
   const tg = (k) => <Toggle on={n[k]} set={(v) => { set({ [k]: v }); toast(v ? 'روشن شد' : 'خاموش شد', 'info') }} />
   return (
-    <Page>
-      <Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />
+    <Page head={<Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />}
+      preview={<NotifPreview n={n} />}>
       <div className="grid grid-cols-2 gap-3">
         <Card title="چه چیزهایی">
           <Row t="هشدارهای قیمت و دیده‌بان" d="وقتی شرط هشدار برقرار شد">{tg('alert')}</Row>
@@ -223,11 +216,9 @@ function Notifications() {
 
 function DataDisplay() {
   const [d, set] = usePref('set-data', { unit: 'rial', vol: 'short', range: '1m', colors: 'gr', flash: true })
-  const up = d.colors === 'gr' ? 'text-up' : 'text-down', dn = d.colors === 'gr' ? 'text-down' : 'text-up'
   return (
-    <Page>
-      <Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />
-      <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-3">
+    <Page head={<Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />}
+      preview={<DataPreview d={d} />}>
         <Card>
           <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Seg value={d.unit} set={(v) => set({ unit: v })} opts={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
           <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Seg value={d.vol} set={(v) => set({ vol: v })} opts={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
@@ -235,16 +226,6 @@ function DataDisplay() {
           <Row t="رنگ صعود و نزول" d="رنگ‌بندی مثبت و منفی"><Seg value={d.colors} set={(v) => { set({ colors: v }); document.documentElement.classList.toggle('pal-bo', v === 'bo') }} opts={[['gr', 'سبز / قرمز'], ['bo', 'آبی / نارنجی']]} /></Row>
           <Row t="چشمک تغییر قیمت" d="هایلایت کوتاه هنگام تغییر قیمت در دیده‌بان"><Toggle on={d.flash} set={(v) => set({ flash: v })} /></Row>
         </Card>
-        <div className="self-start rounded-2xl border border-line bg-surface2/30 p-4">
-          <div className="mb-3 text-[11px] text-muted">نمونه</div>
-          {[['فولاد', 6420, 2.84, 142.6], ['خودرو', 2864, -3.12, 310.2]].map(([s, p, c, v]) => (
-            <div key={s} className="flex items-center justify-between border-b border-line/60 py-2 last:border-0">
-              <div><b className="text-sm">{s}</b><div className="num text-[11px] text-muted">{d.vol === 'short' ? fa(v, 1) + ' M' : fa(Math.round(v * 1e6))}</div></div>
-              <div className="text-left"><b className="num block text-sm">{fa(d.unit === 'rial' ? p : p / 10, d.unit === 'rial' ? 0 : 1)}</b><span dir="ltr" className={`num text-[11px] ${c > 0 ? up : dn}`}>{c > 0 ? '+' : ''}{fa(c, 2)}٪</span></div>
-            </div>
-          ))}
-        </div>
-      </div>
     </Page>
   )
 }
@@ -256,11 +237,10 @@ function Account() {
   const [f, setF] = useState(a)
   const okMail = !f.email || /^\S+@\S+\.\S+$/.test(f.email), dirty = f.name !== a.name || f.email !== a.email
   return (
-    <Page>
-      <Head t="حساب کاربری" d="اطلاعاتی که در برنامه و فاکتورها نمایش داده می‌شود">
+    <Page head={<Head t="حساب کاربری" d="اطلاعاتی که در برنامه و فاکتورها نمایش داده می‌شود">
         <button disabled={!dirty || !okMail || !f.name.trim()} onClick={() => { set(f); toast('اطلاعات حساب ذخیره شد') }} className="h-10 rounded-xl bg-brand px-5 text-sm font-bold text-white disabled:opacity-40">ذخیره تغییرات</button>
-      </Head>
-      <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-3">
+      </Head>}
+      preview={<AccountPreview f={f} plan={sess.plan} okMail={okMail} />}>
         <div className="space-y-4 rounded-2xl border border-line bg-surface2/20 p-5">
           <label className="block"><span className="mb-1.5 block text-xs text-muted">نام و نام خانوادگی</span><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></label>
           <label className="block"><span className="mb-1.5 block text-xs text-muted">شماره موبایل</span>
@@ -269,12 +249,6 @@ function Account() {
           <label className="block"><span className="mb-1.5 block text-xs text-muted">ایمیل (اختیاری)</span><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@example.com" dir="ltr" className={field + (okMail ? '' : ' !border-down')} />
             {!okMail && <span className="mt-1 block text-[11px] text-down">ایمیل معتبر نیست</span>}</label>
         </div>
-        <div className="self-start rounded-2xl border border-line bg-surface2/20 p-5 text-center">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-lg font-bold text-white">{f.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join(' ') || '؟'}</span>
-          <b className="mt-3 block">{f.name || 'بدون نام'}</b>
-          {sess.plan === 'free' ? <span className="mt-1 inline-block rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">بدون اشتراک</span> : <span className="mt-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-400">اشتراک {PLAN_NAMES[sess.plan]}</span>}
-        </div>
-      </div>
     </Page>
   )
 }
@@ -285,8 +259,8 @@ function Security() {
   // name (brand picks the logo), app, city, last seen, ip, is this device
   const [devs, setDevs] = useState([['Windows 11', 'Chrome', 'تهران', '', '203.0.113.24', true], ['Xiaomi 13', 'Android App', 'تهران', '۲ ساعت پیش', '198.51.100.7'], ['iPhone 15', 'Safari', 'اصفهان', '۳ روز پیش', '192.0.2.61']])
   return (
-    <Page>
-      <Head t="امنیت و دستگاه‌ها" d="از حساب خود محافظت کنید" />
+    <Page head={<Head t="امنیت و دستگاه‌ها" d="از حساب خود محافظت کنید" />}
+      preview={<SecurityPreview twofa={s.twofa} devs={devs} />}>
       <Card>
         <Row t="ورود دومرحله‌ای" d="علاوه بر رمز یک‌بارمصرف، کد پیامکی هم خواسته می‌شود"><Toggle on={s.twofa} set={(v) => { set({ twofa: v }); toast(v ? 'ورود دومرحله‌ای فعال شد' : 'ورود دومرحله‌ای غیرفعال شد', v ? 'success' : 'info') }} /></Row>
       </Card>
