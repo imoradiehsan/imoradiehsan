@@ -98,9 +98,9 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   return (
     <aside className="glass-panel flex w-full bg-surface lg:h-full lg:w-auto lg:shrink-0">
       {/* Side rail — like an app's nav bar, pinned to the screen edge */}
-      <nav className="relative z-40 flex w-[60px] shrink-0 flex-col items-center gap-1 border-l border-line bg-surface py-3">
+      <nav className="relative z-40 flex w-[60px] shrink-0 flex-col items-center gap-1 overflow-y-auto overflow-x-hidden border-l border-line bg-surface py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:max-h-full">
         {[TABS[0], ...pins.map((k) => (k.startsWith('r:') ? TABS.find((x) => x.k === k.slice(2)) : (() => { const f = findPin(k); return f && { k, t: f[1], I: f[2], ext: true } })())).filter(Boolean)].map(({ k, t, I, ext }) => (
-          <button key={k} data-rail={k} data-rail-t={t} onClick={() => { if (ext) { setExtOn(k); return window.dispatchEvent(new CustomEvent('open-feature', { detail: k })) } setExtOn(null); const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
+          <button key={k} data-rail={k} data-rail-t={t} onClick={() => { if (ext) { setExtOn(k); return window.dispatchEvent(new CustomEvent('open-feature', { detail: k })) } setExtOn(null); const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-[clamp(34px,5.2vh,44px)] w-11 shrink-0 place-items-center">
             {(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) && <motion.span layoutId={ext ? 'tab-ext' : 'tab'} className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             {k === 'inbox' && unread > 0 && <span className="num pointer-events-none absolute right-[3px] top-[3px] z-10 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 pt-px text-[10px] font-bold leading-none text-white ring-[2.5px] ring-surface">{fa(unread)}</span>}
             <span className={`relative ${(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}>{k === TABS[0].k
@@ -111,8 +111,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
         ))}
         
         <PinEditor open={edit} close={() => setEdit(false)} pins={pins} save={savePins} />
-        <div className="flex-1" />
-        <button title="ویرایش منو" aria-label="ویرایش منو" onClick={() => setEdit(true)} className="grid h-11 w-11 place-items-center rounded-xl text-muted transition-colors hover:bg-surface2 hover:text-ink">
+        <div className="min-h-2 flex-1" />
+        <button title="ویرایش منو" aria-label="ویرایش منو" onClick={() => setEdit(true)} className="sticky bottom-0 shrink-0 bg-surface grid h-11 w-11 place-items-center rounded-xl text-muted transition-colors hover:bg-surface2 hover:text-ink">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" /></svg>
         </button>
       </nav>
