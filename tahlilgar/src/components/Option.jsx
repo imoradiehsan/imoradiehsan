@@ -427,7 +427,7 @@ function Wizard({ s }) {
           })}</div> : <EmptyState compact icon="search" t="نمادی پیدا نشد" d="عبارت دیگری جستجو کنید یا فیلتر را روی «همه» بگذارید." />}
         </div>
         <FabBar hidden={hidden} className="left-5">
-          <button disabled={!picked.length} onClick={() => setStep(2)} className={FAB_TEXT}>{I(GL['chevron-left'], 18)}{picked.length ? <>نمایش پیشنهادها <span className="num rounded-md bg-white/20 px-1.5 text-xs">{fa(picked.length)}</span></> : 'یک نماد انتخاب کنید'}</button>
+          <button disabled={!picked.length} onClick={() => setStep(2)} className={FAB_TEXT}>{I(GL['chevron-left'], 18)}{picked.length ? <>نمایش پیشنهادها <span className="num rounded-md bg-black/25 px-1.5 text-xs">{fa(picked.length)}</span></> : 'یک نماد انتخاب کنید'}</button>
         </FabBar>
       </> : <>
         <div className="flex flex-wrap items-center gap-2 border-y border-line px-5 py-2.5 text-xs">

@@ -85,7 +85,7 @@ function Checkout({ plan, per, setPer, close }) {
       <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
         <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
           {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
-          <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num mr-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${per === k ? 'bg-white/25 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
+          <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num mr-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${per === k ? 'bg-black/25 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
         </button>
       ))}</div>
       <div className="divide-y divide-line/60">
@@ -270,7 +270,7 @@ export default function Subscription() {
           <div className="seg !h-10">{PERIODS.map(([k, t, , off]) => (
             <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
               {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
-              <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num rounded-md px-1.5 text-[10px] font-bold ${per === k ? 'bg-white/20 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
+              <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num rounded-md px-1.5 text-[10px] font-bold ${per === k ? 'bg-black/25 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
             </button>
           ))}</div>
         </div>
