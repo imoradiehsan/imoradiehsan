@@ -1,3 +1,4 @@
+import { avatarUri } from '../data/avatar'
 import PlanRing, { tierOf } from './PlanRing'
 import { FAB_TEXT } from './Fab'
 import { createPortal } from 'react-dom'
@@ -13,9 +14,7 @@ import ActionMenu, { MI } from './ActionMenu'
 
 const COLORS = ['#2E62FF', '#14B8A6', '#F59E0B', '#A855F7', '#EC4899', '#22C55E', '#0EA5E9']
 const Avatar_ = ({ name, size = 40, ring }) => (
-  <span className="grid shrink-0 place-items-center rounded-full font-bold text-white" style={{ width: size, height: size, fontSize: size * .38, background: COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length], boxShadow: ring ? '0 0 0 2px rgb(var(--surface)), 0 0 0 4px #3C7CFF' : undefined }}>
-    {name.replace(/[_\d]/g, '').slice(0, 1).toUpperCase()}
-  </span>
+  <img src={avatarUri(name)} alt="" width={size} height={size} className="shrink-0 rounded-full" style={{ width: size, height: size, boxShadow: ring ? '0 0 0 2px rgb(var(--surface)), 0 0 0 4px #3C7CFF' : undefined }} />
 )
 const Avatar = ({ name, size = 40, ring }) => <PlanRing tier={tierOf(name, name === 'احسان' || name === ME)} size={size}><Avatar_ name={name} size={size} ring={ring} /></PlanRing>
 const Ico = {
