@@ -85,7 +85,7 @@ export function ProfileSide({ push }) {
         <button key={k} onClick={() => push({ k, title: t })} className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm hover:bg-surface2">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-surface2 text-muted group-hover:bg-brand/15 group-hover:text-brand-light">{ico(I, 18)}</span>
           <span className="flex-1 text-right">{t}</span>
-          {n > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-down px-1.5 text-[10px] font-bold text-white">{fa(n)}</span>}
+          {n > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{fa(n)}</span>}
           <span className="text-muted">{ico(ArrowLeft, 16)}</span>
         </button>))}</div>
 
@@ -112,7 +112,7 @@ export function DmList() {
     <div className="scroll-y h-full p-2">{DMS.map((x) => (
       <button key={x.u} onClick={() => setSt({ chat: x.u })} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-right transition-colors ${chat === x.u ? 'bg-brand/10' : 'hover:bg-surface2'}`}>
         <span role="button" title="مشاهده پروفایل" onClick={openUser(x.u)}><Avatar n={x.u} s={40} img={x.tone} /></span>
-        <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{x.u}</b><span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">{x.fresh && <i className="h-1.5 w-1.5 rounded-full bg-down" />}{x.d}</span></span>
+        <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{x.u}</b><span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">{x.fresh && <i className="h-1.5 w-1.5 rounded-full bg-brand" />}{x.d}</span></span>
           <span className={`mt-0.5 block truncate text-xs ${x.fresh ? 'text-ink' : 'text-muted'}`}>{x.m}</span></span>
       </button>))}</div>
   )
