@@ -444,6 +444,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             ? <><PageBar title="آموزش" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><LearnView /></div></>
             : page === 'about' || page === 'rules'
             ? <><PageBar title={page === 'about' ? 'درباره ما' : 'قوانین و مقررات'} group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><DocView k={page} /></div></>
+            : page === 'feed'
+            ? <><PageBar title="تحلیل‌ها" group="امکانات" close={() => setPage(null)} /><div className="scroll-y min-h-0 flex-1"><Opinions feed sym={{ s: 'بازار', n: 'بازار', p: 0, c: 0 }} /></div></>
             : page === 'faq'
             ? <><PageBar title="سوالات متداول" group="سایر" close={() => setPage(null)} /><div className="min-h-0 flex-1"><FaqView /></div></>
             : page === 'tools'
