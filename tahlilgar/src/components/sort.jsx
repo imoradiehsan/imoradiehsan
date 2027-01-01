@@ -26,8 +26,8 @@ export function SortHead({ label, k, s, toggle, className = '', align = 'center'
       className={`group inline-flex w-full items-center gap-1 ${just} whitespace-nowrap transition-colors ${on ? 'font-bold text-brand-light' : 'hover:text-ink'} ${className}`}>
       {label}
       <svg width="8" height="12" viewBox="0 0 8 12" className="shrink-0">
-        <path d="M4 1 7 4.5H1Z" fill="currentColor" opacity={on && s.dir === 'asc' ? 1 : .3} />
-        <path d="M4 11 1 7.5h6Z" fill="currentColor" opacity={on && s.dir === 'desc' ? 1 : .3} />
+        <path d="M1.2 4.2 4 1.4l2.8 2.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity={on && s.dir === 'asc' ? 1 : .3} />
+        <path d="M1.2 7.8 4 10.6l2.8-2.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity={on && s.dir === 'desc' ? 1 : .3} />
       </svg>
     </button>
   )
