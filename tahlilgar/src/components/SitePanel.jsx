@@ -1,7 +1,6 @@
 import GL from './glyphs'
 import BackButton, { useNavHistory } from './NavBack'
 import PlanDisc from './PlanDisc'
-import { avatarUri } from '../data/avatar'
 import Avatar from './Avatar'
 import { atLimit, spend } from '../data/session'
 import { OptionView } from './Option'
@@ -324,9 +323,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br ${PLAN_GRAD[sess.plan]} px-3 pb-2.5 pt-3 text-white transition hover:brightness-105`}>
                 <i aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgba(255,255,255,.22),transparent_60%)]" />
                 <div className="relative flex items-center gap-2.5">
-                  <span className="relative shrink-0"><img src={avatarUri('احسان مرادی')} alt="" className="h-10 w-10 rounded-full ring-2 ring-white/40" />
-                    {sess.plan !== 'free' && <PlanDisc k={sess.plan} size={20} flat className="absolute -bottom-1 -right-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></PlanDisc>}</span>
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
+                  <span className="shrink-0 rounded-full ring-2 ring-white/40"><Avatar me size={48} /></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <><PlanDisc k={sess.plan} size={16} flat className="relative shrink-0"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></PlanDisc>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
                 {sess.plan !== 'free' && <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full rounded-full bg-white" style={{ width: `${Math.max(3, Math.min(100, sess.days / 90 * 100))}%` }} /></div>}
