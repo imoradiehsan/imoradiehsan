@@ -182,7 +182,7 @@ export function InboxList({ openMsg, openSupport }) {
         {!items.length && <EmptyState icon="inbox" t="پیامی ندارید" d="پیام‌های عمومی و پاسخ‌های پشتیبانی اینجا نمایش داده می‌شوند" />}
       </div>
       {/* FAB: new message to support */}
-      <InboxFab onClick={openSupport} />
+      <ListFab onClick={openSupport} />
     </div>
   )
 }
@@ -209,7 +209,7 @@ export function InboxView({ openSupport }) {
     <>
       <Swap>
         <motion.article key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .18 }} className="scroll-y h-full">
-          <div className="px-8 pb-6 pt-2">
+          <div className="px-6 pb-6 pt-2">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-extrabold">{cur.cat}</h2>
@@ -255,12 +255,9 @@ export function InboxView({ openSupport }) {
 export function Support({ done }) {
   const sel = useSupSel()
   if (sel != null) return (
-    <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-line px-8 py-3">
-        <b className="text-sm text-muted">درخواست‌های من</b>
-        <button onClick={() => setSupSel(null)} className="btn !h-9"><Ico s={16} d={<path d={GL.plus} />} />درخواست جدید</button>
-      </div>
-      <div className="min-h-0 flex-1"><InboxView openSupport={() => setSupSel(null)} /></div>
+    <div className="relative h-full [&_article>div]:pb-24">
+      <InboxView openSupport={() => setSupSel(null)} />
+      <ListFab key={sel} icon={GL.plus} label="درخواست جدید" onClick={() => setSupSel(null)} />
     </div>
   )
   return <SupportForm done={done} />
@@ -312,7 +309,10 @@ function SupportForm({ done }) {
   )
 }
 
-function InboxFab({ onClick }) {
-  const ref = useRef(null), hidden = useFabHidden(ref)
-  return <span ref={ref} className="contents"><FabBar hidden={hidden} className="left-5"><button onClick={onClick} className={FAB_TEXT}><Ico s={18} d={<path d={GL['comment-add']} />} />پیام به پشتیبانی</button></FabBar></span>
+// the floating button of the inbox and support pages; it steps aside while the page scrolls down
+function ListFab({ onClick, icon = GL['comment-add'], label = 'پیام به پشتیبانی' }) {
+  const ref = useRef(null), [box, setBox] = useState(null)
+  useEffect(() => { const t = setTimeout(() => setBox(ref.current?.parentElement?.querySelector('article.scroll-y') || null), 260); return () => clearTimeout(t) }, [])
+  const hidden = useFabHidden(box ? { current: box } : ref)
+  return <span ref={ref} className="contents"><FabBar hidden={hidden} className="left-5"><button onClick={onClick} className={FAB_TEXT}><Ico s={18} d={<path d={icon} />} />{label}</button></FabBar></span>
 }
