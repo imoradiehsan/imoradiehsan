@@ -241,10 +241,10 @@ export default function Subscription() {
     <div className="scroll-y h-full">
       <div className="w-full space-y-4 px-6 pb-6 pt-2">
         {/* current plan: one slim line */}
-        {CURRENT ? <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface2/20 px-4 py-3">
-          <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${PLAN_GRAD[CURRENT.k]} text-white`}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
-          <span className="min-w-0 flex-1 truncate text-sm">اشتراک <b>{PLAN_NAMES[CURRENT.k]}</b> <span className="text-xs text-muted">· تا <span className="num">{CURRENT.expires}</span></span></span>
-          <span className="shrink-0 text-xs text-muted"><b className="num text-sm text-ink">{fa(CURRENT.days)}</b> روز مانده</span>
+        {CURRENT ? <div className={`relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br ${PLAN_GRAD[CURRENT.k]} px-4 py-3 text-white`}>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/20"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
+          <span className="min-w-0 flex-1 truncate text-sm">اشتراک <b>{PLAN_NAMES[CURRENT.k]}</b> <span className="text-xs text-white/85">· تا <span className="num">{CURRENT.expires}</span></span></span>
+          <span className="shrink-0 text-xs text-white/85"><b className="num text-sm text-white">{fa(CURRENT.days)}</b> روز مانده</span>
         </div> : <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5ZM5 20h14" /></svg></span>
           <span className="min-w-0 flex-1 text-sm">اشتراک فعالی ندارید <span className="text-xs text-muted">· یکی از پلن‌های زیر را انتخاب کنید</span></span>
