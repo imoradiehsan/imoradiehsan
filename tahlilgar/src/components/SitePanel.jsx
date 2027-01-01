@@ -354,7 +354,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   </button>
                 ))}</div>))}
               <div className="my-2 border-t border-line" />
-              <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (آزمایشی)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
+              <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (بعداً حذف می‌شود)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
                 <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div>
                 <div className="mt-1.5 grid grid-cols-4 gap-1">{[[PLAN_DAYS, 'عادی'], [5, '۵ روز مانده'], [1, 'روز آخر'], [0, 'تمام‌شده']].map(([n, t]) => { const on = n ? sess.plan !== 'free' && sess.days === n : !!sess.ended; return (
                 <button key={n} onClick={() => setPlanDays(n)} className={`h-7 whitespace-nowrap rounded-lg border text-[10px] transition-colors ${on ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>) })}</div></div>

@@ -1,5 +1,6 @@
 import Swap from './Swap'
 import Segment from './Segment'
+import { LookPreview, NotifPreview, DataPreview } from './SettingsPreview'
 import GL from './glyphs'
 import { useSession, PLAN_NAMES } from '../data/session'
 import { PALETTES, applyPalette } from '../data/palette'
@@ -67,7 +68,7 @@ function Appearance({ ui, setUi, dark, setDark }) {
   const dot = (c) => <i className={`h-3 w-3 rounded-full ring-1 ring-line ${c}`} />
 
   return (
-    <Page head={<Head t="ظاهر برنامه" d="تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند">{changed && <button onClick={reset} className="text-xs font-bold text-brand-light hover:underline">بازگشت به پیش‌فرض</button>}</Head>}>
+    <Page head={<Head t="ظاهر برنامه" d="تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند" />} preview={<LookPreview />}>
         <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface2/25 dark:bg-card">
           <Row title="اندازه متن" desc="اندازه همه نوشته‌ها و اعداد">
             <div className="flex w-64 shrink-0 items-center gap-3">
@@ -89,6 +90,7 @@ function Appearance({ ui, setUi, dark, setDark }) {
               items={[['d', 'مشکی', dot('bg-[#0A0A0C]')], ['n', 'سرمه‌ای', dot('bg-[#1B2A5C]')], ['l', 'روشن', dot('bg-white')]]} />
           </Row>
         </div>
+        <button onClick={reset} disabled={!changed} className="btn self-end disabled:pointer-events-none disabled:opacity-40">بازگشت به پیش‌فرض</button>
     </Page>
   )
 }
@@ -150,9 +152,9 @@ const Row = ({ t, d, children }) => (
 const Head = ({ t, d, children }) => (
   <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-xs text-muted">{d}</p></div>{children}</div>
 )
-// the title stays in place on every page; only the options scroll
-const Page = ({ head, children }) => (
-  <div className="flex h-full flex-col px-6 pt-2">{head}<div className="scroll-y -mx-6 min-h-0 flex-1 px-6 pb-6"><div className="flex flex-col gap-3">{children}</div></div></div>
+// the title and the live sample stay in place; only the options scroll. Anything to confirm goes last, at the end of the form.
+const Page = ({ head, preview, children }) => (
+  <div className="flex h-full flex-col px-6 pt-2">{head}{preview}<div className="scroll-y -mx-6 min-h-0 flex-1 px-6 pb-6"><div className="flex flex-col gap-3">{children}</div></div></div>
 )
 
 const NOTIF_T = { alert: 'اعلان هشدارها', inbox: 'اعلان پاسخ پشتیبانی', ipo: 'اعلان عرضه اولیه', news: 'اعلان اخبار', sms: 'پیامک هشدارها', sound: 'صدای اعلان', quiet: 'ساعت سکوت' }
@@ -160,7 +162,7 @@ function Notifications() {
   const [n, set] = usePref('set-notif', { alert: true, sms: false, inbox: true, ipo: true, news: false, sound: true, quiet: false, from: '23', to: '07' })
   const tg = (k) => <Toggle on={n[k]} set={(v) => { set({ [k]: v }); toast(`${NOTIF_T[k]} ${v ? 'روشن' : 'خاموش'} شد`, v ? 'ok' : 'info') }} />
   return (
-    <Page head={<Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />}>
+    <Page head={<Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />} preview={<NotifPreview n={n} />}>
       <div className="grid grid-cols-2 gap-3">
         <Card title="چه چیزهایی">
           <Row t="هشدارهای قیمت و دیده‌بان" d="وقتی شرط هشدار برقرار شد">{tg('alert')}</Row>
@@ -187,7 +189,7 @@ function Notifications() {
 function DataDisplay() {
   const [d, set] = usePref('set-data', { unit: 'rial', vol: 'short', range: '1m', colors: 'gr', flash: true })
   return (
-    <Page head={<Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />}>
+    <Page head={<Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />} preview={<DataPreview d={d} />}>
         <Card>
           <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Segment big value={d.unit} onChange={(v) => set({ unit: v })} items={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
           <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Segment big value={d.vol} onChange={(v) => set({ vol: v })} items={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
