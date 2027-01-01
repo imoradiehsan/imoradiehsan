@@ -30,7 +30,7 @@ export default function Floating({ onClose, align = 'left', gap = 6, className =
     <span ref={mark} hidden />
     {createPortal(
       <motion.div ref={box} data-floating dir="rtl" initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6, scale: .98 }} transition={{ duration: .15 }} {...motionProps}
-        style={{ position: 'fixed', left: pos?.left ?? -9999, top: pos?.top ?? -9999, zIndex: 90, visibility: pos ? 'visible' : 'hidden' }} className={className}>{children}</motion.div>,
+        style={{ position: 'fixed', left: pos?.left ?? -9999, top: pos?.top ?? -9999, zIndex: 90, visibility: pos ? 'visible' : 'hidden' }} className={`${className} ${/bg-surface/.test(className) ? 'glass' : ''}`}>{children}</motion.div>,
       document.body)}
   </>
 }

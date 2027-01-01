@@ -258,7 +258,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { window.__curPage = page === 'tools' ? 't:' + toolSt.tool : page; window.dispatchEvent(new CustomEvent('page-changed', { detail: window.__curPage })) }, [page, toolSt.tool])
   useEffect(() => { const f = ({ detail: k }) => { setMenu(null); setDrawer(null); if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else setPage(k) }; window.addEventListener('open-feature', f); return () => window.removeEventListener('open-feature', f) })
   return (
-    <section className="relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
+    <section className="glass-panel relative flex min-w-0 flex-1 flex-col bg-surface lg:h-full" onClick={() => menu && setMenu(null)}>
       {/* Site header */}
       <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
@@ -276,12 +276,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 {t}<motion.span animate={{ rotate: menu === t ? 180 : 0 }}>{ico(ChevronDown, 14)}</motion.span>
               </button>
               <AnimatePresence>{menu === t && (
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} ref={(el) => { if (!el) return; el.style.right = '0px'; const box = el.closest('section')?.getBoundingClientRect() || { left: 0, right: innerWidth }; if (el.offsetWidth > 700 && box.right - box.left < 860) { el.style.width = '560px'; el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))' } const r = el.getBoundingClientRect(); const lack = box.left + 12 - r.left; if (lack > 0) el.style.right = -Math.min(lack, Math.max(0, box.right - 12 - r.right)) + 'px' }} className={`absolute right-0 top-11 z-50 grid max-h-[calc(100vh-130px)] max-w-[calc(100vw-24px)] overflow-y-auto gap-x-2 gap-y-1 rounded-2xl border border-line bg-surface p-3 shadow-2xl ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
+                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} ref={(el) => { if (!el) return; el.style.right = '0px'; const box = el.closest('section')?.getBoundingClientRect() || { left: 0, right: innerWidth }; if (el.offsetWidth > 700 && box.right - box.left < 860) { el.style.width = '560px'; el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))' } const r = el.getBoundingClientRect(); const lack = box.left + 12 - r.left; if (lack > 0) el.style.right = -Math.min(lack, Math.max(0, box.right - 12 - r.right)) + 'px' }} className={`absolute right-0 top-11 z-50 grid max-h-[calc(100vh-130px)] max-w-[calc(100vw-24px)] overflow-y-auto gap-x-2 gap-y-1 rounded-2xl border border-line bg-surface p-3 shadow-2xl glass ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
                   {[...items].sort((a, b) => READY.has(b[0]) - READY.has(a[0])).map(([k, label, desc, I], n) => (
                     <motion.button key={k} data-feat={READY.has(k) ? k : undefined} data-feat-t={label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: READY.has(k) ? 1 : .3, y: 0 }} transition={{ delay: n * .025 }} disabled={!READY.has(k)} onClick={() => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else setPage(k) }}
                       className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-right transition-colors ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? 'hover:bg-surface2' : 'pointer-events-none cursor-default'}`}>
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-light transition-colors group-hover:bg-brand group-hover:text-white">{menuIco(k, 18)}</span>
-                      <span className="min-w-0 flex-1"><b className="flex items-center gap-1.5 text-sm font-bold leading-5">{label}{!READY.has(k) && <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[9px] font-medium text-muted">به‌زودی</span>}</b><span className="mt-1 block truncate text-[11px] leading-4 text-muted">{desc}</span></span>
+                      <span className="min-w-0 flex-1"><b className="flex items-center gap-1.5 text-sm font-bold leading-5">{label}{!READY.has(k) && <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] font-medium text-muted">به‌زودی</span>}</b><span className="mt-1 block truncate text-[11px] leading-4 text-muted">{desc}</span></span>
                     </motion.button>
                   ))}
                 </motion.div>
@@ -294,7 +294,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <div className="relative" {...hover('profile')}>
           <button onClick={() => setMenu('profile')} title="حساب کاربری" className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" /></button>
           <AnimatePresence>{menu === 'profile' && (
-            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
               <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br ${sess.plan === 'free' ? 'from-brand-dark to-brand-light' : 'from-[#C9922E] to-[#F2C55C]'} px-3 pb-2.5 pt-3 text-white transition hover:brightness-105`}>
                 <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
@@ -898,7 +898,7 @@ export function Dropdown({ value, options, onChange, up = false, full = false, s
         <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <div className={`scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full && !wide ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full ${wide ? 'w-72' : 'w-max max-w-[18rem]'}`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+        <div className={`glass-2 scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full && !wide ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full ${wide ? 'w-72' : 'w-max max-w-[18rem]'}`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
           {options.map(([k, t]) => (
             <button type="button" key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-right ${full ? 'text-sm' : 'text-xs'} transition-colors hover:bg-surface ${k === value ? 'font-bold text-brand-light' : 'text-ink'}`}>
               <span className="min-w-0 flex-1 whitespace-normal leading-5">{t}</span>{k === value && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0"><path d="m5 12 5 5 9-10" /></svg>}
@@ -1011,7 +1011,7 @@ export function Modal({ open, title, onClose, children, closeText, visible = fal
           <motion.div data-overlay role="dialog" aria-modal="true" aria-label={title}
             {...(side ? { initial: { x: '-100%' }, animate: { x: 0 }, exit: { pointerEvents: 'none', x: '-100%' }, transition: { duration: .24, ease: [.32, .72, 0, 1] }, style: { willChange: 'transform' } }
               : { initial: { y: 60, opacity: 0, scale: .97 }, animate: { y: 0, opacity: 1, scale: 1 }, exit: { pointerEvents: 'none', y: 60, opacity: 0, scale: .97 }, transition: { duration: .2, ease: [.32, .72, 0, 1] } })}
-            className={side ? 'pointer-events-auto relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `pointer-events-auto relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
+            className={side ? 'pointer-events-auto relative flex h-full w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl' : `glass pointer-events-auto relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-surface shadow-2xl sm:m-3 sm:rounded-3xl ${visible ? '' : 'overflow-hidden'}`}>
             {!side && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />}
             <div className={`flex items-center gap-3 border-b border-line px-5 ${side ? 'h-14' : 'py-3.5'}`}>
               <h3 className="flex-1 font-bold">{title}</h3>
@@ -1494,7 +1494,7 @@ function HolderHistory({ sym, close, openSym }) {
     <button onClick={() => { setDraft(f); setSheet(true) }} title="تنظیمات فیلتر" className={compact ? `btn-icon relative ${active ? '!border-brand/60 !text-brand-light' : ''}` : `btn ${active ? 'btn-on' : ''}`}>
       <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
       {!compact && (active ? `فیلتر شده (${fa(active)} مورد)` : 'تنظیمات فیلتر')}
-      {compact && active > 0 && <i className="num absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-brand text-[9px] not-italic text-white">{fa(active)}</i>}
+      {compact && active > 0 && <i className="num absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-brand text-[10px] not-italic text-white">{fa(active)}</i>}
     </button>
   )
   return (

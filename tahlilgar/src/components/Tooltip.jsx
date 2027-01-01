@@ -59,7 +59,7 @@ export default function Tooltip({ title, value, pct, tone = '', text, children, 
       {anchor && createPortal(
         <div ref={bub} role="tooltip" dir="rtl"
           style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, opacity: pos ? 1 : 0 }}
-          className={`tip-pop pointer-events-none fixed z-[9999] max-w-[240px] rounded-xl border border-line bg-surface2 px-3 py-2 text-right shadow-2xl ${value == null && !text && !children && String(title ?? '').length <= 34 ? 'whitespace-nowrap' : 'leading-6'} ${wide ? '!max-w-[340px]' : ''}`}>
+          className={`tip-pop glass-2 pointer-events-none fixed z-[9999] max-w-[240px] rounded-xl border border-line bg-surface2 px-3 py-2 text-right shadow-2xl ${value == null && !text && !children && String(title ?? '').length <= 34 ? 'whitespace-nowrap' : 'leading-6'} ${wide ? '!max-w-[340px]' : ''}`}>
           {title && <span className={`block ${value != null || text || children ? 'text-[11px] text-muted' : 'text-xs font-medium text-ink'}`}>{title}</span>}
           {value != null && (
             <span className="num mt-0.5 flex items-center gap-2 whitespace-nowrap text-sm font-bold text-ink">
@@ -80,7 +80,7 @@ export default function Tooltip({ title, value, pct, tone = '', text, children, 
 // The one hover card for every chart: date header, then rows of [label, value, dot color]
 export function HoverCard({ title, rows, children, className = '', style }) {
   return (
-    <div dir="rtl" style={style} className={`pointer-events-none min-w-[168px] overflow-hidden rounded-xl border border-line bg-surface2/95 text-right shadow-2xl ${className}`}>
+    <div dir="rtl" style={style} className={`glass-2 pointer-events-none min-w-[168px] overflow-hidden rounded-xl border border-line bg-surface2/95 text-right shadow-2xl ${className}`}>
       {title != null && <div className="num border-b border-line bg-surface/60 px-3 py-1.5 text-[11px] font-bold text-muted">{title}</div>}
       <div className="space-y-1 px-3 py-2">
         {rows.filter((r) => r && r[1] != null).map(([k, v, c]) => (

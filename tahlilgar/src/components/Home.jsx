@@ -237,7 +237,7 @@ function Events() {
         {EVENTS.map((e, i) => { const [m, day] = e.d.split('/'); return (
           <button key={i} onClick={() => go(e.go)} className="group flex items-center gap-3 py-2 text-right">
             <span className={`w-11 shrink-0 overflow-hidden rounded-xl bg-surface2/50 text-center shadow-sm ring-1 ${e.ring} transition-transform group-hover:-translate-y-0.5`}>
-              <span className={`block bg-gradient-to-l ${e.tone} py-0.5 text-[9px] font-bold text-white`}>{m === '۰۹' ? 'آذر' : 'دی'}</span>
+              <span className={`block bg-gradient-to-l ${e.tone} py-0.5 text-[10px] font-bold text-white`}>{m === '۰۹' ? 'آذر' : 'دی'}</span>
               <b className="num block py-1 text-base leading-5">{day}</b>
             </span>
             <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5"><b className="text-sm transition-colors group-hover:text-brand-light">{e.s}</b><span className={`h-1.5 w-1.5 rounded-full ${e.c}`} /><span className="text-[11px] text-muted">{e.t}</span></span><span className="block truncate text-[11px] text-muted">{e.sub}</span></span>
@@ -268,7 +268,7 @@ function Ideas() {
             <div className="p-3">
               <b className="line-clamp-2 text-xs leading-5 transition-colors group-hover:text-brand-light">{t}</b>
               <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
-                <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-[9px] font-bold text-white">{u[0]}</span>{u}</span>
+                <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-[10px] font-bold text-white">{u[0]}</span>{u}</span>
                 <span className="num">♥ {fa(likes)} · {when}</span>
               </div>
             </div>
@@ -346,7 +346,7 @@ function AdCarousel() {
           </div>}
       {n > 1 && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5" dir="ltr">{BANNERS.map((_, k) => (
         <button key={k} onClick={() => setI(k)} aria-label={`بنر ${fa(k + 1)}`} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`} />))}</div>}
-      <span className="absolute left-3 top-3 rounded-md bg-black/40 px-1.5 py-0.5 text-[9px] text-white/80">تبلیغ</span>
+      <span className="absolute left-3 top-3 rounded-md bg-black/40 px-1.5 py-0.5 text-[10px] text-white/80">تبلیغ</span>
     </div>
   )
 }
@@ -383,7 +383,7 @@ function MiniMap() {
         <div key={n} className="flex min-h-[44px] flex-col gap-1 rounded-lg bg-surface2/40 p-1">
           <span className="truncate px-0.5 text-[10px] text-muted">{n}</span>
           <div className="grid flex-1 grid-cols-2 gap-0.5">{xs.slice(0, 4).map((x, i) => { const c = x.c + jit(i + n.length, t, .4); return (
-            <span key={x.s} className={`grid place-items-center rounded px-0.5 text-[9px] font-bold text-white transition-colors duration-700 ${col(c)}`}><span className="truncate">{x.s}</span></span>) })}</div>
+            <span key={x.s} className={`grid place-items-center rounded px-0.5 text-[10px] font-bold text-white transition-colors duration-700 ${col(c)}`}><span className="truncate">{x.s}</span></span>) })}</div>
         </div>))}</div>
     </button>
   )
@@ -396,7 +396,7 @@ function MiniTrend() {
       <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="flex items-end justify-between px-1"><span className="text-[11px] text-muted">ورود پول حقیقی امروز</span><b className="num text-sm text-up">+<Live v={842 + Math.round(jit(3, t, 12))} fmt={(v) => fa(v)} /> <span className="text-[10px] font-medium">میلیارد</span></b></div>
       <div className="mt-2 flex min-h-0 flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
-        <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: `${Math.max(8, Math.abs(v) / mx * 100)}%` }} /><span className="text-[9px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>
+        <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: `${Math.max(8, Math.abs(v) / mx * 100)}%` }} /><span className="text-[10px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>
     </button>
   )
 }

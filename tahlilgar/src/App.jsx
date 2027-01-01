@@ -85,7 +85,7 @@ export default function App() {
 
   if (!authed) return <><Login onDone={({ keep, guest }) => { try { guest ? localStorage.setItem('auth', 'guest') : keep ? localStorage.setItem('auth', '1') : localStorage.removeItem('auth') } catch {} window.dispatchEvent(new Event('session')); setAuthed(true) }} /><Toaster /><GlobalTip /><SegFit /></>
   return (
-    <div ref={root} className="flex flex-col bg-bg lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
+    <div ref={root} className="app-ambient flex flex-col lg:h-full lg:flex-row" style={{ '--right-w': (collapsed ? 0 : rightW) + 'px' }} data-drag={drag || undefined}>
       <AppPanel openPage={(pg) => setPageReq({ pg, n: Date.now() })} indView={indView} setIndView={setIndView} sym={sym} setSym={(x, silent) => { setSym(x); if (!silent) window.dispatchEvent(new Event('sym-picked')) }} tab={tab} setTab={setTab} setAlertIntro={setAlertIntro} alertReq={alertReq} collapsed={collapsed} setCollapsed={setCollapsed} />
 
       {/* Splitter: hover → blue, drag → resize, double-click → reset, arrows for keyboard */}

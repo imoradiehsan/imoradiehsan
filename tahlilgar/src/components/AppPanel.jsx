@@ -96,13 +96,13 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
   const pageKey = tab + (tab === 'tools' ? ':' + tool : '') + '/' + stack.map((p) => p.title).join('/')
   const nav = { push, back, setSym, sym }
   return (
-    <aside className="flex w-full bg-surface lg:h-full lg:w-auto lg:shrink-0">
+    <aside className="glass-panel flex w-full bg-surface lg:h-full lg:w-auto lg:shrink-0">
       {/* Side rail — like an app's nav bar, pinned to the screen edge */}
       <nav className="relative z-40 flex w-[60px] shrink-0 flex-col items-center gap-1 border-l border-line bg-surface py-3">
         {[TABS[0], ...pins.map((k) => (k.startsWith('r:') ? TABS.find((x) => x.k === k.slice(2)) : (() => { const f = findPin(k); return f && { k, t: f[1], I: f[2], ext: true } })())).filter(Boolean)].map(({ k, t, I, ext }) => (
           <button key={k} data-rail={k} data-rail-t={t} onClick={() => { if (ext) { setExtOn(k); return window.dispatchEvent(new CustomEvent('open-feature', { detail: k })) } setExtOn(null); const now = Date.now(); if (tab === k) { if (now - (AppPanel.sw || 0) > 450) setCollapsed(!collapsed) } else { AppPanel.sw = now; goTab(k); setCollapsed(false); if (k === 'inbox') openPage?.('inbox') } }} className="group relative grid h-11 w-11 place-items-center">
             {(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) && <motion.span layoutId={ext ? 'tab-ext' : 'tab'} className="absolute inset-0 rounded-xl bg-brand/15" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-            {k === 'inbox' && unread > 0 && <span className="num pointer-events-none absolute right-[3px] top-[3px] z-10 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 pt-px text-[9px] font-bold leading-none text-white ring-[2.5px] ring-surface">{fa(unread)}</span>}
+            {k === 'inbox' && unread > 0 && <span className="num pointer-events-none absolute right-[3px] top-[3px] z-10 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 pt-px text-[10px] font-bold leading-none text-white ring-[2.5px] ring-surface">{fa(unread)}</span>}
             <span className={`relative ${(ext ? extOn === k && curPage === k : !(extOn && curPage === extOn) && tab === k && !collapsed) ? 'text-brand-light' : 'text-muted group-hover:text-ink'}`}>{k === TABS[0].k
               ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" />{!collapsed && <path d="M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3z" fill="currentColor" fillOpacity=".25" stroke="none" />}<path d={collapsed ? 'M10.5 9.5 8 12l2.5 2.5' : 'M8 9.5 10.5 12 8 14.5'} /></svg>
               : <I set={tab === k && !collapsed ? 'bold' : 'light'} size={22} primaryColor="currentColor" />}</span>
@@ -365,7 +365,7 @@ function PinEditor({ open, close, pins, save }) {
                         className={`group relative flex h-[clamp(40px,6vh,46px)] items-center gap-2.5 rounded-xl border px-2.5 text-right text-xs transition-colors disabled:pointer-events-none disabled:opacity-35 ${on ? 'border-brand/50 bg-brand/10 font-bold text-ink' : 'border-line text-ink hover:border-brand/40 hover:bg-surface2/50'}`}>
                         <span data-ic className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors ${on ? 'bg-brand text-white' : 'bg-surface2 text-muted group-hover:text-brand-light'}`}>{ic(I, 16)}</span>
                         <span className="line-clamp-2 min-w-0 flex-1 leading-4">{name}</span>
-                        {soon ? <span className="shrink-0 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>
+                        {soon ? <span className="shrink-0 rounded-md bg-surface2 px-1 py-px text-[10px] text-muted">به‌زودی</span>
                           : <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full transition-colors ${on ? 'bg-brand text-white' : 'border border-line text-transparent group-hover:border-brand/50 group-hover:text-brand-light'}`}>{on
                             ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                             : <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>}</span>}
