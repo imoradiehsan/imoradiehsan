@@ -123,7 +123,9 @@ export const MENUS = [
   ]],
 ]
 // symbol-page drawers the free plan does not include (see the plan comparison)
-const PLAN_LINKS = { peers: 'برنزی، نقره‌ای یا طلایی', real: 'برنزی، نقره‌ای یا طلایی', history: 'برنزی، نقره‌ای یا طلایی' }
+const PLAN_LINKS = { peers: 'برنزی، نقره‌ای یا طلایی', real: 'برنزی، نقره‌ای یا طلایی', history: 'برنزی، نقره‌ای یا طلایی', big: 'برنزی، نقره‌ای یا طلایی' }
+// small crown on links a free plan can't open
+const LockMark = ({ k }) => { const s = useSession(); return (PLAN_LINKS[k] || NEED_PLAN.has(k)) && !s.guest && s.plan === 'free' ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-400" aria-label="نیاز به اشتراک"><path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-1.5 10h-14z" /></svg> : null }
 const TABS = ['نمای کلی', 'چارت', 'اخبار و اطلاعیه‌ها', 'حمایت/مقاومت', 'نظرات و تحلیل‌ها', 'تکنیکال']
 const LINKS = [
   ['peers', 'هم‌گروه‌ها', TwoUsers], ['strategy', 'استراتژی', Discovery], ['option', 'آپشن', Category], ['details', 'جزئیات نماد', InfoCircle],
@@ -503,7 +505,7 @@ function QuickLinks({ sym, open }) {
     }
     calc(); const ro = new ResizeObserver(calc); row.current && ro.observe(row.current); return () => ro.disconnect()
   }, [])
-  const btn = (k, t, I) => <button key={k} onClick={() => linkGo(k, t, open)} className="btn !h-8 shrink-0 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
+  const btn = (k, t, I) => <button key={k} onClick={() => linkGo(k, t, open)} className="btn !h-8 shrink-0 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}<LockMark k={k} /></button>
   return (
     <div ref={row} className="relative flex gap-1.5 overflow-hidden">
       <div ref={meas} aria-hidden className="pointer-events-none invisible absolute flex gap-1.5 whitespace-nowrap">{LINKS.map(([k, t, I]) => btn(k, t, I))}<span className="btn !h-8"><i className="w-[15px]" />بیشتر</span></div>
@@ -521,7 +523,7 @@ function MoreLinks({ sym, extra = [], open }) {
       <AnimatePresence>{on && (
         <Floating align="right" onClose={() => setOn(false)} className="w-60 rounded-xl border border-line bg-surface p-1 shadow-2xl">
           {extra.map(([k, t, I]) => (
-            <button key={k} onClick={() => { setOn(false); linkGo(k, t, open) }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-bold transition-colors hover:bg-surface2"><span className="text-brand-light">{ico(I, 16)}</span>{t}</button>))}
+            <button key={k} onClick={() => { setOn(false); linkGo(k, t, open) }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-bold transition-colors hover:bg-surface2"><span className="text-brand-light">{ico(I, 16)}</span><span className="flex-1">{t}</span><LockMark k={k} /></button>))}
           {extra.length > 0 && <div className="my-1 h-px bg-line" />}
           {EXT.map(([t, d]) => (
             <a key={t} href="#" onClick={(e) => { e.preventDefault(); setOn(false); toast(`${t} برای ${sym.s} در پنجره جدید باز می‌شود`) }} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface2">
