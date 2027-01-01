@@ -1,5 +1,5 @@
 import { createStore } from './store'
-import { fa } from './market'
+import { fa, digits } from './market'
 
 // how numbers look across the app (settings › data display):
 // unit rial|toman for share prices, vol short|full, range = first range of a symbol's chart, flash = highlight a price that moves
@@ -18,10 +18,20 @@ export const isRial = (sym) => !['کریپتو', 'فارکس'].includes(sym.mk) 
 export const toInput = (rial) => String(amt(rial))
 export const fromInput = (v) => (isToman() ? v * 10 : v)
 
-// a share volume: the full number, or the caller's short form
-const LTR = (t) => `\u2066${t}\u2069`
-const short = (n) => LTR(n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 1) + ' K' : fa(n))
-export const fv = (n, fmt = short) => (display.get().vol === 'full' ? fa(Math.round(n)) : fmt(n))
+// one short form for big numbers everywhere: K thousand, M million, B billion, T thousand billion ("166.8 M", no needless ".0")
+const STEPS = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]
+export const short = (n) => {
+  const [k, u] = STEPS.find(([v]) => Math.abs(n) >= v) || [1], v = Math.round(n / k * 10) / 10
+  return u ? `\u2066${fa(v, v % 1 ? 1 : 0)} ${u}\u2069` : fa(Math.round(n))
+}
+// a share volume: short or the full number, as chosen in settings
+export const fv = (n) => (display.get().vol === 'full' ? fa(Math.round(n)) : short(n))
+
+// heading of every chart hover card: a day is "یک‌شنبه ۲۲ شهریور ۱۴۰۵", a time inside the day is just "۱۰:۴۵"
+const part = (o) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', o)
+const DAY = [part({ weekday: 'long' }), part({ day: 'numeric' }), part({ month: 'long' }), part({ year: 'numeric' })]
+export const tipDay = (date) => digits(DAY.map((f) => f.format(date)).join(' '))
+export const tipTime = (t) => digits(t)
 
 // the chosen range in a chart's own keys; a daily chart has nothing shorter than a week
 export const firstRange = (keys) => keys[display.get().range] ?? keys['1m']

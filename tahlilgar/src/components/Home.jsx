@@ -12,7 +12,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceD
 import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work, Calendar } from 'react-iconly'
-import { fa, SYMBOLS } from '../data/market'
+import { fa, digits, SYMBOLS } from '../data/market'
 import { fp, fv, unitName } from '../data/display'
 import { NEWS, TOOLS, CAP, CRYPTO, FOREX, GOODS, AGM, CoinIcon, PairIcon, Disc, goodsSvg } from './Tools'
 import { ChartTip } from './Tooltip'
@@ -161,7 +161,7 @@ const IDX_DAYS = (() => {
   return out
 })()
 const MONTH_TICKS = IDX_DAYS.flatMap((d, i) => (i && IDX_DAYS[i - 1].m !== d.m ? [i] : []))
-const dayTitle = (i) => { const d = IDX_DAYS[i]; return `${WEEKDAY[d.w]} ${fa(d.d)} ${MONTHS[d.m - 1]}` }
+const dayTitle = (i) => { const d = IDX_DAYS[i]; return `${WEEKDAY[d.w]} ${fa(d.d)} ${MONTHS[d.m - 1]} ${digits(d.y)}` }
 // weekly shape filled in day by day; the last day moves by exactly today's change c
 const dailySeries = (base, c, seed) => {
   const wk = idxSeries(base, c, 26, seed), f0 = wk[0].v, start = base / (1 + c * 5 / 100), N = IDX_DAYS.length
@@ -503,7 +503,7 @@ export default function MarketHome({ openSym }) {
     if (mv === 'up') return l.sort((a, b) => b.c - a.c).slice(0, 6)
     if (mv === 'down') return l.sort((a, b) => a.c - b.c).slice(0, 6)
     if (mv === 'vola') return l.sort((a, b) => Math.abs(b.c) - Math.abs(a.c)).slice(0, 6)
-    return l.sort((a, b) => parseInt(b.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) - parseInt(a.vol.replace(/[^\d۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))).slice(0, 6)
+    return l.sort((a, b) => b.volN - a.volN).slice(0, 6)
   }, [mv])
   const inds = useMemo(() => {
     const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x.c) })
@@ -563,7 +563,7 @@ export default function MarketHome({ openSym }) {
                 <button key={x.s} onClick={() => openSym(x)} className="group flex w-full items-center gap-3 py-2.5 text-right">
                   <span className="min-w-0 flex-1"><b className="block text-sm transition-colors group-hover:text-brand-light">{x.s}</b><span className="block truncate text-[11px] text-muted">{x.n}</span></span>
                   <span className={`hidden w-20 sm:block ${x.c >= 0 ? 'text-up' : 'text-down'}`}><Spark data={x.spark.map((p) => p.v)} up={x.c >= 0} /></span>
-                  <span className="w-20 text-left"><b className="num block text-sm">{fp(x.p)}</b><span className="text-[11px]">{mv === 'vol' ? <span className="num text-muted">{fv(x.volN, () => x.vol)}</span> : pct(x.c)}</span></span>
+                  <span className="w-20 text-left"><b className="num block text-sm">{fp(x.p)}</b><span className="text-[11px]">{mv === 'vol' ? <span className="num text-muted">{fv(x.volN)}</span> : pct(x.c)}</span></span>
                 </button>
               ))}
             </div>

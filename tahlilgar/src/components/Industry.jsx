@@ -5,7 +5,7 @@ import GL from './glyphs'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa, SYMBOLS } from '../data/market'
-import { fp } from '../data/display'
+import { fp, short } from '../data/display'
 import { INDUSTRIES } from './Indices'
 import { RAW } from './MarketMap'
 import { toast } from './Toast'
@@ -15,7 +15,6 @@ import TVChart from './TVChart'
 import MarketTrend from './MarketTrend'
 import EmptyState from './Empty'
 
-const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 // sample symbols per industry (RAW from the market map, plus lists for industries it doesn't cover)
 const EXTRA = {
   'برق': ['بمپنا', 'بفجر', 'بکهنوج', 'بزاگرس', 'بجهرم'], 'زراعت': ['زماهان', 'زکشت', 'زقیام', 'زشریف', 'زملارد'],
@@ -63,7 +62,7 @@ export function IndustryList({ active, onPick }) {
           {q && <span className="num shrink-0 text-[11px] text-muted">{fa(list.length)}</span>}
         </label>
         <div className="flex items-center justify-between gap-2 text-[11px]">
-          <span className="min-w-0 truncate whitespace-nowrap text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(net))}</b></span>
+          <span className="min-w-0 truncate whitespace-nowrap text-muted">برآیند: <b className={`num ${net >= 0 ? 'text-up' : 'text-down'}`}>{net >= 0 ? 'ورود' : 'خروج'} {short(Math.abs(net))}</b></span>
           <Segment value={sort} onChange={(k) => setSort(k)} items={[['in', 'ورود'], ['out', 'خروج']]} />
         </div>
       </div>
@@ -79,7 +78,7 @@ export function IndustryList({ active, onPick }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <b className={`block truncate text-sm ${on ? 'text-brand-light' : ''}`}>{name}</b>
-                  <span className="text-[11px] text-muted">{v >= 0 ? 'ورود' : 'خروج'} پول حقیقی <b className={`num ${v >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(v))}</b></span>
+                  <span className="text-[11px] text-muted">{v >= 0 ? 'ورود' : 'خروج'} پول حقیقی <b className={`num ${v >= 0 ? 'text-up' : 'text-down'}`}>{short(Math.abs(v))}</b></span>
                 </div>
               </div>
               <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface2"><div className={`mr-0 ml-auto h-full rounded-full ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ width: `${Math.abs(v) / maxFlow * 100}%` }} /></div>
@@ -118,7 +117,7 @@ export function IndustryView({ view, setView, pick, dark }) {
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-lg font-extrabold">{name}</h2>
           <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
-            <span>{flow >= 0 ? 'ورود' : 'خروج'} پول حقیقی <b className={`num ${flow >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(flow))}</b></span>
+            <span>{flow >= 0 ? 'ورود' : 'خروج'} پول حقیقی <b className={`num ${flow >= 0 ? 'text-up' : 'text-down'}`}>{short(Math.abs(flow))}</b></span>
             <span><b className="num text-ink">{fa(rows.length)}</b> نماد<Sep /><b className="num text-up">{fa(up)}</b> مثبت<Sep /><b className="num text-down">{fa(rows.length - up)}</b> منفی</span>
           </div>
         </div>
