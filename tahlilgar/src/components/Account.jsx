@@ -48,7 +48,7 @@ export function Credit({ openSub }) {
   ]
   return (
     <div className="scroll-y h-full">
-      <div className="grid gap-5 p-6">
+      <div className="grid gap-5 px-6 pb-6 pt-2">
         <div className="space-y-5">
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-light to-brand-dark p-6 text-white shadow-glow">
             <div aria-hidden className="absolute -left-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
@@ -200,7 +200,7 @@ export function InboxView({ openSupport }) {
     <>
       <AnimatePresence mode="wait">
         <motion.article key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .18 }} className="scroll-y h-full">
-          <div className="px-8 py-6">
+          <div className="px-8 pb-6 pt-2">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-extrabold">{cur.cat}</h2>

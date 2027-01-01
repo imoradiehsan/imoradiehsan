@@ -364,7 +364,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
       <div className="flex shrink-0 items-center gap-2 border-t border-line px-3 py-2">
         <ChipRail items={sub === 'watch' ? lists : plists} active={sub === 'watch' ? cur : pcur}
           pick={(id) => { (sub === 'watch' ? setCur : setPcur)(id); setReorder(false) }} manage={() => setSheet(sub === 'watch' ? 'lists' : 'plists')} />
-        <StrategyFab onClick={() => needPlan('اجرای استراتژی') || (() => setSheet('strategy'))()} />
+        <StrategyFab onClick={() => setSheet('strategy')} />
       </div>
 
       <ListsSheet open={sheet === 'lists'} close={() => setSheet(null)} lists={lists} setLists={setLists} cur={cur} setCur={setCur} />

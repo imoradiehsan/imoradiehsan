@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Modal } from './SitePanel'
-import { useSession, NEED_AUTH, NEED_PLAN } from '../data/session'
+import { useSession, NEED_AUTH, NEED_PLAN, planBlocked } from '../data/session'
 
 const Lock = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5" /></svg>
 const Crown = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-2 10.5h-13z" /><path d="M6 21h12" /></svg>
@@ -25,7 +25,7 @@ export function GateCard({ kind, name, compact, noCta, plans }) {
 export default function Gate({ k, name, children, compact }) {
   const s = useSession()
   if (s.guest && NEED_AUTH.has(k)) return <GateCard kind="auth" name={name} compact={compact} />
-  if (!s.guest && s.plan === 'free' && NEED_PLAN.has(k)) return <GateCard kind="plan" name={name} compact={compact} noCta={k in FEAT} plans={FEAT[k]?.plans.join(' یا ')} />
+  if (planBlocked(k, s)) return <GateCard kind="plan" name={name} compact={compact} noCta={k in FEAT} plans={FEAT[k]?.plans.join(' یا ') || NEED_PLAN[k]} />
   return children
 }
 

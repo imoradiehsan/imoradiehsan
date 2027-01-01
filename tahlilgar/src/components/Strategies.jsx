@@ -1,3 +1,4 @@
+import { needPlan, tfNeed } from '../data/session'
 import { useSort, SortHead } from './sort'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
@@ -108,7 +109,7 @@ export function StrategySide({ push }) {
               <div role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.buy ?? f.n)} شرط خرید · {fa(f.sell ?? 0)} شرط فروش</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
-                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
+                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); if (!needPlan('اجرای استراتژی زنده', 'نقره‌ای یا طلایی')) setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('استراتژی حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
               {(live[f.id] || []).length > 0 && <div className="mx-2.5 -mt-px space-y-1">{(live[f.id] || []).map((r, i) => (
@@ -471,7 +472,7 @@ function FilterEditor({ f }) {
           <p className="mt-4 rounded-xl bg-surface2/40 px-3 py-2 text-xs leading-6 text-muted"><b className="text-ink">{c.a}</b> {condText({ ...c, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) })}</p></> })()}
       </Modal>
       {/* timeframe dialog */}
-      <TfDialog open={tfDlg} value={m.tf} long={TF_CHIPS} onClose={() => setTfDlg(false)} onSave={(v) => { setM({ tf: v }); setTfDlg(false) }} />
+      <TfDialog open={tfDlg} value={m.tf} long={TF_CHIPS} onClose={() => setTfDlg(false)} onSave={(v) => { if (tfNeed(v, 'استراتژی')) return; setM({ tf: v }); setTfDlg(false) }} />
       <ConditionWizard open={add} close={() => setAdd(false)} onAdd={(c) => { setList([...list, { id: nextId, s: 0, ...c }]); setAdd(false); toast('شرط اضافه شد') }} />
     </div>
   )
@@ -622,7 +623,7 @@ function LiveStart({ id, close, onStart }) {
       {mode === 'every' && <div className="mt-1 flex items-center justify-between gap-3 pr-8"><span className="text-sm text-muted">تناوب اجرا</span>
         <div className="flex h-10 w-40 items-center rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand"><input autoFocus value={every} onChange={(e) => setEvery(e.target.value.replace(/[^0-9۰-۹]/g, '').slice(0, 4))} inputMode="numeric" className="num w-full bg-transparent text-center text-sm outline-none" /><span className="text-xs text-muted">دقیقه</span></div></div>}
       {(mode === 'close' || every) && <div className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs leading-6 ${ok ? 'bg-brand/10 text-brand-light' : 'bg-down/10 text-down'}`}>{ICO('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M12 11v5', 15)}<span>{mode === 'close' ? `این استراتژی زنده پس از هر بار بسته شدن کندل ${tf} اجرا می‌شود.` : ok ? `این استراتژی زنده هر ${fa(n)} دقیقه در تایم‌فریم ${tf} اجرا می‌شود.` : 'تناوب باید بین ۱ تا ۱۴۴۰ دقیقه باشد.'}</span></div>}
-      <TfDialog open={tfDlg} value={tf} long={['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی']} onClose={() => setTfDlg(false)} onSave={(v) => { setTf(v); setTfDlg(false) }} />
+      <TfDialog open={tfDlg} value={tf} long={['۱ ساعت', '۲ ساعت', 'روزانه', 'هفتگی']} onClose={() => setTfDlg(false)} onSave={(v) => { if (tfNeed(v, 'استراتژی')) return; setTf(v); setTfDlg(false) }} />
     </Modal>
   )
 }
