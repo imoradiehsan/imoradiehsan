@@ -181,9 +181,16 @@ const Mark = ({ v }) => v === true
     ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span>
     : <span className="num">{v}</span>
 const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', adfree: 'bg-gradient-to-br from-[#5E8B3A] to-[#A8D483]', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]', option: 'bg-gradient-to-br from-[#2E62FF] to-[#5BC0F8]' }
+let cOpen = new Set([COMPARE[0][0]]); const cSubs = new Set()
+const setCOpen = (f) => { cOpen = typeof f === 'function' ? f(cOpen) : f; cSubs.forEach((x) => x()) }
+const useCOpen = () => useSyncExternalStore((f) => (cSubs.add(f), () => cSubs.delete(f)), () => cOpen)
+export function CompareToggle() {
+  const open = useCOpen(), all = COMPARE.every(([g]) => open.has(g))
+  return <button onClick={() => setCOpen(all ? new Set() : new Set(COMPARE.map(([g]) => g)))} className="h-9 shrink-0 rounded-lg px-3 text-xs text-brand-light hover:bg-surface2">{all ? 'بستن همه' : 'باز کردن همه'}</button>
+}
 export function CompareTable() {
   const CURRENT = useCurrent()
-  const [open, setOpen] = useState(() => new Set([COMPARE[0][0]]))
+  const open = useCOpen(), setOpen = setCOpen
   const hk = useHoverPlan()
   const cols = 'grid grid-cols-6 items-center'
   const SHORT = { adfree: 'بی‌تبلیغ' }
@@ -192,13 +199,10 @@ export function CompareTable() {
   const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10 opacity-100' : 'opacity-30') : k === CURRENT?.k ? 'bg-brand/[.06]' : ''}`
   const groups = COMPARE.map(([g, rows]) => [g, rows]).filter(([, r]) => r.length)
   const toggle = (g) => setOpen((o) => { const n = new Set(o); n.has(g) ? n.delete(g) : n.add(g); return n })
-  const allOpen = groups.every(([g]) => open.has(g))
-  return (
+    return (
     <section>
-      <div className="mb-2 flex items-center justify-between gap-2 px-1"><b className="text-xs leading-6 text-muted">مقایسه کامل اشتراک‌ها</b>
-        <button onClick={() => setOpen(allOpen ? new Set() : new Set(COMPARE.map(([g]) => g)))} className="py-1 text-[11px] leading-5 text-brand-light">{allOpen ? 'بستن همه' : 'باز کردن همه'}</button></div>
       <div>
-        <div className={`${cols} sticky -top-3 z-10 border-b border-line bg-surface shadow-[0_-12px_0_rgb(var(--surface))]`}>
+        <div className={`${cols} sticky -top-3 z-10 border-b border-line bg-surface pt-3 shadow-[0_-12px_0_rgb(var(--surface))]`}>
                     {TIERS.map(([k, t]) => (
             <span key={k} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[10px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
               <i className={`h-4 w-4 rounded-full ${TIER_DOT[k]}`} /><b>{SHORT[k] || t}</b>
