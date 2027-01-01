@@ -14,6 +14,7 @@ export default function Floating({ onClose, align = 'left', gap = 6, className =
       const w = el.offsetWidth, h = el.offsetHeight
       const left = Math.min(Math.max(8, align === 'left' ? a.left : a.right - w), innerWidth - w - 8)
       let top = a.bottom + gap; if (top + h > innerHeight - 8 && a.top - gap - h > 8) top = a.top - gap - h
+      top = Math.max(8, Math.min(top, innerHeight - h - 8))   // taller than the room on either side: stay inside the window
       setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }))
     }
     place(); const ro = new ResizeObserver(place); box.current && ro.observe(box.current)

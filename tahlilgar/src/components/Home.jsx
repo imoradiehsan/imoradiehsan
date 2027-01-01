@@ -3,6 +3,7 @@ import Segment from './Segment'
 import { useMe } from '../data/me'
 import Avatar from './Avatar'
 import { holidayOf } from '../data/holidays'
+import { demoMarket, demoNow } from '../data/demo'
 import GL from './glyphs'
 import { jp, MONTHS, TODAY } from '../data/jalali'
 import { useSession } from '../data/session'
@@ -354,7 +355,7 @@ function Breadth({ up, flat, down, buyQ, sellQ }) {
 const DAYS = ['یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه']
 const OPEN_M = 9 * 60, CLOSE_M = 12 * 60 + 30
 function marketNow() {
-  const t = new Date(Date.now() + 3.5 * 3600e3), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes()
+  const t = new Date(demoNow() + 3.5 * 3600e3), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes()
   const at = (n) => new Date(+t + n * 864e5)
   const trading = (n) => { const d = at(n).getUTCDay(); return d !== 4 && d !== 5 && !holidayOf(at(n)) }
   const today = trading(0), open = today && m >= OPEN_M && m < CLOSE_M
@@ -368,7 +369,8 @@ const hm = (m) => `${fa(Math.floor(m / 60)).padStart(2, '۰')}:${fa(m % 60).padS
 export function MarketStatus() {
   const [st, setSt] = useState(marketNow)
   const [on, setOn] = useState(false)
-  useEffect(() => { const id = setInterval(() => setSt(marketNow()), 30e3); return () => clearInterval(id) }, [])
+  const [demo] = demoMarket.use()
+  useEffect(() => { setSt(marketNow()); const id = setInterval(() => setSt(marketNow()), 30e3); return () => clearInterval(id) }, [demo])
   const { open, today, day, m, wait, holiday, next, nextDay, weekend } = st
   const title = open ? 'بازار باز است' : holiday ? 'تعطیل رسمی' : weekend ? 'تعطیل آخر هفته' : 'بازار بسته است'
   const tone = open ? ['bg-up/15 text-up', 'bg-up/10 text-up hover:bg-up/15', 'animate-pulse bg-up'] : holiday ? ['bg-cyan-500/15 text-cyan-400', 'bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/15', 'bg-cyan-500'] : ['bg-surface2 text-muted', 'bg-surface2/60 text-muted hover:text-ink', 'bg-muted']
