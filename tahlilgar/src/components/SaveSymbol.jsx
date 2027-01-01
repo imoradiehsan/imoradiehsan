@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -94,11 +95,7 @@ export function NotesButton({ s, openSym }) {
             <p className="text-[11px] text-muted">فقط خودتان می‌بینید و روی همین دستگاه می‌ماند.</p>
           </div>
         ) : (<>
-          <div className="seg !flex mb-4">{[['sym', s, mine.length], ['all', 'همه یادداشت‌ها', all.length]].map(([k, t, n]) => (
-            <button key={k} onClick={() => setTab(k)} className="seg-item flex-1">
-              {tab === k && <motion.span layoutId="note-tab" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-              <span className={`relative ${tab === k ? 'font-bold text-brand-light' : ''}`}>{t} <span className="num">({fa(n)})</span></span>
-            </button>))}</div>
+          <Segment full className="mb-4" value={tab} onChange={(k) => setTab(k)} items={[['sym', s, mine.length], ['all', 'همه یادداشت‌ها', all.length]].map(([k, t, n]) => [k, <>{t} <span className="num">({fa(n)})</span></>])} />
           {rows.length === 0 ? <EmptyState icon="list" t={tab === 'sym' ? `برای ${s} یادداشتی ندارید` : 'هنوز یادداشتی ندارید'} d="دلیل خرید، حد ضرر یا هدف قیمتی را بنویسید تا بعداً یادتان بماند." />
             : <div className="divide-y divide-line">
               {rows.map((n) => (

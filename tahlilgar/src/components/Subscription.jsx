@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import PlanDisc from './PlanDisc'
 import PlanBackdrop from './PlanBackdrop'
@@ -82,12 +83,7 @@ function Checkout({ plan, per, setPer, close }) {
   return (
     <Modal side open={!!plan} onClose={close} title={`خرید اشتراک ${plan.t}`}
       actions={<motion.button whileTap={{ scale: .97 }} onClick={() => { close(); toast(`به درگاه پرداخت منتقل می‌شوید · ${T(total)}`, 'info') }} className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">پرداخت {T(total)}</motion.button>}>
-      <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
-        <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
-          {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
-          <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num mr-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${per === k ? 'bg-black/25 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
-        </button>
-      ))}</div>
+      <Segment full className="mb-4" value={per} onChange={(k) => setPer(k)} items={PERIODS.map(([k, t, , off]) => [k, <>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</>])} />
       <div className="divide-y divide-line/60">
         {row('قیمت پایه', T(p.full))}
         {p.off > 0 && row(`تخفیف دوره (٪${fa(p.off)})`, '−' + T(p.save), 'text-up')}
@@ -267,12 +263,7 @@ export default function Subscription() {
         {/* billing period */}
         <div className="flex flex-col items-center gap-3 pt-2">
           <h2 className="text-lg font-black">انتخاب پلن</h2>
-          <div className="seg !h-10">{PERIODS.map(([k, t, , off]) => (
-            <button key={k} onClick={() => setPer(k)} className="seg-item !px-4">
-              {per === k && <motion.span layoutId="sub-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
-              <span className={`relative flex items-center gap-1.5 ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num rounded-md px-1.5 text-[10px] font-bold ${per === k ? 'bg-black/25 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
-            </button>
-          ))}</div>
+          <Segment value={per} onChange={(k) => setPer(k)} items={PERIODS.map(([k, t, , off]) => [k, <>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</>])} />
         </div>
 
         {/* plans */}

@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import { createStore } from '../data/store'
 import GL from './glyphs'
 import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
@@ -77,7 +78,7 @@ export function Credit({ openSub }) {
       </div>
 
       <Modal side open={m === 'tx'} onClose={() => setM(null)} title="همه تراکنش‌ها">
-        <div className="seg mb-3">{[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']].map(([k, t]) => <button key={k} onClick={() => setTxf(k)} className={`seg-item flex-1 ${txf === k ? 'btn-on' : ''}`}>{t}</button>)}</div>
+        <Segment full className="mb-3" value={txf} onChange={setTxf} items={[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']]} />
         <div className="scroll-y max-h-[55vh] divide-y divide-line/60 pl-1">{TX.filter((x) => txf === 'all' || (txf === 'in' ? x.a > 0 : x.a < 0)).map((x, i) => <TxRow key={i} x={x} />)}</div>
       </Modal>
       <Modal side open={m === 'topup'} onClose={() => setM(null)} title="افزایش اعتبار"

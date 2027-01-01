@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { useSession, PLAN_NAMES } from '../data/session'
 import { PALETTES, applyPalette } from '../data/palette'
@@ -56,13 +57,6 @@ function Appearance({ ui, setUi, dark, setDark }) {
   const changed = px !== DEF.size || ui.weight !== DEF.weight || ui.digits !== DEF.digits
   const reset = () => { setUi(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت') }
 
-  const Seg = ({ value, onChange, options }) => (
-    <div className="flex shrink-0 gap-1 rounded-xl bg-surface2/60 p-1">
-      {options.map(([v, t, pre]) => (
-        <button key={v} onClick={() => onChange(v)} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${value === v ? 'bg-surface font-bold text-brand-light shadow-sm dark:bg-card' : 'text-muted hover:text-ink'}`}>{pre}{t}</button>
-      ))}
-    </div>
-  )
   const Row = ({ title, desc, children }) => (
     <div className="flex items-center justify-between gap-6 px-5 py-4">
       <div className="min-w-0"><b className="block text-sm">{title}</b><span className="mt-0.5 block text-[11px] text-muted">{desc}</span></div>
@@ -84,14 +78,14 @@ function Appearance({ ui, setUi, dark, setDark }) {
             </div>
           </Row>
           <Row title="ضخامت متن" desc="ضخیم برای خوانایی در صفحه‌های کم‌نور">
-            <Seg value={ui.weight} onChange={set('weight')} options={[['m', 'متوسط'], ['b', 'ضخیم']]} />
+            <Segment value={ui.weight} onChange={set('weight')} items={[['m', 'متوسط'], ['b', 'ضخیم']]} />
           </Row>
           <Row title="نمایش اعداد" desc="ارقام قیمت‌ها، درصدها و تاریخ‌ها">
-            <Seg value={ui.digits} onChange={set('digits')} options={[['fa', 'فارسی ۱۲۳'], ['en', <>انگلیسی <Lat>123</Lat></>]]} />
+            <Segment value={ui.digits} onChange={set('digits')} items={[['fa', 'فارسی ۱۲۳'], ['en', <>انگلیسی <Lat>123</Lat></>]]} />
           </Row>
           <Row title="پوسته" desc="رنگ کلی برنامه">
-            <Seg value={!dark ? 'l' : navy ? 'n' : 'd'} onChange={(v) => { setDark(v !== 'l'); setNavy(v === 'n'); document.documentElement.classList.toggle('navy', v === 'n') }}
-              options={[['d', 'مشکی', dot('bg-[#0A0A0C]')], ['n', 'سرمه‌ای', dot('bg-[#1B2A5C]')], ['l', 'روشن', dot('bg-white')]]} />
+            <Segment value={!dark ? 'l' : navy ? 'n' : 'd'} onChange={(v) => { setDark(v !== 'l'); setNavy(v === 'n'); document.documentElement.classList.toggle('navy', v === 'n') }}
+              items={[['d', 'مشکی', dot('bg-[#0A0A0C]')], ['n', 'سرمه‌ای', dot('bg-[#1B2A5C]')], ['l', 'روشن', dot('bg-white')]]} />
           </Row>
         </div>
     </Page>
@@ -152,9 +146,6 @@ const Card = ({ title, desc, children }) => (
 const Row = ({ t, d, children }) => (
   <div className="flex items-center gap-4 px-5 py-3"><div className="min-w-0 flex-1"><div className="text-sm">{t}</div>{d && <div className="text-[11px] text-muted">{d}</div>}</div>{children}</div>
 )
-const Seg = ({ value, set, opts }) => (
-  <div className="seg !h-9">{opts.map(([k, t]) => <button key={k} onClick={() => set(k)} className={`seg-item !px-3 text-xs ${value === k ? 'btn-on' : ''}`}>{t}</button>)}</div>
-)
 const Head = ({ t, d, children }) => (
   <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-xs text-muted">{d}</p></div>{children}</div>
 )
@@ -197,9 +188,9 @@ function DataDisplay() {
   return (
     <Page head={<Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />}>
         <Card>
-          <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Seg value={d.unit} set={(v) => set({ unit: v })} opts={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
-          <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Seg value={d.vol} set={(v) => set({ vol: v })} opts={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
-          <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Seg value={d.range} set={(v) => set({ range: v })} opts={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
+          <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Segment value={d.unit} onChange={(v) => set({ unit: v })} items={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
+          <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Segment value={d.vol} onChange={(v) => set({ vol: v })} items={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
+          <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Segment value={d.range} onChange={(v) => set({ range: v })} items={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
           <div className="px-5 py-3"><div className="text-sm">رنگ صعود و نزول</div><div className="text-[11px] text-muted">رنگ‌بندی مثبت و منفی در کل برنامه</div>
             <div role="radiogroup" aria-label="رنگ صعود و نزول" className="mt-2.5 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
               {PALETTES.map((p) => <button key={p.k} role="radio" aria-checked={d.colors === p.k} onClick={() => { set({ colors: p.k }); applyPalette(p.k) }} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${d.colors === p.k ? 'border-brand bg-brand/10' : 'border-line hover:bg-surface2/50'}`}>

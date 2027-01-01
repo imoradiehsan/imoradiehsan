@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import { palette } from '../data/palette'
 import GL from './glyphs'
 import { needPlan, session } from '../data/session'
@@ -105,12 +106,7 @@ function SettingsPanel({ cfg, set, all, close, v }) {
         <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.close} /></svg></button>
       </div>
       <div className="scroll-y min-h-0 flex-1">
-        {sec('نوع نقشه', <div className="seg !h-9 w-full">{[[false, 'نمادها'], [true, 'صنایع']].map(([k, t]) => (
-          <button key={t} onClick={() => set({ byInd: k })} className="seg-item flex-1 justify-center">
-            {cfg.byInd === k && <motion.span layoutId="mm-type" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${cfg.byInd === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>
-        ))}</div>)}
+        {sec('نوع نقشه', <Segment full value={cfg.byInd} onChange={(k) => set({ byInd: k })} items={[[false, 'نمادها'], [true, 'صنایع']]} />)}
         {sec('رنگ بر اساس', <>
           <div className="space-y-1">{COLOR_OPTS.map(([k, t]) => (
             <button key={k} onClick={() => (PAID_COLOR.has(k) && needPlan('فیلترهای نقشه بازار', 'برنزی، نقره‌ای یا طلایی')) || set({ color: k })} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-right text-xs transition-colors ${cfg.color === k ? 'bg-brand/10 font-bold text-ink' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>
@@ -204,12 +200,7 @@ export default function MarketMap({ openSym, variant = STOCK }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5 text-xs">
-        <div className="seg !h-8">{[['all', 'همه'], ['up', 'مثبت‌ها'], ['down', 'منفی‌ها']].map(([k, t]) => (
-          <button key={k} onClick={() => setMode(k)} className="seg-item !px-3">
-            {mode === k && <motion.span layoutId="mm-mode" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${mode === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>
-        ))}</div>
+        <Segment value={mode} onChange={(k) => setMode(k)} items={[['all', 'همه'], ['up', 'مثبت‌ها'], ['down', 'منفی‌ها']]} />
         <button onClick={() => setSetOpen(!setOpen)} className={`btn !h-8 ${setOpen ? 'btn-on' : ''}`}>
           <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.sliders} /></svg>تنظیمات
         </button>

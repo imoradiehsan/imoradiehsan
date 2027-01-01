@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { needPlan } from '../data/session'
 import { ico as _ico } from './Icon'
@@ -107,12 +108,7 @@ export function AlertForm({ init, onSave, onCancel }) {
         <div className="rounded-2xl border border-line bg-surface2/25 dark:bg-card">
           <div className="flex items-center justify-between p-4">
             <span className="text-sm font-bold">نوع هشدار</span>
-            <div className="seg">{[['general', 'کلی'], ['value', 'مقادیر']].map(([k, t]) => (
-              <button key={k} onClick={() => setType(k)} className="seg-item !px-4">
-                {type === k && <motion.span layoutId="al-type" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-                <span className={`relative ${type === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-              </button>
-            ))}</div>
+            <Segment value={type} onChange={(k) => setType(k)} items={[['general', 'کلی'], ['value', 'مقادیر']]} />
           </div>
           <div className="space-y-3 border-t border-line p-4">
             <div className="space-y-2">

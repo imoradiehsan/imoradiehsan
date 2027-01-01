@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 // دیده‌بان و پرتفوی: جدول، حالت تابلو، جابجایی ردیف‌ها، چند دیده‌بان، افزودن نماد، تنظیمات
 import { needPlan } from '../data/session'
@@ -317,12 +318,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
               </motion.div>
             ) : (
               <motion.div key="tb" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 6 }} className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-3">
-                <div className="seg !h-8">{[[false, 'جدول'], [true, 'تابلو']].map(([k, t]) => (
-                  <button key={t} onClick={() => setBoard(k)} className="seg-item !px-2.5">
-                    {board === k && <motion.span layoutId="wl-view" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-                    <span className={`relative ${board === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-                  </button>
-                ))}</div>
+                <Segment value={board} onChange={(k) => setBoard(k)} items={[[false, 'جدول'], [true, 'تابلو']]} />
                 <span className="flex-1" />
                 {!board && <Tip text="جابجایی ردیف‌ها"><button onClick={startReorder} aria-label="جابجایی ردیف‌ها" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I.move}</button></Tip>}
                 <Tip text="تنظیمات ستون‌ها"><button onClick={() => setSheet('settings')} aria-label="تنظیمات ستون‌ها" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I.gear}</button></Tip>

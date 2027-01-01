@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 // Right-panel companions for the account pages (credit, subscription, support):
 // each site-panel page gets a matching app-panel view.
@@ -24,12 +25,7 @@ export function CreditSide() {
           <div className="rounded-xl bg-up/10 p-3"><div className="text-[11px] text-muted">مجموع واریز</div><b className="num text-sm text-up">+{fa(sum(true))}</b></div>
           <div className="rounded-xl bg-down/10 p-3"><div className="text-[11px] text-muted">مجموع برداشت</div><b className="num text-sm text-down">−{fa(sum(false))}</b></div>
         </div>
-        <div className="seg !h-9 w-full">{[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']].map(([k, t]) => (
-          <button key={k} onClick={() => setF(k)} className="seg-item flex-1 justify-center">
-            {f === k && <motion.span layoutId="cr-f" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
-            <span className={`relative ${f === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
-          </button>
-        ))}</div>
+        <Segment full value={f} onChange={(k) => setF(k)} items={[['all', 'همه'], ['in', 'واریز'], ['out', 'برداشت']]} />
       </div>
       <div className="scroll-y min-h-0 flex-1 px-4">
         <AnimatePresence initial={false}>{list.map((x) => (

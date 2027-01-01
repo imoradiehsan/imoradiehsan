@@ -1,3 +1,4 @@
+import Segment from './Segment'
 import GL from './glyphs'
 import { toast } from './Toast'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -60,14 +61,6 @@ export const useTools = () => useSyncExternalStore((f) => (subs.add(f), () => su
 
 // card title: the symbol is the strongest text on every tool card; market and details stay small
 const Sym = ({ s, m }) => <span className="inline-flex items-baseline gap-1.5"><b className="text-[15px] font-extrabold text-ink transition-colors group-hover:text-brand-light">{s}</b><span className="text-[11px] text-muted">{m}</span></span>
-const Seg = ({ opts, v, set, id }) => (
-  <div className="seg !h-9 w-full">{opts.map(([k, t]) => (
-    <button key={k} onClick={() => set(k)} className="seg-item flex-1 justify-center">
-      {v === k && <motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
-      <span className={`relative ${v === k ? 'font-bold text-white' : ''}`}>{t}</span>
-    </button>
-  ))}</div>
-)
 const Tabs = ({ opts, v, set, id }) => (
   <div className="sticky -top-3 z-10 -mx-3 -mt-3 mb-3 grid border-b border-line bg-surface" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>{opts.map(([k, t]) => (
     <button key={k} onClick={() => set(k)} className={`relative h-12 text-sm ${v === k ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
@@ -311,11 +304,6 @@ const Candle = ({ x, y, width, height, payload: d }) => {
   const t = py(Math.max(d.o, d.c)), bh = Math.max(1, py(Math.min(d.o, d.c)) - t), w = Math.max(1, width * .7)
   return <g><line x1={x + width / 2} x2={x + width / 2} y1={y} y2={y + height} stroke={col} /><rect x={x + (width - w) / 2} y={t} width={w} height={bh} fill={col} /></g>
 }
-const Pill = ({ opts, v, set }) => (
-  <div className="flex h-8 overflow-hidden rounded-lg border border-line text-xs">{opts.map(([k, t]) => (
-    <button key={k} onClick={() => set(k)} className={`px-3 transition-colors ${v === k ? 'bg-surface2 font-bold text-ink' : 'text-muted hover:text-ink'}`}>{t}</button>
-  ))}</div>
-)
 const IconBtn = ({ label, on, onClick, children }) => (
   <button onClick={onClick} aria-label={label} className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors ${on ? 'border-brand/60 bg-brand/15 text-brand-light' : 'border-line text-muted hover:text-ink'}`}>
     {children}<Tooltip2 title={label} />
@@ -357,9 +345,9 @@ function ToolChart({ s, base, mode, initRange = '6m', initType = 'line', noAdj, 
     <div ref={box} className={`[&:fullscreen]:bg-surface [&:fullscreen]:p-6 ${fill ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <RangeMenu v={r} set={setR} />
-        <Pill opts={[['line', 'خطی'], ['candle', 'شمعی']]} v={type} set={setType} />
+        <Segment value={type} onChange={setType} items={[['line', 'خطی'], ['candle', 'شمعی']]} />
         <button onClick={() => setLog(!log)} className={`h-8 rounded-lg border px-3 text-xs transition-colors ${log ? 'border-brand/60 bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`} dir="ltr">log</button>
-        {!noAdj && <Pill opts={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} v={adj} set={setAdj} />}
+        {!noAdj && <Segment value={adj} onChange={setAdj} items={[['adj', 'تعدیل‌شده'], ['raw', 'تعدیل‌نشده']]} />}
         <span className="flex-1" />
         <IconBtn label="انتشار تحلیل جدید" onClick={() => { setText(''); setPost('edit') }}>
           <svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL['file-add']} /></svg>
@@ -594,7 +582,7 @@ function SupRes() {
   return (
     <>
       <Tabs id="sr-s" v={side} set={setSide} opts={[['sup', 'حمایت'], ['res', 'مقاومت']]} />
-      <div className="mb-3"><Seg id="sr-r" v={r} set={setR} opts={SR_RANGES} /></div>
+      <div className="mb-3"><Segment full value={r} onChange={setR} items={SR_RANGES} /></div>
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted"><span>قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num font-semibold ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></span>
