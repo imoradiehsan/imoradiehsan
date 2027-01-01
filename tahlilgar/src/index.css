@@ -129,6 +129,10 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 .tip { border-width: 1px; border-radius: 12px; color: rgb(var(--ink)); text-align: right; box-shadow: 0 12px 28px -8px rgb(0 0 0 / .5); }
 :root:not(.dark) .tip, :root:not(.dark) .tip-arrow { background-color: #fff; }
 :root:not(.dark) .tip { box-shadow: 0 12px 28px -10px rgb(15 30 80 / .28); }
+/* five plans in one row: the short description shows only when the panel gives each column room for it */
+.plan-row { container-type: inline-size; }
+.plan-desc { display: none; }
+@container (min-width: 820px) { .plan-desc { display: block; } }
 /* current-plan banner: the line pattern drifts slowly */
 .plan-weave { opacity: .55; -webkit-mask-image: linear-gradient(to right, #000 45%, transparent); mask-image: linear-gradient(to right, #000 45%, transparent); }
 .plan-weave path { animation: weave 9s ease-in-out infinite alternate; }

@@ -36,10 +36,11 @@ function Box({ close, from, area, onSymbol, onMarket }) {
   const rectOf = (r) => { const b = r.current?.getBoundingClientRect(); return b && { left: b.left, width: b.width, top: b.top, height: b.height } }
   const btn = () => { const r = rectOf(from); return r?.width ? r : { left: innerWidth / 2 - 80, width: 160, top: 10, height: 36 } }
   // always centred in the site panel, at a width that follows the panel's; only the height of the button's line is kept
+  const natural = useRef(640)   // height of the opening view, so the last row sits as close to the bottom edge as to the sides
   const frame = () => {
     const ar = rectOf(area) || { left: 0, width: innerWidth }, t0 = btn().top - PAD, top = t0 >= 0 && t0 < 80 ? t0 : 12   // stacked panels: the header can be far down the page
     const w = Math.min(ar.width - 24, Math.max(420, Math.min(760, ar.width * .6)))
-    return { left: ar.left + (ar.width - w) / 2, width: w, top, height: Math.min(640, innerHeight - top - 16) }
+    return { left: ar.left + (ar.width - w) / 2, width: w, top, height: Math.min(natural.current, 720, innerHeight - top - 16) }
   }
   const [a] = useState(() => { const r = btn(); return { left: r.left - PAD, width: r.width + PAD * 2, top: Math.max(0, r.top - PAD), height: r.height + PAD * 2, small: r.width < 60 } }), [b, setB] = useState(frame)
   const { small, ...start } = a
@@ -58,7 +59,14 @@ function Box({ close, from, area, onSymbol, onMarket }) {
     const base = all.filter((x) => (!kind || x.kind === kind) && (kind !== 'stock' || !ind || x.sub === ind))
     return t ? base.map((x) => [rank(t, x.s, x.n, x.sub), x]).filter(([r]) => r < 99).sort((m, n) => m[0] - n[0]).map(([, x]) => x) : base
   }, [t, kind, ind, all, idle])
-  const recents = byId(rec)
+  const recents = byId(rec), hasRec = recents.length > 0
+  // measured on the opening view only: typing or filtering keeps the size
+  useLayoutEffect(() => {
+    const l = list.current; if (!l || !idle) return
+    let h = 36 + PAD * 2 + 8   // field, frame padding, the list's top margin and the body's bottom padding
+    for (const c of l.parentElement.children) h += c === l ? [...l.children].reduce((n, r) => n + r.offsetHeight, 0) : c.offsetHeight
+    if (h !== natural.current) { natural.current = h; setB(frame()) }
+  }, [b.width, hasRec])
   useEffect(() => { setI(0); list.current?.scrollTo({ top: 0 }) }, [t, kind, ind])
   useLayoutEffect(() => { list.current?.querySelector('[data-on]')?.scrollIntoView({ block: 'nearest' }) }, [i])
   useEffect(() => { const f = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close() } }; addEventListener('keydown', f, true); return () => removeEventListener('keydown', f, true) }, [close])
@@ -101,7 +109,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
           </div>
           {idle && recents.length > 0 && <div className="shrink-0 px-2 pt-4"><Group title="جست‌وجوهای اخیر" xs={recents.slice(0, 5)} clear={() => setRec([])} /></div>}
           {idle && <h3 className="shrink-0 px-2 pb-1 pt-5 text-sm font-bold">نمادهای پرطرفدار</h3>}
-            <div ref={list} className="scroll-y -mx-1 mt-1 min-h-0 flex-1 px-1 pb-1">
+            <div ref={list} className="scroll-y -mx-1 mt-1 min-h-0 flex-1 px-1">
               {!rows.length && <EmptyState compact icon="search" t={`برای «${q.trim()}» نمادی پیدا نشد`} d={kind ? 'فیلتر را بردارید یا نام دیگری بنویسید.' : 'نام دیگری بنویسید.'} />}
               {rows.map((x, k) => (
                 <button key={x.id} data-on={k === i || undefined} onMouseMove={() => i !== k && setI(k)} onClick={() => pick(x)} className={`flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-right transition-colors ${k === i ? 'bg-surface2' : ''}`}>

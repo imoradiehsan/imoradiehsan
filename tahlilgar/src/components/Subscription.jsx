@@ -7,7 +7,7 @@ import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { COMPARE, TIERS } from '../data/compare'
 import { toast } from './Toast'
-import { useSession, PLAN_GRAD, PLAN_NAMES } from '../data/session'
+import { useSession, PLAN_GRAD, PLAN_HEX, PLAN_NAMES } from '../data/session'
 import EmptyState from './Empty'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
@@ -48,34 +48,28 @@ export const planFeatures = (k) => {
 }
 
 const Crown = ({ s }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg>
-const PLAN_LINE = { adfree: 'برنامه بدون تبلیغ', bronze: 'الگوها و واگرایی‌ها', silver: 'روند کامل بازار', gold: 'پیامک و فیلتر زنده', option: 'همه ابزارهای آپشن' }
+const PLAN_LINE = { adfree: 'برنامه بدون تبلیغ', bronze: 'الگوها و واگرایی', silver: 'روند کامل بازار', gold: 'پیامک و فیلتر زنده', option: 'همه ابزارهای آپشن' }
 
-// one plan in its own colour, same look as the current-plan banner.
-// The three main plans are tall cards side by side; the two single-purpose ones are slim rows under them
-function PlanCard({ pl, per, onBuy, i, slim }) {
-  const CURRENT = useCurrent(), p = price(pl, per), cur = CURRENT?.k === pl.k, months = PERIODS.find((x) => x[0] === per)[2]
-  const note = !p ? 'فقط ماهانه و سالانه' : months > 1 ? <>ماهی <span className="num">{fa(Math.round(p.pay / months))}</span></> : 'ماهانه'
+// one plan as a calm column: all five stand side by side at the same size, and the plan's colour
+// shows only in its disc and a faint tint at the top
+function PlanCard({ pl, per, onBuy, i }) {
+  const CURRENT = useCurrent(), p = price(pl, per), cur = CURRENT?.k === pl.k, months = PERIODS.find((x) => x[0] === per)[2], c = PLAN_HEX[pl.k][1]
   const badge = cur ? 'فعال' : pl.popular ? 'پرطرفدار' : null
-  const buy = <motion.button whileTap={{ scale: .97 }} onClick={() => onBuy(pl, p ? null : '1m')} aria-label={`${cur ? 'تمدید' : 'خرید'} اشتراک ${pl.t}`}
-    className={`h-10 shrink-0 rounded-xl bg-white text-sm font-bold text-[#15171C] transition-colors hover:bg-white/85 ${slim ? 'w-20' : 'mt-4 w-full'}`}>{cur ? 'تمدید' : 'خرید'}</motion.button>
-  const cost = (
-    <motion.div key={per} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .18 }} className={slim ? 'shrink-0 text-left' : 'mt-4'}>
-      <div className={`flex items-baseline gap-1 whitespace-nowrap ${slim ? 'justify-end' : ''}`}><b className={`num font-black ${slim ? 'text-lg' : 'text-2xl'}`}>{fa(p ? p.pay : pl.monthly)}</b><span className="text-xs text-white/90">تومان</span></div>
-      <div className={`flex h-5 items-center gap-1.5 whitespace-nowrap text-xs text-white/90 ${slim ? 'justify-end' : ''}`}>{!slim && p?.off > 0 && <s className="num text-white/75">{fa(p.full)}</s>}{note}</div>
-    </motion.div>
-  )
   return (
-    <motion.article onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }}
-      className={`relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-bl text-white ${PLAN_GRAD[pl.k]} ${slim ? 'flex flex-[1_1_390px] items-center gap-3 px-4 py-3' : 'flex-[1_1_184px] p-4'}`}>
-      <PlanBackdrop crown={slim ? 84 : 132} crownClass={slim ? '-bottom-6 left-1/2' : '-left-5 top-8'} />
-      <div className={`relative flex min-w-0 items-center gap-3 ${slim ? 'flex-1' : ''}`}>
-        <PlanDisc k={pl.k} size={40} flat className="relative shrink-0"><Crown s={20} /></PlanDisc>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2"><b className="truncate text-base font-black leading-6">{pl.t}</b>{badge && <span className="shrink-0 rounded-full bg-black/30 px-2.5 py-0.5 text-[11px] font-bold leading-4">{badge}</span>}</div>
-          <span className="block truncate text-xs text-white/90">{PLAN_LINE[pl.k]}</span>
-        </div>
-      </div>
-      <div className={`relative ${slim ? 'flex shrink-0 items-center gap-3' : ''}`}>{cost}{buy}</div>
+    <motion.article onMouseEnter={() => setHoverPlan(pl.k)} onMouseLeave={() => setHoverPlan(null)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .03 }}
+      className={`relative flex min-w-0 flex-col items-center rounded-2xl border bg-surface2/40 px-3 pb-3 pt-5 text-center transition-colors hover:bg-surface2/70 ${cur ? '' : 'border-line'}`}
+      style={{ backgroundImage: `linear-gradient(${c}1f, transparent 45%)`, ...(cur ? { borderColor: c } : {}) }}>
+      {badge && <span className={`absolute -top-2.5 whitespace-nowrap rounded-full border px-2.5 text-[11px] font-bold leading-[18px] ${cur ? 'border-up/40 bg-surface text-up' : 'border-transparent bg-brand text-white'}`}>{badge}</span>}
+      <PlanDisc k={pl.k} size={40} flat className="relative shrink-0"><Crown s={20} /></PlanDisc>
+      <b className="mt-2.5 w-full truncate text-sm font-black leading-6">{pl.t}</b>
+      <span className="plan-desc w-full truncate text-xs leading-5 text-muted">{PLAN_LINE[pl.k]}</span>
+      <motion.div key={per} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .18 }} className="my-4 w-full">
+        <b className="num block whitespace-nowrap text-lg font-black leading-7">{fa(p ? p.pay : pl.monthly)}</b>
+        <span className="block text-xs leading-5 text-muted">تومان</span>
+        <span className="block whitespace-nowrap text-xs leading-5 text-muted">{!p ? 'فقط ماهانه' : months > 1 ? <>ماهی <span className="num">{fa(Math.round(p.pay / months))}</span></> : 'ماهانه'}</span>
+      </motion.div>
+      <motion.button whileTap={{ scale: .97 }} onClick={() => onBuy(pl, p ? null : '1m')} aria-label={`${cur ? 'تمدید' : 'خرید'} اشتراک ${pl.t}`}
+        className={`mt-auto h-10 w-full rounded-xl text-sm font-bold transition-colors ${cur || (pl.popular && !CURRENT) ? 'bg-brand text-white hover:bg-brand-light' : 'border border-line bg-surface text-ink hover:border-brand hover:bg-brand hover:text-white'}`}>{cur ? 'تمدید' : 'خرید'}</motion.button>
     </motion.article>
   )
 }
@@ -282,11 +276,8 @@ export default function Subscription() {
         </div>
 
         {/* plans */}
-        <div className="space-y-3">
-          {[['bronze', 'silver', 'gold'], ['option', 'adfree']].map((ks, g) => (
-            <div key={g} className="flex flex-wrap gap-3">
-              {ks.map((k, i) => <PlanCard key={k} pl={PLANS.find((x) => x.k === k)} per={per} slim={!!g} i={g * 3 + i} onBuy={(pl, p) => { if (p) setPer(p); setBuy(pl) }} />)}
-            </div>))}
+        <div className="plan-row -mx-6 overflow-x-auto px-6 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="grid min-w-[560px] grid-cols-5 gap-2.5">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} i={i} onBuy={(pl, p) => { if (p) setPer(p); setBuy(pl) }} />)}</div>
         </div>
         <p className="flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.info} /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
 
