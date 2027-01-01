@@ -303,7 +303,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 {t}
               </button>
               <AnimatePresence>{menu === t && (
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} ref={(el) => { if (!el) return; el.style.right = '0px'; const box = el.closest('section')?.getBoundingClientRect() || { left: 0, right: innerWidth }; if (el.offsetWidth > 700 && box.right - box.left < 860) { el.style.width = '560px'; el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))' } const r = el.getBoundingClientRect(); const lack = box.left + 12 - r.left; if (lack > 0) el.style.right = -Math.min(lack, Math.max(0, box.right - 12 - r.right)) + 'px' }} className={`absolute right-0 top-11 z-50 grid max-h-[calc(100vh-130px)] max-w-[calc(100vw-24px)] overflow-y-auto gap-x-2 gap-y-1 rounded-2xl border border-line bg-surface p-3 shadow-2xl glass ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
+                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} ref={placeMenu} className={`absolute right-0 top-11 z-50 grid max-h-[calc(100vh-130px)] max-w-[calc(100vw-24px)] overflow-y-auto gap-x-2 gap-y-1 rounded-2xl border border-line bg-surface p-3 shadow-2xl glass ${items.length > 12 ? 'w-[820px] grid-cols-3' : items.length > 5 ? 'w-[560px] grid-cols-2' : 'w-72'}`}>
                   {[...items].sort((a, b) => READY.has(b[0]) - READY.has(a[0])).map(([k, label, desc, I], n) => (
                     <motion.button key={k} data-feat={READY.has(k) ? k : undefined} data-feat-t={label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: READY.has(k) ? 1 : .3, y: 0 }} transition={{ delay: n * .025 }} disabled={!READY.has(k)} onClick={() => { setMenu(null); if (k.startsWith('t:')) { selectTool(k.slice(2)); setPage('tools') } else if (APP_LINKS[k]) { setPage(null); openApp?.(APP_LINKS[k]) } else setPage(k) }}
                       className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-right transition-colors ${page === k ? 'bg-surface2' : ''} ${READY.has(k) ? 'hover:bg-surface2' : 'pointer-events-none cursor-default'}`}>
@@ -511,6 +511,14 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 // external sources for the symbol, tucked behind «بیشتر» at the end of the quick links
 const EXT = [['TSETMC', 'سایت مدیریت فناوری بورس'], ['پیام ناظر', 'پیام‌های ناظر بازار']]
 const linkGo = (k, t, open) => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))
+// a header menu opens centred under its own item and moves sideways only as far as it must to stay inside the panel
+const placeMenu = (el) => {
+  if (!el) return
+  const box = (el.closest('section') || document.body).getBoundingClientRect(), item = el.parentElement.getBoundingClientRect(), gap = 12
+  if (el.offsetWidth > 700 && box.width < 860) { el.style.width = '560px'; el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))' }
+  const w = el.offsetWidth, left = Math.max(box.left + gap, Math.min(item.left + item.width / 2 - w / 2, box.right - gap - w))
+  el.style.right = 'auto'; el.style.left = left - item.left + 'px'
+}
 // one row of quick links; whatever does not fit moves into «بیشتر»
 function QuickLinks({ sym, open }) {
   const row = useRef(null), meas = useRef(null), [fit, setFit] = useState(LINKS.length)
