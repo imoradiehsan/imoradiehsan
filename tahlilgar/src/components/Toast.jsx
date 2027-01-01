@@ -31,20 +31,21 @@ const ICON = {
   loading: <path d="M21 12a9 9 0 1 1-6.2-8.6" />,
 }
 const TONE = { ok: 'text-up', info: 'text-brand-light', warn: 'text-amber-500', error: 'text-down', loading: 'animate-spin text-muted' }
-const GAP = 12, PEEK = 12, EASE = { duration: .5, ease: [0.22, 1, 0.36, 1] }
+const GAP = 10, PEEK = 10, EASE = { duration: .42, ease: [0.22, 1, 0.36, 1] }
 
-function Card({ t, i, y, front, open, onSize }) {
+// only transform and opacity move, so nothing is laid out again during the animation
+function Card({ t, i, y, front, h, open, onSize }) {
   const ref = useRef(null)
   useLayoutEffect(() => { onSize(t.id, ref.current.offsetHeight) }, [t.text, t.description])
   // the timer waits while the stack is open
   useEffect(() => { if (open || !t.timeout) return; const x = setTimeout(() => toast.close(t.id), t.timeout); return () => clearTimeout(x) }, [open, t.timeout, t.id])
-  const shrink = open ? 1 : 1 - i * .1
+  const shrink = open ? 1 : 1 - i * .06
   return (
     <motion.div data-toast role={t.kind === 'error' ? 'alert' : 'status'} drag="x" dragSnapToOrigin dragElastic={{ left: .9, right: .1 }} dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={(_, d) => { if (d.offset.x < -80 || d.velocity.x < -500) toast.close(t.id) }}
-      initial={{ opacity: 0, y: 90 }} animate={{ opacity: 1, y: open ? -y : -i * PEEK, scale: shrink, height: open ? 'auto' : front }} exit={{ pointerEvents: 'none', opacity: 0, x: -60, transition: { duration: .2 } }} transition={EASE}
-      style={{ zIndex: 10 - i, transformOrigin: 'top center' }}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-lg active:cursor-grabbing">
+      initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: open ? -y : h - front - i * PEEK, scale: shrink }} exit={{ pointerEvents: 'none', opacity: 0, x: -60, transition: { duration: .2 } }} transition={EASE}
+      style={{ zIndex: 10 - i, transformOrigin: 'top center', willChange: 'transform, opacity' }}
+      className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none glass overflow-hidden rounded-2xl border border-line text-ink shadow-lg active:cursor-grabbing">
       <div ref={ref} className={`flex items-center gap-3 p-4 transition-opacity duration-200 ${i && !open ? 'opacity-0' : ''}`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${TONE[t.kind]}`}>{ICON[t.kind]}</svg>
         <div className="min-w-0 flex-1"><div className="text-sm font-medium leading-6">{t.text}</div>{t.description && <div className="text-xs leading-5 text-muted">{t.description}</div>}</div>
@@ -65,7 +66,7 @@ export function Toaster() {
   return (
     <div aria-live="polite" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} style={{ height: total }}
       className={`fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-sm sm:left-4 sm:right-auto sm:mx-0 sm:w-full ${items.length ? '' : 'pointer-events-none'}`}>
-      <AnimatePresence>{items.map((t, i) => <Card key={t.id} t={t} i={i} y={ys[i]} front={size(items[0])} open={open} onSize={onSize} />)}</AnimatePresence>
+      <AnimatePresence>{items.map((t, i) => <Card key={t.id} t={t} i={i} y={ys[i]} front={size(items[0])} h={size(t)} open={open} onSize={onSize} />)}</AnimatePresence>
     </div>
   )
 }
