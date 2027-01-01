@@ -36,11 +36,11 @@ function Ticker() {
   const t = useTick()
   const items = SYMBOLS.slice(0, 14).map((x, i) => { const c = +(x.c ?? x.chg ?? 0) + jit(i, t, .15); return { s: x.s, p: Math.round((x.p ?? x.price ?? 1000) * (1 + jit(i + 50, t, .002))), c } })
   const row = items.map((x) => (
-    <span key={x.s} className="flex shrink-0 items-center gap-2 px-4 text-xs"><b>{x.s}</b><span className="num"><Live v={x.p} /></span><span dir="ltr" className={`num ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span></span>))
+    <span key={x.s} data-sym={x.s} className="flex shrink-0 items-center gap-2 px-4 text-xs"><b>{x.s}</b><span className="num"><Live v={x.p} /></span><span dir="ltr" className={`num ${x.c >= 0 ? 'text-up' : 'text-down'}`}>{x.c >= 0 ? '+' : '−'}{fa(Math.abs(x.c), 2)}٪</span></span>))
   return (
-    <div className={`${card} group relative overflow-hidden py-2`} dir="ltr">
+    <div className="group relative -mx-1 overflow-hidden py-1.5" dir="ltr">
       <div className="flex w-max animate-[ticker_45s_linear_infinite] group-hover:[animation-play-state:paused]" dir="rtl">{row}{row}</div>
-      <span className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-bg to-transparent" /><span className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-bg to-transparent" />
+      <span className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-surface to-transparent" /><span className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-surface to-transparent" />
     </div>
   )
 }

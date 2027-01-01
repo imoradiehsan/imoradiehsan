@@ -344,8 +344,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
         {/* Breadcrumb + symbol header */}
         <AnimatePresence mode="wait">
-          <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5 pt-4">
-            <div className="flex items-center gap-1.5 text-xs text-muted">
+          <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5">
+            {/* same row as every page's breadcrumb: 48px tall, text centered */}
+            <div className="flex h-12 items-center gap-1.5 text-xs text-muted">
               <button onClick={() => setPage('home')} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
               <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
               <i className="mx-1 h-4 w-px bg-line" /><div className="flex items-center gap-0.5">
@@ -408,7 +409,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </button>
             )}
-            <nav className="flex min-w-0 flex-1 items-center gap-1.5 px-2 text-xs text-muted">
+            <nav className={`flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted ${indBack ? 'px-1' : 'px-2'}`}>
               <button onClick={() => { setIndBack(null); setIndView(null) }} className="hover:text-brand-light">بازار</button><span>/</span>
               {indBack === 'indices' && <><button onClick={() => { setIndBack(null); setIndView(null); setPage('indices') }} className="hover:text-brand-light">شاخص‌ها</button><span>/</span></>}
               <span>صنایع</span><span>/</span><b className="truncate text-ink">{indView.name}</b>
