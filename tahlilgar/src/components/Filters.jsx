@@ -6,6 +6,7 @@ import { Modal, Dropdown } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
 import { toast } from './Toast'
+import { needPlan } from '../data/session'
 import EmptyState from './Empty'
 import Tooltip from './Tooltip'
 import DragRow from './DragRow'
@@ -116,7 +117,7 @@ export function FilterSide({ push }) {
               <div role="button" onClick={() => setSt({ sel: f.id })} className={`${card} flex cursor-pointer items-center gap-2 p-3 transition-colors hover:border-brand/50 ${sel === f.id ? '!border-brand' : ''}`}>
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.n)} شرط</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
-                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
+                <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); if (!needPlan('اجرای زنده', 'نقره‌ای یا طلایی')) setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
                 <button title="اجرا" onClick={(e) => { e.stopPropagation(); setSt({ run: f.id, sel: f.id, runs: st.runs - 1 }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('فیلتر حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
@@ -152,7 +153,7 @@ export function FilterSide({ push }) {
                   className="absolute bottom-14 left-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
                   <div className="px-2.5 pb-1.5 pt-1 text-[11px] text-muted">اجرای همه فیلترهای من</div>
                   {[['خروجی مشترک فیلترها', 'نمادهایی که در همه فیلترها هستند'], ['خروجی مشترک با تایم‌فریم متفاوت', 'هر فیلتر با تایم‌فریم خودش']].map(([t, d]) => (
-                    <button key={t} onClick={() => { setRunMenu(false); setCommon(t === 'خروجی مشترک فیلترها' ? 'same' : 'mixed') }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
+                    <button key={t} onClick={() => { setRunMenu(false); if (!needPlan(t, 'نقره‌ای یا طلایی')) setCommon(t === 'خروجی مشترک فیلترها' ? 'same' : 'mixed') }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light">{I.play}</span>
                       <span className="min-w-0"><b className="block text-[13px]">{t}</b><span className="text-[11px] text-muted">{d}</span></span>
                     </button>))}
