@@ -214,26 +214,27 @@ function Account() {
   const sess = useSession(), [a, set] = useMe()
   const [f, setF] = useState(a), put = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const okMail = !f.email || /^\S+@\S+\.\S+$/.test(f.email), can = ['name', 'bio', 'email', 'photo'].some((k) => f[k] !== a[k]) && okMail && !!f.name.trim()
-  const label = 'mb-1.5 flex justify-between text-xs text-muted'
+  // title and hint on the right, the field on the left, like the other settings pages
+  const line = (t, d, input) => (
+    <label className="grid grid-cols-[minmax(130px,1fr)_2fr] items-center gap-5 border-b border-line px-5 py-3">
+      <span className="min-w-0"><span className="block text-sm">{t}</span><span className="block text-[11px] leading-5 text-muted">{d}</span></span>{input}
+    </label>)
   return (
     <Page head={<Head t="حساب کاربری" d="اطلاعاتی که در برنامه و فاکتورها نمایش داده می‌شود" />}>
-      <form onSubmit={(e) => { e.preventDefault(); if (!can) return; const n = { ...f, name: f.name.trim(), bio: f.bio.trim() }; set(n); setF(n); toast('اطلاعات حساب ذخیره شد') }} className="mx-auto w-full max-w-3xl">
-        {/* who this account is; it follows the form below */}
-        <div className="flex flex-col items-center pb-4 text-center">
+      <form onSubmit={(e) => { e.preventDefault(); if (!can) return; const n = { ...f, name: f.name.trim(), bio: f.bio.trim() }; set(n); setF(n); toast('اطلاعات حساب ذخیره شد') }} className="w-full overflow-hidden rounded-2xl border border-line bg-surface2/25 dark:bg-card">
+        {/* who this account is; it follows the fields below */}
+        <div className="flex items-center gap-4 border-b border-line px-5 py-4">
           <PhotoPicker photo={f.photo} onPick={(photo) => setF((x) => ({ ...x, photo }))} />
-          <b className="mt-2 max-w-full truncate text-lg font-black leading-7">{f.name.trim() || 'بدون نام'}</b>
-          <span className="text-xs leading-5 text-muted">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<Sep /><span className="num">{fa(sess.days)}</span> روز مانده</>}</span>
-        </div>
-        <div className="space-y-3.5 rounded-2xl border border-line bg-surface2/20 p-5">
-          <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 168px), 1fr))' }}>
-            <label className="block"><span className={label}>نام و نام خانوادگی</span><input value={f.name} maxLength={40} onChange={put('name')} className={field} /></label>
-            <label className="block"><span className={label}>شماره موبایل<span className="text-[11px] text-up">تأیید شده</span></span><input value="۰۹۱۲ ••• ۴۵۶۷" readOnly dir="ltr" className={field + ' num text-left text-muted'} /></label>
-            <label className="block"><span className={label}>ایمیل (اختیاری){!okMail && <span className="text-[11px] text-down">معتبر نیست</span>}</span><input value={f.email} onChange={put('email')} placeholder="name@example.com" dir="ltr" className={field + (okMail ? '' : ' !border-down')} /></label>
+          <div className="min-w-0 flex-1">
+            <b className="block truncate text-lg font-black leading-7">{f.name.trim() || 'بدون نام'}</b>
+            <span className="block text-xs leading-6 text-muted">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<Sep /><span className="num">{fa(sess.days)}</span> روز مانده</>}</span>
           </div>
-          <label className="block"><span className={label}>بیو<span className="num text-[11px]">{fa(f.bio.length)} از {fa(BIO_MAX)}</span></span>
-            <textarea value={f.bio} maxLength={BIO_MAX} onChange={put('bio')} rows={2} placeholder="چند کلمه درباره خودتان؛ در پروفایل شما دیده می‌شود" className={field + ' !h-auto resize-none py-2 leading-6'} /></label>
-          <button type="submit" disabled={!can} className="h-11 w-full rounded-xl bg-brand text-sm font-bold text-white transition-opacity disabled:opacity-40">ذخیره تغییرات</button>
         </div>
+        {line('نام و نام خانوادگی', 'در پروفایل و فاکتورها دیده می‌شود', <input value={f.name} maxLength={40} onChange={put('name')} className={field} />)}
+        {line('شماره موبایل', <span className="text-up">تأیید شده</span>, <input value="۰۹۱۲ ••• ۴۵۶۷" readOnly dir="ltr" className={field + ' num text-left text-muted'} />)}
+        {line('ایمیل', okMail ? 'اختیاری' : <span className="text-down">معتبر نیست</span>, <input value={f.email} onChange={put('email')} placeholder="name@example.com" dir="ltr" className={field + (okMail ? '' : ' !border-down')} />)}
+        {line('بیو', <span className="num">{fa(f.bio.length)} از {fa(BIO_MAX)} نویسه</span>, <textarea value={f.bio} maxLength={BIO_MAX} onChange={put('bio')} rows={2} placeholder="چند کلمه درباره خودتان؛ در پروفایل شما دیده می‌شود" className={field + ' !h-auto resize-none py-2 leading-6'} />)}
+        <div className="px-5 py-4"><button type="submit" disabled={!can} className="h-11 w-full rounded-xl bg-brand text-sm font-bold text-white transition-opacity disabled:opacity-40">ذخیره تغییرات</button></div>
       </form>
     </Page>
   )
