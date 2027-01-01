@@ -84,7 +84,7 @@ function PortRow({ x, reorder, onPick, cols, sym, amtCell, onDetail }) {
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(x.price)}</span><Pct v={x.c} className="text-[10px]" /></span>
       {amtCell(x.plAmt, x.pl, x.pl >= 0)}
       {amtCell(x.val, x.w, null)}
-      {reorder ? <span /> : <button onClick={(e) => { e.stopPropagation(); onDetail?.(x.s) }} aria-label={`جزئیات ${x.s}`} title="جزئیات و ویرایش" className="-mr-1 grid h-7 w-5 place-items-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-ink">{chevIco}</button>}
+      {reorder ? <span /> : <button onClick={(e) => { e.stopPropagation(); onDetail?.(x.s) }} aria-label={`جزئیات ${x.s}`} title="جزئیات و ویرایش" className="-mr-1 grid h-7 w-6 place-items-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-brand-light">{detIco}</button>}
     </div>
   )
   return reorder ? <Reorder.Item value={x.s} dragListener={false} dragControls={controls} className="bg-surface" whileDrag={{ zIndex: 5, boxShadow: '0 12px 30px -10px rgba(0,0,0,.5)' }}>{body}</Reorder.Item> : body
@@ -96,7 +96,7 @@ export function Tip({ text, children }) {
 }
 
 /* ---------------- one table row (with drag handle in reorder mode) ---------------- */
-function Row({ r, cols, active, reorder, onPick, onRemove }) {
+function Row({ r, cols, active, reorder, onPick }) {
   const controls = useDragControls()
   const body = (
     <div data-sym={r.s} data-list="watch" onClick={() => !reorder && onPick(r)} style={{ gridTemplateColumns: cols }} className={`group/row relative grid items-center gap-2 border-b border-line/60 px-3 py-2.5 text-xs transition-colors ${reorder ? 'bg-surface' : 'cursor-pointer hover:bg-surface2/50'} ${active ? 'bg-brand/10' : ''}`}>
@@ -108,7 +108,6 @@ function Row({ r, cols, active, reorder, onPick, onRemove }) {
       <span className="num text-center leading-5"><span className="block font-semibold">{fa(r.p)}</span><Pct v={r.c} className="text-[10px]" /></span>
       <span className="num overflow-hidden text-center leading-5 text-muted" dir="ltr"><span className="block text-ink">{big(r.vol)}</span>{big(r.avg)}</span>
       {cols.split(' ').length === 4 && <span className="flex min-w-0 flex-col items-center"><Spark data={r.spark} up={r.m1 >= 0} /><span className={`num text-[10px] ${r.m1 >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{sgn(r.m1)}</span></span>}
-      {!reorder && onRemove && <button onClick={(e) => { e.stopPropagation(); onRemove(r.s) }} aria-label={`حذف ${r.s}`} title="حذف از دیده‌بان" className="absolute left-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg border border-line bg-surface text-muted opacity-0 shadow-sm transition-all hover:border-down/40 hover:text-down focus-visible:opacity-100 group-hover/row:opacity-100">{trashIco}</button>}
     </div>
   )
   return reorder
@@ -167,6 +166,7 @@ function AddRow({ onClick }) {
   )
 }
 const trashIco = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+const detIco = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3l5 5M14 3v5h5M9 12h6M9 16h3" /><path d="m17.5 14.5 2 2-4 4H13.5v-2z" /></svg>
 const chevIco = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
 const todayFa = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 
@@ -189,7 +189,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
   const total = rows.reduce((a, x) => a + x.val, 0)
   const dayAmt = rows.reduce((a, x) => a + x.dayAmt, 0), allAmt = rows.reduce((a, x) => a + x.plAmt, 0), cost = rows.reduce((a, x) => a + x.q * x.avg, 0)
   const [amt, pct] = period === 'total' ? [allAmt, allAmt / cost * 100] : [dayAmt, dayAmt / (total - dayAmt) * 100]
-  const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)_16px]'
+  const cols = 'grid-cols-[minmax(52px,1.3fr)_minmax(70px,1fr)_minmax(56px,1fr)_minmax(50px,1fr)_20px]'
   const amtCell = (a, p, up) => unit === 'amt'
     ? <span className="num text-center leading-5" dir="ltr"><span className={`block font-semibold ${up == null ? '' : up ? 'text-up' : 'text-down'}`}>{big(Math.abs(a))}</span><span className={`text-[10px] ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`}>{up == null ? fa(p, 2) + '٪' : sgn(p)}</span></span>
     : <span className={`num text-center font-semibold ${up == null ? 'text-muted' : up ? 'text-up' : 'text-down'}`} dir="ltr">{up == null ? fa(p, 2) + '٪' : sgn(p)}</span>
@@ -339,7 +339,7 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
                   <Reorder.Group axis="y" values={list.items} onReorder={setItems} className="select-none">
                     {list.items.map((s) => { const r = rows.find((x) => x.s === s); return r && <Row key={s} r={r} cols={cols} reorder active={false} onPick={setSym} /> })}
                   </Reorder.Group>
-                ) : sorted.map((r) => <Row key={r.s} r={r} cols={cols} active={sym.s === r.s} onPick={setSym} onRemove={setDel} />)}
+                ) : sorted.map((r) => <Row key={r.s} r={r} cols={cols} active={sym.s === r.s} onPick={setSym} />)}
               </>
             )}
             {!rows.length && <EmptyState icon="list" t="این دیده‌بان هنوز نمادی ندارد" d="نمادهایی را که دنبال می‌کنید اینجا اضافه کنید" action={['افزودن نماد', () => setSheet('add')]} />}

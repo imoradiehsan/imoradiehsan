@@ -101,9 +101,9 @@ function Menu({ at, items, onClose }) {
   }, [])
   return createPortal(<>
     {/* soft dim + blur behind the menu; clicking it closes the menu */}
-    <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .15 }} onContextMenu={(e) => { e.preventDefault(); onClose() }} className="fixed inset-0 z-[119] bg-black/25 backdrop-blur-[3px]" />
+    <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .15 }} onContextMenu={(e) => { e.preventDefault(); onClose() }} className="fixed inset-0 z-[119]" />
     <motion.div ref={ref} role="menu" data-floating initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .12 }}
-      style={{ left: pos.x, top: pos.y, transformOrigin: 'top right' }} className="fixed z-[120] min-w-[220px] rounded-xl border border-line bg-surface p-1.5 shadow-2xl shadow-black/30" onContextMenu={(e) => e.preventDefault()}>
+      style={{ left: pos.x, top: pos.y, transformOrigin: 'top right' }} className="fixed z-[120] min-w-[220px] rounded-xl border border-line/70 bg-surface/70 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl backdrop-saturate-150" onContextMenu={(e) => e.preventDefault()}>
       {items.map((it, i) => it === '-' ? <div key={i} className="my-1 h-px bg-line" /> : it.head ? <div key={i} className="px-3 pb-1 pt-1.5 text-[11px] font-bold text-muted">{it.head}</div> : (
         <button key={i} role="menuitem" onClick={() => { onClose(); it.run() }} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-right text-sm outline-none transition-colors ${it.danger ? 'text-down hover:bg-down/10 focus-visible:bg-down/10' : 'hover:bg-surface2 focus-visible:bg-surface2'}`}>
           <span className={it.danger ? '' : 'text-muted'}>{it.icon}</span><span className="flex-1">{it.t}</span>{it.k && <span dir="ltr" className="num text-[11px] text-muted">{it.k}</span>}
@@ -151,7 +151,7 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
       const svg = !s && t.closest?.('.recharts-wrapper')?.querySelector('svg.recharts-surface')
       if (svg) { let title = null; for (let n = t.closest('.recharts-wrapper'), i = 0; n && i < 7 && !title; n = n.parentElement, i++) title = n.querySelector(':scope > h3, :scope > h4, :scope > div > h3, :scope > div > span.text-xs')?.innerText?.trim() || null; return setMenu({ at, items: [{ head: title || 'نمودار' }, { t: 'ذخیره تصویر نمودار', icon: IC.image, run: () => chartPng(svg, title) }, { t: 'تغییر تم نمودار (تم سایت)', icon: IC.theme, k: 'T', run: toggleTheme }] }) }
       // a table row
-      const tr = !s && t.closest?.('tr'), table = tr?.closest('table')
+      const tr = s ? null : t.closest('tr'), table = tr?.closest('table')
       if (tr && table) { const tsv = (rows) => rows.map((r) => [...r.cells].map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')).join('\n'); return setMenu({ at, items: [{ head: 'جدول' }, { t: 'کپی این ردیف', icon: IC.row, run: () => copy(tsv([tr]), 'ردیف کپی شد') }, { t: 'کپی کل جدول', icon: IC.table, run: () => copy(tsv([...table.rows]), 'جدول کپی شد؛ در اکسل قابل چسباندن است') }] }) }
       const items = s ? [
         { head: s },

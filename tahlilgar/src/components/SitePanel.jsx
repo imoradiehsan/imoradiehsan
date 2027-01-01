@@ -5,7 +5,7 @@ import { FilterView } from './Filters'
 import { StrategyView } from './Strategies'
 import { createPortal } from 'react-dom'
 import Tooltip, { HoverCard } from './Tooltip'
-import { useEffect, useMemo, useRef, useState, startTransition } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition } from 'react'
 import { toast } from './Toast'
 import { AlertIntro } from './Alerts'
 import MarketMap from './MarketMap'
@@ -488,14 +488,40 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 
 // external sources for the symbol, tucked behind «بیشتر» at the end of the quick links
 const EXT = [['TSETMC', 'سایت مدیریت فناوری بورس'], ['پیام ناظر', 'پیام‌های ناظر بازار'], ['کدال', 'صورت‌های مالی و اطلاعیه‌ها']]
-function MoreLinks({ sym }) {
+const linkGo = (k, t, open) => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))
+// one row of quick links; whatever does not fit moves into «بیشتر»
+function QuickLinks({ sym, open }) {
+  const row = useRef(null), meas = useRef(null), [fit, setFit] = useState(LINKS.length)
+  useLayoutEffect(() => {
+    const calc = () => {
+      const W = row.current?.clientWidth, items = meas.current ? [...meas.current.children] : []; if (!W || !items.length) return
+      const gap = 6, more = items[items.length - 1].offsetWidth + gap
+      let used = 0, n = 0
+      for (let i = 0; i < LINKS.length; i++) { const w = items[i].offsetWidth + (i ? gap : 0); if (used + w + more > W) break; used += w; n++ }
+      setFit(n)
+    }
+    calc(); const ro = new ResizeObserver(calc); row.current && ro.observe(row.current); return () => ro.disconnect()
+  }, [])
+  const btn = (k, t, I) => <button key={k} onClick={() => linkGo(k, t, open)} className="btn !h-8 shrink-0 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
+  return (
+    <div ref={row} className="relative flex gap-1.5 overflow-hidden">
+      <div ref={meas} aria-hidden className="pointer-events-none invisible absolute flex gap-1.5 whitespace-nowrap">{LINKS.map(([k, t, I]) => btn(k, t, I))}<span className="btn !h-8"><i className="w-[15px]" />بیشتر</span></div>
+      {LINKS.slice(0, fit).map(([k, t, I]) => btn(k, t, I))}
+      <MoreLinks sym={sym} extra={LINKS.slice(fit)} open={open} />
+    </div>
+  )
+}
+function MoreLinks({ sym, extra = [], open }) {
   const [on, setOn] = useState(false)
   return (
-    <span className="relative">
+    <span className="relative shrink-0">
       <button onClick={() => setOn(!on)} aria-expanded={on} className={`btn !h-8 ${on ? '!border-brand/50 !text-brand-light' : 'text-brand-light hover:!text-brand-light'}`}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>بیشتر</button>
       <AnimatePresence>{on && (
         <Floating align="right" onClose={() => setOn(false)} className="w-60 rounded-xl border border-line bg-surface p-1 shadow-2xl">
+          {extra.map(([k, t, I]) => (
+            <button key={k} onClick={() => { setOn(false); linkGo(k, t, open) }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-bold transition-colors hover:bg-surface2"><span className="text-brand-light">{ico(I, 16)}</span>{t}</button>))}
+          {extra.length > 0 && <div className="my-1 h-px bg-line" />}
           {EXT.map(([t, d]) => (
             <a key={t} href="#" onClick={(e) => { e.preventDefault(); setOn(false); toast(`${t} برای ${sym.s} در پنجره جدید باز می‌شود`) }} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface2">
               <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
@@ -508,12 +534,7 @@ function MoreLinks({ sym }) {
 function Overview({ sym, d, open, dark }) {
   return (
     <>
-      <div className="flex flex-wrap gap-1.5">
-        {LINKS.map(([k, t, I]) => (
-          <button key={k} onClick={() => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
-        ))}
-        <MoreLinks sym={sym} />
-      </div>
+      <QuickLinks sym={sym} open={open} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="flex flex-col" title="دفتر سفارش" actions={<><Pill onClick={() => open('rows')}><svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg> همه مظنه‌ها</Pill><Pill onClick={() => open('depth')}>{ico(Show, 14)} نمودار عمق</Pill></>}>
