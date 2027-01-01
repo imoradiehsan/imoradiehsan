@@ -75,7 +75,7 @@ const ALL = (() => { const a = []; UNDER.forEach(([u]) => EXP.forEach((_, ei) =>
 
 /* ---------- small building blocks ---------- */
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
-const Pct = ({ v, d = 2 }) => <span className={`num block text-[11px] ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{v >= 0 ? '' : '-'}{fa(Math.abs(v), d)}٪</span>
+const Pct = ({ v, d = 2, inline }) => <span className={`num ${inline ? 'inline-block' : 'block'} text-[11px] ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{v >= 0 ? '' : '-'}{fa(Math.abs(v), d)}٪</span>
 const Cell = ({ v, p, d }) => <><span className="num block">{fa(v)}</span>{p !== undefined && <Pct v={p} d={d} />}</>
 const I = (d, s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const ICO = {
@@ -135,16 +135,22 @@ export function OptionSide({ push }) {
   return (
     <div className="scroll-y h-full space-y-2 p-3">
       {s.guest ? null : plan.active ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-up/40 bg-up/10 p-3 text-xs">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-up/20 text-up">{I('M5 12.5l4.5 4.5L19 7', 18)}</span>
-          <span className="min-w-0 flex-1 leading-6">اشتراک مخصوص آپشن فعال تا <b className="num">{jDate(plan.until)}</b> <span className="num text-muted">({fa(left)} روز)</span></span>
+        <div className="mb-1 border-b border-line px-1 pb-3">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="relative flex h-2 w-2"><i className="absolute inset-0 animate-ping rounded-full bg-up/60" /><i className="relative h-2 w-2 rounded-full bg-up" /></span>
+            <b>اشتراک آپشن فعال</b><span className="flex-1" /><span className="text-muted">تا <span className="num">{jDate(plan.until)}</span></span>
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <span className="h-1 flex-1 overflow-hidden rounded-full bg-surface2"><i className="block h-full rounded-full bg-up" style={{ width: `${Math.min(100, left / 30 * 100)}%` }} /></span>
+            <span className="num shrink-0 text-[11px] text-muted">{fa(left)} روز مانده</span>
+          </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-brand/40 bg-brand/10 p-3">
-          <p className="text-xs leading-6">برای استفاده کامل از قابلیت‌های آپشن نیاز به تهیه <b>اشتراک مخصوص آپشن</b> است.</p>
-          <div className="mt-2.5 flex gap-2">
+        <div className="mb-1 border-b border-line px-1 pb-3">
+          <p className="text-xs leading-6 text-muted">نقشه بازار و زنجیره آپشن با <b className="text-ink">اشتراک مخصوص آپشن</b> باز می‌شوند.</p>
+          <div className="mt-2 flex gap-2">
             <button onClick={buy} className="h-9 flex-1 rounded-xl bg-brand text-xs font-bold text-white hover:bg-brand-dark">خرید اشتراک آپشن</button>
-            {!plan.trialUsed && <button onClick={startTrial} className="h-9 flex-1 rounded-xl border border-up/50 bg-up/10 text-xs font-bold text-up hover:bg-up/20">اشتراک رایگان ۵ روزه</button>}
+            {!plan.trialUsed && <button onClick={startTrial} className="h-9 flex-1 rounded-xl border border-line text-xs font-bold text-up hover:border-up/50 hover:bg-up/10">۵ روز رایگان</button>}
           </div>
         </div>
       )}
@@ -207,7 +213,8 @@ const GROUPS = [['صندوق سرمایه‌گذاری قابل معامله', [
 const OPT_MAP = {
   key: 'omCfg', fontK: .72, title: 'تنظیمات نقشه بازار آپشن', groups: ['اختیار خرید', 'اختیار فروش'],
   build: () => GROUPS.map(([ind, us]) => ({
-    ind, items: ALL.filter((c) => us.includes(c.name) && c.vol > 400).map((c) => {
+    // the busiest 45 contracts of each group: the rest would be sub-pixel cells that only cost rendering time
+    ind, items: ALL.filter((c) => us.includes(c.name) && c.vol > 400).sort((a, b) => b.vol * b.last - a.vol * a.last).slice(0, 45).map((c) => {
       const r = rnd(hash(c.sym)), pick = () => +((r() - .45) * 10).toFixed(2), val = c.vol * c.last
       return { s: c.sym, ind, name: c.name, grp: c.side === 'c' ? 'اختیار خرید' : 'اختیار فروش', size: { val, cap: c.oi * c.last, vol: c.vol, sus: r() < .2 ? val * 2 : val * .2, eq: 1 },
         color: { last: +c.lastP.toFixed(2), close: +c.closeP.toFixed(2), realPow: pick(), legalPow: pick(), press: pick(), flow: pick() } }
@@ -226,7 +233,7 @@ function VolBar({ v, max, kind }) {
 }
 function Chain() {
   const o = useOpt(), u = o.chainU, setU = (x) => setOpt({ chainU: x }), [ei, setEi] = useState(0), [side, setSide] = useState('c'), [pctBy, setPctBy] = useState('chg')
-  const [full, setFull] = useState(false), [cfg, setCfg] = useState(false), [draft, setDraft] = useState('chg')
+  const [full, setFull] = useState(false), [cfg, setCfg] = useState(false), [draft, setDraft] = useState('chg'), [pick, setPick] = useState(null)
   useEffect(() => { if (!full) return; const k = (e) => e.key === 'Escape' && !document.querySelector('[data-overlay]') && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [full])
   const P = UNDER.find((x) => x[0] === u)[2]
   const calls = useMemo(() => contracts(u, ei, 'c'), [u, ei]), puts = useMemo(() => contracts(u, ei, 'p'), [u, ei])
@@ -236,12 +243,14 @@ function Chain() {
   const bp = (c, k) => pctBy === 'chg' ? c[k + 'P'] : (c[k] / (c.side === 'c' ? P - c.K : c.K - P || 1) - 1) * 10
   const th = 'sticky top-0 z-10 whitespace-nowrap bg-surface px-2.5 py-2.5 text-center text-[11px] font-medium text-muted'
   const td = 'whitespace-nowrap px-2.5 py-2 text-center text-xs'
-  const baseRow = (cols) => <tr className="bg-surface2/60"><td className={`${td} sticky right-0 bg-surface2 text-right`}><span className="text-[11px] text-muted">نماد پایه</span><b className="block text-brand-light">{u}</b></td><td colSpan={cols} className={td}><span className="num font-bold">{fa(P)}</span></td></tr>
+  const uChg = +((rnd(hash(u + 'chg'))() - .45) * 6).toFixed(2)
+  const divider = (n, key) => <tr key={key}><td colSpan={n} className="p-0"><div className="sticky right-0 flex w-[min(100%,calc(100vw-120px))] items-center gap-3 px-4 py-1.5"><span className="h-px flex-1 bg-brand/40" /><span className="flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-[11px] ring-1 ring-brand/30"><span className="text-muted">قیمت نماد پایه</span><b className="text-brand-light">{u}</b><b className="num">{fa(P)}</b><Pct inline v={uChg} /></span><span className="h-px flex-1 bg-brand/40" /></div></td></tr>
+  const baseRow = () => divider(12, 'base')
   const one = (rows) => {
     const at = rows.findIndex((c) => (c.side === 'c' ? c.K > P : c.K >= P)), i = at < 0 ? rows.length : at
     const tr = (c) => (
-      <tr key={c.sym} className="border-b border-line/60 transition-colors hover:bg-surface2/40">
-        <td className={`${td} sticky right-0 bg-surface text-right`}><b className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${c.vol > 2000 ? 'bg-up' : 'bg-muted/50'}`} />{c.sym}</b><span className={`text-[10px] font-bold ${c.itm ? 'text-up' : 'text-down'}`}>{c.itm ? 'ITM' : 'OTM'}</span></td>
+      <tr key={c.sym} onClick={() => setPick(c)} className={`cursor-pointer border-b border-line/60 transition-colors hover:bg-surface2/50 ${c.itm ? 'bg-up/[.035]' : ''}`}>
+        <td className={`${td} sticky right-0 text-right ${c.itm ? 'bg-[rgb(var(--surface))] [background-image:linear-gradient(rgb(var(--up)/.035),rgb(var(--up)/.035))]' : 'bg-surface'}`}><b className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${c.vol > 2000 ? 'bg-up' : 'bg-muted/50'}`} />{c.sym}</b><span className={`text-[10px] font-bold ${c.itm ? 'text-up' : 'text-down'}`}>{c.itm ? 'ITM' : 'OTM'}</span></td>
         <td className={td}><Cell v={c.be} p={c.beP} /></td><td className={`${td} num`}>{fa(c.lev)}</td><td className={`${td} num`}>{fa(c.vol)}</td>
         <td className={td}><Cell v={c.last} p={c.lastP} /></td><td className={td}><Cell v={c.close} p={c.closeP} /></td><td className={`${td} num`}>{fa(c.oi)}</td>
         <td className={td}><VolBar v={c.bidV} max={max} kind="bid" /></td><td className={td}><Cell v={c.bid} p={bp(c, 'bid')} /></td>
@@ -249,7 +258,7 @@ function Chain() {
         <td className={`${td} bg-brand/10`}><Cell v={c.K} p={c.kP} /></td>
       </tr>
     )
-    return <>{rows.slice(0, i).map(tr)}{baseRow(11)}{rows.slice(i).map(tr)}</>
+    return <>{rows.slice(0, i).map(tr)}{baseRow()}{rows.slice(i).map(tr)}</>
   }
   const heads = ['قیمت سر به سر', 'اهرم', 'حجم معاملات', 'آخرین قیمت', 'قیمت پایانی', 'موقعیت باز', 'حجم تقاضا', 'قیمت تقاضا', 'قیمت عرضه', 'حجم عرضه', 'قیمت اعمال']
   const both = () => {
@@ -259,12 +268,12 @@ function Chain() {
     let placed = false
     return ks.map((K) => {
       const c = by(calls, K), p = by(puts, K), rows = []
-      if (!placed && K > P) { placed = true; rows.push(<tr key="base" className="bg-surface2/60"><td colSpan={9} className={td}><span className="text-muted">نماد پایه </span><b className="text-brand-light">{u}</b> <span className="num font-bold">{fa(P)}</span></td></tr>) }
+      if (!placed && K > P) { placed = true; rows.push(divider(9, 'base')) }
       rows.push(
-        <tr key={K} className="border-b border-line/60 hover:bg-surface2/40">
-          {half(c).map((x, i) => <td key={i} className={`${td} ${c?.itm ? 'bg-up/[.04]' : ''}`}>{x}</td>)}
+        <tr key={K} className="border-b border-line/60">
+          {half(c).map((x, i) => <td key={i} onClick={() => c && setPick(c)} className={`${td} cursor-pointer hover:bg-surface2/60 ${c?.itm ? 'bg-up/[.04]' : ''}`}>{x}</td>)}
           <td className={`${td} bg-brand/10 font-bold`}><span className="num">{fa(K)}</span></td>
-          {half(p).reverse().map((x, i) => <td key={i} className={`${td} ${p?.itm ? 'bg-up/[.04]' : ''}`}>{x}</td>)}
+          {half(p).reverse().map((x, i) => <td key={i} onClick={() => p && setPick(p)} className={`${td} cursor-pointer hover:bg-surface2/60 ${p?.itm ? 'bg-up/[.04]' : ''}`}>{x}</td>)}
         </tr>)
       return rows
     })
@@ -274,16 +283,28 @@ function Chain() {
       <div className="mb-3 flex flex-wrap items-center gap-2 px-5">
         {full && <b className="ml-2 text-base">زنجیره آپشن</b>}
         <Dropdown value={u} options={UNDER.map(([n]) => [n, n])} onChange={setU} />
-        <Dropdown value={ei} options={EXP.map(([d, t], i) => [i, `${fa(d)} روز (${t})`])} onChange={setEi} />
-        <Dropdown value={side} options={SIDE_OPTS} onChange={setSide} />
+        <div className="seg !h-9">{EXP.map(([d, t], i) => (
+          <button key={i} onClick={() => setEi(i)} title={`سررسید ${t}`} className="seg-item !px-3">
+            {ei === i && <motion.span layoutId="oc-exp" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative ${ei === i ? 'font-bold text-brand-light' : ''}`}><span className="num">{fa(d)}</span> روز</span>
+          </button>))}</div>
+        <div className="seg !h-9">{[['c', 'اختیار خرید'], ['p', 'اختیار فروش'], ['both', 'هر دو']].map(([k, t]) => (
+          <button key={k} onClick={() => setSide(k)} className="seg-item !px-3">
+            {side === k && <motion.span layoutId="oc-side" className="absolute inset-0 rounded-lg bg-brand/15 ring-1 ring-brand/50" />}
+            <span className={`relative ${side === k ? 'font-bold text-brand-light' : ''}`}>{t}</span>
+          </button>))}</div>
         <div className="flex-1" />
-        <button onClick={() => { setDraft(pctBy); setCfg(true) }} title="تنظیمات زنجیره آپشن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Setting set="light" size={18} primaryColor="currentColor" /></button>
-        <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 18)}</button>
+        <button onClick={() => { setDraft(pctBy); setCfg(true) }} title="تنظیمات زنجیره آپشن" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Setting set="light" size={18} primaryColor="currentColor" /></button>
+        <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 18)}</button>
       </div>
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 px-5 text-xs text-muted">
-        <span>جمع حداکثری: <b className="num text-ink">{fa(sum[0])}</b></span>
-        <span>مانده تا حد بالا: <b className="num text-up">{fa(sum[1])}</b></span>
-        <span>سفارش: <b className="text-up">مجاز</b></span>
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-5 text-xs text-muted">
+        <span>{u} <b className="num text-ink">{fa(P)}</b> <Pct inline v={uChg} /></span>
+        <span>سررسید <b className="num text-ink">{EXP[ei][1]}</b></span>
+        <span>جمع حداکثری <b className="num text-ink">{fa(sum[0])}</b></span>
+        <span>مانده تا حد بالا <b className="num text-up">{fa(sum[1])}</b></span>
+        <span>سفارش <b className="text-up">مجاز</b></span>
+        <span className="flex-1" />
+        <span className="flex items-center gap-3 text-[11px]"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-up/25 ring-1 ring-up/40" />در سود (ITM)</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm ring-1 ring-line" />زیان (OTM)</span><span className="text-muted/80">روی هر ردیف بزنید تا جزئیات باز شود</span></span>
       </div>
       <div className="scroll-y min-h-0 flex-1 overflow-x-auto border-t border-line">
         <table className="w-full border-collapse">
@@ -297,6 +318,9 @@ function Chain() {
     </div>
   )
   return <>{full ? createPortal(<div dir="rtl" className="font-[inherit]">{body}</div>, document.body) : body}
+    <Modal side open={!!pick} onClose={() => setPick(null)} title={pick ? `${pick.side === 'c' ? 'اختیار خرید' : 'اختیار فروش'} ${pick.sym}` : ''}>
+      {pick && <ContractDetail c={pick} />}
+    </Modal>
     <Modal side open={cfg} onClose={() => setCfg(false)} title="تنظیمات زنجیره آپشن" actions={<><button onClick={() => setCfg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setPctBy(draft); setCfg(false); toast('تنظیمات ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">تایید</button></>}>
       <label className="mb-2 block text-xs text-muted">نمایش درصد تقاضا و عرضه بر حسب:</label>
       <Dropdown full value={draft} options={[['chg', 'تغییرات قیمت'], ['be', 'قیمت سر به سر']]} onChange={setDraft} />
@@ -431,6 +455,17 @@ function Wizard({ s }) {
   )
 }
 
+function ContractDetail({ c }) {
+  const rows = [['نماد پایه', `${c.name} · ${fa(c.P)}`], ['قیمت اعمال', fa(c.K)], ['سررسید', `${c.date} (${fa(c.days)} روز)`], ['وضعیت', c.itm ? 'در سود (ITM)' : 'زیان (OTM)'],
+    ['آخرین قیمت', fa(c.last)], ['قیمت پایانی', fa(c.close)], ['بهترین تقاضا', `${fa(c.bid)} · ${fa(c.bidV)}`], ['بهترین عرضه', `${fa(c.ask)} · ${fa(c.askV)}`],
+    ['قیمت سر به سر', fa(c.be)], ['اهرم', fa(c.lev)], ['حجم معاملات', fa(c.vol)], ['موقعیت باز', fa(c.oi)]]
+  return <div>
+    <div className="mb-4 grid grid-cols-2 overflow-hidden rounded-2xl border border-line text-xs">{rows.map(([k, v], i) => (
+      <div key={k} className={`flex items-center justify-between gap-2 px-3 py-2.5 ${i % 2 ? 'border-r border-line' : ''} ${i > 1 ? 'border-t border-line' : ''}`}><span className="text-muted">{k}</span><b className={`num ${k === 'وضعیت' ? (c.itm ? 'text-up' : 'text-down') : ''}`}>{v}</b></div>))}</div>
+    <b className="mb-1 block text-sm">نمودار سود و زیان خرید این قرارداد</b>
+    <Payoff s={c.side === 'c' ? 'longcall' : 'longput'} x={{ c }} />
+  </div>
+}
 function Payoff({ s, x }) {
   const c = x.c, f = payoff(s, c, x.c2)
   const lo = Math.min(c.K, x.c2?.K ?? c.K, c.P) * .8, hi = Math.max(c.K, x.c2?.K ?? c.K, c.P) * 1.2

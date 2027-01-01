@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { fa, SYMBOLS } from '../data/market'
 import { toast } from './Toast'
 
@@ -171,6 +172,32 @@ export default function MarketMap({ openSym, variant = STOCK }) {
     return gs.map((g) => ({ ...g, cells: cfg.byInd ? squarify(g.items, g.x, g.y, g.w, g.h) : squarify(g.items, g.x + 1, g.y + 18, Math.max(0, g.w - 2), Math.max(0, g.h - 19)) }))
   }, [filtered, size, cfg.byInd])
   const all = filtered.flatMap((g) => g.items), up = all.filter((d) => d.c >= 0).length
+  // cells depend only on layout and settings, so hovering (which only moves the tooltip) does not re-render hundreds of cells
+  const cellsEl = useMemo(() => (
+        groups.map((g, gi) => (
+          <div key={g.ind}>
+            {!cfg.byInd && <div className="absolute overflow-hidden border border-bg" style={{ left: g.x, top: g.y, width: g.w, height: g.h }}>
+              <div className="truncate bg-surface px-1.5 text-[11px] font-bold leading-[18px] text-ink/80">{g.ind}</div>
+            </div>}
+            {g.cells.filter((d) => d.w >= 3 && d.h >= 3).map((d, i) => {
+              const k = FONT.find((f) => f[0] === cfg.font)[2] * (v.fontK || 1), fs = Math.max(cfg.allLabels ? 7 : 9, Math.min(26, Math.sqrt(d.w * d.h) / 5 * k))
+              return (
+                <button key={d.s + cfg.size + cfg.byInd}
+                  onMouseEnter={(e) => setHover({ d, r: e.currentTarget.getBoundingClientRect() })} onClick={() => (d.isInd ? update({ byInd: false, inds: [d.ind] }) : openSym(d.s))}
+                  className="cell-in absolute grid place-items-center overflow-hidden border border-bg text-white transition-[filter] hover:z-10 hover:brightness-125"
+                  style={{ left: d.x, top: d.y, width: d.w, height: d.h, background: color(d.c), animationDelay: `${Math.min(300, gi * 25)}ms` }}>
+                  {(cfg.allLabels ? d.w > 14 && d.h > 10 : d.w > 34 * k && d.h > 22 * k) && (
+                    <span className="text-center leading-tight">
+                      <b className="block" style={{ fontSize: fs }}>{d.s}</b>
+                      {(cfg.allLabels || d.h > fs * 2.2) && <span className="num block opacity-90" style={{ fontSize: fs * .7 }} dir="ltr">{d.c >= 0 ? '+' : ''}{fa(d.c, 2)}٪</span>}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        ))
+  ), [groups, cfg, v])
 
   return (
     <div className="flex h-full flex-col">
@@ -210,36 +237,15 @@ export default function MarketMap({ openSym, variant = STOCK }) {
             <span className="mt-1 block text-xs text-muted">صنعت یا گروهی انتخاب نشده یا فیلتر مثبت و منفی همه را حذف کرده است.</span>
             <button onClick={() => { update(DEF); setMode('all') }} className="btn mt-4">بازگشت به تنظیمات پیش‌فرض</button></div>
         </div>}
-        {groups.map((g, gi) => (
-          <div key={g.ind}>
-            {!cfg.byInd && <div className="absolute overflow-hidden border border-bg" style={{ left: g.x, top: g.y, width: g.w, height: g.h }}>
-              <div className="truncate bg-surface px-1.5 text-[11px] font-bold leading-[18px] text-ink/80">{g.ind}</div>
-            </div>}
-            {g.cells.map((d, i) => {
-              const k = FONT.find((f) => f[0] === cfg.font)[2] * (v.fontK || 1), fs = Math.max(cfg.allLabels ? 7 : 9, Math.min(26, Math.sqrt(d.w * d.h) / 5 * k))
-              return (
-                <button key={d.s + cfg.size + cfg.byInd}
-                  onMouseEnter={(e) => setHover({ d, x: d.x + d.w / 2, y: d.y })} onClick={() => (d.isInd ? update({ byInd: false, inds: [d.ind] }) : openSym(d.s))}
-                  className="cell-in absolute grid place-items-center overflow-hidden border border-bg text-white transition-[filter] hover:z-10 hover:brightness-125"
-                  style={{ left: d.x, top: d.y, width: d.w, height: d.h, background: color(d.c), animationDelay: `${Math.min(600, gi * 30 + i * 10)}ms` }}>
-                  {(cfg.allLabels ? d.w > 14 && d.h > 10 : d.w > 34 * k && d.h > 22 * k) && (
-                    <span className="text-center leading-tight">
-                      <b className="block" style={{ fontSize: fs }}>{d.s}</b>
-                      {(cfg.allLabels || d.h > fs * 2.2) && <span className="num block opacity-90" style={{ fontSize: fs * .7 }} dir="ltr">{d.c >= 0 ? '+' : ''}{fa(d.c, 2)}٪</span>}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-        {hover && (
-          <div className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-2xl"
-            style={{ left: Math.min(Math.max(hover.x, 80), size.w - 80), top: Math.max(hover.y, 60) }}>
-            <b className="text-sm">{hover.d.s}</b> <span className="text-muted">· {hover.d.ind}</span>
+        {cellsEl}
+        {hover && createPortal((() => {
+          const r = hover.r, below = r.top < 90, x = Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110)
+          return <div ref={(el) => { if (!el) return; const w = el.offsetWidth; el.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), innerWidth - w / 2 - 8) + 'px' }} className="pointer-events-none fixed z-[80] -translate-x-1/2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-2xl"
+            style={{ left: x, top: below ? r.bottom + 8 : r.top - 8, transform: `translate(-50%, ${below ? '0' : '-100%'})` }}>
+            <b className="text-sm">{hover.d.s}</b> <span className="text-muted">· {hover.d.name ? `${hover.d.name} · ` : ''}{hover.d.ind}</span>
             <div className={`num mt-0.5 font-bold ${hover.d.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{hover.d.c >= 0 ? '+' : ''}{fa(hover.d.c, 2)}٪</div>
           </div>
-        )}
+        })(), document.body)}
       </div>
       <AnimatePresence>{setOpen && <SettingsPanel cfg={cfg} set={update} all={allInds} close={() => setSetOpen(false)} v={v} />}</AnimatePresence>
       </div>
