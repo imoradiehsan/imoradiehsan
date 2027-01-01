@@ -15,6 +15,7 @@ export function GateCard({ kind, name, compact, noCta, plans }) {
         <span className={`mx-auto grid h-16 w-16 place-items-center rounded-3xl ${guest ? 'bg-brand/10 text-brand-light' : 'bg-amber-400/15 text-amber-400'}`}>{guest ? <Lock /> : <Crown />}</span>
         <h3 className="mt-4 text-lg font-extrabold">{guest ? 'برای ادامه وارد شوید' : 'مخصوص اشتراک‌های ویژه'}</h3>
         <p className="mt-2 text-sm leading-7 text-muted">{guest ? `${name ? `«${name}» ` : 'این بخش '}به حساب کاربری نیاز دارد. ورود فقط با شماره موبایل و چند ثانیه طول می‌کشد.` : `${name ? `«${name}» ` : 'این امکان '}در اشتراک فعلی شما فعال نیست. با خرید اشتراک ${plans || 'نقره‌ای یا طلایی'} به آن دسترسی پیدا کنید.`}</p>
+        {noCta && plans && <div className="mt-5 flex flex-wrap justify-center gap-2">{plans.split(' یا ').map((pl) => <span key={pl} className="rounded-xl border border-line bg-surface2/40 px-3 py-2 text-xs"><b className="block">{pl}</b><span className="num text-muted">{faN(PLAN_PRICE[pl] || 0)} تومان</span></span>)}</div>}
         {noCta ? null : <button onClick={() => window.dispatchEvent(new CustomEvent(guest ? 'logout' : 'open-feature', { detail: 'sub' }))} className="mt-5 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">{guest ? 'ورود / ثبت‌نام' : 'مشاهده اشتراک‌ها'}</button>}
       </motion.div>
     </div>
@@ -53,45 +54,118 @@ const FEAT = {
     demo: { head: 'هشدارهای امروز', rows: [['فولاد', 'قیمت از ۶٬۵۰۰ گذشت'], ['خودرو', 'صف خرید از بین رفت'], ['شپنا', 'حجم ۳ برابر میانگین']] },
   },
 }
+// cheapest plan price that includes a feature (plans come as Persian names)
+const PLAN_PRICE = { 'برنزی': 140000, 'نقره‌ای': 280000, 'طلایی': 560000, 'آپشن': 390000 }
+const faN = (n) => n.toLocaleString('fa-IR')
+export const fromPrice = (plans) => { const v = String(plans).split(/ یا | و |،/).map((x) => PLAN_PRICE[x.trim()]).filter(Boolean); return faN(v.length ? Math.min(...v) : PLAN_PRICE['برنزی']) }
+
+// looping previews: each one shows the feature doing its job
+function useTick(ms, n) { const [t, setT] = useState(0); useEffect(() => { const id = setInterval(() => setT((x) => (x + 1) % n), ms); return () => clearInterval(id) }, [ms, n]); return t }
+const ICO = {
+  bell: <path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4" />,
+  up: <path d="M4 17l6-6 4 4 6-7M14 8h6v6" />,
+  queue: <path d="M4 6h16M4 12h10M4 18h6" />,
+  vol: <path d="M5 20V10M10 20V4M15 20v-7M20 20v-4" />,
+}
+const svg = (d, s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+function AlertDemo() {
+  const FEED = [['فولاد', 'قیمت از ۶٬۵۰۰ گذشت', 'up', 'up'], ['خودرو', 'صف خرید از بین رفت', 'queue', 'down'], ['شپنا', 'حجم ۳ برابر میانگین', 'vol', 'brand'], ['وبملت', 'ورود پول حقیقی ۱۲ میلیارد', 'up', 'up']]
+  const t = useTick(2200, FEED.length)
+  const shown = [0, 1, 2].map((k) => FEED[(t - k + FEED.length * 3) % FEED.length])
+  return (
+    <div className="space-y-2.5">
+      {shown.map(([s, m, ic, c], k) => (
+        <motion.div key={s + t} layout initial={k === 0 ? { opacity: 0, y: -24, scale: .96 } : false} animate={{ opacity: 1 - k * .28, y: 0, scale: 1 - k * .03 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface/90 px-4 py-3 shadow-lg">
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${c === 'up' ? 'bg-up/15 text-up' : c === 'down' ? 'bg-down/15 text-down' : 'bg-brand/15 text-brand-light'}`}>{svg(ICO[ic])}</span>
+          <span className="min-w-0 flex-1"><b className="block text-sm">{s}</b><span className="block truncate text-xs text-muted">{m}</span></span>
+          <span className="text-[11px] text-muted">همین حالا</span>
+        </motion.div>))}
+    </div>
+  )
+}
+function FilterDemo() {
+  const ALL = ['فولاد', 'کگل', 'شپنا', 'خساپا', 'وبملت', 'فملی', 'خودرو', 'شستا', 'تاپیکو', 'فارس', 'رمپنا', 'وتجارت']
+  const HIT = new Set(['فولاد', 'شپنا', 'وبملت', 'خودرو'])
+  const t = useTick(260, ALL.length + 8)
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap gap-1.5">{[['ورود پول حقیقی', '> ۵ میلیارد'], ['قدرت خریدار', '> ۲'], ['حجم', '> میانگین ماه']].map(([a, b]) => <span key={a} className="rounded-lg border border-line bg-surface/80 px-2.5 py-1 text-[11px]"><span className="text-muted">{a} </span><b className="num">{b}</b></span>)}</div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {ALL.map((s, i) => { const done = i < t, hit = done && HIT.has(s), cur = i === t
+          return <motion.span key={s} animate={{ scale: cur ? 1.06 : 1 }} className={`relative rounded-lg border px-2 py-2 text-center text-xs font-bold transition-colors duration-300 ${hit ? 'border-up/50 bg-up/15 text-up' : cur ? 'border-brand/60 bg-brand/10 text-brand-light' : done ? 'border-line bg-surface/40 text-muted/60' : 'border-line bg-surface/80 text-muted'}`}>{s}{hit && <motion.i initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-up text-[9px] text-white">✓</motion.i>}</motion.span> })}
+      </div>
+      <div className="mt-3 flex items-center justify-between text-xs"><span className="text-muted">در حال بررسی کل بازار…</span><b className="num text-up">{faN(ALL.slice(0, t).filter((s) => HIT.has(s)).length)} نماد پیدا شد</b></div>
+    </div>
+  )
+}
+function StrategyDemo() {
+  const t = useTick(4200, 2)
+  const d = 'M0 86 L30 80 L60 84 L90 66 L120 70 L150 52 L180 58 L210 38 L240 42 L270 24 L300 14'
+  return (
+    <div>
+      <div className="relative h-36" dir="ltr">
+        <svg viewBox="0 0 300 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="rgb(var(--up))" stopOpacity=".28" /><stop offset="1" stopColor="rgb(var(--up))" stopOpacity="0" /></linearGradient></defs>
+          {[25, 50, 75].map((y) => <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgb(var(--line))" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />)}
+          <motion.path key={'a' + t} d={d + ' L300 100 L0 100Z'} fill="url(#sg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: .8 }} />
+          <motion.path key={'l' + t} d={d} fill="none" stroke="rgb(var(--up))" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.8, ease: 'easeOut' }} />
+        </svg>
+        {[[30, 20, 'خرید'], [62, 44, 'فروش'], [70, 30, 'خرید']].map(([x, b, l], k) => (
+          <motion.span key={l + k + t} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5 + k * .45 }} style={{ left: x + '%', bottom: b + '%' }}
+            className={`absolute -translate-x-1/2 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${l === 'خرید' ? 'bg-up' : 'bg-down'}`}>{l}</motion.span>))}
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2">{[['بازده', '+۴۸٪', 'text-up'], ['بیشترین افت', '−۹٪', 'text-down'], ['معاملات موفق', '۶۳٪', '']].map(([a, b, c]) => <div key={a} className="rounded-xl border border-line bg-surface/80 px-3 py-2"><span className="block text-[11px] text-muted">{a}</span><b className={`num text-base ${c}`}>{b}</b></div>)}</div>
+    </div>
+  )
+}
+const DEMO = { alert: AlertDemo, filter: FilterDemo, strategy: StrategyDemo }
+const PT_ICO = [<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />, <path d="M13 2 4 14h7l-1 8 9-12h-7z" />, <path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2" />]
+
 export function FeatureLanding({ k, name }) {
   const f = FEAT[k]
   if (!f) return <GateCard kind="plan" name={name} />
-  const fade = (d) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: .45, ease: [.2, .8, .2, 1] } })
+  const rise = (d) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: .5, ease: [.2, .8, .2, 1] } })
   const go = () => window.dispatchEvent(new CustomEvent('open-feature', { detail: 'sub' }))
+  const Demo = DEMO[k]
   return (
     <div className="relative h-full overflow-hidden">
-      <motion.div aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-brand/15 blur-3xl" animate={{ x: [0, 40, 0], y: [0, 30, 0] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} />
-      <motion.div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[24rem] w-[24rem] rounded-full bg-amber-400/10 blur-3xl" animate={{ x: [0, -30, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
-      <div className="relative grid h-full items-center gap-10 px-8 lg:grid-cols-[1.05fr_1fr]">
+      {/* pattern + slow light, all unfiltered so it stays smooth */}
+      <i aria-hidden className="plan-dots pointer-events-none absolute inset-0 opacity-[.18] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_50%,black,transparent)] dark:opacity-[.14]" style={{ filter: 'none' }} />
+      <motion.i aria-hidden className="pointer-events-none absolute -left-40 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full [background:radial-gradient(circle,rgb(var(--brand-light)/.22),transparent_65%)]" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.i aria-hidden className="pointer-events-none absolute -bottom-48 right-[20%] h-[28rem] w-[28rem] rounded-full [background:radial-gradient(circle,rgb(242_197_92/.14),transparent_65%)]" animate={{ x: [0, -40, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
+
+      <div className="relative mx-auto grid h-full max-w-[1240px] items-center gap-12 px-[clamp(20px,4vw,56px)] lg:grid-cols-[1fr_1fr]">
         <div>
-          <motion.span {...fade(0)} className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-500 dark:text-amber-400"><Crown s={14} />{f.tag} · مخصوص اشتراک {f.plans.join(' و ')}</motion.span>
-          <motion.h2 {...fade(.08)} className="mt-5 text-[clamp(26px,3vw,38px)] font-black leading-[1.35]">{f.title}<br /><span className="bg-gradient-to-l from-brand-light to-up bg-clip-text text-transparent">{f.accent}</span></motion.h2>
-          <motion.p {...fade(.16)} className="mt-4 max-w-lg text-sm leading-8 text-muted">{f.d}</motion.p>
-          <motion.ul {...fade(.22)} className="mt-5 space-y-2.5">
-            {f.pts.map((t) => <li key={t} className="flex items-center gap-2.5 text-sm"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-up/15 text-up"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>{t}</li>)}
-          </motion.ul>
-          <motion.div {...fade(.3)} className="mt-7 flex flex-wrap items-center gap-3">
-            <motion.button whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: .97 }} onClick={go} className="group inline-flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-l from-brand-light to-brand-dark px-7 font-bold text-white shadow-glow">
-              مشاهده اشتراک‌ها
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:-translate-x-1"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          <motion.span {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1.5 text-xs font-bold backdrop-blur">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white"><Crown s={12} /></span>{f.tag}<span className="text-muted">· اشتراک {f.plans.join(' و ')}</span></motion.span>
+          <motion.h2 {...rise(.08)} className="mt-6 text-[clamp(28px,3.2vw,44px)] font-black leading-[1.3] text-ink">{f.title}<br />
+            <span className="relative inline-block">{f.accent}
+              <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 right-0 h-3 w-full overflow-visible"><motion.path d="M4 9 C 80 2, 180 14, 296 5" fill="none" stroke="rgb(var(--brand-light))" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: .6, duration: .8, ease: 'easeOut' }} /></svg>
+            </span></motion.h2>
+          <motion.p {...rise(.16)} className="mt-6 max-w-lg text-[15px] leading-8 text-muted">{f.d}</motion.p>
+          <motion.div {...rise(.24)} className="mt-6 grid max-w-lg gap-2 sm:grid-cols-3">
+            {f.pts.map((t, i) => <div key={t} className="rounded-2xl border border-line bg-surface/60 p-3 backdrop-blur"><span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-light">{svg(PT_ICO[i], 15)}</span><span className="mt-2 block text-[13px] font-bold leading-6">{t}</span></div>)}
+          </motion.div>
+          <motion.div {...rise(.32)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <motion.button whileTap={{ scale: .97 }} onClick={go} className="group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-2xl bg-brand px-7 font-bold text-white shadow-glow transition-colors hover:bg-brand-dark">
+              <motion.i aria-hidden className="absolute inset-y-0 w-14 -skew-x-12 bg-white/20" initial={{ x: -260 }} animate={{ x: 260 }} transition={{ duration: 1.3, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }} />
+              <span className="relative">شروع ۵ روز رایگان</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="relative transition-transform group-hover:-translate-x-1"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
             </motion.button>
-            <span className="text-xs text-muted">۵ روز استفاده رایگان</span>
+            <span className="text-xs text-muted">سپس از <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه · <button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>
           </motion.div>
         </div>
-        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .2, duration: .6 }} className="relative hidden lg:block">
-          <div className="rounded-3xl border border-line bg-surface2/50 p-5 shadow-2xl backdrop-blur">
-            <div className="mb-3 flex items-center justify-between"><b className="text-sm">{f.demo.head}</b><span className="flex items-center gap-1.5 text-[11px] text-up"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-up opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-up" /></span>زنده</span></div>
-            {f.demo.curve && <svg viewBox="0 0 320 90" preserveAspectRatio="none" className="mb-3 h-24 w-full overflow-visible">
-              <motion.path d="M0 80 L40 72 L80 76 L120 58 L160 62 L200 40 L240 44 L280 20 L320 12" fill="none" stroke="rgb(var(--up))" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: .5, duration: 1.6, repeat: Infinity, repeatDelay: 2.4 }} />
-            </svg>}
-            <div className="divide-y divide-line/70">
-              {f.demo.rows.map(([a, b], i) => <motion.div key={a} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .5 + i * .15 }} className="flex items-center justify-between gap-3 py-2.5 text-xs"><span className="text-muted">{a}</span><b className="num">{b}</b></motion.div>)}
+
+        {/* the feature, working */}
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .6, ease: [.2, .8, .2, 1] }} className="relative hidden lg:block">
+          <div className="absolute -inset-6 rounded-[36px] border border-dashed border-line/70" aria-hidden />
+          <div className="relative rounded-3xl border border-line bg-card/80 p-5 shadow-2xl backdrop-blur">
+            <div className="mb-4 flex items-center justify-between">
+              <b className="text-sm">{f.demo.head}</b>
+              <span className="flex items-center gap-1.5 rounded-full bg-surface2/70 px-2 py-0.5 text-[11px] text-muted"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-up opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-up" /></span>پیش‌نمایش زنده</span>
             </div>
-            {f.demo.out && <div className="mt-3 border-t border-line pt-3"><div className="mb-2 text-[11px] text-muted">نمادهای پیدا شده</div><div className="flex flex-wrap gap-1.5">
-              {f.demo.out.map((s, i) => <motion.span key={s} initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1 + i * .12 }} className="rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand-light">{s}</motion.span>)}</div></div>}
-          </div>
-          <div aria-hidden className="absolute inset-0 grid place-items-center">
-            <motion.span animate={{ y: [0, -6, 0] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="grid h-14 w-14 place-items-center rounded-2xl border border-amber-400/40 bg-surface text-amber-400 shadow-2xl"><Lock s={24} /></motion.span>
+            <Demo />
           </div>
         </motion.div>
       </div>
@@ -150,7 +224,7 @@ export function PlanDialog() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m14 6-6 6 6 6" /></svg>
         </motion.button>
         <p className="mt-3 text-center text-xs text-muted">
-          سپس از <b className="num text-ink">۱۴۰٬۰۰۰</b> تومان در ماه<span className="mx-2 text-line">|</span><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button>
+          سپس از <b className="num text-ink">{fromPrice(ask.plans)}</b> تومان در ماه<span className="mx-2 text-line">|</span><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button>
         </p>
       </div>}
     </Modal>
