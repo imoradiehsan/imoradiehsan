@@ -66,7 +66,7 @@ export function Toaster() {
   const total = items.length ? (open ? ys[items.length - 1] + size(items[items.length - 1]) : size(items[0]) + (items.length - 1) * PEEK) : 0
   return (
     <div aria-live="polite" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} style={{ height: total }}
-      className={`fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-sm sm:left-4 sm:right-auto sm:mx-0 sm:w-full ${items.length ? '' : 'pointer-events-none'}`}>
+      className={`toaster fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-sm sm:left-4 sm:right-auto sm:mx-0 sm:w-full ${items.length ? '' : 'pointer-events-none'}`}>
       <AnimatePresence>{items.map((t, i) => <Card key={t.id} t={t} i={i} y={ys[i]} front={size(items[0])} h={size(t)} open={open} onSize={onSize} />)}</AnimatePresence>
     </div>
   )

@@ -29,6 +29,7 @@ import TVChart, { makeBars } from './TVChart'
 import { useSort, SortHead } from './sort'
 import SRChart from './SRChart'
 import Floating from './Floating'
+import { WatchStar, NotesButton } from './SaveSymbol'
 import RealPower from './RealPower'
 import Opinions from './Social'
 import { Intraday, RealLegal, Returns, Compare, Poll, Marquee } from './OverviewExtra'
@@ -39,7 +40,7 @@ import EmptyState from './Empty'
 import MarketHome from './Home'
 import { GateCard, FeatureLanding } from './Gate'
 import { currentPlan } from './Subscription'
-import { useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan, planBlocked, PLAN_KEYS, PLAN_NAMES, PLAN_GRAD } from '../data/session'
+import { PLAN_DAYS, RENEW_DAYS, setPlanDays, useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan, planBlocked, PLAN_KEYS, PLAN_NAMES, PLAN_GRAD } from '../data/session'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
@@ -223,8 +224,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       if (x.appTab !== appTab) openApp(x.appTab)
     },
   })
-  const [fav, setFav] = useState(false)
-  const [noteOpen, setNoteOpen] = useState(false), [note, setNote] = useState('')
   const d = useMemo(() => symbolData(sym), [sym])
 
   // Chart tab: scrolling snaps the tab bar to the top, and the chart then fills everything below it
@@ -324,7 +323,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
-                {sess.plan !== 'free' && <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[80%] rounded-full bg-white" /></div>}
+                {sess.plan !== 'free' && <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full rounded-full bg-white" style={{ width: `${Math.max(3, Math.min(100, sess.days / 90 * 100))}%` }} /></div>}
               </div>
               <div className="mt-2">
               {/* theme */}
@@ -349,13 +348,15 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               </div>
               <div className="my-2 border-t border-line" />
               <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (آزمایشی)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
-                <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div></div>
+                <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div>
+                <div className="mt-1.5 grid grid-cols-4 gap-1">{[[PLAN_DAYS, 'عادی'], [5, '۵ روز مانده'], [1, 'روز آخر'], [0, 'تمام‌شده']].map(([n, t]) => { const on = n ? sess.plan !== 'free' && sess.days === n : !!sess.ended; return (
+                <button key={n} onClick={() => setPlanDays(n)} className={`h-7 whitespace-nowrap rounded-lg border text-[10px] transition-colors ${on ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>) })}</div></div>
               <div className="my-2 border-t border-line" />
               <button onClick={() => { setMenu(null); setDlg('logout') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.logout} /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
         </div>}
-        {!sess.guest && <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow whitespace-nowrap rounded-xl py-2 font-bold text-white shadow-glow ${tightH ? 'px-3 text-xs' : 'px-4 text-sm'}`}>{tightH ? 'ارتقا' : 'ارتقای اشتراک'}</motion.button>}
+        {!sess.guest && <PlanCta sess={sess} tight={tightH} onClick={() => { setMenu(null); setPage('sub') }} />}
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
       </Modal>
@@ -375,9 +376,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
               <i className="mx-1 h-5 w-px bg-line" /><div className="flex items-center gap-1">
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-down/15" title="در حال معامله"><i className="h-3 w-3 animate-pulse rounded-full bg-down" /></span>
-                  <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={20} primaryColor="currentColor" /></motion.button>
+                  {SYMBOLS.some((x) => x.s === sym.s) && <WatchStar s={sym.s} />}
                   <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 20)}</button>
-                  <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 20)}</button>
+                  <NotesButton s={sym.s} openSym={(x) => window.dispatchEvent(new CustomEvent('open-sym', { detail: x }))} />
                 </div>
               <BackButton />
             </div>
@@ -455,14 +456,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><AlertIntro create={newAlert} /></div></div>
         </motion.div>
       )}</AnimatePresence>
-      <Modal side open={noteOpen} onClose={() => setNoteOpen(false)} title={`یادداشت ${sym.s}`}>
-        <p className="mb-3 text-xs leading-6 text-muted">یادداشت شخصی شما فقط روی همین دستگاه ذخیره می‌شود.</p>
-        <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={10} placeholder={`مثلاً: حد ضرر ${sym.s}، دلیل خرید، هدف قیمتی…`} className="w-full resize-none rounded-xl border border-line bg-surface2/40 p-3 text-sm leading-7 outline-none focus:border-brand" />
-        <div className="mt-3 flex gap-2">
-          <button onClick={() => { const mk = 'note:' + sym.s; if (note.trim() && !localStorage.getItem(mk) && atLimit('note', Object.keys(localStorage).filter((x) => x.startsWith('note:')).length)) return; note.trim() ? localStorage.setItem('note:' + sym.s, note) : localStorage.removeItem('note:' + sym.s); setNoteOpen(false); toast('یادداشت ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button>
-          {note && <button onClick={() => { setNote(''); localStorage.removeItem('note:' + sym.s); toast('یادداشت حذف شد') }} className="btn !h-11">حذف</button>}
-        </div>
-      </Modal>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
           {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : planBlocked(gk, sess) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1">{g ? <FeatureLanding guest={g === 'auth'} k={gk} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /> : null}</div></> })()
@@ -1016,6 +1009,22 @@ function SymSearch({ open, close, pick }) {
 }
 
 const MODAL_STACK = []
+// header call to action: buy when there is no plan, renew when it is about to end or has ended, nothing while a plan is running
+function PlanCta({ sess, tight, onClick }) {
+  const free = sess.plan === 'free'
+  if (!free && sess.days > RENEW_DAYS) return null
+  const size = tight ? 'px-3 text-xs' : 'px-4 text-sm', base = `h-9 shrink-0 whitespace-nowrap rounded-xl font-bold ${size}`
+  if (free && !sess.ended) return <motion.button onClick={onClick} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow text-white shadow-glow ${base}`}>ارتقای اشتراک</motion.button>
+  const name = PLAN_NAMES[sess.ended || sess.plan], last = free || sess.days <= 1
+  const left = free ? 'تمام شد' : last ? 'روز آخر' : `${fa(sess.days)} روز مانده`
+  return (
+    <motion.button onClick={onClick} whileTap={{ scale: .97 }} title={free ? `اشتراک ${name} شما تمام شده است` : `اشتراک ${name} شما ${last ? 'امروز تمام می‌شود' : `تا ${fa(sess.days)} روز دیگر تمام می‌شود`}`}
+      className={`flex items-center gap-2 transition-colors ${base} ${last ? 'bg-down/15 text-down hover:bg-down/25' : 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'}`}>
+      تمدید اشتراک{!tight && <><i className="h-3.5 w-px bg-current opacity-30" /><span className="text-xs font-medium">{left}</span></>}
+    </motion.button>
+  )
+}
+
 export function Modal({ open, title, onClose, children, closeText, visible = false, actions, primary = false, side = false, bare = false }) {
   useScrollLock(open)
   const closeRef = useRef(onClose); closeRef.current = onClose
@@ -1044,7 +1053,7 @@ export function Modal({ open, title, onClose, children, closeText, visible = fal
             </div>
             <div className={`min-h-0 ${bare ? '' : 'px-5 py-4 '}${side ? `flex flex-1 flex-col ${bare ? '' : '[&>*]:shrink-0 '}` : ''}${visible ? '' : 'scroll-y'}`}>{children}</div>
             {/* the header ✕ already closes: a footer only when there is a real action */}
-            {!bare && (actions || closeText) && <div className="flex items-center gap-2 border-t border-line px-5 py-3.5">
+            {!bare && (actions || closeText) && <div data-foot={side || undefined} className="flex items-center gap-2 border-t border-line px-5 py-3.5">
               {actions || <motion.button whileTap={{ scale: .97 }} onClick={onClose} className={`h-11 flex-1 rounded-xl font-bold transition-colors ${primary ? 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow' : 'border border-line bg-surface2/50 hover:border-brand/40'}`}>{closeText}</motion.button>}
             </div>}
           </motion.div>

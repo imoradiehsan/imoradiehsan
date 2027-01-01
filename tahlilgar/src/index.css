@@ -178,3 +178,7 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 /* ---------- icons: one real line thickness at every size ----------
    Every icon is on the 24 grid; without this the line would thin out as the icon gets smaller (0.8px at 13px, 1.4px at 22px) */
 svg[viewBox="0 0 24 24"] :is(path, circle, rect, line, polyline, ellipse) { stroke-width: 1.3px; vector-effect: non-scaling-stroke; }
+
+/* toasts step above a drawer's footer, so they never cover its main button */
+.toaster { transition: bottom .24s cubic-bezier(.32, .72, 0, 1); }
+body:has([data-foot]) .toaster { bottom: 88px; }

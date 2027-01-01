@@ -12,6 +12,7 @@ import { symbolData } from '../data/symbol'
 import { useSort, SortHead } from './sort'
 import { Modal, Dropdown } from './SitePanel'
 import EmptyState from './Empty'
+import { watchLists } from '../data/lists'
 import { openCtx } from './Shortcuts'
 
 const big = (n) => (n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 1) + ' K' : fa(n))
@@ -242,10 +243,7 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
 export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const [sub, setSub] = useState(initial)
   useEffect(() => setSub(initial), [initial])
-  const [lists, setLists] = useState([
-    { id: 'd', name: 'دیده‌بان پیش‌فرض', items: SYMBOLS.slice(0, 8).map((x) => x.s), fixed: true },
-    { id: 't', name: 'تست', items: ['شستا'] },
-  ])
+  const [lists, setLists] = watchLists.use()
   const [cur, setCur] = useState('d')
   const [plists, setPlists] = useState([{ id: 'p', name: 'پرتفوی پیش‌فرض', items: Object.keys(HOLD), fixed: true }])
   const [pcur, setPcur] = useState('p')

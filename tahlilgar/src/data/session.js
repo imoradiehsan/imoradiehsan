@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { toast } from '../components/Toast'
-// who is using the app: guest (not signed in) and which plan. Kept in localStorage, broadcast with a 'session' event.
-const read = () => { try { return { guest: localStorage.getItem('auth') === 'guest', plan: localStorage.getItem('plan') || 'gold' } } catch { return { guest: false, plan: 'gold' } } }
-export const session = () => read()
 export const PLAN_DAYS = 74   // demo: days left on a bought plan
-export const setPlan = (p) => { try { localStorage.setItem('plan', p); if (p === 'free') localStorage.removeItem('optUntil') } catch {} window.dispatchEvent(new Event('session')) }
+export const RENEW_DAYS = 7  // from this many days left, the header offers to renew
+// who is using the app: guest (not signed in) and which plan. Kept in localStorage, broadcast with a 'session' event.
+const read = () => { try { return { guest: localStorage.getItem('auth') === 'guest', plan: localStorage.getItem('plan') || 'gold', days: +(localStorage.getItem('planDays') || PLAN_DAYS), ended: localStorage.getItem('planEnded') } } catch { return { guest: false, plan: 'gold', days: PLAN_DAYS, ended: null } } }
+export const session = () => read()
+export const setPlan = (p) => { try { localStorage.setItem('plan', p); localStorage.removeItem('planDays'); localStorage.removeItem('planEnded'); if (p === 'free') localStorage.removeItem('optUntil') } catch {} window.dispatchEvent(new Event('session')) }
+// demo: put the current plan at N days left; 0 ends it (the user drops to the free plan but is offered to renew)
+export const setPlanDays = (n) => { const s = read(), k = s.ended || (s.plan === 'free' ? 'gold' : s.plan); setPlan(n ? k : 'free'); try { n ? localStorage.setItem('planDays', n) : localStorage.setItem('planEnded', k) } catch {} window.dispatchEvent(new Event('session')) }
 export function useSession() {
   const [s, set] = useState(read)
   useEffect(() => { const f = () => set(read()); window.addEventListener('session', f); window.addEventListener('storage', f); return () => { window.removeEventListener('session', f); window.removeEventListener('storage', f) } }, [])
