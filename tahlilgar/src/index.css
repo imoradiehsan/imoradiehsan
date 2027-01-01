@@ -96,3 +96,14 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 .tf-range::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 4px rgb(59 111 255 / .35); }
 
 @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+/* promo card background art: slow, subtle motion */
+@keyframes pr-tile { 0%,100% { opacity: .35 } 50% { opacity: .9 } }
+@keyframes pr-bar { 0%,100% { transform: scaleY(.55) } 50% { transform: scaleY(1) } }
+@keyframes pr-line { from { stroke-dashoffset: 60 } to { stroke-dashoffset: 0 } }
+@keyframes pr-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+.pr-tile { animation: pr-tile 3.2s ease-in-out infinite }
+.pr-bar { transform-box: fill-box; transform-origin: bottom; animation: pr-bar 2.6s ease-in-out infinite }
+.pr-line { stroke-dasharray: 60; animation: pr-line 2.8s ease-out infinite alternate }
+.pr-float { animation: pr-float 3.6s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .pr-tile, .pr-bar, .pr-line, .pr-float { animation: none } }
