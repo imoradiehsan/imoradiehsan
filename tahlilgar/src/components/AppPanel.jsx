@@ -22,6 +22,7 @@ import { ToolsList, TOOLS, useTools, toolTitle } from './Tools'
 import { CreditSide, SubSide, SupportSide } from './AccountSide'
 import { selectInboxMsg } from './Account'
 import { InboxList, useInbox, inboxUnread } from './Account'
+import { OptionSide, OptionList } from './Option'
 import { AlertsHome, AlertForm, AlertHistory, AlertHelp } from './Alerts'
 
 const TABS = [
@@ -49,7 +50,7 @@ const CATALOG = () => {
   return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0])).sort((a, b) => !!a[3] - !!b[3])]).filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
-const PAGE_TABS = { filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
+const PAGE_TABS = { option: 'آپشن', filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   const [curPage, setCurPage] = useState(() => window.__curPage || null)
@@ -134,6 +135,7 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
             {page?.k === 'newAlert' ? <AlertForm init={page.a || (page.x && { s: page.x.s })} onSave={saveAlert} onCancel={back} />
             : page?.k === 'alertHistory' ? <AlertHistory />
             : page?.k === 'learnCat' ? <LearnCat k={page.c} />
+            : page?.k === 'optList' ? <OptionList c={page.c} />
             : page?.k === 'dm' ? <DmList />
             : page?.k === 'usearch' ? <UserSearch push={push} />
             : page?.k === 'uprof' ? <UserProfile u={page.u} tone={page.tone} />
@@ -162,6 +164,8 @@ export default function AppPanel({ openPage, indView, setIndView, sym, setSym, t
               <Gate k="strategy" name="استراتژی" compact><StrategySide push={push} /></Gate>
             ) : tab === 'social' ? (
               <Gate k="social" name="پروفایل من" compact><ProfileSide push={push} /></Gate>
+            ) : tab === 'option' ? (
+              <Gate k="option" name="آپشن" compact><OptionSide push={push} /></Gate>
             ) : tab === 'learn' ? (
               <LearnSide push={push} />
             ) : tab === 'faq' ? (

@@ -38,7 +38,7 @@ function buildData() {
 }
 
 // squarified treemap → [{...item, x, y, w, h}]
-function squarify(items, x, y, w, h) {
+export function squarify(items, x, y, w, h) {
   const total = items.reduce((a, b) => a + b.v, 0); if (!total) return []
   const scale = (w * h) / total, out = []
   let rest = [...items].sort((a, b) => b.v - a.v).map((d) => ({ ...d, a: d.v * scale }))

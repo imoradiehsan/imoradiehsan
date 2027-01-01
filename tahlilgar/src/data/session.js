@@ -9,5 +9,5 @@ export function useSession() {
   return s
 }
 // pages a guest cannot open, and pages that need a paid plan
-export const NEED_AUTH = new Set(['watch', 'port', 'alert', 'filter', 'strategy', 'social', 'settings', 'inbox', 'credit', 'sub', 'support', 'profile'])
+export const NEED_AUTH = new Set(['watch', 'port', 'alert', 'filter', 'strategy', 'social', 'settings', 'inbox', 'credit', 'sub', 'support', 'profile', 'option'])
 export const NEED_PLAN = new Set(['filter', 'strategy', 'alert'])
