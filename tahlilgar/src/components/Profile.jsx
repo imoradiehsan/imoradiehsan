@@ -1,4 +1,6 @@
 import GL from './glyphs'
+import { useMe, BIO_MAX } from '../data/me'
+import PhotoPicker from './PhotoPicker'
 import Avatar from './Avatar'
 import { ico as _ico } from './Icon'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -17,7 +19,7 @@ const ico = (I, s = 20) => _ico(I, s)
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 
 // shared: right panel picks a chat, left panel shows posts or that chat
-let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'احسان مرادی', bio: 'تحلیل‌گر بازار سرمایه · تکنیکال و پرایس اکشن' } }; const subs = new Set()
+let st = { chat: null, view: null, blocked: [], muted: [] }; const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
@@ -57,7 +59,7 @@ export function FollowSheet({ u, counts, tab, onTab, onClose }) {
 }
 
 export function ProfileSide({ push }) {
-  const { me } = useSt()
+  const [me, setMe] = useMe()
   const [edit, setEdit] = useState(false), [draft, setDraft] = useState(me), [fs, setFs] = useState(null)
   const okName = draft.name.trim().length >= 3 && /^[\u0600-\u06FFa-zA-Z0-9_ ]+$/.test(draft.name)
   const stats = [['تحلیل شخصی', 25], ['تحلیل کلی', 0], ['دنبال‌کننده', 569], ['دنبال‌کرده', 0]]
@@ -85,14 +87,14 @@ export function ProfileSide({ push }) {
 
       <FollowSheet u={me.name} counts={[stats[2][1], stats[3][1]]} tab={fs} onTab={setFs} onClose={() => setFs(null)} />
       <Modal side open={edit} onClose={() => setEdit(false)} title="ویرایش پروفایل"
-        actions={<><button disabled={!okName} onClick={() => { setSt({ me: draft }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button></>}>
+        actions={<><button disabled={!okName} onClick={() => { setMe({ ...draft, name: draft.name.trim() }); setEdit(false); toast('پروفایل به‌روز شد') }} className="h-11 flex-1 rounded-xl bg-brand font-bold text-white disabled:opacity-40">تایید</button></>}>
         <div className="space-y-4 text-sm">
-          <div className="flex items-center gap-3"><Avatar me name={draft.name} size={56} /><button onClick={() => toast('در نسخه نهایی، انتخاب تصویر باز می‌شود', 'info')} className="text-sm font-bold text-brand-light">تغییر تصویر پروفایل</button></div>
+          <div className="flex items-center gap-3"><PhotoPicker photo={draft.photo} size={64} onPick={(photo) => setDraft((d) => ({ ...d, photo }))} /><span className="text-xs leading-5 text-muted">برای تغییر عکس، روی آن بزنید</span></div>
           <div><label className="mb-1.5 block text-xs font-bold">نام کاربری</label>
             <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 outline-none focus:border-brand/60" />
             <ul className="mt-2 space-y-1 text-[11px] leading-5 text-muted"><li>• نام کاربری تا یک ماه قابل تعویض نیست.</li><li className={draft.name && !okName ? 'text-down' : ''}>• حداقل ۳ حرف و فقط حروف فارسی و انگلیسی، اعداد و _</li></ul></div>
           <div><label className="mb-1.5 block text-xs font-bold">بیوگرافی</label>
-            <textarea value={draft.bio} onChange={(e) => setDraft({ ...draft, bio: e.target.value.slice(0, 150) })} rows={3} className="w-full resize-none rounded-xl border border-line bg-surface2/40 px-3 py-2.5 leading-6 outline-none focus:border-brand/60" /></div>
+            <textarea value={draft.bio} onChange={(e) => setDraft({ ...draft, bio: e.target.value.slice(0, BIO_MAX) })} rows={3} className="w-full resize-none rounded-xl border border-line bg-surface2/40 px-3 py-2.5 leading-6 outline-none focus:border-brand/60" /></div>
         </div>
       </Modal>
     </div>
@@ -211,7 +213,7 @@ function Post({ p }) {
 
 const SEED_C = [['سهام‌یار', 'تبریک به برندگان 👏'], ['چارت‌خوان', 'مسابقه ماه بعد کی شروع میشه؟'], ['شاخص‌بین', 'عالی بود، ممنون از تحلیل‌گر بورس']]
 function PostSheet({ p, open, onClose }) {
-  const { me } = useSt()
+  const [me] = useMe()
   const [liked, setLiked] = useState(false), [cs, setCs] = useState(SEED_C), [v, setV] = useState('')
   const send = () => { if (!v.trim()) return; setCs([...cs, [me.name, v.trim()]]); setV(''); toast('دیدگاه شما ثبت شد') }
   const text = p.kind === 'cup'
@@ -236,7 +238,7 @@ function PostSheet({ p, open, onClose }) {
           <span className="num mr-auto text-brand-light">{fa(p.v / 1000, 1)}k بازدید</span>
         </div>
         <div className="space-y-3">{cs.map(([u, t], i) => (
-          <div key={i} className="flex gap-2.5"><button title="مشاهده پروفایل" onClick={u === me.name ? undefined : (e) => { onClose(); openUser(u)(e) }} className="self-start"><Avatar name={u} size={32} /></button><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
+          <div key={i} className="flex gap-2.5"><button title="مشاهده پروفایل" onClick={u === me.name ? undefined : (e) => { onClose(); openUser(u)(e) }} className="self-start"><Avatar me={u === me.name} name={u} size={32} /></button><div className="min-w-0 flex-1 rounded-xl bg-surface2/50 px-3 py-2"><b className="block text-xs">{u}</b><span className="text-sm leading-6">{t}</span></div></div>))}</div>
         <div className="sticky bottom-0 flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 focus-within:border-brand">
           <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="نظر خود را بنویسید…" className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted" />
           <button onClick={send} disabled={!v.trim()} className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white disabled:opacity-40">{ico(Send, 18)}</button>
@@ -302,7 +304,7 @@ export function ProfileView() {
 }
 
 function Feed() {
-  const { me, view, blocked } = useSt()
+  const { view, blocked } = useSt()
   const [tab, setTab] = useState(() => (st.view ? 'pub' : 'me'))
   const [mine, setMine] = useState([]), [compose, setCompose] = useState(false)
   const ref = useRef(null), fabHidden = useFabHidden(ref)

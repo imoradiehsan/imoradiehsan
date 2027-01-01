@@ -1,3 +1,4 @@
+import { useMe } from '../data/me'
 import Avatar from './Avatar'
 import { holidayOf } from '../data/holidays'
 import GL from './glyphs'
@@ -497,7 +498,7 @@ function TopPromos() {
 const QUICK = ['pullback', 'pdiffUp', 'pdiffDn', 'sr', 'vol', 'qbuy', 'agm', 'capital']
 
 export default function MarketHome({ openSym }) {
-  const sess = useSession()
+  const sess = useSession(), [mine] = useMe()
   const [mv, setMv] = useState('up')
   const movers = useMemo(() => {
     const l = [...SYMBOLS]
@@ -519,7 +520,7 @@ export default function MarketHome({ openSym }) {
         {/* greeting */}
         <motion.div {...rise(0)} className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">{sess.guest ? 'سلام، به تحلیل‌گر بورس خوش آمدید' : 'سلام احسان، خوش آمدید'}</h1>
+            <h1 className="text-xl font-bold">{sess.guest ? 'سلام، به تحلیل‌گر بورس خوش آمدید' : `سلام ${mine.name.split(' ')[0]}، خوش آمدید`}</h1>
             <p className="mt-1 text-xs text-muted">خلاصه بازار امروز را ببینید؛ برای جزئیات هر نماد، آن را از دیده‌بان انتخاب کنید.</p>
           </div>
           <MarketStatus />

@@ -1,3 +1,4 @@
+import { useMe } from '../data/me'
 import GL from './glyphs'
 import BackButton, { useNavHistory } from './NavBack'
 import PlanBackdrop from './PlanBackdrop'
@@ -266,7 +267,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
   const wideH = hw >= 1260, midH = hw >= 700, tightH = hw < 860
   const newMsgs = inboxUnread(useInbox())
-  const [bal] = useCredit()
+  const [bal] = useCredit(), [mine] = useMe()
   const [srch, setSrch] = useState(false), srchBtn = useRef(null), closeSrch = useCallback(() => setSrch(false), [])
   useEffect(() => {
     const srch = () => setSrch(true)
@@ -325,7 +326,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <PlanBackdrop crown={84} crownClass="-bottom-5 left-16" />
                 <div className="relative flex items-center gap-2.5">
                   <span className="shrink-0 rounded-full ring-2 ring-white/40"><Avatar me size={48} /></span>
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">{mine.name}</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white px-3 py-1 text-xs font-bold text-[#15171C] transition-colors hover:bg-white/85">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
                 {sess.plan !== 'free' && <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-black/25"><i className="mr-auto block h-full rounded-full bg-white" style={{ width: `${Math.max(3, Math.min(100, sess.days / 90 * 100))}%` }} /></div>}

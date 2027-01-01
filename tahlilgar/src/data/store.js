@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react'
 export function createStore(key, init) {
   let v
   try { v = JSON.parse(localStorage.getItem(key)) ?? null } catch { v = null }
-  if (!Array.isArray(v)) v = typeof init === 'function' ? init() : init
+  const first = typeof init === 'function' ? init() : init
+  if (v === null || typeof v !== typeof first || Array.isArray(v) !== Array.isArray(first)) v = first
   const subs = new Set()
   const get = () => v
   const set = (n) => { v = typeof n === 'function' ? n(v) : n; try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* storage full or blocked: keep it in memory */ } subs.forEach((f) => f()) }

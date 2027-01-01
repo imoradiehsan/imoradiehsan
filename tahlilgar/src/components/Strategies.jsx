@@ -1,3 +1,4 @@
+import { me } from '../data/me'
 import Avatar from './Avatar'
 import GL from './glyphs'
 import { needPlan, tfNeed } from '../data/session'
@@ -203,10 +204,10 @@ export function StrategyView() {
         {/* info: one compact card */}
         <div className={`${card} p-4`}>
           <div className="flex items-start gap-3">
-            <Avatar name={own ? 'احسان مرادی' : f.u} size={40} />
+            <Avatar me={own} name={f.u} size={40} />
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-lg font-bold leading-7">{f.t}</h1>
-              <span className="text-[11px] text-muted">{own ? 'احسان مرادی' : f.u} · <span className="num">{f.d}</span></span>
+              <span className="text-[11px] text-muted">{own ? me.get().name : f.u} · <span className="num">{f.d}</span></span>
             </div>
             <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${has ? 'bg-up/10 text-up' : 'bg-[#F5A524]/10 text-[#F5A524]'}`}>{has ? 'قابل مشاهده' : 'پنهان'}</span>
           </div>
