@@ -49,7 +49,7 @@ export default function Login({ onDone }) {
   const input = 'h-12 w-full rounded-xl border border-line bg-surface2/40 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15'
 
   return (
-    <div className="fixed inset-0 z-[100] flex bg-bg p-3 text-ink">
+    <div className="relative min-h-screen lg:min-h-0 lg:h-full flex bg-bg p-3 text-ink">
       {/* form side */}
       <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden px-6 py-5 sm:px-10">
         <div aria-hidden className="pointer-events-none absolute inset-0">
