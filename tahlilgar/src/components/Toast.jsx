@@ -40,15 +40,15 @@ const GAP = 10, PEEK = 10, EASE = { duration: .42, ease: [0.22, 1, 0.36, 1] }
 
 // only transform and opacity move, so nothing is laid out again during the animation
 function Card({ t, i, y, front, h, open, onSize }) {
-  const ref = useRef(null)
+  const ref = useRef(null), dir = useRef(-1)   // dir: the side it leaves to, the way it was swiped
   useLayoutEffect(() => { onSize(t.id, ref.current.offsetHeight) }, [t.text, t.description])
   // the timer waits while the stack is open
   useEffect(() => { if (open || !t.timeout) return; const x = setTimeout(() => toast.close(t.id), t.timeout); return () => clearTimeout(x) }, [open, t.timeout, t.id])
   const shrink = open ? 1 : 1 - i * .06
   return (
-    <motion.div data-toast role={t.kind === 'error' ? 'alert' : 'status'} drag="x" dragSnapToOrigin dragElastic={{ left: .9, right: .1 }} dragConstraints={{ left: 0, right: 0 }}
-      onDragEnd={(_, d) => { if (d.offset.x < -80 || d.velocity.x < -500) toast.close(t.id) }}
-      initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: open ? -y : h - front - i * PEEK, scale: shrink }} exit={{ pointerEvents: 'none', opacity: 0, x: -60, transition: { duration: .2 } }} transition={EASE}
+    <motion.div data-toast role={t.kind === 'error' ? 'alert' : 'status'} drag="x" dragSnapToOrigin dragElastic={.9} dragConstraints={{ left: 0, right: 0 }}
+      onDragEnd={(_, d) => { const v = Math.abs(d.velocity.x) > 500 ? d.velocity.x : Math.abs(d.offset.x) > 80 ? d.offset.x : 0; if (v) { dir.current = Math.sign(v); toast.close(t.id) } }}
+      initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: open ? -y : h - front - i * PEEK, scale: shrink }} variants={{ gone: () => ({ pointerEvents: 'none', opacity: 0, x: dir.current * 240, transition: { duration: .22 } }) }} exit="gone" transition={EASE}
       style={{ zIndex: 10 - i, transformOrigin: 'top center', willChange: 'transform, opacity' }}
       className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-grab select-none glass toast-glass overflow-hidden rounded-2xl border border-line text-ink shadow-lg active:cursor-grabbing">
       <div ref={ref} className={`flex items-center gap-3 p-4 transition-opacity duration-200 ${i && !open ? 'opacity-0' : ''}`}>
