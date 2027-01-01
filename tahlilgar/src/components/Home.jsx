@@ -1,3 +1,4 @@
+import { holidayOf } from '../data/holidays'
 import GL from './glyphs'
 import { jp, MONTHS, TODAY } from '../data/jalali'
 import { useSession } from '../data/session'
@@ -6,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceDot } from 'recharts'
 import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work } from 'react-iconly'
+import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work, Calendar } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
 import { NEWS, TOOLS, CAP, CRYPTO, FOREX, GOODS, AGM, CoinIcon, PairIcon, Disc, goodsSvg } from './Tools'
 import { ChartTip } from './Tooltip'
@@ -354,12 +355,13 @@ const DAYS = ['یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارش�
 const OPEN_M = 9 * 60, CLOSE_M = 12 * 60 + 30
 function marketNow() {
   const t = new Date(Date.now() + 3.5 * 3600e3), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes()
-  const trading = (d) => d !== 4 && d !== 5
-  const open = trading(day) && m >= OPEN_M && m < CLOSE_M
-  let wait
+  const at = (n) => new Date(+t + n * 864e5)
+  const trading = (n) => { const d = at(n).getUTCDay(); return d !== 4 && d !== 5 && !holidayOf(at(n)) }
+  const today = trading(0), open = today && m >= OPEN_M && m < CLOSE_M
+  let wait, next = 0
   if (open) wait = CLOSE_M - m
-  else { let d = day, add = 0; if (trading(d) && m < OPEN_M) wait = OPEN_M - m; else { do { d = (d + 1) % 7; add++ } while (!trading(d)); wait = add * 1440 - m + OPEN_M } }
-  return { open, day, m, wait }
+  else { if (!today || m >= OPEN_M) do next++; while (!trading(next)); wait = next * 1440 - m + OPEN_M }
+  return { open, today, day, m, wait, holiday: holidayOf(t), next, nextDay: DAYS[at(next).getUTCDay()], weekend: day === 4 || day === 5 }
 }
 const span = (w) => { const d = Math.floor(w / 1440), h = Math.floor(w % 1440 / 60), mi = w % 60; return [d && `${fa(d)} روز`, h && `${fa(h)} ساعت`, !d && mi && `${fa(mi)} دقیقه`].filter(Boolean).join(' و ') || 'کمتر از یک دقیقه' }
 const hm = (m) => `${fa(Math.floor(m / 60)).padStart(2, '۰')}:${fa(m % 60).padStart(2, '۰')}`
@@ -367,30 +369,36 @@ export function MarketStatus() {
   const [st, setSt] = useState(marketNow)
   const [on, setOn] = useState(false)
   useEffect(() => { const id = setInterval(() => setSt(marketNow()), 30e3); return () => clearInterval(id) }, [])
-  const { open, day, m, wait } = st
+  const { open, today, day, m, wait, holiday, next, nextDay, weekend } = st
+  const title = open ? 'بازار باز است' : holiday ? 'تعطیل رسمی' : weekend ? 'تعطیل آخر هفته' : 'بازار بسته است'
+  const tone = open ? ['bg-up/15 text-up', 'bg-up/10 text-up hover:bg-up/15', 'animate-pulse bg-up'] : holiday ? ['bg-cyan-500/15 text-cyan-400', 'bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/15', 'bg-cyan-500'] : ['bg-surface2 text-muted', 'bg-surface2/60 text-muted hover:text-ink', 'bg-muted']
+  const text = open ? 'معاملات در جریان است.' : holiday ? <>بازار به مناسبت <b className="text-ink">{holiday}</b> تعطیل است.</> : weekend ? 'بازار پنج‌شنبه و جمعه معامله ندارد.' : m < OPEN_M ? 'معاملات امروز هنوز شروع نشده است.' : 'معاملات امروز تمام شده است.'
   return (
     <div className="relative" onMouseEnter={() => setOn(true)} onMouseLeave={() => setOn(false)}>
-      <button onClick={() => setOn((v) => !v)} className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${open ? 'bg-up/10 text-up hover:bg-up/15' : 'bg-surface2/60 text-muted hover:text-ink'}`}>
-        <span className={`h-2 w-2 rounded-full ${open ? 'animate-pulse bg-up' : 'bg-muted'}`} />{open ? `بازار باز است · تا ${hm(CLOSE_M)}` : 'بازار بسته است'}
+      <button onClick={() => setOn((v) => !v)} className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${tone[1]}`}>
+        <span className={`h-2 w-2 rounded-full ${tone[2]}`} />{open ? `بازار باز است · تا ${hm(CLOSE_M)}` : title}
       </button>
       <AnimatePresence>{on && (
         <Floating gap={8} onClose={() => setOn(false)} className="w-80 rounded-2xl border border-line bg-surface p-4 shadow-2xl">
-          <div className="flex items-center gap-2.5">
-            <span className={`grid h-8 w-8 place-items-center rounded-xl ${open ? 'bg-up/15 text-up' : 'bg-surface2 text-muted'}`}>
-              {ico(open ? Activity : TimeCircle, 18)}
-            </span>
-            <b className="text-base">{open ? 'بازار باز است' : 'بازار بسته است'}</b>
-          </div>
-          <p className="mt-2 text-sm leading-7 text-muted">{open ? 'معاملات در جریان است.' : 'وقت استراحت است؛ بازار فعلاً بسته است.'}</p>
-          <p className="text-sm font-bold leading-7">{open ? `تا ${span(wait)} دیگر بسته می‌شود.` : `${span(wait)} دیگر باز می‌شود.`}</p>
-          <div className="mt-4 flex items-center gap-3 text-[11px]">
-            <span className="w-14 shrink-0 text-muted">{DAYS[day]}</span>
-            <div className="relative h-1.5 flex-1 rounded-full bg-surface2" dir="ltr">
-              {day !== 4 && day !== 5 && <span className={`absolute inset-y-0 rounded-full ${open ? 'bg-up' : 'bg-brand/50'}`} style={{ left: `${OPEN_M / 14.4}%`, width: `${(CLOSE_M - OPEN_M) / 14.4}%` }} />}
-              <span className="absolute -top-1.5 h-4 w-0.5 rounded-full bg-ink" style={{ left: `${m / 14.4}%` }} />
+          <div className="flex gap-3">
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone[0]}`}>{ico(open ? Activity : holiday ? Calendar : TimeCircle, 20)}</span>
+            <div className="min-w-0 flex-1">
+              <b className="block text-base leading-9">{title}</b>
+              <p className="text-sm leading-7 text-muted">{text}<b className="block text-ink">{open ? `${span(wait)} دیگر بسته می‌شود.` : <>{span(wait)} دیگر باز می‌شود{next ? <> <span className="whitespace-nowrap font-normal text-muted">({nextDay} {hm(OPEN_M)})</span></> : '.'}</>}</b></p>
             </div>
           </div>
-          <div className="mt-1.5 flex justify-between pr-[68px] text-[10px] text-muted" dir="ltr"><span className="num">۰۰:۰۰</span><span className="num">{hm(OPEN_M)}–{hm(CLOSE_M)}</span><span className="num">۲۴:۰۰</span></div>
+          <div className="mt-4 flex items-start gap-3 text-[11px]">
+            <span className="w-14 shrink-0 leading-4 text-muted">{DAYS[day]}</span>
+            <div className="min-w-0 flex-1" dir="ltr">
+              <div className="relative my-[5px] h-1.5 rounded-full bg-surface2">
+                {today && <span className={`absolute inset-y-0 overflow-hidden rounded-full ${open ? 'bg-up/30' : 'bg-muted/50'}`} style={{ left: `${OPEN_M / 14.4}%`, width: `${(CLOSE_M - OPEN_M) / 14.4}%` }}>
+                  {open && <i className="absolute inset-y-0 left-0 bg-up" style={{ width: `${(m - OPEN_M) / (CLOSE_M - OPEN_M) * 100}%` }} />}
+                </span>}
+                <span className="absolute -top-[5px] h-4 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: `${m / 14.4}%` }} />
+              </div>
+              <div className="num relative mt-2 flex h-4 justify-between text-[10px] text-muted"><span>۰۰:۰۰</span>{today && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${(OPEN_M + CLOSE_M) / 28.8}%` }}>{hm(OPEN_M)} – {hm(CLOSE_M)}</span>}<span>۲۴:۰۰</span></div>
+            </div>
+          </div>
           <p className="mt-3 text-center text-[10px] text-muted">ساعت معاملات: شنبه تا چهارشنبه · به وقت تهران</p>
         </Floating>
       )}</AnimatePresence>
