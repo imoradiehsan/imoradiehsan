@@ -2,7 +2,7 @@ import { jp, MONTHS, TODAY } from '../data/jalali'
 import { useSession } from '../data/session'
 import { ico as _ico } from './Icon'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceDot } from 'recharts'
 import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work } from 'react-iconly'
@@ -194,10 +194,13 @@ function IndexChart() {
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <defs><linearGradient id="hix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".3" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
-            <XAxis dataKey="i" ticks={MONTH_TICKS} interval={0} tickFormatter={(i) => MONTHS[IDX_DAYS[i].m - 1]} padding={{ left: 14, right: 6 }} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="i" ticks={MONTH_TICKS} interval={0} tickFormatter={(i) => MONTHS[IDX_DAYS[i].m - 1]} padding={{ left: 14, right: 14 }} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={(v) => fa(v)} width={70} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <Tooltip isAnimationActive={false} cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => dayTitle(d.i)} rows={(d) => { const dv = d.v - first, dp = dv / first * 100, c2 = dv >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'; const dy = d.i ? (d.v / data[d.i - 1].v - 1) * 100 : null; return [[t, fa(d.v)], dy != null && ['تغییر روز', `${dy >= 0 ? '+' : '−'}${fa(Math.abs(dy), 2)}٪`, dy >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'], ['تغییر از ابتدای دوره', `${dv >= 0 ? '+' : '−'}${fa(Math.abs(dv))}`, c2], ['درصد تغییر', `${dp >= 0 ? '+' : '−'}${fa(Math.abs(dp), 2)}٪`, c2], ['فاصله تا مقدار فعلی', `${fa(Math.abs(base - d.v))}`]] }} />} />
             <Area key={k} type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" activeDot={{ r: 4, fill: col, stroke: 'rgb(var(--surface))', strokeWidth: 2 }} isAnimationActive animationDuration={700} animationEasing="ease-out" />
+            {/* the latest value: a live dot that pulses once the line has drawn in */}
+            <ReferenceDot key={'e' + k} x={data.length - 1} y={data[data.length - 1].v} ifOverflow="visible" shape={({ cx, cy }) => (
+              <g className="live-dot" pointerEvents="none"><circle className="live-dot-ring" cx={cx} cy={cy} r={4} fill={col} /><circle cx={cx} cy={cy} r={4} fill={col} stroke="rgb(var(--surface))" strokeWidth={2} /></g>)} />
           </AreaChart>
         </ResponsiveContainer>
       </div>
