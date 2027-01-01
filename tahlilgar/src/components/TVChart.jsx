@@ -356,7 +356,7 @@ function OscPane({ kind, setKind, bars, mainChart, dark }) {
       <div className="absolute left-2 top-1.5 z-10 flex items-center gap-1 rounded-lg bg-surface/90 px-2 py-0.5 text-xs">
         <div className="relative">
           <button onClick={() => setMenu(!menu)} className="font-semibold hover:text-brand-light">{OSC[kind]}</button>
-          {menu && <div className="absolute left-0 top-6 z-20 w-40 rounded-lg border border-line bg-surface p-1 shadow-xl">{Object.entries(OSC).map(([k, t]) => <button key={k} onClick={() => { setKind(k); setMenu(false) }} className={`block w-full rounded px-2 py-1.5 text-left hover:bg-surface2 ${k === kind ? 'text-brand-light' : ''}`}>{t}</button>)}</div>}
+          {menu && <div className="glass absolute left-0 top-6 z-20 w-40 rounded-lg border border-line bg-surface p-1 shadow-xl">{Object.entries(OSC).map(([k, t]) => <button key={k} onClick={() => { setKind(k); setMenu(false) }} className={`block w-full rounded px-2 py-1.5 text-left hover:bg-surface2 ${k === kind ? 'text-brand-light' : ''}`}>{t}</button>)}</div>}
         </div>
         <button title={hidden ? 'نمایش' : 'پنهان'} onClick={() => setHidden(!hidden)} className={`grid h-5 w-5 place-items-center rounded hover:bg-surface2 ${hidden ? 'text-brand-light' : 'text-muted'}`}><Icon size={13}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Icon></button>
         <button title="حذف" onClick={() => setKind(null)} className="grid h-5 w-5 place-items-center rounded text-muted hover:bg-surface2 hover:text-down"><Icon size={13}><path d="M6 6l12 12M18 6 6 18" /></Icon></button>

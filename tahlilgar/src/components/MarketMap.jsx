@@ -99,7 +99,7 @@ function SettingsPanel({ cfg, set, all, close, v }) {
     <>
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/50" />
     <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ duration: .24, ease: [.32, .72, 0, 1] }} style={{ willChange: 'transform' }}
-      data-overlay className="fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
+      data-overlay className="glass glass-drawer fixed inset-y-0 left-0 z-50 flex w-full max-w-lg flex-col border-r border-line bg-surface shadow-2xl">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
         <b>{v.title}</b>
         <button onClick={close} aria-label="بستن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>
@@ -242,7 +242,7 @@ export default function MarketMap({ openSym, variant = STOCK }) {
         {cellsEl}
         {hover && createPortal((() => {
           const r = hover.r, below = r.top < 90, x = Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110)
-          return <div ref={(el) => { if (!el) return; const w = el.offsetWidth; el.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), innerWidth - w / 2 - 8) + 'px' }} className="pointer-events-none fixed z-[80] -translate-x-1/2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-2xl"
+          return <div ref={(el) => { if (!el) return; const w = el.offsetWidth; el.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), innerWidth - w / 2 - 8) + 'px' }} className="glass pointer-events-none fixed z-[80] -translate-x-1/2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-2xl"
             style={{ left: x, top: below ? r.bottom + 8 : r.top - 8, transform: `translate(-50%, ${below ? '0' : '-100%'})` }}>
             <b className="text-sm">{hover.d.s}</b> <span className="text-muted">· {hover.d.name ? `${hover.d.name} · ` : ''}{hover.d.ind}</span>
             <div className={`num mt-0.5 font-bold ${hover.d.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{hover.d.c >= 0 ? '+' : ''}{fa(hover.d.c, 2)}٪</div>
