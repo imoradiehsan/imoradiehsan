@@ -16,7 +16,9 @@ import { MarketStatus } from './Home'
 const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 const KEYS = ['bourse', 'fara', 'eq']
 // equal-weight index: each sampled point carries a demand-trend class (strong buy → strong sell)
-const DEMAND = [['#22C55E', 'تقاضای بسیار زیاد خرید'], ['#1F7A4C', 'تقاضای نسبتاً زیاد خرید'], ['#F5B800', 'بدون تغییر روند'], ['#7A2E46', 'تقاضای نسبتاً زیاد فروش'], ['#EF3E4A', 'تقاضای بسیار زیاد فروش']]
+const DEMAND_T = ['تقاضای بسیار زیاد خرید', 'تقاضای نسبتاً زیاد خرید', 'بدون تغییر روند', 'تقاضای نسبتاً زیاد فروش', 'تقاضای بسیار زیاد فروش']
+const DEMAND_C = ['rgb(var(--up))', 'rgb(var(--up) / .5)', 'rgb(var(--muted))', 'rgb(var(--down) / .5)', 'rgb(var(--down))']
+const DEMAND = DEMAND_T.map((t, i) => [DEMAND_C[i], t])
 const demandOf = (d, i) => { if (!i) return 2; const prev = d[Math.max(0, i - 2)].v, ch = (d[i].v - prev) / prev * 1000; return ch > 1.6 ? 0 : ch > .5 ? 1 : ch < -1.6 ? 4 : ch < -.5 ? 3 : 2 }
 const faDigits = digits
 const RANGES = [['d', 'امروز'], ['w', 'هفته'], ['m', 'ماه']]
