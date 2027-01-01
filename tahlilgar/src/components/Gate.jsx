@@ -110,10 +110,22 @@ export function PlanDialog() {
       {ask && <div>
         {/* hero: what is locked, on a lively gradient */}
         <div className="relative overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-violet-500 px-6 pb-6 pt-7 text-center text-white">
+          {/* drifting dot grid + a rising market line */}
+          <i aria-hidden className="plan-dots absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+          <svg aria-hidden className="absolute inset-x-0 bottom-0 h-24 w-full opacity-30" viewBox="0 0 400 100" preserveAspectRatio="none">
+            <motion.path d="M0 80 L40 70 L70 76 L110 55 L140 62 L180 40 L210 48 L250 28 L290 36 L330 16 L370 22 L400 6" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, ease: 'easeOut' }} />
+            <motion.path d="M0 80 L40 70 L70 76 L110 55 L140 62 L180 40 L210 48 L250 28 L290 36 L330 16 L370 22 L400 6 L400 100 L0 100Z" fill="url(#pg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8, duration: .8 }} />
+            <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="white" stopOpacity=".35" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient></defs>
+          </svg>
+          {[[12, 20, 0], [84, 16, .8], [6, 74, 1.5], [93, 60, 2.2], [68, 10, 1.1]].map(([x, y, d], i) => (
+            <motion.i key={i} aria-hidden className="absolute h-1.5 w-1.5 rounded-full bg-white" style={{ left: x + '%', top: y + '%' }} animate={{ opacity: [0, 1, 0], scale: [.4, 1.2, .4] }} transition={{ duration: 2.6, delay: d, repeat: Infinity }} />))}
           <motion.i aria-hidden className="absolute -left-10 -top-12 h-40 w-40 rounded-full bg-white/15 blur-2xl" animate={{ x: [0, 20, 0], y: [0, 14, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
           <motion.i aria-hidden className="absolute -bottom-14 -right-8 h-40 w-40 rounded-full bg-amber-300/25 blur-2xl" animate={{ x: [0, -16, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />
           <motion.span initial={{ scale: .6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}
-            className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white shadow-[0_10px_30px_-6px_rgba(242,197,92,.7)]"><Crown s={30} /></motion.span>
+            className="relative mx-auto grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white shadow-[0_10px_30px_-6px_rgba(242,197,92,.7)]">
+            <motion.i aria-hidden className="absolute inset-y-0 w-6 -skew-x-12 bg-white/40 blur-[2px]" initial={{ x: -60 }} animate={{ x: 60 }} transition={{ duration: 1.1, delay: .6, repeat: Infinity, repeatDelay: 2.6, ease: 'easeInOut' }} />
+            <motion.span className="relative" animate={{ y: [0, -2, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}><Crown s={30} /></motion.span></motion.span>
           <h3 className="relative mt-4 text-xl font-black leading-8">«{ask.name}» را با اشتراک باز کنید</h3>
           <p className="relative mt-1 text-sm text-white/80">در اشتراک {ask.plans} در دسترس است</p>
         </div>
@@ -122,11 +134,12 @@ export function PlanDialog() {
             {PERKS.map((t, i) => <motion.li key={t} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .1 + i * .07 }} className="flex items-center gap-2.5 text-sm">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-up/15 text-up"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>{t}</motion.li>)}
           </ul>
-          <div className="mt-5 flex items-center justify-between rounded-2xl border border-line bg-surface2/40 px-4 py-3">
-            <span className="text-xs text-muted">شروع از</span>
-            <span><b className="num text-lg font-black">۱۴۰٬۰۰۰</b> <span className="text-xs text-muted">تومان در ماه</span></span>
+          <div className="mt-6 flex items-baseline justify-center gap-1.5 text-muted">
+            <span className="text-xs">شروع از</span><b className="num text-2xl font-black text-ink">۱۴۰٬۰۰۰</b><span className="text-xs">تومان در ماه</span>
           </div>
-          <motion.button whileHover={{ y: -2 }} whileTap={{ scale: .97 }} onClick={go} className="mt-4 h-12 w-full rounded-2xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">شروع ۵ روز رایگان</motion.button>
+          <motion.button whileHover={{ y: -2 }} whileTap={{ scale: .97 }} onClick={go} className="relative mt-3 h-12 w-full overflow-hidden rounded-2xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-glow">
+            <motion.i aria-hidden className="absolute inset-y-0 w-16 -skew-x-12 bg-white/20" initial={{ x: -320 }} animate={{ x: 320 }} transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 2.4, ease: 'easeInOut' }} />
+            <span className="relative">شروع ۵ روز رایگان</span></motion.button>
           <button onClick={go} className="mt-2 h-10 w-full rounded-xl text-sm text-muted transition-colors hover:text-brand-light">مقایسه همه اشتراک‌ها</button>
         </div>
       </div>}

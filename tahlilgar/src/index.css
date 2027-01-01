@@ -97,3 +97,8 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 
 @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 
+
+/* upgrade dialog: slowly drifting dot pattern */
+.plan-dots { background-image: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.2px); background-size: 18px 18px; animation: plan-drift 14s linear infinite; }
+@keyframes plan-drift { to { background-position: 18px 36px; } }
+@media (prefers-reduced-motion: reduce) { .plan-dots { animation: none; } }
