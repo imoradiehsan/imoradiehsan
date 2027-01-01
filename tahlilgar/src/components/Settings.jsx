@@ -62,7 +62,7 @@ function Appearance({ ui, setUi, dark, setDark }) {
   const reset = () => { setUi(DEF); toast('تنظیمات به حالت پیش‌فرض برگشت') }
 
   const Row = ({ title, desc, children }) => (
-    <div className="flex items-center justify-between gap-6 px-5 py-4">
+    <div className="flex items-center justify-between gap-6 px-5 py-2.5">
       <div className="min-w-0"><b className="block text-sm">{title}</b><span className="mt-0.5 block text-[11px] text-muted">{desc}</span></div>
       {children}
     </div>
@@ -149,14 +149,14 @@ const Card = ({ title, desc, children }) => (
   </section>
 )
 const Row = ({ t, d, children }) => (
-  <div className="flex items-center gap-4 px-5 py-3"><div className="min-w-0 flex-1"><div className="text-sm">{t}</div>{d && <div className="text-[11px] text-muted">{d}</div>}</div>{children}</div>
+  <div className="flex items-center gap-4 px-5 py-2"><div className="min-w-0 flex-1"><div className="text-sm">{t}</div>{d && <div className="text-[11px] text-muted">{d}</div>}</div>{children}</div>
 )
 const Head = ({ t, d, children }) => (
-  <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-xs text-muted">{d}</p></div>{children}</div>
+  <div className="mb-3 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-xs text-muted">{d}</p></div>{children}</div>
 )
-// the title and the live sample stay in place; only the options scroll. Anything to confirm goes last, at the end of the form.
+// title, live sample and options scroll together, and are kept low so that a normal window needs no scrolling. Anything to confirm goes last, at the end of the form.
 const Page = ({ head, preview, children }) => (
-  <div className="flex h-full flex-col px-6 pt-2">{head}{preview}<div className="scroll-y -mx-6 min-h-0 flex-1 px-6 pb-6"><div className="flex flex-col gap-3">{children}</div></div></div>
+  <div className="scroll-y h-full px-6 pb-4 pt-2">{head}<div className="flex flex-col gap-3">{preview}{children}</div></div>
 )
 
 const NOTIF_T = { alert: 'اعلان هشدارها', inbox: 'اعلان پاسخ پشتیبانی', ipo: 'اعلان عرضه اولیه', news: 'اعلان اخبار', sms: 'پیامک هشدارها', sound: 'صدای اعلان', quiet: 'ساعت سکوت' }
@@ -196,9 +196,9 @@ function DataDisplay() {
           <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Segment big value={d.unit} onChange={(v) => set({ unit: v })} items={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
           <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Segment big value={d.vol} onChange={(v) => set({ vol: v })} items={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
           <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Segment big value={d.range} onChange={(v) => set({ range: v })} items={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
-          <div className="px-5 py-3"><div className="text-sm">رنگ صعود و نزول</div><div className="text-[11px] text-muted">رنگ‌بندی مثبت و منفی در کل برنامه</div>
-            <div role="radiogroup" aria-label="رنگ صعود و نزول" className="mt-2.5 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
-              {PALETTES.map((p) => <button key={p.k} role="radio" aria-checked={d.colors === p.k} onClick={() => { set({ colors: p.k }); applyPalette(p.k) }} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${d.colors === p.k ? 'border-brand bg-brand/10' : 'border-line hover:bg-surface2/50'}`}>
+          <div className="px-5 py-2.5"><div className="text-sm">رنگ صعود و نزول</div><div className="text-[11px] text-muted">رنگ‌بندی مثبت و منفی در کل برنامه</div>
+            <div role="radiogroup" aria-label="رنگ صعود و نزول" className="mt-2 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
+              {PALETTES.map((p) => <button key={p.k} role="radio" aria-checked={d.colors === p.k} onClick={() => { set({ colors: p.k }); applyPalette(p.k) }} className={`flex items-center gap-3 rounded-xl border px-3 py-1.5 text-right transition-colors ${d.colors === p.k ? 'border-brand bg-brand/10' : 'border-line hover:bg-surface2/50'}`}>
                 <span aria-hidden dir="ltr" className="flex shrink-0 gap-1">{[[p.map[0], 'M12 7l5 9H7z'], [p.map[4], 'M12 17l5-9H7z']].map(([c, a]) => <i key={a} className="grid h-7 w-7 place-items-center rounded-lg" style={{ background: c }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d={a} /></svg></i>)}</span>
                 <span className="min-w-0"><b className="block text-xs">{p.t}</b><span className="block text-[11px] leading-5 text-muted">{p.d}</span></span>
               </button>)}

@@ -329,8 +329,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 scroll-y max-h-[calc(100vh-64px)] w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
-              <div role="button" title="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-bl ${PLAN_GRAD[sess.plan]} px-3 pb-3 pt-3 text-white transition hover:brightness-105`}>
-                <PlanBackdrop crown={84} crownClass="-bottom-5 left-16" />
+              <div role="button" aria-label="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-bl ${PLAN_GRAD[sess.plan]} px-3 pb-3 pt-3 text-white transition hover:brightness-105`}>
+                <PlanBackdrop />
                 <div className="relative flex items-center gap-2.5">
                   <span className="shrink-0 rounded-full ring-2 ring-white/40"><Avatar me size={48} /></span>
                   <span className="min-w-0 flex-1"><b className="block truncate text-sm">{mine.name}</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<Sep /><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>

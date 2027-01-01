@@ -229,7 +229,7 @@ export function CompareTable() {
   )
 }
 
-// current plan: woven line pattern and a large crown in the plan's colour, with the days left as a bar (of a 3-month period)
+// current plan: woven line pattern in the plan's colour, with the days left as a bar (of a 3-month period)
 function PlanBanner({ c }) {
   const total = Math.max(90, c.days), left = Math.round(c.days / total * 100)
   return (

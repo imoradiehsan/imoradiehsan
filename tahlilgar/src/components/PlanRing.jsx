@@ -12,11 +12,11 @@ export const tierOf = (name = '', me = false) => {
   return ['gold', 'silver', 'bronze', 'option'][h] || null
 }
 
-export default function PlanRing({ tier, size, children }) {
+export default function PlanRing({ tier, size, quiet, children }) {
   const id = useId().replace(/:/g, '')
   const label = LABELS[tier]
   if (!label) return children
-  const title = `اشتراک ${NAMES[tier]}`
+  const title = quiet ? undefined : (tier === 'adfree' ? '' : 'اشتراک ') + NAMES[tier]
   const [dark, light] = PLAN_HEX[tier]
   const w = Math.max(4, size * (size < 48 ? .25 : .2))   // small avatars get a wider band so the name stays readable
   const r = size / 2 - w / 2, c = size / 2

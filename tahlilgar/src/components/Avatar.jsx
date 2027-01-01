@@ -8,7 +8,7 @@ export default function Avatar({ name = '', size = 40, me, src }) {
   useSession()   // the signed-in user's badge follows their plan
   useMe()        // and their photo follows their settings
   const mine = me || isMe(name)
-  return <PlanRing tier={tierOf(name, mine)} size={size}>
+  return <PlanRing tier={tierOf(name, mine)} size={size} quiet={mine}>
     <img src={src || avatarUri(mine ? 'احسان مرادی' : name)} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   </PlanRing>
 }
