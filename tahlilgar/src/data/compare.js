@@ -1,8 +1,16 @@
-// Plan comparison matrix: [feature, free, bronze, silver, gold]; true/false = has/hasn't, string = limit
+// Plan comparison matrix: [feature, free, bronze, silver, gold, option?]; true/false = has/hasn't, string = limit.
+// The option plan is a separate add-on: a missing sixth value means «not part of it» (shown as a dash)
 const Y = true, N = false
 const day = (n) => `${n} بار در روز`
-export const TIERS = [['free', 'رایگان'], ['bronze', 'برنزی'], ['silver', 'نقره‌ای'], ['gold', 'طلایی']]
+export const TIERS = [['free', 'رایگان'], ['bronze', 'برنزی'], ['silver', 'نقره‌ای'], ['gold', 'طلایی'], ['option', 'آپشن']]
 export const COMPARE = [
+  ['آپشن', [
+    ['نقشه بازار آپشن', N, N, N, N, Y],
+    ['زنجیره آپشن', N, N, N, N, Y],
+    ['آپشن برای همه (پیشنهاد استراتژی)', Y, Y, Y, Y, Y],
+    ['نمودار سود و زیان قراردادها', Y, Y, Y, Y, Y],
+    ['گفتگو و آموزش آپشن', Y, Y, Y, Y, Y],
+  ]],
   ['دیده‌بان', [
     ['تعداد دیده‌بان مختلف', '۲', '۴', '۱۰', '۲۰'],
     ['ظرفیت هر دیده‌بان', '۵', '۱۰', '۲۰', '۴۰'],

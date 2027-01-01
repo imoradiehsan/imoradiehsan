@@ -299,7 +299,7 @@ export default function Opinions({ sym, feed, bleed }) {
     }
     on(); sc.addEventListener('scroll', on, { passive: true }); return () => sc.removeEventListener('scroll', on)
   }, [barH])
-  useEffect(() => { const bar = document.querySelector('[data-symtabs]'); if (!bar) return; const m = () => setBarH(bar.offsetHeight); m(); const ro = new ResizeObserver(m); ro.observe(bar); return () => ro.disconnect() }, [])
+  useEffect(() => { const sc = tabsRef.current?.closest('.scroll-y'), bar = sc?.querySelector('[data-symtabs]'); if (!bar) { setBarH(0); return } const m = () => setBarH(bar.offsetHeight); m(); const ro = new ResizeObserver(m); ro.observe(bar); return () => ro.disconnect() }, [])
   const pick = (k) => { setTab(k); const sc = tabsRef.current?.closest('.scroll-y'); if (sc && stuck) tabsRef.current.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
   const seed = () => feed ? seedPosts(sym).map((p, i) => ({ ...p, follow: p.follow || i % 3 === 0 })) : seedPosts(sym)
   const [posts, setPosts] = useState(seed)
@@ -329,7 +329,7 @@ export default function Opinions({ sym, feed, bleed }) {
       <div className="flex gap-4 overflow-x-auto border-b border-line px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button onClick={() => (mine ? openStory(stories.indexOf(mine)) : setSheet('story'))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
           <span className="relative"><Avatar name="احسان" size={56} ring={!!mine} />
-            <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -left-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-brand text-white"><svg strokeLinejoin="round" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span></span>
+            <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -right-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-surface bg-brand leading-none text-white"><svg className="block shrink-0" strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span></span>
           استوری شما
         </button>
         {stories.filter((s) => s.u !== ME).map((s) => (
@@ -352,7 +352,7 @@ export default function Opinions({ sym, feed, bleed }) {
       <div style={{ top: barH }} className="pointer-events-none sticky z-10 h-0">
         <AnimatePresence>{stuck && (
           <motion.div initial={{ y: -64, opacity: 0 }} animate={{ y: 10, opacity: 1 }} exit={{ pointerEvents: 'none', y: -64, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="flex justify-center">
-            <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-full bg-surface2/55 p-1 shadow-[0_10px_30px_-8px_rgba(0,0,0,.6)] ring-1 ring-white/10 backdrop-blur-xl">
+            <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-full bg-surface2/85 p-1 shadow-[0_10px_30px_-8px_rgba(0,0,0,.6)] ring-1 ring-line backdrop-blur-xl">
               {TABS.map(([k, t]) => (
                 <button key={k} onClick={() => pick(k)} className={`relative whitespace-nowrap rounded-full px-5 py-1.5 text-sm transition-colors ${tab === k ? 'font-bold text-white' : 'text-muted hover:text-ink'}`}>
                   {tab === k && <motion.span layoutId="op-pill" className="absolute inset-0 rounded-full bg-gradient-to-l from-brand-light to-brand-dark shadow-glow" />}

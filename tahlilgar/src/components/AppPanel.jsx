@@ -36,18 +36,18 @@ const TABS = [
 // app-panel views that accompany a site-panel page (not on the rail)
 const MAX_PINS = 10
 const DEF_PINS = ['r:port', 'r:alert', 'r:ind', 'r:inbox']
-const SKIP = new Set(['watch', 'alert', 'vport'])   // already covered by the panel's own sections
 const HEAD_IC = (k) => function HeadIcon({ size = 20 }) { return menuIco(k, size) }   // same icons as the header menus
-const GROUPS = [
-  ['بازار و شاخص‌ها', (k) => ['r:ind', 'map', 'indices', 'trend', 'optmap', 'bourse', 'option', 'crypto', 'forex', 'global'].includes(k)],
-  ['پرتفوی، هشدار و فیلتر', (k) => ['r:port', 'r:alert', 'filter', 'strategy', 'holders'].includes(k)],
-  ['ابزارهای تحلیل', (k) => k.startsWith('t:')],
-  ['پیام، اجتماعی و پشتیبانی', () => true],
-]
+// same groups, order and names as the header menus; the panel's own tabs (not in the header) come first
+const AS_TAB = { alert: 'r:alert', vport: 'r:port' }
 const CATALOG = () => {
-  const all = [...TABS.slice(1).map((x) => ['r:' + x.k, x.t, x.I]), ...MENUS.flatMap(([, items]) => items.filter((x) => !SKIP.has(x[0])).map((x) => [x[0], x[1], HEAD_IC(x[0]), !READY.has(x[0])]))]
-  const used = new Set()
-  return GROUPS.map(([t, f]) => [t, all.filter((x) => !used.has(x[0]) && f(x[0]) && used.add(x[0])).sort((a, b) => !!a[3] - !!b[3])]).filter((g) => g[1].length)
+  const inHead = new Set(MENUS.flatMap(([, items]) => items.map((x) => AS_TAB[x[0]]).filter(Boolean)))
+  const panel = TABS.slice(1).filter((x) => !inHead.has('r:' + x.k)).map((x) => ['r:' + x.k, x.t, x.I])
+  const seen = new Set()
+  const groups = MENUS.map(([t, items]) => [t, items.filter((x) => x[0] !== 'watch').map((x) => {
+    const k = AS_TAB[x[0]] || x[0], tab = k.startsWith('r:') && TABS.find((y) => 'r:' + y.k === k)
+    return tab ? [k, x[1], tab.I] : [k, x[1], HEAD_IC(x[0]), !READY.has(x[0])]
+  }).filter((x) => !seen.has(x[0]) && seen.add(x[0])).sort((a, b) => !!a[3] - !!b[3])])
+  return [['پنل کناری', panel], ...groups].filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
 const PAGE_TABS = { option: 'آپشن', filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
@@ -342,21 +342,22 @@ function PinEditor({ open, close, pins, save }) {
               <div className="flex-1"><h3 className="font-bold">شخصی‌سازی منوی کناری</h3><p className="mt-0.5 text-xs text-muted">روی هر امکان بزنید تا به منو اضافه شود؛ دوباره بزنید تا برداشته شود.{full && <span className="text-[#F5A524]"> منو پر است.</span>}</p></div>
               <button onClick={close} className="h-9 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">تمام</button>
             </div>
-            <div className="min-h-0 flex-1 overflow-hidden px-6 pb-4 pt-[clamp(8px,1.8vh,16px)]">
-              
-              {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length, ready = items.filter((x) => !x[3]).length; return (
-                <section key={t} className="mb-[clamp(6px,1.8vh,20px)] last:mb-0">
-                  <div className="mb-[clamp(4px,1vh,10px)] flex items-center gap-2"><i className="h-3.5 w-1 rounded-full bg-brand" /><b className="text-[13px]">{t}</b>{n > 0 && <span className="num mr-auto rounded-full bg-brand/15 px-2 py-0.5 text-[10px] text-brand-light">{fa(n)} در منو</span>}</div>
-                  <DragRow>
+            <div className="scroll-y min-h-0 flex-1 px-6">
+              {CATALOG().map(([t, items]) => { const n = items.filter((x) => pins.includes(x[0])).length; return (
+                <section key={t} className="border-b border-line py-[clamp(10px,2vh,18px)] last:border-0">
+                  <div className="mb-[clamp(6px,1.2vh,10px)] flex items-center gap-2"><b className="text-xs text-muted">{t}</b><span className="num text-[11px] text-muted/70">{fa(items.length)}</span>{n > 0 && <span className="num mr-auto text-[11px] font-bold text-brand-light">{fa(n)} در منو</span>}</div>
+                  <div className="grid grid-cols-3 gap-2 xl:grid-cols-4">
                     {items.map(([k, name, I, soon]) => { const on = pins.includes(k); return (
-                      <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)}
-                        className={`group relative flex h-[clamp(56px,9.4vh,84px)] w-[100px] shrink-0 flex-col items-center justify-center gap-[clamp(2px,.8vh,8px)] rounded-2xl px-2 text-center text-[11px] font-medium transition-colors text-ink hover:bg-surface2/60 disabled:pointer-events-none disabled:opacity-30`}>
-                        <span data-ic className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${on ? 'bg-brand text-white shadow-glow' : 'bg-brand/10 text-brand-light group-hover:bg-brand group-hover:text-white'}`}>{ic(I, 18)}</span>
-                        <span className="line-clamp-2 w-full leading-[14px]">{name}</span>
-                        {soon && <span className="absolute left-1.5 top-1.5 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>}
-                        
+                      <button key={k} disabled={soon || (!on && full)} onClick={(e) => add(k, I, e)} aria-pressed={on} title={on ? 'برداشتن از منو' : 'افزودن به منو'}
+                        className={`group relative flex h-[clamp(40px,6vh,46px)] items-center gap-2.5 rounded-xl border px-2.5 text-right text-xs transition-colors disabled:pointer-events-none disabled:opacity-35 ${on ? 'border-brand/50 bg-brand/10 font-bold text-ink' : 'border-line text-ink hover:border-brand/40 hover:bg-surface2/50'}`}>
+                        <span data-ic className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors ${on ? 'bg-brand text-white' : 'bg-surface2 text-muted group-hover:text-brand-light'}`}>{ic(I, 16)}</span>
+                        <span className="line-clamp-2 min-w-0 flex-1 leading-4">{name}</span>
+                        {soon ? <span className="shrink-0 rounded-md bg-surface2 px-1 py-px text-[9px] text-muted">به‌زودی</span>
+                          : <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full transition-colors ${on ? 'bg-brand text-white' : 'border border-line text-transparent group-hover:border-brand/50 group-hover:text-brand-light'}`}>{on
+                            ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                            : <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>}</span>}
                       </button>) })}
-                  </DragRow>
+                  </div>
                 </section>) })}
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { HoverCard } from './Tooltip'
 // سابقه قدرت حقیقی: چهار نمودار هم‌زمان (قیمت، حقیقی، حقوقی، سرانه) با نشانگر مشترک
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { makeBars } from './TVChart'
 import { fa } from '../data/market'
@@ -30,14 +31,13 @@ function RangeDrop({ value, set }) {
         <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
       </button>
       <AnimatePresence>{open && (
-        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }}
-          className="absolute left-0 top-10 z-30 w-32 rounded-xl border border-line bg-surface p-1 shadow-2xl" dir="rtl">
+        <Floating onClose={() => setOpen(false)} className="w-32 rounded-xl border border-line bg-surface p-1 shadow-2xl">
           {RANGES.map(([t]) => (
             <button key={t} onClick={() => { set(t); setOpen(false) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-surface2 ${t === value ? 'text-brand-light' : ''}`}>
               {t}{t === value && <svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m5 12 5 5 9-10" /></svg>}
             </button>
           ))}
-        </motion.div>
+        </Floating>
       )}</AnimatePresence>
     </div>
   )
