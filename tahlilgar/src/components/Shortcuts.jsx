@@ -38,7 +38,7 @@ const GO = [
   ['s', 'strategy', 'استراتژی'], ['o', 'option', 'آپشن'], ['c', 'feed', 'نظرات'], ['l', 'learn', 'آموزش'], ['p', 'settings', 'تنظیمات'],
 ]
 export const KEYS = [
-  ['عمومی', [[['Ctrl', 'K'], 'جستجوی نماد'], [['/'], 'جستجوی نماد'], [['?'], 'نمایش میانبرها'], [['Esc'], 'بستن پنجره یا منو'], [['T'], 'تغییر تم روشن و تیره'], [['['], 'باز و بسته کردن پنل راست']]],
+  ['عمومی', [[['Ctrl', 'K'], 'جستجوی نماد'], [['/'], 'جستجوی نماد'], [['Backspace'], 'بازگشت به صفحه قبل'], [['?'], 'نمایش میانبرها'], [['Esc'], 'بستن پنجره یا منو'], [['T'], 'تغییر تم روشن و تیره'], [['['], 'باز و بسته کردن پنل راست']]],
   ['دیده‌بان', [[['↑'], 'نماد قبلی'], [['↓'], 'نماد بعدی'], [['A'], 'هشدار قیمت برای نماد فعلی'], [['N'], 'افزودن نماد به فهرست فعلی'], [['Delete'], 'حذف نماد فعلی از فهرست'], [['W'], 'رفتن به دیده‌بان'], [['P'], 'رفتن به پرتفوی']]],
   ['رفتن به صفحه', GO.map(([k, , t]) => [['G', k.toUpperCase()], t, true])],
 ]
@@ -128,6 +128,7 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
       else if (e.key === '/') { e.preventDefault(); app('open-search') }
       else if (k === 't') toggleTheme()
       else if (e.key === '[') togglePanel()
+      else if (e.key === 'Backspace') { e.preventDefault(); app('nav-back') }
       else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); app('wl-step', e.key === 'ArrowDown' ? 1 : -1) }
       else if (k === 'a') app('sym-alert')
       else if (e.key === 'Delete') app('wl-remove')
