@@ -174,7 +174,9 @@ const Mark = ({ v }) => v === true
   ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-up/15 text-up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span>
   : v === false
     ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span>
-    : <span className="num">{v}</span>
+    : v === 'نامحدود'
+      ? <span role="img" aria-label="نامحدود" title="نامحدود" className="mx-auto grid h-5 place-items-center text-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 12c-2-2.7-3.8-4-6-4a4 4 0 0 0 0 8c2.2 0 4-1.3 6-4Zm0 0c2 2.7 3.8 4 6 4a4 4 0 0 0 0-8c-2.2 0-4 1.3-6 4Z" /></svg></span>
+      : <span className="num">{v}</span>
 const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', adfree: 'bg-gradient-to-br from-[#5E8B3A] to-[#A8D483]', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]', option: 'bg-gradient-to-br from-[#2E62FF] to-[#5BC0F8]' }
 let cOpen = new Set([COMPARE[0][0]]); const cSubs = new Set()
 const setCOpen = (f) => { cOpen = typeof f === 'function' ? f(cOpen) : f; cSubs.forEach((x) => x()) }
@@ -187,7 +189,8 @@ export function CompareTable() {
   const CURRENT = useCurrent()
   const open = useCOpen(), setOpen = setCOpen
   const hk = useHoverPlan()
-  const cols = 'grid grid-cols-[minmax(0,1fr)_repeat(6,36px)] items-center gap-x-0'
+  // plan columns grow with the panel: 36px at the narrowest, about a tenth of the width each when it is wide
+  const cols = 'grid grid-cols-[minmax(0,1.6fr)_repeat(6,minmax(36px,.4fr))] items-center gap-x-0'
   const SHORT = { adfree: 'بی‌تبلیغ' }
   // hovered plan's column stands out, the others fade back
   const focus = TIERS.some(([k]) => k === hk) ? hk : null
