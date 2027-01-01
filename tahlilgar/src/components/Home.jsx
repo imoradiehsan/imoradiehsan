@@ -351,27 +351,13 @@ function AdCarousel() {
   )
 }
 
-// large animated background art for the promo cards
-const d = (n) => ({ animationDelay: n + 's' })
-const BG_MAP = <svg width="100" height="80" viewBox="0 0 150 120" fill="white">
-  <rect className="pr-tile" style={d(0)} x="4" y="4" width="62" height="58" rx="10" /><rect className="pr-tile" style={d(.6)} x="72" y="4" width="40" height="32" rx="9" />
-  <rect className="pr-tile" style={d(1.2)} x="118" y="4" width="28" height="32" rx="8" /><rect className="pr-tile" style={d(1.8)} x="72" y="42" width="74" height="40" rx="10" />
-  <rect className="pr-tile" style={d(2.4)} x="4" y="68" width="30" height="48" rx="9" /><rect className="pr-tile" style={d(.9)} x="40" y="68" width="26" height="48" rx="8" />
-  <rect className="pr-tile" style={d(1.5)} x="72" y="88" width="74" height="28" rx="9" /></svg>
-const BG_TREND = <svg width="100" height="80" viewBox="0 0 150 120" fill="none">
-  {[[8, 60], [34, 80], [60, 50], [86, 90], [112, 104]].map(([x, h], i) => <rect key={x} className="pr-bar" style={d(i * .35)} x={x} y={116 - h} width="18" height={h} rx="6" fill="white" fillOpacity=".55" />)}
-  <path className="pr-line" d="M6 86 38 66 62 76 92 40 140 18" stroke="white" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength="60" /><circle cx="140" cy="18" r="7" fill="white" /></svg>
-const BG_FEED = <svg width="100" height="80" viewBox="0 0 150 120" fill="white">
-  <g className="pr-float"><rect x="4" y="8" width="96" height="46" rx="16" fillOpacity=".7" /><path d="M20 54v14l16-14z" fillOpacity=".7" /><rect x="18" y="22" width="52" height="6" rx="3" fill="#000" fillOpacity=".12" /><rect x="18" y="34" width="36" height="6" rx="3" fill="#000" fillOpacity=".12" /></g>
-  <g className="pr-float" style={d(1.4)}><rect x="50" y="62" width="96" height="46" rx="16" fillOpacity=".5" /><path d="M130 108v12l-16-12z" fillOpacity=".5" /><path d="M64 96l12-12 10 8 20-18" stroke="#000" strokeOpacity=".14" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></g></svg>
-function Promo({ t, d, cta, k, g, art, bg }) {
+function Promo({ t, d, cta, k, g, art }) {
   return (
     <motion.button whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`group relative flex flex-1 overflow-hidden rounded-3xl bg-gradient-to-br ${g} p-5 text-right text-white`}>
       {/* soft decoration */}
       <i aria-hidden className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-110" />
-      {bg && <span aria-hidden className="pr-art pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 opacity-30 transition-opacity duration-300 group-hover:opacity-60">{bg}</span>}
       <i aria-hidden className="pointer-events-none absolute -bottom-14 left-24 h-28 w-28 rounded-full bg-white/[.06]" />
-      <span className="relative my-auto flex w-full items-center justify-between gap-3" style={{ paddingLeft: 'clamp(0px, calc(100% - 330px), 116px)' }}>
+      <span className="relative my-auto flex w-full items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.35)] ring-1 ring-white/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">{art}</span>
           <span className="min-w-0"><b className="block text-lg leading-7">{t}</b><span className="block truncate text-xs text-white/80">{d}</span></span>
@@ -421,9 +407,9 @@ function TopPromos() {
       <AdCarousel />
       <div className="relative min-h-[320px] lg:min-h-0">
         <div className="absolute inset-0 flex flex-col gap-3">
-          <Promo k="map" t="نقشه بازار" d="کل بازار در یک نگاه" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} bg={BG_MAP} />
-          <Promo k="trend" t="روند بازار" d="ورود و خروج پول" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} bg={BG_TREND} />
-          <Promo k="feed" t="تحلیل‌ها" d="تحلیل‌ها و دنبال‌شده‌ها" cta="مشاهده" g="from-[#9333EA] via-[#7C3AED] to-[#4C1D95]" art={ART_FEED} bg={BG_FEED} />
+          <Promo k="map" t="نقشه بازار" d="کل بازار در یک نگاه" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} />
+          <Promo k="trend" t="روند بازار" d="ورود و خروج پول" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} />
+          <Promo k="feed" t="تحلیل‌ها" d="تحلیل‌ها و دنبال‌شده‌ها" cta="مشاهده" g="from-[#9333EA] via-[#7C3AED] to-[#4C1D95]" art={ART_FEED} />
         </div>
       </div>
     </div>
