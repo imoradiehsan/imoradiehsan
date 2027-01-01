@@ -18,7 +18,7 @@ function IndexSheet({ v, close }) {
     <Modal side open={!!v} onClose={close} title={v ? (v.kind === 'tech' ? 'تکنیکال ' : 'نظرات ') + v.name : ''}>
       {v && (v.kind === 'tech'
         ? <div className="h-[70vh]"><TVChart sym={{ s: v.name, n: v.name, p: v.p || 1000 }} dark={dark} technical /></div>
-        : <Opinions key={v.name} sym={{ s: v.name, n: v.name, p: v.p || 1000, c: 0 }} />)}
+        : <Opinions bleed key={v.name} sym={{ s: v.name, n: v.name, p: v.p || 1000, c: 0 }} />)}
     </Modal>
   )
 }

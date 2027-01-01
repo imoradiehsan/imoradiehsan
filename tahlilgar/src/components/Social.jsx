@@ -178,7 +178,7 @@ function Preview({ st, onClick }) {
       className="relative hidden h-[min(56vh,440px)] w-48 shrink-0 overflow-hidden rounded-2xl opacity-60 transition-opacity hover:opacity-90 lg:block" style={{ background: `linear-gradient(160deg, ${st.slides[0][1]}, #0c0c0d)` }}>
       <p className="absolute inset-x-3 top-6 line-clamp-3 text-center text-xs font-bold text-white/70">{st.slides[0][0]}</p>
       <span className="absolute inset-0 grid place-content-center justify-items-center gap-1 bg-black/45 text-white">
-        <span className="grid rounded-full bg-gradient-to-tr from-brand-dark via-brand-light to-cyan-400 p-[3px]"><span className="grid rounded-full border-2 border-black"><Avatar name={st.u} size={64} /></span></span>
+        <span className="grid rounded-full bg-gradient-to-tr from-brand via-violet-500 to-fuchsia-500 p-[3px]"><span className="grid rounded-full border-2 border-black"><Avatar name={st.u} size={64} /></span></span>
         <b className="text-sm">{st.label}</b><span className="text-xs opacity-80">{st.t}</span>
       </span>
     </button>)
@@ -284,7 +284,7 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
 const SYM_TABS = [['latest', 'آخرین نظرات'], ['best', 'نظرات برگزیده'], ['analysis', 'تحلیل']]
 // market-wide feed: latest analyses, and posts from people you follow
 const FEED_TABS = [['analysis', 'آخرین تحلیل‌ها'], ['following', 'دنبال‌شده‌ها']]
-export default function Opinions({ sym, feed }) {
+export default function Opinions({ sym, feed, bleed }) {
   const TABS = feed ? FEED_TABS : SYM_TABS
   const [tab, setTab] = useState(feed ? 'analysis' : 'latest')
   // keep the latest/featured/analysis tabs floating right under the symbol's sticky tab bar
@@ -324,7 +324,7 @@ export default function Opinions({ sym, feed }) {
   const mine = stories.find((s) => s.u === ME)
 
   return (
-    <div className="relative -mx-5 -mt-5">
+    <div className={`relative ${bleed ? '-mx-5 -mt-5' : ''}`}>
       {/* stories */}
       <div className="flex gap-4 overflow-x-auto border-b border-line px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button onClick={() => (mine ? openStory(stories.indexOf(mine)) : setSheet('story'))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
@@ -334,7 +334,7 @@ export default function Opinions({ sym, feed }) {
         </button>
         {stories.filter((s) => s.u !== ME).map((s) => (
           <button key={s.u} onClick={() => openStory(stories.indexOf(s))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
-            <span className={`grid rounded-full p-[2.5px] ${seen.includes(s.u) ? 'bg-line' : 'bg-gradient-to-tr from-brand-dark via-brand-light to-cyan-400'}`}><span className="grid rounded-full border-2 border-surface"><Avatar name={s.u} size={50} /></span></span>
+            <span className={`grid rounded-full p-[2.5px] ${seen.includes(s.u) ? 'bg-line' : 'bg-gradient-to-tr from-brand via-violet-500 to-fuchsia-500'}`}><span className="grid rounded-full border-2 border-surface"><Avatar name={s.u} size={50} /></span></span>
             <span className="w-full truncate">{s.label}</span>
           </button>
         ))}

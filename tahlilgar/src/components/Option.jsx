@@ -266,8 +266,8 @@ function Chain() {
     })
   }
   const body = (
-    <div className={full ? 'fixed inset-0 z-[55] flex flex-col bg-surface p-5 pt-4' : 'flex min-h-0 flex-1 flex-col px-5 pb-5'}>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+    <div className={full ? 'fixed inset-0 z-[55] flex flex-col bg-surface pt-4' : 'flex min-h-0 flex-1 flex-col'}>
+      <div className="mb-3 flex flex-wrap items-center gap-2 px-5">
         {full && <b className="ml-2 text-base">زنجیره آپشن</b>}
         <Dropdown value={u} options={UNDER.map(([n]) => [n, n])} onChange={setU} />
         <Dropdown value={ei} options={EXP.map(([d, t], i) => [i, `${fa(d)} روز (${t})`])} onChange={setEi} />
@@ -276,12 +276,12 @@ function Chain() {
         <button onClick={() => { setDraft(pctBy); setCfg(true) }} title="تنظیمات زنجیره آپشن" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Setting set="light" size={18} primaryColor="currentColor" /></button>
         <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 18)}</button>
       </div>
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 px-5 text-xs text-muted">
         <span>جمع حداکثری: <b className="num text-ink">{fa(sum[0])}</b></span>
         <span>مانده تا حد بالا: <b className="num text-up">{fa(sum[1])}</b></span>
         <span>سفارش: <b className="text-up">مجاز</b></span>
       </div>
-      <div className="scroll-y min-h-0 flex-1 overflow-x-auto rounded-2xl border border-line">
+      <div className="scroll-y min-h-0 flex-1 overflow-x-auto border-t border-line">
         <table className="w-full border-collapse">
           <thead>{side === 'both'
             ? <><tr><th colSpan={4} className={`${th} text-up`}>اختیار خرید</th><th className={th} /><th colSpan={4} className={`${th} text-down`}>اختیار فروش</th></tr>
@@ -347,19 +347,19 @@ function Wizard({ s }) {
   const cols = colsOf(s.k), all = picked.length === UNDER.length
   const flip = (n) => setPicked((p) => p.includes(n) ? p.filter((x) => x !== n) : [...p, n])
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col px-5 pb-24">
-      <div className="mb-3 flex items-center gap-3">
+    <div className="relative flex min-h-0 flex-1 flex-col pb-24">
+      <div className="mb-3 flex items-center gap-3 px-5">
         <span className={`grid h-10 w-10 place-items-center rounded-xl ${s.c}`}>{I(SI[s.k], 20)}</span>
         <div className="min-w-0 flex-1"><b className="block text-sm">{s.t}</b><span className="text-[11px] text-muted">{s.en ? `استراتژی ${s.en} · ` : ''}مرحله {fa(step)} از ۲: {step === 1 ? 'نمادهای پایه را انتخاب کنید' : `${fa(rows.length)} پیشنهاد`}</span></div>
       </div>
       {step === 1 ? (
-        <div className="scroll-y min-h-0 flex-1"><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{UNDER.map(([n]) => {
+        <div className="scroll-y min-h-0 flex-1 px-5"><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{UNDER.map(([n]) => {
           const on = picked.includes(n)
           return <button key={n} onClick={() => flip(n)} className={`${card} flex h-12 items-center gap-2.5 px-3 text-right text-sm transition-colors ${on ? '!border-brand/60 !bg-brand/10' : 'hover:border-brand/40'}`}>
             <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 ${on ? 'border-brand bg-brand text-white' : 'border-brand/60'}`}>{on && I('M5 12.5l4.5 4.5L19 7', 14)}</span><span className="truncate">{n}</span></button>
         })}</div></div>
       ) : rows.length ? (
-        <div className="scroll-y min-h-0 flex-1 overflow-x-auto rounded-2xl border border-line">
+        <div className="scroll-y min-h-0 flex-1 overflow-x-auto border-t border-line">
           <table className="w-full border-collapse text-xs">
             <thead><tr>{cols.map((c, i) => <th key={i} className="sticky top-0 z-10 whitespace-nowrap bg-surface px-3 py-2.5 text-center text-[11px] font-medium text-muted">{c.s ? <SortHead label={c.h} k={c.s} s={so} toggle={toggle} /> : c.h}</th>)}</tr></thead>
             <tbody>{sorted.map((x, i) => <tr key={x.c.sym + (x.c2?.sym || '') + i} className="border-b border-line/60 hover:bg-surface2/40">{cols.map((c, j) => <td key={j} className="whitespace-nowrap px-3 py-2 text-center">{c.chart

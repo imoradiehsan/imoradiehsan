@@ -384,7 +384,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             {tab === 'چارت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} /></div>}
             {tab === 'اخبار و اطلاعیه‌ها' && <News d={d} />}
             {tab === 'حمایت/مقاومت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><SRChart sym={sym} dark={dark} /></div>}
-            {tab === 'نظرات و تحلیل‌ها' && <Opinions key={sym.s} sym={sym} />}
+            {tab === 'نظرات و تحلیل‌ها' && <Opinions bleed key={sym.s} sym={sym} />}
             {tab === 'تکنیکال' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} technical dp={sym.dp || 0} /></div>}
           </motion.div>
         </AnimatePresence>
