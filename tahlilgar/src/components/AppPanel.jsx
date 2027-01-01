@@ -57,7 +57,7 @@ const CATALOG = () => {
   return groups.filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
-const PAGE_TABS = { option: 'آپشن', filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
+const PAGE_TABS = { option: 'آپشن', filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'مقایسه اشتراک‌ها', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
 
 export default function AppPanel({ openPage, indView, setIndView, sym, setSym, tab, setTab, collapsed, setCollapsed, setAlertIntro, alertReq }) {
   const [curPage, setCurPage] = useState(() => window.__curPage || null)
@@ -341,7 +341,7 @@ function PinEditor({ open, close, pins, save }) {
             <span className="num mt-1 text-[11px] text-muted">{fa(pins.length)} از {fa(MAX_PINS)}</span>
             <div className="mt-3 flex w-[60px] flex-col items-center gap-1 rounded-2xl border border-line bg-surface py-3">
               <div className="group relative grid h-10 w-10 place-items-center rounded-xl bg-brand/15 text-brand-light">{ic(Category, 20)}
-                <span className="glass pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-muted opacity-0 shadow-lg transition-opacity group-hover:opacity-100">دیده‌بان · ثابت</span></div>
+                <Tooltip title="دیده‌بان · ثابت" side="left" /></div>
               <i className="my-0.5 h-px w-8 bg-line" />
               <Reorder.Group axis="y" values={pins} onReorder={save} className="flex flex-col items-center gap-1">
                 {pins.map((k) => { const f = findPin(k); if (!f) return null; return (
@@ -352,7 +352,7 @@ function PinEditor({ open, close, pins, save }) {
                     <svg className="absolute opacity-0 transition-opacity group-hover:opacity-100" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL['grip-dots']} /></svg>
                     <button onPointerDown={(e) => e.stopPropagation()} onClick={() => save(pins.filter((x) => x !== k))} aria-label="حذف"
                       className="absolute -left-2 -top-2 z-10 grid h-[22px] w-[22px] scale-75 place-items-center rounded-full border-2 border-surface bg-down text-white opacity-0 shadow-md transition-all hover:brightness-110 group-hover:scale-100 group-hover:opacity-100"><svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={GL.close} /></svg></button>
-                    <span className="glass pointer-events-none absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1 text-[11px] opacity-0 shadow-lg transition-opacity group-hover:opacity-100">{f[1]}</span>
+                    <Tooltip title={f[1]} side="left" />
                   </Reorder.Item>) })}
               </Reorder.Group>
               {Array.from({ length: MAX_PINS - pins.length }, (_, i) => <span key={'e' + i} className="h-[clamp(30px,5vh,40px)] w-10 shrink-0 rounded-xl border border-dashed border-line/60" />)}

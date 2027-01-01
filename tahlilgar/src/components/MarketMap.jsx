@@ -2,9 +2,9 @@ import GL from './glyphs'
 import { needPlan, session } from '../data/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { createPortal } from 'react-dom'
 import { fa, SYMBOLS } from '../data/market'
 import { toast } from './Toast'
+import { TipBubble, TipBody } from './Tooltip'
 
 // sample market: industries → symbols with market cap (size) and change % (colour)
 export const RAW = {
@@ -241,14 +241,9 @@ export default function MarketMap({ openSym, variant = STOCK }) {
             <button onClick={() => { update(DEF); setMode('all') }} className="btn mt-4">بازگشت به تنظیمات پیش‌فرض</button></div>
         </div>}
         {cellsEl}
-        {hover && createPortal((() => {
-          const r = hover.r, below = r.top < 90, x = Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110)
-          return <div ref={(el) => { if (!el) return; const w = el.offsetWidth; el.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), innerWidth - w / 2 - 8) + 'px' }} className="glass pointer-events-none fixed z-[80] -translate-x-1/2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-2xl"
-            style={{ left: x, top: below ? r.bottom + 8 : r.top - 8, transform: `translate(-50%, ${below ? '0' : '-100%'})` }}>
-            <b className="text-sm">{hover.d.s}</b> <span className="text-muted">· {hover.d.name ? `${hover.d.name} · ` : ''}{hover.d.ind}</span>
-            <div className={`num mt-0.5 font-bold ${hover.d.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{hover.d.c >= 0 ? '+' : ''}{fa(hover.d.c, 2)}٪</div>
-          </div>
-        })(), document.body)}
+        {hover && <TipBubble anchor={hover.r}>
+          <TipBody title={`${hover.d.name ? `${hover.d.name} · ` : ''}${hover.d.ind}`} value={hover.d.s} pct={`${hover.d.c > 0 ? '+' : hover.d.c < 0 ? '−' : ''}${fa(Math.abs(hover.d.c), 2)}٪`} tone={hover.d.c > 0 ? 'text-up' : hover.d.c < 0 ? 'text-down' : 'text-muted'} />
+        </TipBubble>}
       </div>
       <AnimatePresence>{setOpen && <SettingsPanel cfg={cfg} set={update} all={allInds} close={() => setSetOpen(false)} v={v} />}</AnimatePresence>
       </div>

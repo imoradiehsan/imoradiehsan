@@ -1,3 +1,4 @@
+import Avatar from './Avatar'
 import GL from './glyphs'
 import { needPlan, tfNeed } from '../data/session'
 import { atLimit, spend, leftToday } from '../data/session'
@@ -202,7 +203,7 @@ export function StrategyView() {
         {/* info: one compact card */}
         <div className={`${card} p-4`}>
           <div className="flex items-start gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-xs font-bold text-white">{(own ? 'احسان مرادی' : f.u)[0]}</span>
+            <Avatar name={own ? 'احسان مرادی' : f.u} size={40} />
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-lg font-bold leading-7">{f.t}</h1>
               <span className="text-[11px] text-muted">{own ? 'احسان مرادی' : f.u} · <span className="num">{f.d}</span></span>
