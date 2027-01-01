@@ -127,7 +127,7 @@ export function StrategySide({ push }) {
               <AnimatePresence>{newMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
-                  className="absolute bottom-14 left-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
+                  className="glass absolute bottom-14 left-0 z-50 w-72 max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
                   {[['ساخت استراتژی شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => { const id = 'n' + Date.now(); setSt({ mine: [{ id, t: 'استراتژی جدید', n: 0, d: '۱۴۰۵/۱۰/۰۵' }, ...list], sel: id }) }], ['ثبت کد استراتژی اشتراکی', 'استراتژی‌ای که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => setCodeDlg(true)]].map(([t, d, path, fn]) => (
                     <button key={t} onClick={() => { setNewMenu(false); fn() }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={path} /></svg></span>
@@ -135,12 +135,12 @@ export function StrategySide({ push }) {
                     </button>))}
                 </motion.div></>}</AnimatePresence>
             </div>
-            <div className="relative">
+            <div>
               <button onClick={() => setRunMenu(!runMenu)} title="اجرای مشترک" aria-label="اجرای مشترک" className={`${FAB_GHOST} ${runMenu ? '!border-brand !text-brand-light' : ''}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6.5v11l8.5-5.5z" /><path d="M5.5 7v10" /></svg></button>
               <AnimatePresence>{runMenu && <>
                 <div className="fixed inset-0 z-40" onClick={() => setRunMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
-                  className="absolute bottom-14 left-0 z-50 w-72 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
+                  className="glass absolute bottom-14 left-0 z-50 w-72 max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
                   <div className="px-2.5 pb-1.5 pt-1 text-[11px] text-muted">اجرای همه استراتژی‌های من</div>
                   {[['خروجی مشترک استراتژی‌ها', 'نمادهایی که در همه استراتژی‌ها هستند'], ['خروجی مشترک با تایم‌فریم متفاوت', 'هر استراتژی با تایم‌فریم خودش']].map(([t, d]) => (
                     <button key={t} onClick={() => { setRunMenu(false); setCommon(t === 'خروجی مشترک استراتژی‌ها' ? 'same' : 'mixed') }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
