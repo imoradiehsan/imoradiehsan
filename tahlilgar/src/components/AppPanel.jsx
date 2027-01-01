@@ -37,7 +37,7 @@ const TABS = [
 const MAX_PINS = 10
 const DEF_PINS = ['r:port', 'r:alert', 'r:ind', 'r:inbox']
 const HEAD_IC = (k) => function HeadIcon({ size = 20 }) { return menuIco(k, size) }   // same icons as the header menus
-// same groups, order and names as the header menus; the panel's own tabs (not in the header) come first
+// same groups, order and names as the header menus
 const AS_TAB = { alert: 'r:alert', vport: 'r:port' }
 const CATALOG = () => {
   const inHead = new Set(MENUS.flatMap(([, items]) => items.map((x) => AS_TAB[x[0]]).filter(Boolean)))
@@ -47,7 +47,10 @@ const CATALOG = () => {
     const k = AS_TAB[x[0]] || x[0], tab = k.startsWith('r:') && TABS.find((y) => 'r:' + y.k === k)
     return tab ? [k, x[1], tab.I] : [k, x[1], HEAD_IC(x[0]), !READY.has(x[0])]
   }).filter((x) => !seen.has(x[0]) && seen.add(x[0])).sort((a, b) => !!a[3] - !!b[3])])
-  return [['پنل کناری', panel], ...groups].filter((g) => g[1].length)
+  // panel-only tabs join the header group they belong to: portfolio and industries under امکانات, inbox under سایر
+  const home = { 'r:inbox': 'سایر' }
+  for (const it of panel) { const g = groups.find(([t]) => t === (home[it[0]] || 'امکانات')) || groups[0]; g[1].unshift(it) }
+  return groups.filter((g) => g[1].length)
 }
 const findPin = (k) => { for (const [, items] of CATALOG()) { const f = items.find((x) => x[0] === k); if (f) return f } }
 const PAGE_TABS = { option: 'آپشن', filter: 'فیلترنویسی', strategy: 'استراتژی‌ها', tools: 'ابزارها', settings: 'تنظیمات', credit: 'تاریخچه تراکنش‌ها', sub: 'اشتراک من', support: 'پشتیبانی', learn: 'آموزش', faq: 'سوالات متداول', about: 'درباره ما', rules: 'قوانین و مقررات', social: 'پروفایل' }
