@@ -260,7 +260,11 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
   const [sheet, setSheet] = useState(null) // 'lists' | 'add' | 'settings'
   const list = lists.find((l) => l.id === cur) || lists[0]
   // entering a tab or switching lists selects its first symbol, so the site panel always shows something
+  // (but a symbol opened from another page stays when this panel comes back)
+  const entered = useRef(false)
   useEffect(() => {
+    const first = !entered.current; entered.current = true
+    if (first && SYMBOLS.some((y) => y.s === sym?.s)) return
     const code = (sub === 'port' ? plist : list).items[0]
     const x = SYMBOLS.find((y) => y.s === code)
     if (x) setSym(x, true)   // silent: switching tabs keeps the market summary open
