@@ -12,7 +12,7 @@ const P = {
   filter: <path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" />,
   chart: <><path d="M4 19h16" /><path d="M6 15l4-4 3 3 5-6" /></>,
 }
-export default function EmptyState({ icon = 'search', t, d, compact }) {
+export default function EmptyState({ icon = 'search', t, d, compact, action }) {
   const ref = useRef(null), [pad, setPad] = useState(compact ? 24 : 48)
   useEffect(() => {
     if (compact) return
@@ -29,6 +29,7 @@ export default function EmptyState({ icon = 'search', t, d, compact }) {
       </span>
       <b className="mt-4 text-[15px]">{t}</b>
       {d && <span className="mt-1.5 max-w-[260px] text-xs leading-5 text-muted">{d}</span>}
+      {action && <button onClick={action[1]} className="btn btn-primary mt-5 h-10 gap-1.5 px-4 text-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>{action[0]}</button>}
     </div>
   )
 }

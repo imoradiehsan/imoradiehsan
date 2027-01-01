@@ -24,6 +24,7 @@ import { InfoSquare, ChevronDown, Star, Notification, EditSquare, Search, TwoUse
 import TVChart, { makeBars } from './TVChart'
 import { useSort, SortHead } from './sort'
 import SRChart from './SRChart'
+import Floating from './Floating'
 import RealPower from './RealPower'
 import Opinions from './Social'
 import { Intraday, RealLegal, Returns, Compare, Poll, Marquee } from './OverviewExtra'
@@ -485,6 +486,25 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   )
 }
 
+// external sources for the symbol, tucked behind «بیشتر» at the end of the quick links
+const EXT = [['TSETMC', 'سایت مدیریت فناوری بورس'], ['پیام ناظر', 'پیام‌های ناظر بازار'], ['کدال', 'صورت‌های مالی و اطلاعیه‌ها']]
+function MoreLinks({ sym }) {
+  const [on, setOn] = useState(false)
+  return (
+    <span className="relative">
+      <button onClick={() => setOn(!on)} aria-expanded={on} className={`btn !h-8 ${on ? '!border-brand/50 !text-brand-light' : 'text-brand-light hover:!text-brand-light'}`}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>بیشتر</button>
+      <AnimatePresence>{on && (
+        <Floating align="right" onClose={() => setOn(false)} className="w-60 rounded-xl border border-line bg-surface p-1 shadow-2xl">
+          {EXT.map(([t, d]) => (
+            <a key={t} href="#" onClick={(e) => { e.preventDefault(); setOn(false); toast(`${t} برای ${sym.s} در پنجره جدید باز می‌شود`) }} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface2">
+              <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
+              <svg className="shrink-0 text-muted group-hover:text-brand-light" strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+            </a>))}
+        </Floating>)}</AnimatePresence>
+    </span>
+  )
+}
 function Overview({ sym, d, open, dark }) {
   return (
     <>
@@ -492,6 +512,7 @@ function Overview({ sym, d, open, dark }) {
         {LINKS.map(([k, t, I]) => (
           <button key={k} onClick={() => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))} className="btn !h-8 text-brand-light hover:!text-brand-light">{ico(I, 15)}{t}</button>
         ))}
+        <MoreLinks sym={sym} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -500,7 +521,7 @@ function Overview({ sym, d, open, dark }) {
         </Card>
         <div className="flex flex-col gap-4">
           <Card title="دامنه قیمت امروز"><Range sym={sym} d={d} /></Card>
-          <Card className="flex flex-1 flex-col" title="اطلاعات بنیادی" actions={['TSETMC', 'پیام ناظر', 'کدال'].map((t) => <a key={t} href="#" onClick={(e) => e.preventDefault()} className="btn btn-on">{t}<svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>)}>
+          <Card className="flex flex-1 flex-col" title="اطلاعات بنیادی">
             <Fundamentals d={d} />
           </Card>
         </div>
@@ -789,6 +810,9 @@ function SymbolFlags({ sym }) {
   const seed = [...sym.s].reduce((a, c) => a + c.charCodeAt(0), 0)
   const on = FLAGS.map((_, i) => ((seed * (i + 3) * 7919) % 100) < (sym.c > 0 ? 45 : 30))
   const [tip, setTip] = useState(null)
+  // support/resistance: which line (support green, resistance red) and how long it has held
+  const res = seed % 2 === 0, months = ['یک ماهه', 'دو ماهه', 'سه ماهه', 'شش ماهه', 'یک ساله'][seed % 5]
+  const sr = { t: `نزدیک خط ${res ? 'مقاومت' : 'حمایت'} ${months}`, c: res ? 'down' : 'up', d: `قیمت ${sym.s} در فاصله کمی از خط ${res ? 'مقاومت' : 'حمایت'} ${months} است؛ ${res ? 'احتمال برخورد به فروشنده‌ها و برگشت قیمت' : 'احتمال ورود خریدار و برگشت قیمت به بالا'} وجود دارد.` }
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs text-muted">
@@ -801,6 +825,7 @@ function SymbolFlags({ sym }) {
             onMouseEnter={() => setTip(i)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(i)} onBlur={() => setTip(null)}
             className={`flex flex-col items-center gap-2 rounded-xl border p-3 transition-colors ${on[i] ? 'border-brand/40 bg-brand/10' : 'border-line bg-surface2/30'} ${tip === i ? 'border-brand/70' : ''}`}>
             <span className="text-xs font-semibold">{t}</span>
+            {i === 0 && on[0] && <span className={`-mt-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${sr.c === 'up' ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{sr.t.replace('نزدیک خط ', '')}</span>}
             <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .15 + i * .04, type: 'spring', stiffness: 400, damping: 15 }}
               className={`grid h-5 w-5 place-items-center rounded-full ${on[i] ? 'bg-brand text-white' : 'bg-down text-on-signal'}`} aria-label={on[i] ? 'دارد' : 'ندارد'}>
               {on[i]
@@ -811,7 +836,7 @@ function SymbolFlags({ sym }) {
         ))}
       </div>
       <div className="min-h-[52px] rounded-xl bg-surface2/40 p-3 text-xs leading-6 text-muted">
-        {tip == null ? 'برای دیدن توضیح هر مورد، ماوس را روی آن ببرید.' : <><b className="text-ink">{FLAGS[tip][0]}: </b>{FLAGS[tip][1]}</>}
+        {tip == null ? 'برای دیدن توضیح هر مورد، ماوس را روی آن ببرید.' : tip === 0 && on[0] ? <><b className={sr.c === 'up' ? 'text-up' : 'text-down'}>{sr.t}: </b>{sr.d}</> : <><b className="text-ink">{FLAGS[tip][0]}: </b>{FLAGS[tip][1]}</>}
       </div>
       <div className="flex justify-center gap-4 text-[11px] text-muted">
         <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-brand" />دارد</span>
