@@ -1,3 +1,4 @@
+import GL from './glyphs'
 // Right-panel companions for the account pages (credit, subscription, support):
 // each site-panel page gets a matching app-panel view.
 import { useEffect, useState } from 'react'
@@ -8,7 +9,7 @@ import { PLANS, useCurrent, useHoverPlan, CompareTable } from './Subscription'
 import { toast } from './Toast'
 import EmptyState from './Empty'
 
-const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const H = ({ children, extra }) => <div className="mb-2 mt-1 flex items-center justify-between px-1 text-xs font-bold text-muted">{children}{extra}</div>
 
 /* ---------- credit: full transaction history ---------- */
@@ -79,7 +80,7 @@ export function SupportSide({ openInbox }) {
         {FAQ.map(([q, a], i) => (
           <div key={q} className="mb-1.5 overflow-hidden rounded-xl bg-surface2/40">
             <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-2 p-3 text-right text-xs font-bold">{q}
-              <motion.span animate={{ rotate: open === i ? 180 : 0 }} transition={{ duration: .18 }} className="text-muted"><Ico s={14} d={<path d="m6 9 6 6 6-6" />} /></motion.span></button>
+              <motion.span animate={{ rotate: open === i ? 180 : 0 }} transition={{ duration: .18 }} className="text-muted"><Ico s={14} d={<path d={GL['chevron-down']} />} /></motion.span></button>
             <AnimatePresence initial={false}>{open === i && (
               <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .18, ease: [.2, .8, .2, 1] }} className="overflow-hidden">
                 <p className="px-3 pb-3 text-[11px] leading-6 text-muted">{a}</p>

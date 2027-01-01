@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
@@ -78,13 +79,13 @@ const ALL = (() => { const a = []; UNDER.forEach(([u]) => EXP.forEach((_, ei) =>
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 const Pct = ({ v, d = 2, inline }) => <span className={`num ${inline ? 'inline-block' : 'block'} text-[11px] ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{v >= 0 ? '' : '-'}{fa(Math.abs(v), d)}٪</span>
 const Cell = ({ v, p, d }) => <><span className="num block">{fa(v)}</span>{p !== undefined && <Pct v={p} d={d} />}</>
-const I = (d, s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const I = (d, s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const ICO = {
-  map: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',
-  chain: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  forall: 'M12 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7 14.5 10.5 10M17 14.5 13.5 10M8.5 18.5h7',
-  chat: 'M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5zM8.5 8.5h7M8.5 11.5h4',
-  learn: 'M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5v13c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5zM12 6v13',
+  map: GL.dashboard,
+  chain: GL.link,
+  forall: GL.nodes,
+  chat: GL['comment-text'],
+  learn: GL.book,
 }
 export const SECS = [
   ['map', 'نقشه بازار آپشن', 'نقشه بازار تمامی نمادهای آپشن', 'bg-up/15 text-up', true],
@@ -94,12 +95,12 @@ export const SECS = [
   ['learn', 'آموزش آپشن', 'آموزش استراتژی‌های بخش آپشن برای همه', 'bg-sky-400/15 text-sky-400'],
 ]
 const SI = {
-  married: 'M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2 2 0 0 1-4 0',
-  longput: 'M3 5l5 5 4-3 8 8M15 15h5v-5',
-  longcall: 'M3 19l5-5 4 3 8-8M15 9h5v5',
-  last: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
-  covered: 'M5 7l6 10M11 7 5 17M14 17c0-2.5 6-3 6-6a2.5 2.5 0 0 0-5-.5M14 17h6',
-  straddle: 'M3 17h18M7 17l5-8 5 8M12 9V5',
+  married: GL.umbrella,
+  longput: GL['trend-down'],
+  longcall: GL['trend-up'],
+  last: GL.clock,
+  covered: GL.x2,
+  straddle: GL.straddle,
 }
 export const STRATS = [
   { k: 'married', view: 'صعودی با احتیاط', vt: 'up', d: 'برای سهمی که دارید، در برابر افت شدید قیمت بیمه بخرید', t: 'بیمه سهام', en: 'Married Put', c: 'bg-brand/15 text-brand-light', side: 'p' },
@@ -182,7 +183,7 @@ function OptGate() {
   return (
     <div className="grid h-full min-h-[360px] place-items-center p-6 text-center">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-400/15 text-amber-400">{I('M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01', 30)}</span>
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-400/15 text-amber-400">{I(GL.warning, 30)}</span>
         <h3 className="mt-4 text-lg font-extrabold">مخصوص اشتراک آپشن</h3>
         <p className="mt-2 text-sm leading-7 text-muted">برای مشاهده این بخش نیاز به تهیه اشتراک مخصوص آپشن است.</p>
         <button onClick={buy} className="mt-5 h-11 w-full rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">خرید اشتراک آپشن</button>
@@ -296,7 +297,7 @@ function Chain() {
           </button>))}</div>
         <div className="flex-1" />
         <button onClick={() => { setDraft(pctBy); setCfg(true) }} title="تنظیمات زنجیره آپشن" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><Setting set="light" size={18} primaryColor="currentColor" /></button>
-        <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 18)}</button>
+        <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? GL['fullscreen-exit'] : GL.fullscreen, 18)}</button>
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-5 text-xs text-muted">
         <span>{u} <b className="num text-ink">{fa(P)}</b> <Pct inline v={uChg} /></span>
@@ -385,7 +386,7 @@ function Wizard({ s }) {
   const Step = ({ n, t }) => {
     const on = step === n, done = step > n
     return <button disabled={n === 2 && !picked.length} onClick={() => setStep(n)} className={`flex items-center gap-2 text-xs transition-colors disabled:cursor-not-allowed ${on ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}>
-      <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${on ? 'bg-brand text-white' : done ? 'bg-up/20 text-up' : 'bg-surface2 text-muted'}`}>{done ? I('M5 12.5l4.5 4.5L19 7', 13) : fa(n)}</span>{t}</button>
+      <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${on ? 'bg-brand text-white' : done ? 'bg-up/20 text-up' : 'bg-surface2 text-muted'}`}>{done ? I(GL.check, 13) : fa(n)}</span>{t}</button>
   }
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -405,9 +406,9 @@ function Wizard({ s }) {
       {step === 1 ? <>
         <div className="flex flex-wrap items-center gap-2 border-y border-line px-5 py-2.5">
           <label className="flex h-9 min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-line bg-surface2/40 px-3 focus-within:border-brand/60">
-            <span className="text-muted">{I('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4', 16)}</span>
+            <span className="text-muted">{I(GL.search, 16)}</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نماد پایه" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
-            {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">{I('M6 6l12 12M18 6 6 18', 14)}</button>}
+            {q && <button onClick={() => setQ('')} aria-label="پاک کردن" className="text-muted hover:text-ink">{I(GL.close, 14)}</button>}
           </label>
           <div className="flex items-center gap-1">{[['all', 'همه'], ['stock', 'سهام'], ['fund', 'صندوق']].map(([k, t]) => chip(kind === k, t, () => setKind(k), k))}</div>
           <span className="flex-1" />
@@ -419,21 +420,21 @@ function Wizard({ s }) {
           {list.length ? <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">{list.map(([n, , pr]) => {
             const on = picked.includes(n)
             return <button key={n} onClick={() => flip(n)} aria-pressed={on} className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40 hover:bg-surface2/40'}`}>
-              <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-line group-hover:border-brand/60'}`}>{on && I('M5 12.5l4.5 4.5L19 7', 13)}</span>
+              <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-line group-hover:border-brand/60'}`}>{on && I(GL.check, 13)}</span>
               <span className="min-w-0 flex-1"><b className="block truncate text-sm">{n}</b><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted"><span className="num">{fa(pr)}</span><i className="h-1 w-1 rounded-full bg-line" /><span><span className="num">{fa(count[n])}</span> قرارداد</span></span></span>
               {FUNDS.includes(n) && <span className="shrink-0 rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">صندوق</span>}
             </button>
           })}</div> : <EmptyState compact icon="search" t="نمادی پیدا نشد" d="عبارت دیگری جستجو کنید یا فیلتر را روی «همه» بگذارید." />}
         </div>
         <FabBar hidden={hidden} className="left-5">
-          <button disabled={!picked.length} onClick={() => setStep(2)} className={FAB_TEXT}>{I('M15 6l-6 6 6 6', 18)}{picked.length ? <>نمایش پیشنهادها <span className="num rounded-md bg-white/20 px-1.5 text-xs">{fa(picked.length)}</span></> : 'یک نماد انتخاب کنید'}</button>
+          <button disabled={!picked.length} onClick={() => setStep(2)} className={FAB_TEXT}>{I(GL['chevron-left'], 18)}{picked.length ? <>نمایش پیشنهادها <span className="num rounded-md bg-white/20 px-1.5 text-xs">{fa(picked.length)}</span></> : 'یک نماد انتخاب کنید'}</button>
         </FabBar>
       </> : <>
         <div className="flex flex-wrap items-center gap-2 border-y border-line px-5 py-2.5 text-xs">
-          <button onClick={() => setStep(1)} className="flex h-8 items-center gap-1.5 rounded-lg px-2 font-bold text-brand-light hover:bg-brand/10">{I('M9 6l6 6-6 6', 14)}ویرایش نمادها</button>
+          <button onClick={() => setStep(1)} className="flex h-8 items-center gap-1.5 rounded-lg px-2 font-bold text-brand-light hover:bg-brand/10">{I(GL['chevron-right'], 14)}ویرایش نمادها</button>
           <span className="h-4 w-px bg-line" />
           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">{picked.slice(0, 6).map((n) => (
-            <span key={n} className="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-surface2 pl-1 pr-2.5">{n}<button onClick={() => setPicked((p) => p.filter((x) => x !== n))} aria-label={`حذف ${n}`} className="grid h-5 w-5 place-items-center rounded text-muted hover:text-ink">{I('M6 6l12 12M18 6 6 18', 11)}</button></span>))}
+            <span key={n} className="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-surface2 pl-1 pr-2.5">{n}<button onClick={() => setPicked((p) => p.filter((x) => x !== n))} aria-label={`حذف ${n}`} className="grid h-5 w-5 place-items-center rounded text-muted hover:text-ink">{I(GL.close, 11)}</button></span>))}
             {picked.length > 6 && <span className="shrink-0 text-muted">و <span className="num">{fa(picked.length - 6)}</span> نماد دیگر</span>}
           </div>
           <span className="text-muted"><b className="num text-ink">{fa(rows.length)}</b> پیشنهاد</span>
@@ -444,7 +445,7 @@ function Wizard({ s }) {
             <table className="w-full border-collapse text-xs">
               <thead><tr>{cols.map((c, i) => <th key={i} className="sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2.5 text-center text-[11px] font-medium text-muted">{c.s ? <SortHead label={c.h} k={c.s} s={so} toggle={toggle} /> : c.h}</th>)}</tr></thead>
               <tbody>{sorted.map((x, i) => <tr key={x.c.sym + (x.c2?.sym || '') + i} onClick={() => setChart(x)} className="cursor-pointer border-b border-line/60 transition-colors hover:bg-surface2/50">{cols.map((c, j) => <td key={j} className="whitespace-nowrap px-3 py-2.5 text-center">{c.chart
-                ? <span title="نمودار سود و زیان" className="mx-auto grid h-8 w-8 place-items-center rounded-lg text-brand-light">{I('M3 17l5-5 4 3 8-8M3 21h18', 18)}</span> : c.f(x)}</td>)}</tr>)}</tbody>
+                ? <span title="نمودار سود و زیان" className="mx-auto grid h-8 w-8 place-items-center rounded-lg text-brand-light">{I(GL['line-chart-base'], 18)}</span> : c.f(x)}</td>)}</tr>)}</tbody>
             </table>
           </div>
         ) : <EmptyState icon="chart" t="پیشنهادی پیدا نشد" d="برای نمادهای انتخاب‌شده در حال حاضر قراردادی مناسب این استراتژی نیست. نمادهای دیگری انتخاب کنید." />}

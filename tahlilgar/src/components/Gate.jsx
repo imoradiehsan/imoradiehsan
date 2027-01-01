@@ -1,16 +1,17 @@
+import GL from './glyphs'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Modal } from './SitePanel'
 import { useSession, NEED_AUTH, NEED_PLAN, planBlocked } from '../data/session'
 
-const Lock = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5" /></svg>
-const Crown = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-2 10.5h-13z" /><path d="M6 21h12" /></svg>
+const Lock = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.lock} /></svg>
+const Crown = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.crown} /></svg>
 
 // full-height card shown instead of a page the user may not open
 export function GateCard({ kind, name, compact, noCta, plans }) {
   const guest = kind === 'auth'
   return (
-    <div className={`grid h-full place-items-center p-6 text-center ${compact ? '' : 'min-h-[320px]'}`}>
+    <div className={`grid h-full place-items-center p-6 text-center ${compact ? 'pt-[var(--gate-top,72px)]' : 'min-h-[320px]'}`}>
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm">
         <span className={`mx-auto grid h-16 w-16 place-items-center rounded-3xl ${guest ? 'bg-brand/10 text-brand-light' : 'bg-amber-400/15 text-amber-400'}`}>{guest ? <Lock /> : <Crown />}</span>
         <h3 className="mt-4 text-lg font-extrabold">{guest ? 'برای ادامه وارد شوید' : 'مخصوص اشتراک‌های ویژه'}</h3>
@@ -24,7 +25,7 @@ export function GateCard({ kind, name, compact, noCta, plans }) {
 // wraps a page: guest → sign-in card, free plan → upgrade card
 export default function Gate({ k, name, children, compact }) {
   const s = useSession()
-  if (s.guest && NEED_AUTH.has(k)) return <GateCard kind="auth" name={name} compact={compact} />
+  if (s.guest && NEED_AUTH.has(k)) return <GateCard kind="auth" name={name} compact={compact} noCta />
   if (planBlocked(k, s)) return <GateCard kind="plan" name={name} compact={compact} noCta={k in FEAT} plans={FEAT[k]?.plans.join(' یا ') || NEED_PLAN[k]} />
   return children
 }
@@ -48,7 +49,7 @@ const FEAT = {
   alert: {
     tag: 'هشدار هوشمند', title: 'بازار را لحظه‌به‌لحظه نپایید؛', accent: 'ما خبرتان می‌کنیم',
     d: 'برای هر نماد شرط بسازید؛ از بین رفتن صف، عبور قیمت از یک عدد یا حجم مشکوک. همان لحظه اعلان یا پیامک می‌گیرید.',
-    pts: ['هشدار قیمت، صف و حجم', 'اعلان داخل برنامه و پیامک', 'بدون محدودیت در تعداد نماد'],
+    pts: ['هشدار قیمت، صف و حجم', 'اعلان داخل برنامه و پیامک', 'ویرایش و حذف در هر لحظه'],
     plans: ['طلایی'],
     demo: { head: 'هشدارهای امروز', rows: [['فولاد', 'قیمت از ۶٬۵۰۰ گذشت'], ['خودرو', 'صف خرید از بین رفت'], ['شپنا', 'حجم ۳ برابر میانگین']] },
   },
@@ -61,12 +62,12 @@ export const fromPrice = (plans) => { const v = String(plans).split(/ یا | و 
 // looping previews: each one shows the feature doing its job
 function useTick(ms, n) { const [t, setT] = useState(0); useEffect(() => { const id = setInterval(() => setT((x) => (x + 1) % n), ms); return () => clearInterval(id) }, [ms, n]); return t }
 const ICO = {
-  bell: <path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4" />,
-  up: <path d="M4 17l6-6 4 4 6-7M14 8h6v6" />,
-  queue: <path d="M4 6h16M4 12h10M4 18h6" />,
-  vol: <path d="M5 20V10M10 20V4M15 20v-7M20 20v-4" />,
+  bell: <path d={GL.bell} />,
+  up: <path d={GL['trend-up']} />,
+  queue: <path d={GL.queue} />,
+  vol: <path d={GL['volume-bars']} />,
 }
-const svg = (d, s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const svg = (d, s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 function AlertDemo() {
   const FEED = [['فولاد', 'قیمت از ۶٬۵۰۰ گذشت', 'up', 'up'], ['خودرو', 'صف خرید از بین رفت', 'queue', 'down'], ['شپنا', 'حجم ۳ برابر میانگین', 'vol', 'brand'], ['وبملت', 'ورود پول حقیقی ۱۲ میلیارد', 'up', 'up']]
   const t = useTick(2200, FEED.length)
@@ -119,14 +120,33 @@ function StrategyDemo() {
   )
 }
 const DEMO = { alert: AlertDemo, filter: FilterDemo, strategy: StrategyDemo }
-const PT_ICO = [<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />, <path d="M13 2 4 14h7l-1 8 9-12h-7z" />, <path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2" />]
+const PT_ICO = [<path d={GL.star} />, <path d={GL.lightning} />, <path d={GL.clock} />]
 
-export function FeatureLanding({ k, name }) {
-  const f = FEAT[k]
-  if (!f) return <GateCard kind="plan" name={name} />
+// what a guest sees in the left panel for the sections that only need an account (sample data, same landing as the plan ones)
+const GUEST = {
+  port: { tag: 'پرتفوی', title: 'سود و زیان سهم‌هایتان را', accent: 'یک‌جا ببینید', d: 'خریدهایتان را ثبت کنید تا ارزش روز، بازده روز و سود کل دارایی همیشه جلوی چشمتان باشد.', pts: ['بازده روز و سود کل', 'چند پرتفوی جدا', 'ویرایش و حذف ساده'], demo: { head: 'پرتفوی نمونه', rows: [['فولاد', '+۱۲٫۴٪'], ['شپنا', '−۲٫۱٪'], ['وبملت', '+۶٫۸٪']] } },
+  watch: { tag: 'دیده‌بان', title: 'نمادهای مهم‌تان را', accent: 'زیر نظر بگیرید', d: 'فهرست نمادهای دلخواهتان را بسازید و قیمت، حجم و روند هر کدام را کنار هم دنبال کنید.', pts: ['چند فهرست جدا', 'نمای جدول و تابلو', 'چیدمان دلخواه ستون‌ها'], demo: { head: 'دیده‌بان نمونه', rows: [['فولاد', '۶٬۴۲۰'], ['فملی', '۷٬۱۸۰'], ['خودرو', '۲٬۸۶۴']] } },
+  social: { tag: 'شبکه اجتماعی', title: 'تحلیل‌های فعالان بازار را', accent: 'بخوانید و بنویسید', d: 'کاربران دلخواهتان را دنبال کنید، دیدگاهتان را درباره هر نماد بنویسید و پاسخ بگیرید.', pts: ['دنبال کردن تحلیل‌گران', 'انتشار نظر و استوری', 'پاسخ و گفتگو'], demo: { head: 'گفتگوی نمونه', rows: [['فولاد', '۲۴ دیدگاه تازه'], ['خودرو', '۱۸ دیدگاه تازه'], ['شپنا', '۹ دیدگاه تازه']] } },
+  option: { tag: 'آپشن', title: 'بازار آپشن را', accent: 'ساده و یک‌جا دنبال کنید', d: 'نقشه بازار آپشن، زنجیره قراردادهای هر نماد و راهنمای انتخاب استراتژی در یک بخش کنار هم هستند.', pts: ['نقشه بازار آپشن', 'زنجیره قراردادها', 'آموزش و گفتگو'], demo: { head: 'زنجیره نمونه', rows: [['اختیار خرید اهرم', '+۸٫۲٪'], ['اختیار فروش اهرم', '−۵٫۴٪'], ['اختیار خرید خودرو', '+۳٫۱٪']] } },
+  settings: { tag: 'تنظیمات', title: 'برنامه را', accent: 'به سلیقه خودتان بچینید', d: 'اعلان‌ها، واحد نمایش، رنگ‌ها، اندازه نوشته و امنیت حساب را از یک جا تنظیم کنید.', pts: ['ظاهر و اندازه نوشته', 'اعلان و ساعت سکوت', 'امنیت و دستگاه‌ها'], demo: { head: 'تنظیمات نمونه', rows: [['پوسته', 'تیره'], ['هشدار قیمت', 'روشن'], ['ورود دو مرحله‌ای', 'روشن']] } },
+  inbox: { tag: 'صندوق پیام', title: 'پیام‌های مهم را', accent: 'از دست ندهید', d: 'خبرهای برنامه، نتیجه هشدارها و پیام‌های حساب شما در یک صندوق مرتب جمع می‌شوند.', pts: ['همه پیام‌ها یک‌جا', 'نشان پیام تازه', 'حذف ساده'], demo: { head: 'صندوق نمونه', rows: [['هشدار قیمت', 'فولاد به هدف رسید'], ['پشتیبانی', 'پاسخ داده شد'], ['بازار', 'خلاصه امروز']] } },
+  credit: { tag: 'اعتبار', title: 'اعتبار حسابتان را', accent: 'شفاف ببینید', d: 'موجودی اعتبار و سابقه تراکنش‌های حسابتان را همین‌جا دنبال کنید.', pts: ['موجودی لحظه‌ای', 'سابقه تراکنش‌ها', 'استفاده در خرید اشتراک'], demo: { head: 'اعتبار نمونه', rows: [['افزایش اعتبار', '+۲۰۰٬۰۰۰'], ['خرید اشتراک', '−۱۴۰٬۰۰۰'], ['مانده', '۶۰٬۰۰۰ تومان']] } },
+  sub: { tag: 'اشتراک', title: 'اشتراکی را بردارید که', accent: 'به کارتان می‌آید', d: 'از حذف تبلیغات تا فیلتر، هشدار و استراتژی بیشتر؛ پس از ورود، پلن‌ها را مقایسه و انتخاب کنید.', pts: ['پلن‌های متنوع', 'دوره ۱، ۳ و ۱۲ ماهه', 'مقایسه کامل امکانات'], demo: { head: 'شروع قیمت ماهانه', rows: [['برنزی', '۱۴۰٬۰۰۰ تومان'], ['نقره‌ای', '۲۸۰٬۰۰۰ تومان'], ['طلایی', '۵۶۰٬۰۰۰ تومان']] } },
+  support: { tag: 'پشتیبانی', title: 'سوالتان را بپرسید،', accent: 'جوابش همین‌جا می‌آید', d: 'درخواست ثبت کنید و پاسخ پشتیبانی را در همین بخش ببینید. همه درخواست‌های قبلی هم می‌مانند.', pts: ['ثبت درخواست ساده', 'پیگیری پاسخ', 'سوالات پرتکرار'], demo: { head: 'درخواست‌های نمونه', rows: [['راهنمای فیلتر', 'پاسخ داده شد'], ['فعال‌سازی اشتراک', 'در حال بررسی'], ['ورود به حساب', 'پاسخ داده شد']] } },
+}
+GUEST.profile = GUEST.social
+function RowsDemo({ f }) {
+  const t = useTick(1800, f.demo.rows.length)
+  return <div className="space-y-2">{f.demo.rows.map(([a, v], i) => (
+    <div key={a} className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-sm transition-colors duration-500 ${i === t ? 'border-brand/40 bg-brand/10' : 'border-line'}`}><b>{a}</b><span className={`num ${/^\+/.test(v) ? 'text-up' : /^−/.test(v) ? 'text-down' : 'text-muted'}`}>{v}</span></div>))}</div>
+}
+
+export function FeatureLanding({ k, name, guest }) {
+  const f = FEAT[k] || (guest && GUEST[k])
+  if (!f) return <GateCard kind={guest ? 'auth' : 'plan'} name={name} />
   const rise = (d) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: .5, ease: [.2, .8, .2, 1] } })
-  const go = () => window.dispatchEvent(new CustomEvent('open-feature', { detail: 'sub' }))
-  const Demo = DEMO[k]
+  const go = () => window.dispatchEvent(guest ? new Event('logout') : new CustomEvent('open-feature', { detail: 'sub' }))
+  const Demo = DEMO[k] || RowsDemo
   return (
     <div className="relative h-full overflow-hidden">
       {/* pattern + slow light, all unfiltered so it stays smooth */}
@@ -134,25 +154,25 @@ export function FeatureLanding({ k, name }) {
       <motion.i aria-hidden className="pointer-events-none absolute -left-40 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full [background:radial-gradient(circle,rgb(var(--brand-light)/.22),transparent_65%)]" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
       <motion.i aria-hidden className="pointer-events-none absolute -bottom-48 right-[20%] h-[28rem] w-[28rem] rounded-full [background:radial-gradient(circle,rgb(242_197_92/.14),transparent_65%)]" animate={{ x: [0, -40, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
 
-      <div className="relative mx-auto grid h-full max-w-[1240px] items-center gap-12 px-[clamp(20px,4vw,56px)] lg:grid-cols-[1fr_1fr]">
+      <div className="relative mx-auto grid h-full max-w-[1240px] items-center gap-[clamp(20px,3.4vw,48px)] px-[clamp(20px,4vw,56px)] lg:grid-cols-[1fr_1fr]">
         <div>
           <motion.span {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1.5 text-xs font-bold backdrop-blur">
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white"><Crown s={12} /></span>{f.tag}<span className="text-muted">· اشتراک {f.plans.join(' و ')}</span></motion.span>
-          <motion.h2 {...rise(.08)} className="mt-6 text-[clamp(28px,3.2vw,44px)] font-black leading-[1.3] text-ink">{f.title}<br />
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#F2C55C] to-[#C9922E] text-white">{guest ? <Lock s={12} /> : <Crown s={12} />}</span>{f.tag}<span className="text-muted">· {guest ? 'با حساب کاربری' : `اشتراک ${f.plans.join(' و ')}`}</span></motion.span>
+          <motion.h2 {...rise(.08)} className="mt-[min(24px,2.4vh)] text-balance text-[clamp(22px,min(2.7vw,4.6vh),42px)] font-black leading-[1.3] text-ink">{f.title}<br />
             <span className="relative inline-block">{f.accent}
               <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 right-0 h-3 w-full overflow-visible"><motion.path d="M4 9 C 80 2, 180 14, 296 5" fill="none" stroke="rgb(var(--brand-light))" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: .6, duration: .8, ease: 'easeOut' }} /></svg>
             </span></motion.h2>
-          <motion.p {...rise(.16)} className="mt-6 max-w-lg text-[15px] leading-8 text-muted">{f.d}</motion.p>
-          <motion.div {...rise(.24)} className="mt-6 grid max-w-lg gap-2 sm:grid-cols-3">
-            {f.pts.map((t, i) => <div key={t} className="rounded-2xl border border-line bg-surface/60 p-3 backdrop-blur"><span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-light">{svg(PT_ICO[i], 15)}</span><span className="mt-2 block text-[13px] font-bold leading-6">{t}</span></div>)}
+          <motion.p {...rise(.16)} className="mt-[min(24px,2.6vh)] max-w-lg text-pretty text-[clamp(13px,1.9vh,15px)] leading-[2.05] text-muted">{f.d}</motion.p>
+          <motion.div {...rise(.24)} className="mt-[min(24px,2.4vh)] grid max-w-lg grid-cols-3 gap-2">
+            {f.pts.map((t, i) => <div key={t} className="rounded-2xl border border-line bg-surface/60 p-[min(12px,1.3vh)] backdrop-blur"><span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-light">{svg(PT_ICO[i], 15)}</span><span className="mt-1.5 block text-balance text-[12px] font-bold leading-5">{t}</span></div>)}
           </motion.div>
-          <motion.div {...rise(.32)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <motion.div {...rise(.32)} className="mt-[min(32px,3vh)] flex flex-wrap items-center gap-x-5 gap-y-3">
             <motion.button whileTap={{ scale: .97 }} onClick={go} className="group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-2xl bg-brand px-7 font-bold text-white shadow-glow transition-colors hover:bg-brand-dark">
               <motion.i aria-hidden className="absolute inset-y-0 w-14 -skew-x-12 bg-white/20" initial={{ x: -260 }} animate={{ x: 260 }} transition={{ duration: 1.3, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }} />
-              <span className="relative">شروع ۵ روز رایگان</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="relative transition-transform group-hover:-translate-x-1"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+              <span className="relative">{guest ? 'ورود / ثبت‌نام' : 'شروع ۵ روز رایگان'}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="relative transition-transform group-hover:-translate-x-1"><path d={GL['arrow-left']} /></svg>
             </motion.button>
-            <span className="text-xs text-muted">سپس از <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه · <button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>
+            {guest ? <span className="text-xs text-muted">فقط با شماره موبایل، در چند ثانیه</span> : <span className="text-xs text-muted">سپس از <b className="num text-ink">{fromPrice(f.plans.join(' یا '))}</b> تومان در ماه · <button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button></span>}
           </motion.div>
         </div>
 
@@ -162,9 +182,9 @@ export function FeatureLanding({ k, name }) {
           <div className="relative rounded-3xl border border-line bg-card/80 p-5 shadow-2xl backdrop-blur">
             <div className="mb-4 flex items-center justify-between">
               <b className="text-sm">{f.demo.head}</b>
-              <span className="flex items-center gap-1.5 rounded-full bg-surface2/70 px-2 py-0.5 text-[11px] text-muted"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-up opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-up" /></span>پیش‌نمایش زنده</span>
+              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface2/70 px-2 py-0.5 text-[11px] text-muted"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-up opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-up" /></span>{guest ? 'نمونه' : 'پیش‌نمایش زنده'}</span>
             </div>
-            <Demo />
+            <Demo f={f} />
           </div>
         </motion.div>
       </div>
@@ -173,11 +193,11 @@ export function FeatureLanding({ k, name }) {
 }
 
 // one dialog for every in-page action that needs a paid plan
-const S16 = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const S16 = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const PERKS = [
-  [S16(<path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />), 'همه ابزارهای تحلیل', 'پولبک، واگرایی، الگوها و حمایت و مقاومت'],
-  [S16(<path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4" />), 'هشدار لحظه‌ای', 'قیمت، صف و حجم، بدون نیاز به چک کردن بازار'],
-  [S16(<path d="M4 5h16l-6 7v6l-4 2v-8z" />), 'فیلتر و استراتژی', 'ساخت، اجرا و اعتبارسنجی روی داده‌ی گذشته'],
+  [S16(<path d={GL['bar-chart']} />), 'همه ابزارهای تحلیل', 'پولبک، واگرایی، الگوها و حمایت و مقاومت'],
+  [S16(<path d={GL.bell} />), 'هشدار لحظه‌ای', 'قیمت، صف و حجم، بدون نیاز به چک کردن بازار'],
+  [S16(<path d={GL.filter} />), 'فیلتر و استراتژی', 'ساخت، اجرا و اعتبارسنجی روی داده‌ی گذشته'],
 ]
 // the three features orbiting the crown
 const ORBIT = [PERKS[0][0], PERKS[1][0], PERKS[2][0]]
@@ -205,7 +225,7 @@ export function PlanDialog() {
 
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand-light">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>{ask.name}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={GL.lock} /></svg>{ask.name}</span>
           <h3 className="mt-3 text-lg font-black leading-7 text-ink">{ask.limit ? <>برای تعداد بیشتر، اشتراک {ask.plans} بگیرید</> : <>این امکان در اشتراک {ask.plans} است</>}</h3>
           <p className="mt-1 text-[13px] leading-6 text-muted">با اشتراک، همه‌ی ابزارهای حرفه‌ای تحلیل‌گر برایتان باز می‌شود.</p>
         </div>
@@ -220,7 +240,7 @@ export function PlanDialog() {
 
         <motion.button whileTap={{ scale: .98 }} onClick={go} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-white transition-colors hover:bg-brand-dark">
           شروع ۵ روز رایگان
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m14 6-6 6 6 6" /></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={GL['chevron-left']} /></svg>
         </motion.button>
         <p className="mt-3 text-center text-xs text-muted">
           سپس از <b className="num text-ink">{fromPrice(ask.plans)}</b> تومان در ماه<span className="mx-2 text-line">|</span><button onClick={go} className="font-bold text-brand-light hover:underline">مقایسه اشتراک‌ها</button>

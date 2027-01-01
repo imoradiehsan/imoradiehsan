@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import PlanDisc from './PlanDisc'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -31,7 +32,7 @@ export const currentPlan = (s) => s.guest || s.plan === 'free' ? null : { k: s.p
 export const useCurrent = () => currentPlan(useSession())
 const price = (pl, per) => { if (pl.no?.includes(per)) return null; const [, , m, o] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m, off = pl.fixed?.[per] ? Math.round((1 - pl.fixed[per] / full) * 100) : o; if (pl.fixed?.[per]) return { full, off, pay: pl.fixed[per], save: full - pl.fixed[per] }; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
 const T = (n) => fa(n) + ' تومان'
-const Check = ({ c = 'text-up' }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+const Check = ({ c = 'text-up' }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d={GL.check} /></svg>
 
 /* plan under the pointer, shown in the app panel's «اشتراک من» view */
 let hov = null
@@ -56,7 +57,7 @@ function PlanCard({ pl, per, onBuy, i }) {
         <div className="flex items-center gap-2">
           <b className="text-sm font-black">{pl.t}</b>
           {cur ? <span className="text-[10px] font-bold text-up">● فعال</span>
-            : pl.popular ? <span className="text-[10px] font-bold text-[#F2C55C]">پرطرفدار</span>
+            : pl.popular ? <span className="text-[10px] font-bold text-amber-400">پرطرفدار</span>
             : pl.separate ? <span className="text-[10px] text-muted">جداگانه</span> : null}
         </div>
         <div className="mt-0.5 truncate text-[11px] text-muted">{pl.top[0]}</div>
@@ -86,7 +87,7 @@ function Checkout({ plan, per, setPer, close }) {
       <div className="seg mb-4 !h-10 w-full">{PERIODS.map(([k, t, , off]) => (
         <button key={k} onClick={() => setPer(k)} className="seg-item flex-1 justify-center">
           {per === k && <motion.span layoutId="co-per" className="absolute inset-0 rounded-lg bg-brand shadow-glow" />}
-          <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className="num mr-1 text-[10px] text-up">٪{fa(off)}−</span> : null}</span>
+          <span className={`relative ${per === k ? 'font-bold text-white' : ''}`}>{t}{off ? <span className={`num mr-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${per === k ? 'bg-white/25 text-white' : 'bg-up/15 text-up'}`}>٪{fa(off)} تخفیف</span> : null}</span>
         </button>
       ))}</div>
       <div className="divide-y divide-line/60">
@@ -105,10 +106,10 @@ function Checkout({ plan, per, setPer, close }) {
 }
 
 const EXTRAS = [
-  ['warn', 'تکمیل خرید قبلی', 'مبلغ از حسابتان کسر شده ولی اشتراک فعال نشده؟', 'bg-down/10 text-down', <path key="w" d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />],
-  ['gift', 'اشتراک رایگان', 'با دعوت دوستان اشتراک رایگان بگیرید', 'bg-up/10 text-up', <path key="g" d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10 3 7.5 4 9 7 12 7Zm0 0s2-4 4.5-3S15 7 12 7Z" />],
-  ['code', 'کد معرف یا تخفیف', 'اگر کد معرف یا تخفیف دارید وارد کنید', 'bg-brand/10 text-brand-light', <path key="c" d="M3 6h18v12H3zM3 10h18M7 15h4" />],
-  ['broker', 'اشتراک پیشرو', 'با معامله در کارگزاری پیشرو اشتراک رایگان بگیرید', 'bg-amber-400/10 text-amber-400', <path key="b" d="M4 20V10M10 20V4M16 20v-7M22 20H2" />],
+  ['warn', 'تکمیل خرید قبلی', 'مبلغ از حسابتان کسر شده ولی اشتراک فعال نشده؟', 'bg-down/10 text-down', <path key="w" d={GL.warning} />],
+  ['gift', 'اشتراک رایگان', 'با دعوت دوستان اشتراک رایگان بگیرید', 'bg-up/10 text-up', <path key="g" d={GL.gift} />],
+  ['code', 'کد معرف یا تخفیف', 'اگر کد معرف یا تخفیف دارید وارد کنید', 'bg-brand/10 text-brand-light', <path key="c" d={GL.card} />],
+  ['broker', 'اشتراک پیشرو', 'با معامله در کارگزاری پیشرو اشتراک رایگان بگیرید', 'bg-amber-400/10 text-amber-400', <path key="b" d={GL['bar-chart']} />],
 ]
 
 function Extras({ k, close }) {
@@ -145,7 +146,7 @@ function Extras({ k, close }) {
             <li key={t} className="flex items-center gap-3 text-xs"><span className="num grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-bold text-brand-light">{fa(i + 1)}</span>{t}</li>))}
         </ol>
         <details className="group rounded-xl border border-line px-3 py-2 text-xs">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-muted hover:text-ink group-open:text-ink [&::-webkit-details-marker]:hidden">نمونه محاسبه<svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="text-brand-light transition-transform duration-200 group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg></summary>
+          <summary className="flex cursor-pointer list-none items-center justify-between text-muted hover:text-ink group-open:text-ink [&::-webkit-details-marker]:hidden">نمونه محاسبه<svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-brand-light transition-transform duration-200 group-open:rotate-180"><path d={GL['chevron-down']} /></svg></summary>
           <p className="mt-2 leading-6 text-muted">دوستتان ۳ ماه نقره‌ای می‌خرد، پس شما ۹ روز نقره‌ای می‌گیرید. اگر اشتراک شما برنزی باشد، این مدت به ۱۸ روز برنزی تبدیل می‌شود.</p>
         </details></div>,
       act: <button onClick={() => { navigator.share ? navigator.share({ text: `با کد ${REF} در تحلیل‌گر بورس ۳۰٪ تخفیف بگیر` }).catch(() => {}) : copy() }} className={primary}>ارسال کد برای دوستان</button> },
@@ -172,11 +173,11 @@ function Extras({ k, close }) {
 
 /* full plan comparison: sticky tier header, collapsible categories */
 const Mark = ({ v }) => v === true
-  ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-up/15 text-up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span>
+  ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-up/15 text-up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={GL.check} /></svg></span>
   : v === false
-    ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span>
+    ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={GL.close} /></svg></span>
     : v === 'نامحدود'
-      ? <span role="img" aria-label="نامحدود" title="نامحدود" className="mx-auto grid h-5 place-items-center text-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 12c-2-2.7-3.8-4-6-4a4 4 0 0 0 0 8c2.2 0 4-1.3 6-4Zm0 0c2 2.7 3.8 4 6 4a4 4 0 0 0 0-8c-2.2 0-4 1.3-6 4Z" /></svg></span>
+      ? <span role="img" aria-label="نامحدود" title="نامحدود" className="mx-auto grid h-5 place-items-center text-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={GL.infinity} /></svg></span>
       : <span className="num">{v}</span>
 let cOpen = new Set([COMPARE[0][0]]); const cSubs = new Set()
 const setCOpen = (f) => { cOpen = typeof f === 'function' ? f(cOpen) : f; cSubs.forEach((x) => x()) }
@@ -202,8 +203,8 @@ export function CompareTable() {
       <div>
         <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface2`}>
                     <span />{TIERS.map(([k, t]) => (
-            <span key={k} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[9px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
-              <PlanDisc k={k} /><b>{SHORT[k] || t}</b>
+            <span key={k} onMouseEnter={() => setHoverPlan(k)} onMouseLeave={() => setHoverPlan(null)} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[9px] transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10' : 'opacity-30') : ''} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
+              <PlanDisc k={k} flat /><b className={k === CURRENT?.k ? 'text-brand-light' : ''}>{SHORT[k] || t}</b>
             </span>
           ))}
         </div>
@@ -213,14 +214,14 @@ export function CompareTable() {
             <div key={g} className="border-b border-line last:border-0">
               <button onClick={() => toggle(g)} className="group/g flex w-full items-center justify-between px-4 py-2.5 text-right">
                 <b className="text-xs text-brand-light transition-colors group-hover/g:text-ink">{g} <span className="num text-[11px] font-normal text-muted">({fa(rows.length)})</span></b>
-                <motion.span animate={{ rotate: on ? 180 : 0 }} className="grid h-6 w-6 place-items-center rounded-full text-brand-light transition-colors group-hover/g:bg-brand/15"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m6 9 6 6 6-6" /></svg></motion.span>
+                <motion.span animate={{ rotate: on ? 180 : 0 }} className="grid h-6 w-6 place-items-center rounded-full text-brand-light transition-colors group-hover/g:bg-brand/15"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL['chevron-down']} /></svg></motion.span>
               </button>
               <AnimatePresence initial={false}>{on && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ pointerEvents: 'none', height: 0 }} transition={{ duration: .2 }} className="overflow-hidden">
                   {rows.map((r) => (
                     <div key={r[0]} className="border-t border-line/40">
                       <div className={`${cols} text-center`}><span className="py-2 pl-2 pr-1 text-right text-[11px] leading-4 text-muted">{r[0]}</span>
-                      {TIERS.map(([tk], i) => { const v = r[i + 1]; return <span key={tk} className={`grid self-stretch place-items-center px-0.5 py-2 text-[10px] leading-4 ${colCls(tk)} ${tk === 'option' ? 'border-r border-line/60' : ''}`}>{v === undefined ? <span title="جزو اشتراک آپشن نیست؛ از اشتراک اصلی شما می‌آید" className="text-muted/60">—</span> : <Mark v={v} />}</span> })}
+                      {TIERS.map(([tk], i) => { const v = r[i + 1]; return <span key={tk} onMouseEnter={() => setHoverPlan(tk)} onMouseLeave={() => setHoverPlan(null)} className={`grid self-stretch place-items-center px-0.5 py-2 text-[10px] leading-4 ${colCls(tk)} ${tk === 'option' ? 'border-r border-line/60' : ''}`}>{v === undefined ? <span title="جزو اشتراک آپشن نیست؛ از اشتراک اصلی شما می‌آید" className="text-muted/60">—</span> : <Mark v={v} />}</span> })}
                     </div></div>
                   ))}
                 </motion.div>
@@ -242,11 +243,11 @@ export default function Subscription() {
       <div className="w-full space-y-4 px-6 pb-6 pt-2">
         {/* current plan: one slim line */}
         {CURRENT ? <div className={`relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br ${PLAN_GRAD[CURRENT.k]} px-4 py-3 text-white`}>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/20"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/20"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></span>
           <span className="min-w-0 flex-1 truncate text-sm">اشتراک <b>{PLAN_NAMES[CURRENT.k]}</b> <span className="text-xs text-white/85">· تا <span className="num">{CURRENT.expires}</span></span></span>
           <span className="shrink-0 text-xs text-white/85"><b className="num text-sm text-white">{fa(CURRENT.days)}</b> روز مانده</span>
         </div> : <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5ZM5 20h14" /></svg></span>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface2 text-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.crown} /></svg></span>
           <span className="min-w-0 flex-1 text-sm">اشتراک فعالی ندارید <span className="text-xs text-muted">· یکی از پلن‌های زیر را انتخاب کنید</span></span>
         </div>}
 
@@ -263,7 +264,7 @@ export default function Subscription() {
 
         {/* plans */}
         <div className="-mx-4 space-y-0.5">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={(pl, p) => { if (p) setPer(p); setBuy(pl) }} i={i} />)}</div>
-        <p className="-mt-2 flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
+        <p className="-mt-2 flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.info} /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
 
         {/* other options */}
         <div>
@@ -272,9 +273,9 @@ export default function Subscription() {
             {EXTRAS.map(([k, t, d, tone, icon]) => (
               <button key={k} onClick={() => setExtra(k)}
                 className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2/20 px-3 py-2.5 text-right transition-colors hover:border-brand/40">
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
                 <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="text-xs text-muted">{d}</span></span>
-                <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="text-muted transition-transform group-hover:-translate-x-1"><path d="m15 6-6 6 6 6" /></svg>
+                <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-muted transition-transform group-hover:-translate-x-1"><path d={GL['chevron-left']} /></svg>
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { AnimatePresence, motion } from 'framer-motion'
 import { fa } from '../data/market'
 import { PLAN_NAMES } from '../data/session'
@@ -14,17 +15,17 @@ export default function Preview({ hint, children }) {
 }
 
 const box = 'min-w-0 overflow-hidden rounded-xl border border-line bg-surface dark:bg-card'
-const S = ({ size = 16, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{children}</svg>
-const BELL = <path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0" />
-const CHECK = <path d="m5 12.5 4.5 4.5L19 7.5" />
+const S = ({ size = 16, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{children}</svg>
+const BELL = <path d={GL.bell} />
+const CHECK = <path d={GL.check} />
 const pop = { initial: { opacity: 0, y: 8, scale: .97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, scale: .97 }, transition: { duration: .2 } }
 
 /* ---------- notifications: what arrives, how, and when it stays quiet ---------- */
 const NOTES = [
   ['alert', 'هشدار قیمت', 'فولاد از ۶٬۴۰۰ ریال بالاتر رفت', 'text-brand-light bg-brand/15', BELL],
-  ['inbox', 'پاسخ پشتیبانی', 'به درخواست شما پاسخ داده شد', 'text-up bg-up/15', <path key="i" d="M4 5h16v11H9l-5 4V5Z" />],
-  ['ipo', 'عرضه اولیه', 'عرضه جدید، فردا ساعت ۱۱', 'text-amber-400 bg-amber-400/15', <path key="p" d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6ZM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z" />],
-  ['news', 'خبر مهم بازار', 'خلاصه امروز بازار آماده است', 'text-violet-400 bg-violet-400/15', <path key="n" d="M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1ZM16 9h4v9a2 2 0 0 1-4 0M8 9h4M8 13h4" />],
+  ['inbox', 'پاسخ پشتیبانی', 'به درخواست شما پاسخ داده شد', 'text-up bg-up/15', <path key="i" d={GL.comment} />],
+  ['ipo', 'عرضه اولیه', 'عرضه جدید، فردا ساعت ۱۱', 'text-amber-400 bg-amber-400/15', <path key="p" d={GL.growth} />],
+  ['news', 'خبر مهم بازار', 'خلاصه امروز بازار آماده است', 'text-violet-400 bg-violet-400/15', <path key="n" d={GL.news} />],
 ]
 export function NotifPreview({ n }) {
   const on = NOTES.filter(([k]) => n[k]), a = +n.from, b = +n.to
@@ -43,8 +44,8 @@ export function NotifPreview({ n }) {
             ))}</AnimatePresence>
           </div>
           <div className="grid min-h-0 grid-rows-2 gap-2">
-            {[['پیامک', n.sms && n.alert, n.sms && !n.alert ? 'هشدار قیمت خاموش است' : 'هشدار قیمت پیامک می‌شود', 'پیامکی نمی‌آید', <path key="s" d="M4 5h16v11H9l-5 4V5ZM8 10.5h.01M12 10.5h.01M16 10.5h.01" />],
-              ['صدا', n.sound, 'با صدا خبر می‌دهد', 'بی‌صدا می‌رسد', n.sound ? <path key="v" d="M4 9v6h4l5 4V5L8 9H4ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" /> : <path key="m" d="M4 9v6h4l5 4V5L8 9H4ZM17 10l4 4M21 10l-4 4" />]].map(([t, v, y, no, ic]) => (
+            {[['پیامک', n.sms && n.alert, n.sms && !n.alert ? 'هشدار قیمت خاموش است' : 'هشدار قیمت پیامک می‌شود', 'پیامکی نمی‌آید', <path key="s" d={GL.chat} />],
+              ['صدا', n.sound, 'با صدا خبر می‌دهد', 'بی‌صدا می‌رسد', n.sound ? <path key="v" d={GL.volume} /> : <path key="m" d={GL.mute} />]].map(([t, v, y, no, ic]) => (
               <div key={t} className={`${box} flex items-center gap-2.5 px-3`}>
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${v ? 'bg-brand/15 text-brand-light' : 'bg-surface2 text-muted'}`}><S>{ic}</S></span>
                 <span className="min-w-0 flex-1"><b className="block text-xs">{t}</b><span className="block truncate text-[10px] text-muted">{v || (t === 'پیامک' && n.sms) ? y : no}</span></span>

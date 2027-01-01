@@ -113,22 +113,22 @@ html.en-digits .num { font-feature-settings: "tnum"; }
   radial-gradient(520px 380px at 45% 55%, rgb(var(--brand-light) / .05), transparent 70%),
   rgb(var(--bg)); }
 .glass-panel { background-color: rgb(var(--surface) / .82) !important; }
-.glass { background-color: rgb(var(--surface) / .7) !important; -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+.glass { background-color: rgb(var(--surface) / .9) !important; -webkit-backdrop-filter: blur(28px) saturate(125%); backdrop-filter: blur(28px) saturate(125%);
   border-color: rgb(var(--line) / .7) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 24px 48px -16px rgb(0 0 0 / .45); }
-:root:not(.dark) .glass { background-color: rgb(255 255 255 / .66) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 20px 40px -16px rgb(15 30 80 / .18); }
-.glass-2 { background-color: rgb(var(--surface2) / .58) !important; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-color: rgb(var(--line) / .7) !important; }
-:root:not(.dark) .glass-2 { background-color: rgb(255 255 255 / .68) !important; }
+:root:not(.dark) .glass { background-color: rgb(255 255 255 / .94) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 20px 40px -16px rgb(15 30 80 / .18); }
+.glass-2 { background-color: rgb(var(--surface2) / .88) !important; -webkit-backdrop-filter: blur(20px) saturate(125%); backdrop-filter: blur(20px) saturate(125%); border-color: rgb(var(--line) / .7) !important; }
+:root:not(.dark) .glass-2 { background-color: rgb(255 255 255 / .9) !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background-color: rgb(var(--surface)) !important; } .glass-2 { background-color: rgb(var(--surface2)) !important; } }
 /* toasts sit on live content: a thinner tint so the blur behind them is visible */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass.toast-glass { background-color: rgb(var(--surface2) / .5) !important; }
-  :root:not(.dark) .glass.toast-glass { background-color: rgb(255 255 255 / .55) !important; }
+  .glass.toast-glass { background-color: rgb(var(--surface2) / .86) !important; }
+  :root:not(.dark) .glass.toast-glass { background-color: rgb(255 255 255 / .9) !important; }
 }
 /* side drawers hold long text over the dimmed page: same blur, a little more tint */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass.glass-drawer { background-color: rgb(var(--surface) / .74) !important; }
+  .glass.glass-drawer { background-color: rgb(var(--surface) / .9) !important; }
   /* over the dark scrim white needs more tint, or it turns grey */
-  :root:not(.dark) .glass.glass-drawer, :root:not(.dark) .glass[data-overlay] { background-color: rgb(255 255 255 / .9) !important; }
+  :root:not(.dark) .glass.glass-drawer, :root:not(.dark) .glass[data-overlay] { background-color: rgb(255 255 255 / .95) !important; }
 }
 /* pulsing end point of the index chart */
 .live-dot { animation: live-in .3s .7s ease-out both; }
@@ -165,3 +165,12 @@ html.en-digits .num { font-feature-settings: "tnum"; }
   .promo-t { font-size: 18px; line-height: 28px; }
   .promo-cta { display: flex; }
 }
+
+/* ---------- light theme: accents used as text are a step darker, so small labels stay readable on their own tint ---------- */
+:root:not(.dark) .text-amber-400, :root:not(.dark) .text-amber-500, :root:not(.dark) .text-\[\#F5A524\] { color: #A85B00; }
+:root:not(.dark) .text-\[\#F5A524\]\/80 { color: #A85B00; }
+:root:not(.dark) .text-violet-400 { color: #6D3FD9; }
+:root:not(.dark) .text-cyan-400, :root:not(.dark) .text-sky-400 { color: #0B6E99; }
+:root:not(.dark) .text-pink-400 { color: #C02672; }
+:root:not(.dark) .text-brand-light { color: rgb(33 88 232); }
+.dark .bg-up.text-white { color: #05261A; }

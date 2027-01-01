@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { jp, MONTHS, TODAY } from '../data/jalali'
 import { useSession } from '../data/session'
 import { ico as _ico } from './Icon'
@@ -401,18 +402,18 @@ function Promo({ t, d, cta, k, g, art }) {
     </motion.button>
   )
 }
-const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="m4 9 3.5 3L12 6l4.5 6L20 9l-1.5 9h-13z" fill="white" fillOpacity=".85" /><path d="M5.5 18h13" stroke="white" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" /></svg>
-const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M5 16l4-4 3 3 6-7" stroke="white" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="18" cy="8" r="1.6" fill="white" /><path d="M5 19h14" stroke="white" strokeOpacity=".5" strokeWidth="1.2" strokeLinecap="round" /></svg>
-const ART_MAP = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="10" height="11" rx="2.2" fill="white" /><rect x="14.5" y="3" width="6.5" height="6.5" rx="2" fill="white" fillOpacity=".55" /><rect x="14.5" y="11" width="6.5" height="10" rx="2" fill="white" fillOpacity=".8" /><rect x="3" y="15.5" width="10" height="5.5" rx="2" fill="white" fillOpacity=".45" /></svg>
-const ART_FEED = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.6.5-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="white" fillOpacity=".3" stroke="white" strokeWidth="1.6" strokeLinejoin="round" /><path d="m7.5 11.5 2.5-2.5 2 1.8 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-const ART_TREND = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 17.5 8.5 12l3.5 3.5L20 7.5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M15 7.5h5v5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M3 21h18" stroke="white" strokeOpacity=".45" strokeWidth="1.6" strokeLinecap="round" /></svg>
+const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><path d={GL.crown} stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><path d={GL['trend-up']} stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const ART_MAP = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d={GL.dashboard} stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const ART_FEED = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d={GL['comment-text']} stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const ART_TREND = <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d={GL['line-chart-base']} stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
 function MiniMap() {
   const t = useTick()
   const groups = useMemo(() => { const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x) }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length).slice(0, 6) }, [])
   const col = (c) => c >= 3 ? 'bg-[#15A04A]' : c >= 1 ? 'bg-[#1F7A43]' : c > -1 ? 'bg-[#3A3D45]' : c > -3 ? 'bg-[#8E2A33]' : 'bg-[#C62F3B]'
   return (
     <button data-feat="map" onClick={() => go('map')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
-      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
+      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></span></div>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-1">{groups.map(([n, xs]) => (
         <div key={n} className="flex min-h-[44px] flex-col gap-1 rounded-lg bg-surface2/40 p-1">
           <span className="truncate px-0.5 text-[10px] text-muted">{n}</span>
@@ -427,7 +428,7 @@ function MiniTrend() {
   const t = useTick(), mx = Math.max(...FLOW.map((x) => Math.abs(x[1])))
   return (
     <button data-feat="trend" onClick={() => go('trend')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
-      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
+      <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></span></div>
       <div className="flex items-end justify-between px-1"><span className="text-[11px] text-muted">ورود پول حقیقی امروز</span><b className="num text-sm text-up">+<Live v={842 + Math.round(jit(3, t, 12))} fmt={(v) => fa(v)} /> <span className="text-[10px] font-medium">میلیارد</span></b></div>
       <div className="mt-2 flex min-h-0 flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
         <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className={`w-full rounded-md transition-all duration-700 ${v >= 0 ? 'bg-up' : 'bg-down'}`} style={{ height: `${Math.max(8, Math.abs(v) / mx * 100)}%` }} /><span className="text-[10px] text-muted">{d === 'امروز' ? d : d.slice(0, 2)}</span></div>))}</div>

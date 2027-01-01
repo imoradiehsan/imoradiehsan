@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { FAB_TEXT, FabBar, useFabHidden } from './Fab'
 import { useEffect, useMemo, useState, useSyncExternalStore , useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -12,7 +13,7 @@ const T = (n) => fa(n) + ' تومان'
 const primary = 'h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none'
 const ghost = 'h-11 flex-1 rounded-xl border border-line text-sm hover:bg-surface2'
 const field = 'h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none placeholder:text-muted focus:border-brand/60'
-const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const Ico = ({ d, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 
 /* ================= Credit ================= */
 const AMOUNTS = [100000, 250000, 500000, 1000000]
@@ -32,7 +33,7 @@ export const TX = [
 ]
 export const TxRow = ({ x }) => (
   <div className="flex items-center gap-3 py-3">
-    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${x.a > 0 ? 'bg-up/10 text-up' : 'bg-down/10 text-down'}`}><Ico s={16} d={x.a > 0 ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />} /></span>
+    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${x.a > 0 ? 'bg-up/10 text-up' : 'bg-down/10 text-down'}`}><Ico s={16} d={x.a > 0 ? <path d={GL['arrow-up']} /> : <path d={GL['arrow-down']} />} /></span>
     <span className="min-w-0 flex-1"><b className="block truncate text-xs">{x.t}</b><span className="num text-[11px] text-muted">{x.d}</span></span>
     <b className={`num text-xs ${x.a > 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.a > 0 ? '+' : '−'}{fa(Math.abs(x.a))}</b>
   </div>
@@ -42,9 +43,9 @@ export function Credit({ openSub }) {
   const [bal, setBal] = useState(0), [m, setM] = useState(null), [who, setWho] = useState({ n: '', c: '', b: '' }), [pick, setPick] = useState(0), [amt, setAmt] = useState(250000), [iban, setIban] = useState(''), [out, setOut] = useState(''), [txf, setTxf] = useState('all')
   const sheba = iban.replace(/\s/g, '').toUpperCase(), okSheba = /^(IR)?\d{24}$/.test(sheba)
   const extras = [
-    ['pending', 'تکمیل پرداخت قبلی', 'مبلغ از حساب کسر شده ولی اعتبار افزایش نیافته؟', 'bg-down/10 text-down', <path key="a" d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />],
-    ['settle', 'تسویه حساب', 'ارسال درخواست تسویه اعتبار به حساب بانکی', 'bg-up/10 text-up', <path key="b" d="M3 10h18M5 10V20h14V10M12 4 3 10h18L12 4ZM9 14v3M15 14v3" />],
-    ['sub', 'خرید اشتراک', 'با اعتبار خود اشتراک ماهانه بخرید', 'bg-amber-400/10 text-amber-400', <path key="c" d="M3 4h2l2.4 11h11l2-8H6.2M10 20h.01M17 20h.01" />],
+    ['pending', 'تکمیل پرداخت قبلی', 'مبلغ از حساب کسر شده ولی اعتبار افزایش نیافته؟', 'bg-down/10 text-down', <path key="a" d={GL.warning} />],
+    ['settle', 'تسویه حساب', 'ارسال درخواست تسویه اعتبار به حساب بانکی', 'bg-up/10 text-up', <path key="b" d={GL.bank} />],
+    ['sub', 'خرید اشتراک', 'با اعتبار خود اشتراک ماهانه بخرید', 'bg-amber-400/10 text-amber-400', <path key="c" d={GL.cart} />],
   ]
   return (
     <div className="scroll-y h-full">
@@ -62,7 +63,7 @@ export function Credit({ openSub }) {
             <div className="grid gap-3 md:grid-cols-3">{extras.map(([k, t, d, tone, ic]) => (
               <button key={k} onClick={() => setM(k === 'sub' ? 'subc' : k)} className="group flex flex-col gap-3 rounded-2xl border border-line bg-surface2/20 p-4 text-right transition-colors hover:border-brand/40">
                 <span className="flex items-center justify-between"><span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Ico d={ic} s={20} /></span>
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-surface2 text-muted transition-all group-hover:-translate-x-1 group-hover:bg-brand group-hover:text-white"><Ico s={16} d={<path d="m15 6-6 6 6 6" />} /></span></span>
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-surface2 text-muted transition-all group-hover:-translate-x-1 group-hover:bg-brand group-hover:text-white"><Ico s={16} d={<path d={GL['chevron-left']} />} /></span></span>
                 <span><b className="block text-sm">{t}</b><span className="text-xs leading-5 text-muted">{d}</span></span>
               </button>
             ))}</div>
@@ -108,7 +109,7 @@ export function Credit({ openSub }) {
             <span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${pick === i ? 'border-brand' : 'border-muted'}`}>{pick === i && <i className="h-2.5 w-2.5 rounded-full bg-brand" />}</span>
             <b className="flex-1 text-right">{t}</b><span className="num text-muted">{T(pr)}</span>
           </button>))}</div>
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-light"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>به مبالغ فوق ۱۰٪ مالیات بر ارزش افزوده اضافه می‌گردد.</p>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-light"><svg strokeLinejoin="round" strokeLinecap="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={GL.info} /></svg>به مبالغ فوق ۱۰٪ مالیات بر ارزش افزوده اضافه می‌گردد.</p>
       </Modal>
     </div>
   )
@@ -161,7 +162,7 @@ export function InboxList({ openMsg, openSupport }) {
           return (
             <button key={m.id} onClick={() => pick(m)} className={`relative mb-1 block w-full rounded-2xl p-3 text-right transition-colors ${on ? 'bg-brand/10 ring-1 ring-brand/40' : 'hover:bg-surface2/60'}`}>
               <div className="flex items-center gap-2">
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[11px] font-bold ${m.box === 'me' && m.by ? 'bg-up/10 text-up' : 'bg-brand/10 text-brand-light'}`}>{m.box === 'me' && m.by ? <Ico s={16} d={<path d="M4 5h16v11H8l-4 4V5Z" />} /> : <Ico s={16} d={<path d="M4 10v4h3l5 4V6L7 10H4ZM16 9a4 4 0 0 1 0 6" />} />}</span>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[11px] font-bold ${m.box === 'me' && m.by ? 'bg-up/10 text-up' : 'bg-brand/10 text-brand-light'}`}>{m.box === 'me' && m.by ? <Ico s={16} d={<path d={GL.comment} />} /> : <Ico s={16} d={<path d={GL.speaker} />} />}</span>
                 <b className={`min-w-0 flex-1 truncate text-sm ${m.fresh ? '' : 'font-medium text-ink/90'}`}>{m.cat}</b>
                 {m.fresh && <i className="h-2 w-2 shrink-0 rounded-full bg-brand-light" />}
               </div>
@@ -188,7 +189,7 @@ export function InboxView({ openSupport }) {
   if (!cur) return (
     <div className="grid h-full place-items-center p-6">
       <div className="max-w-sm text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 text-brand-light"><Ico s={30} d={<path d="M3 7l9 6 9-6M4 5h16v14H4z" />} /></span>
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 text-brand-light"><Ico s={30} d={<path d={GL.mail} />} /></span>
         <b className="mt-4 block">صندوق {box === 'me' ? 'شخصی' : 'عمومی'} خالی است</b>
         <p className="mt-1 text-xs leading-6 text-muted">فعلاً پیامی ندارید. پیام‌های جدید اینجا نمایش داده می‌شوند.</p>
       </div>
@@ -206,7 +207,7 @@ export function InboxView({ openSupport }) {
                 <h2 className="text-xl font-extrabold">{cur.cat}</h2>
                 <div className="num mt-1 flex flex-wrap items-center gap-2 text-xs text-muted"><span>{cur.d}</span>{cur.by && <><i className="h-1 w-1 rounded-full bg-muted" /><span>ارسال توسط <b className="text-ink">{cur.by}</b></span></>}</div>
               </div>
-              {cur.box === 'me' && <button onClick={() => setDel(cur.id)} title="حذف پیام" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:border-down/40 hover:bg-down/10 hover:text-down"><Ico s={17} d={<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />} /></button>}
+              {cur.box === 'me' && <button onClick={() => setDel(cur.id)} title="حذف پیام" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted hover:border-down/40 hover:bg-down/10 hover:text-down"><Ico s={17} d={<path d={GL.trash} />} /></button>}
             </div>
             {cur.q && <div className="mt-5 rounded-2xl bg-surface2/50 p-4 text-sm"><span className="mb-1 block text-[11px] text-muted">پرسش شما</span>{cur.q}</div>}
             <div className={`mt-5 whitespace-pre-line text-sm leading-8 ${cur.q ? 'rounded-2xl border border-up/25 bg-up/5 p-4' : ''}`}>{cur.q && <span className="mb-1 block text-[11px] text-up">پاسخ پشتیبانی</span>}{linkify(cur.body)}</div>
@@ -218,13 +219,13 @@ export function InboxView({ openSupport }) {
                   {tot > 0 && <span className="num text-[11px] text-muted">{fa(tot)} رأی</span>}
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  {[['up', cur.q ? 'بله، حل شد' : 'مفید بود', up, 'up', <path key="u" d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7" />],
-                    ['down', cur.q ? 'نه، هنوز مشکل دارم' : 'مفید نبود', down, 'down', <path key="d" d="M17 14V3h4v11h-4Zm0 0-4 8a3 3 0 0 1-3-3v-4H4a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.4 3H17" />]].map(([k, label, n, tone, d]) => {
+                  {[['up', cur.q ? 'بله، حل شد' : 'مفید بود', up, 'up', <path key="u" d={GL.like} />],
+                    ['down', cur.q ? 'نه، هنوز مشکل دارم' : 'مفید نبود', down, 'down', <path key="d" d={GL.dislike} />]].map(([k, label, n, tone, d]) => {
                     const on = mine === k
                     return (
                       <motion.button key={k} whileTap={{ scale: .96 }} onClick={() => setVote(k)}
                         className={`relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-xl border text-sm transition-colors ${on ? (tone === 'up' ? 'border-up bg-up/15 font-bold text-up' : 'border-down bg-down/15 font-bold text-down') : 'border-line text-muted hover:border-muted/50 hover:text-ink'}`}>
-                        <Ico s={17} d={d} />{label}{n > 0 && <span className="num text-xs opacity-70">{fa(n)}</span>}
+                        <Ico s={17} d={d} />{label}{n > 0 && <span className="num text-xs">{fa(n)}</span>}
                       </motion.button>
                     )
                   })}
@@ -249,7 +250,7 @@ export function Support({ done }) {
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center justify-between border-b border-line px-8 py-3">
         <b className="text-sm text-muted">درخواست‌های من</b>
-        <button onClick={() => setSupSel(null)} className="btn !h-9"><Ico s={16} d={<path d="M12 5v14M5 12h14" />} />درخواست جدید</button>
+        <button onClick={() => setSupSel(null)} className="btn !h-9"><Ico s={16} d={<path d={GL.plus} />} />درخواست جدید</button>
       </div>
       <div className="min-h-0 flex-1"><InboxView openSupport={() => setSupSel(null)} /></div>
     </div>
@@ -286,10 +287,10 @@ function SupportForm({ done }) {
             <textarea value={f.msg} onBlur={() => setTouched({ ...touched, msg: 1 })} onChange={(e) => setF({ ...f, msg: e.target.value.slice(0, 1000) })} rows={6} placeholder="سوال، انتقاد یا پیشنهادتان را بنویسید…" className="block w-full resize-none bg-transparent px-3.5 py-3 text-sm leading-7 outline-none placeholder:text-muted" />
             <div className="flex items-center gap-2 border-t border-line px-2 py-1.5">
               {shots.length < 3 && <label title="افزودن تصویر (تا ۵ مگابایت)" className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs text-muted hover:bg-surface2 hover:text-ink">
-                <Ico s={16} d={<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6M15 9h.01" /></>} />افزودن تصویر
+                <Ico s={16} d={<path d={GL.image} />} />افزودن تصویر
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(imgs.indexOf(null), e.target.files?.[0])} /></label>}
               {imgs.map((u, i) => u && <span key={i} className="relative h-8 w-8 overflow-hidden rounded-lg ring-1 ring-line"><img src={u} alt="" className="h-full w-full object-cover" />
-                <button onClick={() => setImgs((a) => a.map((x, j) => (j === i ? null : x)))} aria-label="حذف تصویر" className="absolute inset-0 grid place-items-center bg-black/50 text-white opacity-0 hover:opacity-100"><Ico s={12} d={<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />} /></button></span>)}
+                <button onClick={() => setImgs((a) => a.map((x, j) => (j === i ? null : x)))} aria-label="حذف تصویر" className="absolute inset-0 grid place-items-center bg-black/50 text-white opacity-0 hover:opacity-100"><Ico s={12} d={<path d={GL.close} />} /></button></span>)}
               <span className="num mr-auto text-[11px] text-muted">{fa(f.msg.length)} / ۱۰۰۰</span>
             </div>
           </div>)}
@@ -305,5 +306,5 @@ function SupportForm({ done }) {
 
 function InboxFab({ onClick }) {
   const ref = useRef(null), hidden = useFabHidden(ref)
-  return <span ref={ref} className="contents"><FabBar hidden={hidden} className="left-5"><button onClick={onClick} className={FAB_TEXT}><Ico s={18} d={<path d="M4 5h16v11H8l-4 4V5ZM12 8v5M9.5 10.5h5" />} />پیام به پشتیبانی</button></FabBar></span>
+  return <span ref={ref} className="contents"><FabBar hidden={hidden} className="left-5"><button onClick={onClick} className={FAB_TEXT}><Ico s={18} d={<path d={GL['comment-add']} />} />پیام به پشتیبانی</button></FabBar></span>
 }

@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import PlanDisc from './PlanDisc'
 import { avatarUri } from '../data/avatar'
 import { atLimit, spend } from '../data/session'
@@ -41,52 +42,52 @@ import { useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan, planBlocked, PLAN_
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
-  faq: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01',
-  about: 'M4 20V9l8-5 8 5v11M4 20h16M9.5 20v-5.5h5V20M12 10.5h.01',
-  'map': 'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z',
-  'indices': 'M3 3v18h18M7 15l4-4 3 3 5-6',
-  'alert': 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
-  'filter': 'M3 4h18l-7 8v6l-4 2v-8z',
-  'strategy': 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11a1 1 0 1 0 1 1M21 3l-9 9M16 3h5v5',
-  'holders': 'M12 3v9h9M21 12a9 9 0 1 1-9-9',
-  'watch': 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
-  'vport': 'M3 7a2 2 0 0 1 2-2h14v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2M17 14.5h.01',
-  'bourse': 'M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10h20L12 3z',
-  'option': 'M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5',
-  'crypto': 'M9 6h5a3 3 0 0 1 0 6H9zM9 12h6a3 3 0 0 1 0 6H9zM9 4v16M11 4v2M11 18v2M14 4v2M14 18v2',
-  'forex': 'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
-  'global': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
-  'trend': 'M3 17l6-6 4 4 8-8M15 7h6v6',
-  'optmap': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  'latest': 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5',
-  'support': 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19a4 4 0 0 1-4 2h-1',
-  'news': 'M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3',
-  'social': 'M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12',
-  'learn': 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6',
-  'rules': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
-  't:sr': 'M3 6h18M3 18h18M4 14l4-4 4 3 4-5 4 3',
-  't:pullback': 'M3 9h18M4 18l5-7 3 3 3-6 3 5 2-2',
-  't:patterns': 'M3 18 12 5l9 13zM7 12h10',
-  't:diverge': 'M3 6l8 5 10-4M3 18l8-5 10 4',
-  't:growth': 'M12 21V11M12 11C12 7 9 4 4 4c0 4 3 7 8 7M12 13c0-3 3-6 8-6 0 4-3 6-8 6',
-  't:filters': 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',
-  't:pdiffUp': 'M12 19V5M5 12l7-7 7 7M4 21h16',
-  't:pdiffDn': 'M12 5v14M5 12l7 7 7-7M4 3h16',
-  't:vol': 'M4 20v-8M9 20V8M14 20v-6M19 20V4M3 20h18',
-  't:qbuy': 'M4 7h16M4 12h10M4 17h5M17 14l3 3-3 3',
-  't:qsell': 'M4 7h5M4 12h10M4 17h16M17 4l3 3-3 3',
-  't:qtom': 'M8 3v3M16 3v3M3 9h18M5 5h14a2 2 0 0 1 2 2v4M3 7v12a2 2 0 0 0 2 2h6M17 21a4 4 0 1 0 0-8 4 4 0 0 0 0 8M17 15.5V17l1 1',
-  't:holders': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4-6.3',
-  't:capital': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v8M8 12h8',
-  't:rights': 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM10 6v12',
-  't:agm': 'M3 4h18M5 4v10h14V4M12 14v4M8 21l4-3 4 3',
-  't:funds': 'M4 7h16v13H4zM9 7V4h6v3M4 12h16',
-  't:fx': 'M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4',
-  't:crypto': 'M9 6h5a3 3 0 0 1 0 6H9zM9 12h6a3 3 0 0 1 0 6H9zM9 4v16M11 4v2M11 18v2M14 4v2M14 18v2',
-  't:option': 'M12 3 2 8l10 5 10-5zM2 16l10 5 10-5M2 12l10 5 10-5',
-  't:news': 'M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3',
+  faq: GL.help,
+  about: GL.building,
+  'map': GL.dashboard,
+  'indices': GL['line-chart'],
+  'alert': GL.bell,
+  'filter': GL.filter,
+  'strategy': GL.target,
+  'holders': GL['pie-chart'],
+  'watch': GL.eye,
+  'vport': GL.wallet,
+  'bourse': GL.bank,
+  'option': GL.layers,
+  'crypto': GL.bitcoin,
+  'forex': GL.swap,
+  'global': GL.globe,
+  'trend': GL['trend-up'],
+  'optmap': GL.grid,
+  'latest': GL.document,
+  'support': GL.support,
+  'news': GL.news,
+  'social': GL.chat,
+  'learn': GL.education,
+  'rules': GL['shield-check'],
+  't:sr': GL['support-resistance'],
+  't:pullback': GL.pullback,
+  't:patterns': GL['pattern-triangle'],
+  't:diverge': GL.divergence,
+  't:growth': GL.growth,
+  't:filters': GL['sliders-steps'],
+  't:pdiffUp': GL['diff-up'],
+  't:pdiffDn': GL['diff-down'],
+  't:vol': GL['bar-chart-rising'],
+  't:qbuy': GL['queue-buy'],
+  't:qsell': GL['queue-sell'],
+  't:qtom': GL['calendar-clock'],
+  't:holders': GL.users,
+  't:capital': GL['plus-circle'],
+  't:rights': GL['rights-ticket'],
+  't:agm': GL.assembly,
+  't:funds': GL.briefcase,
+  't:fx': GL['coins-stack'],
+  't:crypto': GL.bitcoin,
+  't:option': GL.layers,
+  't:news': GL.news,
 }
-export const menuIco = (k, s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={MENU_PATHS[k] || MENU_PATHS.about} /></svg>
+export const menuIco = (k, s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={MENU_PATHS[k] || MENU_PATHS.about} /></svg>
 // symbol avatar: a gradient tile whose hue comes from the symbol, with its first two letters
 export function SymTile({ s, size = 56 }) {
   const h = [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
@@ -188,6 +189,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   useEffect(() => { const f = () => { setPage_(null); setTab('نمای کلی') }; window.addEventListener('sym-picked', f); return () => window.removeEventListener('sym-picked', f) }, [])
   const setPage = (v) => startTransition(() => setPage_(v))
   const sess = useSession()
+  const guestTab = sess.guest && ((appTab === 'alert' && !page) || (appTab === 'port' && (!page || page === 'home')))
+  const gSym = useRef(sym.s)
+  useEffect(() => { if (gSym.current !== sym.s && guestTab) openApp('watch'); gSym.current = sym.s }, [sym.s])
   // a tool row that stands for a symbol opens the regular symbol page instead of the tool page
   const symFromTool = page === 'tools' && toolSt.item?.mode === 'symbol'
   useEffect(() => { if (symFromTool) setSym(toolSt.item.sym) }, [symFromTool, toolSt.item])
@@ -302,7 +306,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <i aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgba(255,255,255,.22),transparent_60%)]" />
                 <div className="relative flex items-center gap-2.5">
                   <span className="relative shrink-0"><img src={avatarUri('احسان مرادی')} alt="" className="h-10 w-10 rounded-full ring-2 ring-white/40" />
-                    {sess.plan !== 'free' && <PlanDisc k={sess.plan} size={20} flat className="absolute -bottom-1 -right-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></PlanDisc>}</span>
+                    {sess.plan !== 'free' && <PlanDisc k={sess.plan} size={20} flat className="absolute -bottom-1 -right-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d={GL['crown-filled']} /></svg></PlanDisc>}</span>
                   <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
@@ -311,7 +315,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="mt-2">
               {/* theme */}
               <div className="flex items-center gap-3 rounded-lg px-2 py-1 text-[13px]">
-                {(() => { const T = [[false, 'روشن', <svg strokeLinejoin="round" key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>], [true, 'تیره مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>], ['navy', 'تیره سرمه‌ای', <svg key="n" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /><path d="M17 3.5v3M15.5 5h3M20.5 8.5v2M19.5 9.5h2" /></svg>]]; const cur = !dark ? false : navy ? 'navy' : true; return <>
+                {(() => { const T = [[false, 'روشن', <svg strokeLinejoin="round" key="s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.sun} /></svg>], [true, 'تیره مشکی', <svg key="m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d={GL.moon} /></svg>], ['navy', 'تیره سرمه‌ای', <svg key="n" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['moon-stars']} /></svg>]]; const cur = !dark ? false : navy ? 'navy' : true; return <>
                 <span className="grid h-7 w-7 place-items-center text-muted">{T.find((x) => x[0] === cur)[2]}</span><span className="flex-1 text-right">پوسته</span>
                 <div className="flex gap-0.5 rounded-lg bg-surface2/70 p-0.5">
                   {T.map(([v, t, svg]) => <button key={t} title={t} aria-label={t} onClick={() => { const n = v === 'navy'; document.documentElement.classList.toggle('navy', n); setNavy(n); setDark(v !== false) }} className={`grid h-7 w-8 place-items-center rounded-md transition-colors ${cur === v ? 'bg-brand text-white shadow-sm' : 'text-muted hover:text-ink'}`}>{svg}</button>)}
@@ -321,11 +325,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="mb-1" />
               {/* links */}
               <div>
-                {[['inbox', 'پیام‌ها', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9 6 9-6M4 5h16v14H4z" /></svg>, '۲'], ['credit', 'اعتبار', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h18v12H3zM3 11h18M7 15h3" /></svg>], ['support', 'پشتیبانی', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H8l-4 4V5Z" /></svg>], ['settings', 'تنظیمات', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg>]].map(([k, t, svg, badge]) => (
+                {[['inbox', 'پیام‌ها', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.mail} /></svg>, '۲'], ['credit', 'اعتبار', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.card} /></svg>], ['support', 'پشتیبانی', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.comment} /></svg>], ['settings', 'تنظیمات', <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.settings} /></svg>]].map(([k, t, svg, badge]) => (
                   <button key={k} onClick={() => { setMenu(null); setPage(k) }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-[13px] transition-colors hover:bg-surface2/60">
                     <span className="grid h-7 w-7 place-items-center rounded-lg text-muted transition-colors group-hover:text-brand-light">{svg}</span><span className="flex-1 text-right">{t}</span>
                     {badge && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{badge}</span>}
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-muted/70 transition-transform group-hover:-translate-x-0.5 group-hover:text-ink"><path d="m15 6-6 6 6 6" /></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted/70 transition-transform group-hover:-translate-x-0.5 group-hover:text-ink"><path d={GL['chevron-left']} /></svg>
                   </button>
                 ))}
               </div>
@@ -333,11 +337,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (آزمایشی)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
                 <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div></div>
               <div className="my-2 border-t border-line" />
-              <button onClick={() => { setMenu(null); setDlg('logout') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
+              <button onClick={() => { setMenu(null); setDlg('logout') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.logout} /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
         </div>}
-        <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow whitespace-nowrap rounded-xl py-2 font-bold text-white shadow-glow ${tightH ? 'px-3 text-xs' : 'px-4 text-sm'}`}>{tightH ? 'ارتقا' : 'ارتقای اشتراک'}</motion.button>
+        {!sess.guest && <motion.button onClick={() => { setMenu(null); setPage('sub') }} whileHover={{ y: -1 }} whileTap={{ scale: .95 }} className={`btn-flow whitespace-nowrap rounded-xl py-2 font-bold text-white shadow-glow ${tightH ? 'px-3 text-xs' : 'px-4 text-sm'}`}>{tightH ? 'ارتقا' : 'ارتقای اشتراک'}</motion.button>}
       <Modal open={dlg === 'logout'} onClose={() => setDlg(null)} title="خروج از حساب کاربری" actions={<><button onClick={() => { setDlg(null); toast('از حساب کاربری خارج شدید'); window.dispatchEvent(new Event('logout')) }} className="h-11 flex-1 rounded-xl bg-down font-bold text-white">خروج</button><button onClick={() => setDlg(null)} className="h-11 flex-1 rounded-xl border border-line font-bold hover:bg-surface2">انصراف</button></>}>
         <p className="text-sm leading-7 text-muted">آیا می‌خواهید از حساب کاربری خود خارج شوید؟</p>
       </Modal>
@@ -412,7 +416,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
             {indBack && (
               <button onClick={() => { const b = indBack; setIndBack(null); setIndView(null); setPage(b) }} title="بازگشت" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['arrow-right']} /></svg>
               </button>
             )}
             <nav className={`flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted ${indBack ? 'px-1' : 'px-2'}`}>
@@ -429,7 +433,13 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><FeatureLanding k="alert" name="هشدار" /></div></div>
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence>{alertIntro && !page && !planBlocked('alert', sess) && (
+      {/* guests on the alert or portfolio tab: the left panel introduces the feature */}
+      <AnimatePresence>{guestTab && (
+        <motion.div key={'guest-' + appTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-[35] bg-surface">
+          <div className="flex h-full flex-col"><PageBar title={appTab === 'port' ? 'پرتفوی' : 'هشدار'} group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><FeatureLanding guest k={appTab} /></div></div>
+        </motion.div>
+      )}</AnimatePresence>
+      <AnimatePresence>{alertIntro && !guestTab && !page && !planBlocked('alert', sess) && (
         <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
           <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><AlertIntro create={newAlert} /></div></div>
         </motion.div>
@@ -444,7 +454,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       </Modal>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : planBlocked(gk, sess) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1">{g === 'plan' ? <FeatureLanding k={gk} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /> : <GateCard kind={g} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} />}</div></> })()
+          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : planBlocked(gk, sess) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1">{g ? <FeatureLanding guest={g === 'auth'} k={gk} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /> : null}</div></> })()
           || (page === 'home'
             ? <MarketHome openSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} />
             : page === 'settings'
@@ -521,7 +531,7 @@ function MoreLinks({ sym, extra = [], open }) {
   return (
     <span className="relative shrink-0">
       <button onClick={() => setOn(!on)} aria-expanded={on} className={`btn !h-8 ${on ? '!border-brand/50 !text-brand-light' : 'text-brand-light hover:!text-brand-light'}`}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>بیشتر</button>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL.more} /></svg>بیشتر</button>
       <AnimatePresence>{on && (
         <Floating align="right" onClose={() => setOn(false)} className="w-60 rounded-xl border border-line bg-surface p-1 shadow-2xl">
           {extra.map(([k, t, I]) => (
@@ -530,7 +540,7 @@ function MoreLinks({ sym, extra = [], open }) {
           {EXT.map(([t, d]) => (
             <a key={t} href="#" onClick={(e) => { e.preventDefault(); setOn(false); toast(`${t} برای ${sym.s} در پنجره جدید باز می‌شود`) }} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface2">
               <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
-              <svg className="shrink-0 text-muted group-hover:text-brand-light" strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+              <svg className="shrink-0 text-muted group-hover:text-brand-light" strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['external-link']} /></svg>
             </a>))}
         </Floating>)}</AnimatePresence>
     </span>
@@ -542,7 +552,7 @@ function Overview({ sym, d, open, dark }) {
       <QuickLinks sym={sym} open={open} />
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="flex flex-col" title="دفتر سفارش" actions={<><Pill onClick={() => open('rows')}><svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg> همه مظنه‌ها</Pill><Pill onClick={() => open('depth')}>{ico(Show, 14)} نمودار عمق</Pill></>}>
+        <Card className="flex flex-col" title="دفتر سفارش" actions={<><Pill onClick={() => open('rows')}><svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.menu} /></svg> همه مظنه‌ها</Pill><Pill onClick={() => open('depth')}>{ico(Show, 14)} نمودار عمق</Pill></>}>
           <OrderBook d={d} prev={d.prev} rows cum={false} />
         </Card>
         <div className="flex flex-col gap-4">
@@ -855,8 +865,8 @@ function SymbolFlags({ sym }) {
             <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .15 + i * .04, type: 'spring', stiffness: 400, damping: 15 }}
               className={`grid h-5 w-5 place-items-center rounded-full ${on[i] ? 'bg-brand text-white' : 'bg-down text-on-signal'}`} aria-label={on[i] ? 'دارد' : 'ندارد'}>
               {on[i]
-                ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
-                : <svg strokeLinejoin="round" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>}
+                ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.check} /></svg>
+                : <svg strokeLinejoin="round" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d={GL.close} /></svg>}
             </motion.span>
           </motion.button>
         ))}
@@ -899,13 +909,13 @@ export function Dropdown({ value, options, onChange, up = false, full = false, s
     <div ref={ref} className={`relative ${full ? 'w-full' : ''}`}>
       <button type="button" onClick={() => setOpen(!open)} className={`flex items-center gap-1.5 rounded-xl border bg-surface2/40 text-ink transition-colors ${h} ${open ? 'border-brand/60' : 'border-line hover:border-brand/40'}`}>
         {icon}<b className={`min-w-0 truncate text-right ${full ? 'flex-1 font-medium' : ''}`}>{cur ? cur[1] : ''}</b>
-        <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+        <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}><path d={GL['chevron-down']} /></svg>
       </button>
       {open && (
         <div className={`glass-2 scroll-y absolute z-40 max-h-72 overflow-x-hidden rounded-xl border border-line bg-surface2 py-1 shadow-2xl ${full && !wide ? 'inset-x-0' : `${align === 'left' ? 'left-0' : 'right-0'} min-w-full ${wide ? 'w-72' : 'w-max max-w-[18rem]'}`} ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
           {options.map(([k, t]) => (
             <button type="button" key={String(k)} onClick={() => { onChange(k); setOpen(false) }} className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-right ${full ? 'text-sm' : 'text-xs'} transition-colors hover:bg-surface ${k === value ? 'font-bold text-brand-light' : 'text-ink'}`}>
-              <span className="min-w-0 flex-1 whitespace-normal leading-5">{t}</span>{k === value && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0"><path d="m5 12 5 5 9-10" /></svg>}
+              <span className="min-w-0 flex-1 whitespace-normal leading-5">{t}</span>{k === value && <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0"><path d={GL.check} /></svg>}
             </button>
           ))}
         </div>
@@ -1280,7 +1290,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
       <div className="border-b border-line bg-surface2/40 px-4 py-3">
         <div className="flex items-start justify-between gap-2">
           <b className="text-sm leading-6">{h.n}</b>
-          {<button onClick={() => setHist(true)} className="btn btn-on shrink-0">سابقه معاملات <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button>}
+          {<button onClick={() => setHist(true)} className="btn btn-on shrink-0">سابقه معاملات <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></button>}
         </div>
         <div className="num mt-1 flex items-center gap-2 text-xs text-muted">تعداد شرکت: <b className="text-ink">{fa(rows.length)}</b><i className="h-3 w-px bg-line" />ارزش کل سرمایه در سهام: <b className="text-ink" dir="ltr">{bigN(total).replace('B', 'B').replace(/^(.*)$/, (m) => total >= 1e12 ? fa(total / 1e12, 1) + ' T' : m)}</b></div>
       </div>
@@ -1346,7 +1356,7 @@ function Holders({ sym, close, openSym }) {
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3">
         <AnimatePresence initial={false}>{sel != null && (
           <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 36 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }} className="grid h-9 shrink-0 place-items-center overflow-hidden rounded-xl text-ink hover:bg-surface2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['arrow-right']} /></svg>
           </motion.button>
         )}</AnimatePresence>
         <AnimatePresence mode="wait" initial={false}>
@@ -1405,7 +1415,7 @@ function HoldersHelp({ items = HOLDERS_HELP }) {
           {items.map(([q, a], i) => (
             <div key={q} className={`overflow-hidden rounded-2xl border ${acc === i ? 'border-brand/40' : 'border-line'}`}>
               <button onClick={() => setAcc(acc === i ? null : i)} className="flex w-full items-center justify-between px-4 py-3 text-right text-sm font-semibold">
-                {q}<motion.svg animate={{ rotate: acc === i ? 180 : 0 }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></motion.svg>
+                {q}<motion.svg animate={{ rotate: acc === i ? 180 : 0 }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d={GL['chevron-down']} /></motion.svg>
               </button>
               <AnimatePresence initial={false}>{acc === i && (
                 <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ pointerEvents: 'none', height: 0, opacity: 0 }} className="whitespace-pre-line px-4 pb-3 text-sm leading-7 text-muted">{a}</motion.p>
@@ -1496,7 +1506,7 @@ function HolderHistory({ sym, close, openSym }) {
   const title = view === 'chart' ? `نمودار سابقه سهامداران ${sym.s}` : view === 'holder' ? (hist ? `سابقه معاملات ${holder.n}` : 'سهامدار عمده') : `سابقه سهامداران ${sym.s}`
   const filterBtn = (compact) => (
     <button onClick={() => { setDraft(f); setSheet(true) }} title="تنظیمات فیلتر" className={compact ? `btn-icon relative ${active ? '!border-brand/60 !text-brand-light' : ''}` : `btn ${active ? 'btn-on' : ''}`}>
-      <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+      <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.sliders} /></svg>
       {!compact && (active ? `فیلتر شده (${fa(active)} مورد)` : 'تنظیمات فیلتر')}
       {compact && active > 0 && <i className="num absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-brand text-[10px] not-italic text-white">{fa(active)}</i>}
     </button>
@@ -1506,7 +1516,7 @@ function HolderHistory({ sym, close, openSym }) {
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3">
         <AnimatePresence initial={false}>{view !== 'list' && (
           <motion.button key="back" onClick={back} title="بازگشت" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 36 }} exit={{ pointerEvents: 'none', opacity: 0, width: 0 }} className="grid h-9 shrink-0 place-items-center overflow-hidden rounded-xl hover:bg-surface2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['arrow-right']} /></svg>
           </motion.button>
         )}</AnimatePresence>
         <b className="min-w-0 flex-1"><Marquee>{title}</Marquee></b>
@@ -1516,7 +1526,7 @@ function HolderHistory({ sym, close, openSym }) {
       {view === 'list' && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-2.5">
           {filterBtn(false)}
-          <button onClick={() => setView('chart')} className="btn btn-on">نمایش سابقه روی نمودار <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button>
+          <button onClick={() => setView('chart')} className="btn btn-on">نمایش سابقه روی نمودار <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></button>
         </div>
       )}
       <AnimatePresence initial={false}>
@@ -1569,8 +1579,8 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
   const hv = hover != null ? trades[hover] : null
   const ci = hv ? idx(hv) : cross
   const icon = (t) => t === 'line'
-    ? <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3v18h18" /><path d="m7 15 4-5 3 3 5-6" /></svg>
-    : <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M7 3v4M7 17v4M17 3v6M17 17v4" /><rect x="5" y="7" width="4" height="10" rx="1" /><rect x="15" y="9" width="4" height="8" rx="1" /></svg>
+    ? <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['line-chart']} /></svg>
+    : <svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.candles} /></svg>
   return (
     <div className="flex h-full flex-col">
       {/* toolbar under the app bar: filter · chart type · period */}

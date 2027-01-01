@@ -1,3 +1,4 @@
+import GL from './glyphs'
 import { useSession } from '../data/session'
 import DeviceLogo from './DeviceLogo'
 import { Dropdown, Modal } from './SitePanel'
@@ -126,13 +127,13 @@ const subs = new Set()
 export const setSettingsSec = (k) => { sec = k; subs.forEach((f) => f()) }
 const useSec = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => sec)
 
-const I = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+const I = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 export const SECTIONS = [
-  ['look', 'ظاهر برنامه', 'اندازه متن، ارقام، پوسته', I(<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3ZM7.5 11h.01M10 7h.01M15 7.5h.01" />)],
-  ['notif', 'اعلان‌ها', 'هشدارها، پیام‌ها، ساعت سکوت', I(<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0" />)],
-  ['data', 'نمایش داده‌ها', 'واحد قیمت، حجم، رنگ‌ها', I(<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />)],
-  ['account', 'حساب کاربری', 'نام، شماره، ایمیل', I(<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0" />)],
-  ['security', 'امنیت و دستگاه‌ها', 'ورود دومرحله‌ای، نشست‌ها', I(<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3ZM9 12l2 2 4-4" />)],
+  ['look', 'ظاهر برنامه', 'اندازه متن، ارقام، پوسته', I(<path d={GL.palette} />)],
+  ['notif', 'اعلان‌ها', 'هشدارها، پیام‌ها، ساعت سکوت', I(<path d={GL.bell} />)],
+  ['data', 'نمایش داده‌ها', 'واحد قیمت، حجم، رنگ‌ها', I(<path d={GL['bar-chart']} />)],
+  ['account', 'حساب کاربری', 'نام، شماره، ایمیل', I(<path d={GL.user} />)],
+  ['security', 'امنیت و دستگاه‌ها', 'ورود دومرحله‌ای، نشست‌ها', I(<path d={GL['shield-check']} />)],
 ]
 
 /* right panel */
@@ -147,7 +148,7 @@ export function SettingsNav({ openPage }) {
             {on && <motion.span layoutId="set-nav" transition={{ type: 'spring', stiffness: 500, damping: 40 }} className="absolute inset-0 rounded-2xl bg-brand/10 ring-1 ring-brand/40" />}
             <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? 'bg-brand text-white' : 'bg-surface2 text-muted'}`}>{ic}</span>
             <span className="relative min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
-            <span className={`relative ${on ? 'text-brand-light' : 'text-muted/60'}`}>{I(<path d="m15 6-6 6 6 6" />)}</span>
+            <span className={`relative ${on ? 'text-brand-light' : 'text-muted/60'}`}>{I(<path d={GL['chevron-left']} />)}</span>
           </button>
         )
       })}
