@@ -36,7 +36,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
   const rectOf = (r) => { const b = r.current?.getBoundingClientRect(); return b && { left: b.left, width: b.width, top: b.top, height: b.height } }
   const btn = () => { const r = rectOf(from); return r?.width ? r : { left: innerWidth / 2 - 80, width: 160, top: 10, height: 36 } }
   const frame = () => {
-    const r = btn(), ar = rectOf(area) || { left: 0, width: innerWidth }, right = r.left + r.width + PAD, top = Math.max(0, r.top - PAD)
+    const r = btn(), ar = rectOf(area) || { left: 0, width: innerWidth }, right = r.left + r.width + PAD, top = Math.max(16, r.top - PAD)   // clear of the window's top edge
     const w = Math.min(560, Math.max(right - ar.left - 12, Math.min(360, ar.width - 24)))
     return { left: Math.max(ar.left + 12, right - w), width: w, top, height: Math.min(640, innerHeight - top - 16) }
   }
