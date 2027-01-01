@@ -1,3 +1,4 @@
+import { useSession } from '../data/session'
 import { ico as _ico } from './Icon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
@@ -410,6 +411,7 @@ function TopPromos() {
 const QUICK = ['pullback', 'pdiffUp', 'pdiffDn', 'sr', 'vol', 'qbuy', 'agm', 'capital']
 
 export default function MarketHome({ openSym }) {
+  const sess = useSession()
   const [mv, setMv] = useState('up')
   const movers = useMemo(() => {
     const l = [...SYMBOLS]
@@ -431,7 +433,7 @@ export default function MarketHome({ openSym }) {
         {/* greeting */}
         <motion.div {...rise(0)} className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">سلام احسان، خوش آمدید</h1>
+            <h1 className="text-xl font-bold">{sess.guest ? 'سلام، به تحلیل‌گر بورس خوش آمدید' : 'سلام احسان، خوش آمدید'}</h1>
             <p className="mt-1 text-xs text-muted">خلاصه بازار امروز را ببینید؛ برای جزئیات هر نماد، آن را از دیده‌بان انتخاب کنید.</p>
           </div>
           <MarketStatus />

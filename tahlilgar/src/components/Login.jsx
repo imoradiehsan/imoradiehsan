@@ -88,6 +88,7 @@ export default function Login({ onDone }) {
               <button disabled={busy} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark font-bold text-white shadow-lg shadow-brand/25 transition active:scale-[.99] disabled:opacity-60">
                 {busy ? <i className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : 'دریافت کد تأیید'}
               </button>
+              <button type="button" onClick={() => onDone({ guest: true })} className="mt-3 h-12 w-full rounded-xl border border-line text-sm font-bold text-muted transition-colors hover:border-brand/50 hover:text-ink">ادامه به‌عنوان مهمان</button>
               <p className="mt-5 text-center text-[11px] leading-5 text-muted">ورود شما به معنای پذیرش <button type="button" onClick={() => setRules(true)} className="text-brand-light underline-offset-2 hover:underline">قوانین و مقررات</button> تحلیل‌گر بورس است.</p>
             </form>
           ) : (
