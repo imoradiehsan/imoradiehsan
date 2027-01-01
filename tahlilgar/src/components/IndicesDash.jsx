@@ -6,7 +6,8 @@ import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
 import { fa, digits, SYMBOLS } from '../data/market'
-import { fv } from '../data/display'
+import { fv, short, tipDay, tipTime } from '../data/display'
+import { TODAY, jp } from './MarketTrend'
 import { series, INDEX, INDUSTRIES } from './Indices'
 import { toast } from './Toast'
 import { needPlan } from '../data/session'
@@ -16,7 +17,6 @@ import Opinions from './Social'
 import TVChart from './TVChart'
 import { MarketStatus } from './Home'
 
-const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' همت' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 0) + ' میلیارد' : fa(n / 1e6, 1) + ' م')
 const KEYS = ['bourse', 'fara', 'eq']
 // equal-weight index: each sampled point carries a demand-trend class (strong buy → strong sell)
 const DEMAND_T = ['تقاضای بسیار زیاد خرید', 'تقاضای نسبتاً زیاد خرید', 'بدون تغییر روند', 'تقاضای نسبتاً زیاد فروش', 'تقاضای بسیار زیاد فروش']
@@ -27,13 +27,20 @@ const faDigits = digits
 const RANGES = [['d', 'امروز'], ['w', 'هفته'], ['m', 'ماه']]
 
 // longer ranges are synthesised from the same seed so the dashboard has something to show
+// when point i of n was traded: `per` points a day between 09:00 and 12:30 on trading days (Sat–Wed), the last one today
+const TRADED = (() => { const out = [], g = new Date(TODAY); while (out.length < 22) { if (g.getDay() !== 4 && g.getDay() !== 5) out.push(new Date(g)); g.setDate(g.getDate() - 1) } return out })()
+const stamp = (i, n, per) => {
+  const day = TRADED[Math.floor((n - 1 - i) / per)], m = 540 + Math.round((i % per) * 210 / (per - 1) / 5) * 5, j = jp(day), two = (x) => String(x).padStart(2, '0')
+  return { t: `${two(j.m)}/${two(j.d)} ${two(Math.floor(m / 60))}:${two(m % 60)}`, day }
+}
 function rangeSeries(k, r) {
   const x = INDEX[k]
   if (r === 'd') return series(x.base, x.gap, x.seed)
   const n = r === 'w' ? 5 * 8 : 22 * 4
   let v = x.base * (r === 'w' ? .975 : .93), s = x.seed * 31
   const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
-  return Array.from({ length: n }, (_, i) => { v += (rnd() - .44) * x.base * .004; return { t: fa(i + 1), v: Math.round(v) } }).concat([{ t: 'امروز', v: series(x.base, x.gap, x.seed).at(-1).v }])
+  const vs = Array.from({ length: n }, () => (v += (rnd() - .44) * x.base * .004)), gap = series(x.base, x.gap, x.seed).at(-1).v - vs[n - 1]
+  return vs.map((q, i) => ({ ...stamp(i, n, r === 'w' ? 8 : 4), v: Math.round(q + gap * i / (n - 1)) }))   // ends exactly at today's value
 }
 const stat = (k) => { const d = series(INDEX[k].base, INDEX[k].gap, INDEX[k].seed); const last = d.at(-1).v, chg = last - d[0].v; return { d, last, chg, pct: chg / d[0].v * 100 } }
 
@@ -117,10 +124,10 @@ export default function IndicesDash({ setSym, openIndustry }) {
                 <AreaChart data={data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }}>
                   <defs><linearGradient id="mt-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".35" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
                   <CartesianGrid stroke="rgb(var(--line))" strokeDasharray="3 4" vertical={false} />
-                  <XAxis dataKey="t" minTickGap={40} padding={{ left: 12 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={faDigits} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="t" ticks={data[0].day ? data.filter((d, i) => d.day !== data[i - 1]?.day).map((d) => d.t) : undefined} minTickGap={range === 'm' ? 24 : 40} padding={{ left: 12 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(t) => faDigits(t.split(' ')[0])} tickLine={false} axisLine={false} />
                   <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={84} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
                   <ReferenceLine y={first} stroke="rgb(var(--muted))" strokeDasharray="4 4" strokeOpacity=".5" />
-                  <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d, l) => faDigits(l)} rows={(d) => [['شاخص', fa(d.v), col]]} />} />
+                  <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => (d.day ? `${tipDay(d.day)}، ${tipTime(d.t.slice(-5))}` : tipTime(d.t))} rows={(d) => [[INDEX[sel].name, fa(d.v), col]]} />} />
                   <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#mt-g)" activeDot={{ r: 4 }} animationDuration={700}
                     dot={isEq && range === 'd' ? ({ cx, cy, index }) => { const c = demandOf(data, index); return <circle key={index} cx={cx} cy={cy} r={3} fill={DEMAND[c][0]} stroke="rgb(var(--surface))" strokeWidth={1} /> } : false} />
                 </AreaChart>
@@ -134,7 +141,7 @@ export default function IndicesDash({ setSym, openIndustry }) {
         </div>
         {/* key market stats under the chart */}
         <div className="-mx-4 -mb-4 mt-3 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-px overflow-hidden rounded-b-2xl border-t border-line bg-surface">
-          {[['ارزش معاملات', big(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', fv(base.vol, big)]].map(([k, v]) => (
+          {[['ارزش معاملات', short(base.val)], ['تعداد معاملات', fa(base.n)], ['حجم معاملات', fv(base.vol)]].map(([k, v]) => (
             <div key={k} className="bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--line))]"><span className="block truncate text-xs text-muted">{k}</span><b className="num mt-1 block whitespace-nowrap text-base">{v}</b></div>
           ))}
           {[['مثبت / منفی', base.pos, base.neg], ['صف خرید / صف فروش', base.qb, base.qs]].map(([k, a, b]) => (
@@ -153,12 +160,12 @@ export default function IndicesDash({ setSym, openIndustry }) {
 
         <Card title="جریان پول حقیقی صنایع" aside={
           <Segment value={flow} onChange={(k) => setFlow(k)} items={[['in', 'ورود'], ['out', 'خروج']]} />}>
-          <div className="-mt-1 mb-2 text-[11px] text-muted">برآیند: <b className={`num ${netIn >= 0 ? 'text-up' : 'text-down'}`}>{netIn >= 0 ? 'ورود' : 'خروج'} {big(Math.abs(netIn))}</b></div>
+          <div className="-mt-1 mb-2 text-[11px] text-muted">برآیند: <b className={`num ${netIn >= 0 ? 'text-up' : 'text-down'}`}>{netIn >= 0 ? 'ورود' : 'خروج'} {short(Math.abs(netIn))}</b></div>
           <div className="min-h-0 flex-1 space-y-1 overflow-hidden">
             {inds.map(([name, v], i) => (
               <motion.button key={name} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * .03 }} onClick={() => openInd(name)}
                 className="block w-full rounded-lg px-1.5 py-1 text-right hover:bg-surface2">
-                <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate">{name}</span><b className={`num shrink-0 ${v >= 0 ? 'text-up' : 'text-down'}`}>{big(Math.abs(v))}</b></div>
+                <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate">{name}</span><b className={`num shrink-0 ${v >= 0 ? 'text-up' : 'text-down'}`}>{short(Math.abs(v))}</b></div>
                 <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface2"><motion.div initial={{ width: 0 }} animate={{ width: `${Math.abs(v) / maxFlow * 100}%` }} transition={{ duration: .6, delay: i * .03 }} className={`ml-auto h-full rounded-full ${v >= 0 ? 'bg-up' : 'bg-down'}`} /></div>
               </motion.button>
             ))}

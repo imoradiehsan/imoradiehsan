@@ -39,7 +39,7 @@ import Opinions from './Social'
 import { Intraday, RealLegal, Returns, Compare, Poll, Marquee } from './OverviewExtra'
 import { Change } from './Count'
 import { fa, SYMBOLS } from '../data/market'
-import { fp, fv, amt, isRial, firstRange, DAILY } from '../data/display'
+import { fp, fv, amt, isRial, firstRange, DAILY, short, tipDay } from '../data/display'
 import { useLive } from '../data/live'
 import LivePrice from './LivePrice'
 import { symbolData } from '../data/symbol'
@@ -174,7 +174,7 @@ function toSymbol(code) {
   const seed = [...code].reduce((a, c) => a * 31 + c.charCodeAt(0), 1)
   const p = 1000 + (seed % 9000), c = ((seed % 700) - 300) / 100
   const ind = (PORTFOLIO_POOL.find(([x]) => x === code) || [0, 'سایر'])[1]
-  return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', vol: fa(20 + seed % 200) + ' م', spark: SYMBOLS[seed % SYMBOLS.length].spark }
+  return { s: code, n: code, p, c, ind, pe: 4 + (seed % 90) / 10, mc: fa(20 + seed % 300) + ' همت', volN: (20 + seed % 200) * 1e6, spark: SYMBOLS[seed % SYMBOLS.length].spark }
 }
 
 export const READY = new Set(['option', 'filter', 'strategy', 'social', 'learn', 'faq', 'about', 'rules', 'support', 'indices', 'map', 'alert', 'watch', 'trend', ...[...TOOL_KEYS].map((k) => 't:' + k)])   // header items that already have a real page
@@ -397,7 +397,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               </div>
               {d.stats && <div className="flex flex-wrap items-stretch self-center rounded-2xl bg-surface2/40 px-1.5 py-2 dark:bg-card/70">
                 {d.stats.map(([k, v], i) => {
-                  const [num, ...u] = String(v).split(' ')
+                  const [num, ...u] = String(v).startsWith('\u2066') ? [v] : String(v).split(' ')
                   return <div key={k} className={`whitespace-nowrap px-4 ${i ? 'border-r border-line/70' : ''}`}>
                     <div className="text-[11px] text-muted" title={k}>{k.replace(" ۱ ماهه", "")}</div>
                     <div className="mt-1 flex items-baseline gap-1"><b className="num text-base font-extrabold leading-none">{num}</b>{u.length > 0 && <span className="text-[11px] text-muted">{u.join(' ')}</span>}</div>
@@ -600,7 +600,7 @@ function OrderBook({ d, prev, rows, cum }) {
   const data = book.map((r) => ({ ...r, cb: (cb += r.bq), ca: (ca += r.aq) }))
   const mx = Math.max(...data.flatMap((r) => cum ? [r.cb, r.ca] : [r.bq, r.aq]))
   const pc = (p) => ((p - prev) / prev) * 100
-  const vol = (n) => `\u2066${fv(n, volK)}\u2069`, volK = (n) => n >= 1e5 ? fa(n / 1000, 1) + ' K' : fa(n)
+  const vol = fv
   const pct = (p) => { const v = pc(p); return (v >= 0 ? '+' : '−') + fa(Math.abs(v), 2) + '٪' }
   // Volume bars grow outward from the price columns in the middle
   const Vol = ({ v, w, buy }) => (
@@ -905,7 +905,6 @@ function SymbolFlags({ sym }) {
 /* ---------- مقایسه هم‌گروه‌ها ---------- */
 const PEER_POOL = ['فولاد', 'فملی', 'کگل', 'فخوز', 'ذوب', 'فاسمین', 'کچاد', 'فسپا', 'فلامی', 'فجهان', 'شپنا', 'شبندر', 'شتران', 'فارس', 'پارسان', 'شپدیس', 'وبملت', 'وتجارت', 'وبصادر', 'وپاسار', 'خودرو', 'خساپا', 'خگستر', 'رمپنا', 'شستا', 'وغدیر', 'تاپیکو']
 const SORTS = [['chg', 'درصد آخرین قیمت'], ['pe', 'P/E'], ['eps', 'EPS'], ['ps', 'P/S'], ['mc', 'ارزش بازار'], ['r1m', 'بازده ۱ ماهه'], ['r1y', 'بازده ۱ ساله']]
-const tri = (n) => n >= 1e12 ? fa(n / 1e12, 1) + ' T' : n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : fa(n)
 function peerRows(sym) {
   let x = [...sym.s].reduce((a, c) => a * 31 + c.charCodeAt(0), 3) % 2147483647
   const r = () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646
@@ -980,10 +979,10 @@ function Peers({ sym, openSym }) {
                   className="cursor-pointer border-b border-line/50 text-center transition-colors hover:bg-surface2/40">
                   <td className="px-3 py-2.5 text-right"><div className="flex items-center gap-2"><i className={`h-2.5 w-2.5 rounded-sm ${x.chg >= 0 ? 'bg-up' : 'bg-down'}`} /><div><b className="text-sm">{x.s}</b><div className="text-[10px] text-muted">({x.mkt})</div></div></div></td>
                   <td>{two(<b>{fp(x.p)}</b>, pct(x.chg))}</td>
-                  <td>{two(fv(x.vol, tri), fv(x.avg, tri))}</td>
+                  <td>{two(fv(x.vol), fv(x.avg))}</td>
                   <td className={x.eps < 0 ? 'text-down' : ''}>{fa(x.eps)}</td>
                   <td>{two(x.pe ? fa(x.pe, 2) : '-', x.ps ? fa(x.ps, 2) : '-')}</td>
-                  <td>{tri(x.mc)}</td>
+                  <td>{short(x.mc)}</td>
                   <td>{two(pct(x.r1m), pct(x.r1y))}</td>
                 </motion.tr>
               ))}
@@ -1107,7 +1106,7 @@ function DepthChart({ sym }) {
   const bPath = step(B), aPath = step(A)
   const yt = Array.from({ length: Math.round(vmax / ystep) }, (_, i) => ystep * (i + 1))
   const xt = Array.from({ length: 7 }, (_, i) => lo + (hi - lo) * i / 6)
-  const vfmt = (v) => fa(+(v / 1e6).toFixed(2)) + ' M'
+  const vfmt = short
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
     const price = lo + (px - pl) / (W - pl - pr) * (hi - lo)
@@ -1152,7 +1151,7 @@ function DepthChart({ sym }) {
 function DepthSummary({ bids, asks, cb, ca }) {
   const bp = cb / (cb + ca) * 100, spread = asks[0].p - bids[0].p
   const walls = (rows) => [...rows].sort((a, b) => b.q - a.q).slice(0, 3)
-  const vf = (v) => fv(v, (n) => fa(n / 1e6, 2) + ' M')
+  const vf = fv
   const Stat = ({ t, v, c = '' }) => <div className="rounded-xl bg-surface2/40 px-3 py-2.5"><div className="text-[11px] text-muted">{t}</div><b className={`num mt-0.5 block text-sm ${c}`}>{v}</b></div>
   return (
     <div className="mt-5 space-y-4" dir="rtl">
@@ -1198,7 +1197,6 @@ function holdersData(sym) {
   const sum = list.reduce((a, h) => a + h.p, 0)
   return { list, sum, float: 100 - sum }
 }
-const bigN = (n) => n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : fa(Math.round(n))
 
 const PORTFOLIO_POOL = [
   ['هامون', 'صندوق سرمایه‌گذاری قابل معامله'], ['تاپیکو', 'رایانه و فعالیت‌های وابسته به آن'], ['رتاپ', 'رایانه و فعالیت‌های وابسته به آن'], ['وبملت', 'بانک‌ها و موسسات اعتباری'],
@@ -1300,7 +1298,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
           <b className="text-sm leading-6">{h.n}</b>
           {<button onClick={() => setHist(true)} className="btn btn-on shrink-0">سابقه معاملات <svg strokeLinejoin="round" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></button>}
         </div>
-        <div className="num mt-1 flex items-center gap-2 text-xs text-muted">تعداد شرکت: <b className="text-ink">{fa(rows.length)}</b><i className="h-3 w-px bg-line" />ارزش کل سرمایه در سهام: <b className="text-ink" dir="ltr">{bigN(total).replace('B', 'B').replace(/^(.*)$/, (m) => total >= 1e12 ? fa(total / 1e12, 1) + ' T' : m)}</b></div>
+        <div className="num mt-1 flex items-center gap-2 text-xs text-muted">تعداد شرکت: <b className="text-ink">{fa(rows.length)}</b><i className="h-3 w-px bg-line" />ارزش کل سرمایه در سهام: <b className="text-ink" dir="ltr">{short(total)}</b></div>
       </div>
         </motion.div>
       )}</AnimatePresence>
@@ -1333,8 +1331,8 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
                             </div>
                             <div className="mt-1.5 h-[3px] overflow-hidden rounded-full bg-surface2"><motion.div initial={{ width: 0 }} animate={{ width: `${r.p / maxP * 100}%` }} transition={{ duration: .5, delay: i * .03 }} className="h-full rounded-full bg-muted/50 group-hover:bg-brand" /></div>
                           </div>
-                          <span className="text-left font-semibold" dir="ltr">{r.v >= 1e12 ? fa(r.v / 1e12, 1) + ' T' : bigN(r.v)}</span>
-                          <span className="text-left text-muted" dir="ltr">{bigN(r.q)}</span>
+                          <span className="text-left font-semibold" dir="ltr">{short(r.v)}</span>
+                          <span className="text-left text-muted" dir="ltr">{fv(r.q)}</span>
                         </motion.div>
                       )
                     })}
@@ -1391,7 +1389,7 @@ function Holders({ sym, close, openSym }) {
                   <motion.button key={h.n} onClick={() => { setHist(false); setSel(list.indexOf(h)) }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .05 }} whileTap={{ scale: .98 }}
                     className="group grid w-full grid-cols-[1fr_80px_64px] items-center gap-2 rounded-2xl border border-line bg-surface2/25 dark:bg-card px-3 py-3 text-right text-sm transition-colors hover:border-brand/40">
                     <span className="min-w-0 font-medium text-ink transition-colors group-hover:text-brand-light"><Marquee>{h.n}</Marquee></span>
-                    <span className="num text-center text-xs" dir="ltr">{bigN(h.v)}</span>
+                    <span className="num text-center text-xs" dir="ltr">{fv(h.v)}</span>
                     <span className="num text-left text-xs font-bold" dir="ltr">{fa(h.p, 3)}٪</span>
                   </motion.button>
                 ))}
@@ -1452,19 +1450,19 @@ function TradeCard({ t, title, onClick, i = 0 }) {
                     <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-2 text-center">
                       <div className="rounded-xl bg-surface2/50 px-2 py-2.5">
                         <div className="text-[10px] text-muted">حجم قدیم</div>
-                        <b className="mt-0.5 block text-[13px]" dir="ltr">{fv(t.oldV, bigN)}</b>
+                        <b className="mt-0.5 block text-[13px]" dir="ltr">{fv(t.oldV)}</b>
                         <div className="text-[10px] text-muted" dir="ltr">{fa(t.oldP, 3)}٪</div>
                       </div>
                       <span className="self-center text-muted">←</span>
                       <div className={`rounded-xl px-2 py-2.5 ${up ? 'bg-up/10' : 'bg-down/10'}`}>
                         <div className="text-[10px] text-muted">{up ? 'حجم خرید' : 'حجم فروش'}</div>
-                        <b className={`mt-0.5 block text-[13px] ${col}`} dir="ltr">{up ? '+' : '−'}{fv(Math.abs(t.newV - t.oldV), bigN)}</b>
+                        <b className={`mt-0.5 block text-[13px] ${col}`} dir="ltr">{up ? '+' : '−'}{fv(Math.abs(t.newV - t.oldV))}</b>
                         <div className={`text-[10px] ${col}`} dir="ltr">{up ? '+' : '−'}{fa(Math.abs(t.dP), 3)}٪</div>
                       </div>
                       <span className="self-center text-muted">←</span>
                       <div className="rounded-xl bg-surface2/50 px-2 py-2.5">
                         <div className="text-[10px] text-muted">حجم جدید</div>
-                        <b className="mt-0.5 block text-[13px]" dir="ltr">{fv(t.newV, bigN)}</b>
+                        <b className="mt-0.5 block text-[13px]" dir="ltr">{fv(t.newV)}</b>
                         <div className="text-[10px] text-muted" dir="ltr">{fa(t.newP, 3)}٪</div>
                       </div>
                     </div>
@@ -1629,7 +1627,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
         <AnimatePresence>{ci != null && (() => { const b = bars[ci], x = X(ci); return (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
             className="pointer-events-none absolute z-10" style={{ left: x > W / 2 ? x - 14 : x + 14, top: Math.min(H - (hv ? 200 : 160), Math.max(8, Y(b.close) + 14)), transform: x > W / 2 ? 'translateX(-100%)' : undefined }}>
-            <HoverCard className={hv ? 'w-56 !border-brand/40' : ''} title={new Date(b.time * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+            <HoverCard className={hv ? 'w-56 !border-brand/40' : ''} title={tipDay(b.time * 1000)}
               rows={(type === 'line' || hv ? [['قیمت', b.close, '#3C7CFF'], ['حجم', b.volume]] : [['اولین', b.open], ['آخرین', b.close], ['بیشترین', b.high], ['کمترین', b.low], ['حجم', b.volume]]).map(([k, v, c]) => [k, k === 'حجم' ? fv(v) : fp(v), c])}>
               {hv && <div className="mt-1.5 space-y-1 border-t border-line pt-1.5 text-[11px]">
                 <b className="block text-[12px] leading-5 text-ink">{hv.name}</b>

@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
 import { Chat, Graph, Activity, InfoCircle } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
-import { fv } from '../data/display'
+import { fv, short, tipTime } from '../data/display'
 import { toast } from './Toast'
 import { MarketStatus } from './Home'
 import { Modal } from './SitePanel'
@@ -28,7 +28,6 @@ function IndexSheet({ v, close }) {
 }
 
 const ic = (I, s = 18) => _ico(I, s)
-const big = (n) => (Math.abs(n) >= 1e12 ? fa(n / 1e12, 1) + ' T' : Math.abs(n) >= 1e9 ? fa(n / 1e9, 1) + ' B' : fa(n / 1e6, 1) + ' M')
 
 // deterministic intraday series: opening gap then a gentle drift (08:30 → 12:30)
 export function series(base, gap, seed) {
@@ -66,7 +65,7 @@ function IndexChart({ data, up, eq }) {
           <XAxis dataKey="t" interval={9} padding={{ left: 14 }} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickLine={false} axisLine={false} />
           <YAxis orientation="right" domain={[lo - pad, hi + pad]} width={74} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickFormatter={(v) => fa(Math.round(v))} tickLine={false} axisLine={false} />
           <ReferenceLine y={data[0].v} stroke="rgb(var(--muted))" strokeDasharray="4 4" strokeOpacity=".5" />
-          <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d, l) => fa(l)} rows={(d) => [['شاخص', fa(d.v), col]]} />} />
+          <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d, l) => tipTime(l)} rows={(d) => [['شاخص', fa(d.v), col]]} />} />
           <Area type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#ix-g)" dot={eq ? { r: 2, fill: '#F5B800', stroke: 'none' } : false} activeDot={{ r: 4 }} isAnimationActive animationDuration={900} />
         </AreaChart>
       </ResponsiveContainer>
@@ -102,9 +101,9 @@ function Overview({ k }) {
             <div className="rounded-xl border border-line bg-surface2/30 px-3 py-2">{row('صف خرید', fa(x.qb), 'text-up')}{row('صف فروش', fa(x.qs), 'text-down')}</div>
           </div>
           <div className="rounded-xl border border-line bg-surface2/30 px-3 py-2 text-xs">
-            {row('تعداد معاملات', fa(x.n))}{row('حجم معاملات', fv(x.vol, big))}{row('ارزش معاملات', big(x.val))}
+            {row('تعداد معاملات', fa(x.n))}{row('حجم معاملات', fv(x.vol))}{row('ارزش معاملات', short(x.val))}
             <div className="my-1 border-t border-line" />
-            {row('ارزش معاملات صندوق‌ها', big(x.fund))}{row('ارزش سهام + صندوق', big(x.all))}
+            {row('ارزش معاملات صندوق‌ها', short(x.fund))}{row('ارزش سهام + صندوق', short(x.all))}
           </div>
         </>
       )}
@@ -140,7 +139,7 @@ function Industries({ setSym }) {
               onClick={() => open(name)} className="group flex cursor-pointer items-center gap-2 rounded-2xl border border-line bg-surface2/25 dark:bg-card p-3 transition-colors hover:border-brand/40">
               <div className="min-w-0 flex-1">
                 <b className="block truncate text-sm">{name}</b>
-                <span className="text-[11px] text-muted">{inflow ? 'ورود' : 'خروج'} پول حقیقی: <b className={`num ${inflow ? 'text-up' : 'text-down'}`} dir="ltr">{big(Math.abs(flow))}</b></span>
+                <span className="text-[11px] text-muted">{inflow ? 'ورود' : 'خروج'} پول حقیقی: <b className={`num ${inflow ? 'text-up' : 'text-down'}`} dir="ltr">{short(Math.abs(flow))}</b></span>
               </div>
               <button onClick={(e) => { e.stopPropagation(); setSheet({ kind: 'op', name: 'صنعت ' + name }) }} title="نظرات" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{ic(Chat, 16)}</button>
               <button onClick={(e) => { e.stopPropagation(); open(name) }} title="نمودار" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{ic(Graph, 16)}</button>

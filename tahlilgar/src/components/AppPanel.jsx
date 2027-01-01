@@ -287,7 +287,7 @@ function SymbolPage({ x, nav }) {
         <ResponsiveContainer><LineChart data={x.spark}><YAxis hide domain={['dataMin', 'dataMax']} /><Line dataKey="v" dot={false} strokeWidth={2} stroke={x.c >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'} /></LineChart></ResponsiveContainer>
       </div>
       <div className="grid grid-cols-2 gap-2 text-sm">
-        {[['صنعت', x.ind], ['ارزش بازار', x.mc], ['حجم', fv(x.volN, () => x.vol)], ['P/E', x.pe ? fa(x.pe, 1) : '—']].map(([k, v]) => (
+        {[['صنعت', x.ind], ['ارزش بازار', x.mc], ['حجم', fv(x.volN)], ['P/E', x.pe ? fa(x.pe, 1) : '—']].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-surface2/40 p-3"><div className="text-xs text-muted">{k}</div><div className="num font-semibold">{v}</div></div>
         ))}
       </div>

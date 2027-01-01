@@ -10,7 +10,7 @@ import { COIN_ICONS, FLAGS, GOODS_ICONS, GOODS_FLAG } from '../data/icons'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { fa, SYMBOLS } from '../data/market'
-import { fp, fv, amt, firstRange } from '../data/display'
+import { fp, fv, amt, firstRange, short, tipDay } from '../data/display'
 import { useSort, SortHead } from './sort'
 import EmptyState from './Empty'
 
@@ -313,8 +313,6 @@ const IconBtn = ({ label, on, onClick, children }) => (
 )
 
 // Jalali yy/mm/dd for `back` days before today, for chart hover cards
-const jfmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })
-const tipDate = (back) => jfmt.format(new Date(Date.now() - back * 864e5))
 
 function ToolChart({ s, base, mode, initRange = mode === 'plain' ? firstRange({ '1d': '1w', '1w': '1w', '1m': '1m', '1y': '1y' }) : '6m', initType = 'line', noAdj, fill }) {
   const [r, setR] = useState(initRange), [type, setType] = useState(initType), [log, setLog] = useState(false), [adj, setAdj] = useState('adj'), [post, setPost] = useState(null), [text, setText] = useState('')
@@ -365,7 +363,7 @@ function ToolChart({ s, base, mode, initRange = mode === 'plain' ? firstRange({ 
             <XAxis dataKey="i" hide />
             <YAxis yAxisId="p" orientation="right" scale={log ? 'log' : 'linear'} domain={[lo * .97, hi * 1.02]} allowDataOverflow width={dp > 2 ? 84 : 64} tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} tickFormatter={nf} tickLine={false} axisLine={false} />
             <YAxis yAxisId="v" hide domain={[0, 400]} />
-            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => tipDate(n - 1 - d.i)} rows={(d) => [
+            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => tipDay(Date.now() - (n - 1 - d.i) * 864e5)} rows={(d) => [
               type === 'candle' ? ['آخرین', nf(d.c), '#2E62FF'] : ['قیمت', nf(d.v), '#2E62FF'],
               type === 'candle' && ['کمترین - بیشترین', `${nf(d.l)} - ${nf(d.h)}`],
               ['حجم', fv(d.vol * 96731 + (d.i * 7919) % 99991)],
@@ -756,13 +754,12 @@ function Rights() {
   )
 }
 
-const big = (v) => { const a = Math.abs(v); return a >= 1e9 ? `${fa(v / 1e9, 1)} B` : a >= 1e6 ? `${fa(v / 1e6, 1)} M` : fa(v) }
 function Holders() {
   const [sort, setSort] = useState('name'), [q, setQ] = useState(''), [help, setHelp] = useState(false), [open, setOpen] = useState(0)
   const items = useMemo(() => HOLD.filter(([s, , h]) => !q.trim() || s.includes(q.trim()) || h.includes(q.trim()) || (SYMBOLS.find((x) => x.s === s)?.n || '').includes(q.trim()))
     .sort((a, b) => (sort === 'name' ? a[0].localeCompare(b[0], 'fa') : sort === 'value' ? b[3] - a[3] : Math.abs(b[5]) - Math.abs(a[5])))
     .map(([s, m, h, val, vol, vp, oldV, oldP, newV, newP], i) => ({ key: 'ho' + s, s, m, h, val, vol, vp, oldV, oldP, newV, newP, base: 1500 + i * 2700, mode: 'plain', date: '۱۴۰۵/۰۹/۲۱',
-      info: [['سهامدار', h], ['ارزش معامله', big(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{fv(vol, big)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{fv(oldV, big)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{fv(newV, big)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
+      info: [['سهامدار', h], ['ارزش معامله', short(val)], ['حجم معامله', <span className={vol >= 0 ? 'text-up' : 'text-down'}>{fv(vol)} <span dir="ltr">({pctS(vp)})</span></span>], ['حجم قدیم', <>{fv(oldV)} <span className="text-xs text-muted">({fa(oldP, 3)}٪)</span></>], ['حجم جدید', <>{fv(newV)} <span className="text-xs text-muted">({fa(newP, 3)}٪)</span></>]] })), [sort, q])
   const helpBtn = useMemo(() => <button onClick={() => setHelp(true)} title="راهنما" aria-label="راهنما" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"><InfoSquare set="light" size={20} primaryColor="currentColor" /></button>, [])
   return (
     <>
@@ -778,8 +775,8 @@ function Holders() {
         <div className="mt-2.5 flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5">
             <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${x.vol >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{x.vol >= 0 ? 'خرید' : 'فروش'}</span>
-            <b className={`num text-sm ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{fv(Math.abs(x.vol), big)}</b>
-            <span className="num text-[11px] text-muted"><Sep />ارزش {big(x.val)}</span>
+            <b className={`num text-sm ${x.vol >= 0 ? 'text-up' : 'text-down'}`}>{fv(Math.abs(x.vol))}</b>
+            <span className="num text-[11px] text-muted"><Sep />ارزش {short(x.val)}</span>
           </span>
           <span className="num flex items-center gap-1 text-xs" dir="ltr">
             <span className="text-muted">{fa(x.oldP, 2)}٪</span>
@@ -1066,7 +1063,7 @@ function FundsTable({ t, sum }) {
             <span className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${x.lp >= 0 ? 'bg-up' : 'bg-down'}`} /><b>{x.s}</b></span>
             <span className="num text-center"><b className="text-xs">{fp(x.last)}</b> {fpc(x.lp)}</span>
             <span className="num text-center"><b className="text-xs">{fp(x.close)}</b> {fpc(x.cp)}</span>
-            <span className="num text-center">{x.nav ? <><b className="text-xs">{big(amt(x.nav))}</b> {fpc(x.bub)}</> : <span className="text-muted">-</span>}</span>
+            <span className="num text-center">{x.nav ? <><b className="text-xs">{short(amt(x.nav))}</b> {fpc(x.bub)}</> : <span className="text-muted">-</span>}</span>
             <span className="num text-center">{fpc(x.m1)} {fpc(x.y1)}</span>
           </div>
         ))}</div>

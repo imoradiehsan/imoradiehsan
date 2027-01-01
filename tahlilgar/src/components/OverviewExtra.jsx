@@ -8,12 +8,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createChart } from 'lightweight-charts'
 import { fa } from '../data/market'
-import { fp, fv } from '../data/display'
+import { fp, fv, short, tipTime } from '../data/display'
 
 function rnd(s) { let x = [...s].reduce((a, c) => a * 37 + c.charCodeAt(0), 11) % 2147483647; return () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646 }
 const css = (n) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim().replace(/ /g, ',')})`
 const cssa = (n, a) => css(n).replace('rgb(', 'rgba(').replace(')', `,${a})`)
-const big = (n) => n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 1) + ' K' : fa(n)
 
 // Text that doesn't fit its box scrolls back and forth (marquee); short text stays still
 export function Marquee({ children, className = '' }) {
@@ -99,7 +98,7 @@ export function Intraday({ sym, dark }) {
         <AnimatePresence>{tip && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
             className="pointer-events-none absolute z-10" style={{ left: tip.x > tip.w / 2 ? tip.x - 14 : tip.x + 14, top: 8, transform: tip.x > tip.w / 2 ? 'translateX(-100%)' : undefined }}>
-            <HoverCard title={new Date(tip.time * 1000).toISOString().slice(11, 16)} rows={(mode === 'شمعی'
+            <HoverCard title={tipTime(new Date(tip.time * 1000).toISOString().slice(11, 16))} rows={(mode === 'شمعی'
               ? [['اولین', tip.open], ['آخرین', tip.close], ['بیشترین', tip.high], ['کمترین', tip.low], ['حجم', tip.v]]
               : [['قیمت', tip.close, '#3C7CFF'], ['حجم', tip.v]]).map(([k, v, c]) => [k, k === 'حجم' ? fv(v) : fp(v), c])} />
           </motion.div>
@@ -140,7 +139,7 @@ export function RealLegal({ sym }) {
         ))}
         <div className="grid grid-cols-3 gap-2 text-center">
           {[['سرانه خرید حقیقی', perB], ['سرانه فروش حقیقی', perS], ['ورود پول حقیقی', money]].map(([t, v]) => (
-            <div key={t} className="rounded-xl border border-line bg-surface/60 p-3"><div className="text-[11px] text-muted">{t}</div><div className={`num mt-1.5 flex items-baseline justify-center gap-1 font-extrabold ${t.startsWith('ورود') ? (v >= 0 ? 'text-up' : 'text-down') : ''}`}><span className="text-[10px] font-normal text-muted">ریال</span><span dir="ltr">{v < 0 ? '−' : ''}{big(Math.abs(v))}</span></div></div>
+            <div key={t} className="rounded-xl border border-line bg-surface/60 p-3"><div className="text-[11px] text-muted">{t}</div><div className={`num mt-1.5 flex items-baseline justify-center gap-1 font-extrabold ${t.startsWith('ورود') ? (v >= 0 ? 'text-up' : 'text-down') : ''}`}><span className="text-[10px] font-normal text-muted">ریال</span><span dir="ltr">{v < 0 ? '−' : ''}{short(Math.abs(v))}</span></div></div>
           ))}
         </div>
         <div className="rounded-xl border border-line bg-surface/60 p-3">
