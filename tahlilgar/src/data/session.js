@@ -21,8 +21,6 @@ export const PLAN_KEYS = ['free', 'adfree', 'bronze', 'silver', 'gold', 'option'
 export const PLAN_NAMES = { free: 'رایگان', adfree: 'حذف تبلیغات', bronze: 'برنزی', silver: 'نقره‌ای', gold: 'طلایی', option: 'آپشن' }
 // card colour of each plan (deep enough for white text)
 export const PLAN_GRAD = { free: 'from-brand-dark to-brand-light', adfree: 'from-[#4E7530] to-[#82AE5C]', bronze: 'from-[#7A4E3B] to-[#B57F62]', silver: 'from-[#566070] to-[#939DAD]', gold: 'from-[#C9922E] to-[#F2C55C]', option: 'from-[#2E62FF] to-[#5BC0F8]' }
-// the same colours as an icon on white
-export const PLAN_INK = { adfree: 'text-[#4E7530]', bronze: 'text-[#8A5A43]', silver: 'text-[#566070]', gold: 'text-[#C08A1E]', option: 'text-[#2E62FF]' }
 // which plans a «برنزی، نقره‌ای یا طلایی» style text names
 const norm = (t) => t.replace(/\u200c/g, '')
 const plansIn = (t) => PLAN_KEYS.filter((k) => k !== 'free' && norm(t).includes(norm(PLAN_NAMES[k])))

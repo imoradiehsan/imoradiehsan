@@ -130,3 +130,9 @@ html.en-digits .num { font-feature-settings: "tnum"; }
   /* over the dark scrim white needs more tint, or it turns grey */
   :root:not(.dark) .glass.glass-drawer, :root:not(.dark) .glass[data-overlay] { background-color: rgb(255 255 255 / .9) !important; }
 }
+/* pulsing end point of the index chart */
+.live-dot { animation: live-in .3s .7s ease-out both; }
+.live-dot-ring { transform-box: fill-box; transform-origin: center; animation: live-pulse 1.8s ease-out infinite; }
+@keyframes live-in { from { opacity: 0; } }
+@keyframes live-pulse { from { transform: scale(1); opacity: .55; } 80%, to { transform: scale(3.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .live-dot-ring { animation: none; opacity: 0; } }
