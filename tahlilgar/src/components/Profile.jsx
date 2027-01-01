@@ -1,3 +1,4 @@
+import PlanRing, { tierOf } from './PlanRing'
 import { ico as _ico } from './Icon'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
@@ -19,9 +20,10 @@ let st = { chat: null, view: null, blocked: [], muted: [], me: { name: 'احسا
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
 
-const Avatar = ({ n, s = 40, img }) => (
+const Avatar_ = ({ n, s = 40, img }) => (
   <span style={{ width: s, height: s, fontSize: s * .38 }} className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${img || 'bg-gradient-to-br from-brand-light to-brand-dark'}`}>{n[0]}</span>
 )
+const Avatar = ({ n, s = 40, img, me: isMe }) => <PlanRing tier={tierOf(n, isMe || n === 'احسان مرادی')} size={s}><Avatar_ n={n} s={s} img={img} /></PlanRing>
 const openUser = (u) => (e) => { e?.stopPropagation(); window.dispatchEvent(new CustomEvent('open-user', { detail: u })) }
 const TONES = ['bg-gradient-to-br from-emerald-500 to-teal-700', 'bg-gradient-to-br from-amber-400 to-orange-600', 'bg-gradient-to-br from-pink-500 to-rose-700', 'bg-gradient-to-br from-violet-500 to-indigo-700', 'bg-surface2 !text-muted']
 
