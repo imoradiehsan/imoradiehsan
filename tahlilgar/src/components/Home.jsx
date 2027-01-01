@@ -315,6 +315,40 @@ function Ideas() {
 }
 
 
+// ---- how many symbols are up, flat and down; hovering a part puts it in focus ----
+function Breadth({ up, flat, down, buyQ, sellQ }) {
+  const all = up + flat + down, [hot, setHot] = useState(null)
+  const parts = [['up', 'مثبت', up, 'bg-gradient-to-l from-up to-up/70', 'text-up', 'bg-up'], ['flat', 'بدون تغییر', flat, 'bg-muted/50', 'text-ink', 'bg-muted/60'], ['down', 'منفی', down, 'bg-gradient-to-r from-down to-down/70', 'text-down', 'bg-down']]
+  const pc = (v) => Math.round(v / all * 100)
+  const cur = parts.find((x) => x[0] === hot) || (up >= down ? parts[0] : parts[2])
+  const dim = (k) => (hot && hot !== k ? 'opacity-35' : '')
+  const on = (k) => ({ onMouseEnter: () => setHot(k), onMouseLeave: () => setHot(null) })
+  const q = buyQ / (buyQ + sellQ) * 100
+  return (
+    <>
+      <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">وضعیت نمادها</h3><span className="num text-[11px] text-muted">{fa(all)} نماد</span></div>
+      <div className="flex items-baseline gap-1.5"><b className={`num text-lg ${cur[4]}`}>{fa(pc(cur[2]))}٪</b><span className="text-xs text-muted">نمادها {cur[1]}{cur[0] === 'flat' ? '' : ' هستند'}</span></div>
+      <div className="mt-3 flex h-3 gap-1">
+        {parts.map(([k, , v, bg], i) => (
+          <span key={k} {...on(k)} style={{ flex: `${v} 1 0%` }} className={`relative transition-opacity duration-200 before:absolute before:-inset-y-2 before:inset-x-0 ${dim(k)}`}>
+            <motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ delay: .1 + i * .12, duration: .6, ease: [.22, 1, .36, 1] }} style={{ transformOrigin: 'right' }} className={`absolute inset-0 rounded-full ${bg}`} />
+          </span>))}
+      </div>
+      <div className="mt-3 grid grid-cols-3">
+        {parts.map(([k, t, v, , tx, dot], i) => (
+          <div key={k} {...on(k)} className={`transition-opacity duration-200 ${dim(k)} ${i === 1 ? 'text-center' : i === 2 ? 'text-left' : ''}`}>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] text-muted"><i className={`h-2 w-2 rounded-full ${dot}`} />{t}</span>
+            <b className={`num block text-sm ${tx}`}>{fa(v)}</b>
+          </div>))}
+      </div>
+      <div className="mt-3 border-t border-line pt-3">
+        <div className="flex items-center justify-between text-xs"><span className="text-muted">صف خرید <b className="num mr-1 text-sm text-up">{fa(buyQ)}</b></span><span className="text-muted">صف فروش <b className="num mr-1 text-sm text-down">{fa(sellQ)}</b></span></div>
+        <div className="mt-2 flex h-1.5 gap-1"><i style={{ width: `${q}%` }} className="rounded-full bg-up/80" /><i className="flex-1 rounded-full bg-down/80" /></div>
+      </div>
+    </>
+  )
+}
+
 // ---- market status (Tehran: Sat–Wed, 09:00–12:30) ----
 const DAYS = ['یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه']
 const OPEN_M = 9 * 60, CLOSE_M = 12 * 60 + 30
@@ -487,36 +521,24 @@ export default function MarketHome({ openSym }) {
         <motion.div {...rise(1)}><IndexChart /></motion.div>
 
         <div className="grid gap-3 lg:grid-cols-2">
-          {/* breadth */}
-          <motion.div {...rise(5)} className={`${card} p-4`}>
-            <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">وضعیت نمادها</h3><span className="num text-[11px] text-muted">{fa(up + down + flat)} نماد</span></div>
-            <div className="flex h-2.5 overflow-hidden rounded-full bg-surface2">
-              <motion.span initial={{ width: 0 }} animate={{ width: `${up / (up + down + flat) * 100}%` }} transition={{ duration: .6 }} className="bg-up" />
-              <motion.span initial={{ width: 0 }} animate={{ width: `${flat / (up + down + flat) * 100}%` }} transition={{ duration: .6 }} className="bg-muted/40" />
-              <motion.span initial={{ width: 0 }} animate={{ width: `${down / (up + down + flat) * 100}%` }} transition={{ duration: .6 }} className="bg-down" />
-            </div>
-            <div className="mt-2 flex justify-between text-[11px]"><span className="text-up">مثبت <b className="num">{fa(up)}</b></span><span className="text-muted">بدون تغییر <b className="num">{fa(flat)}</b></span><span className="text-down">منفی <b className="num">{fa(down)}</b></span></div>
-            <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl bg-up/10 p-3"><span className="text-muted">صف خرید</span><b className="num mt-1 block text-base text-up">{fa(64)} نماد</b></div>
-              <div className="rounded-xl bg-down/10 p-3"><span className="text-muted">صف فروش</span><b className="num mt-1 block text-base text-down">{fa(23)} نماد</b></div>
-            </div>
-          </motion.div>
+          <motion.div {...rise(5)} className={`${card} p-4`}><Breadth up={up} flat={flat} down={down} buyQ={64} sellQ={23} /></motion.div>
           {/* real money */}
           <motion.button {...rise(6)} data-feat="trend" onClick={() => go('trend')} className={`${card} group p-4 text-right transition-colors hover:border-brand/40`}>
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">ورود پول حقیقی</h3><span className="text-[11px] text-muted transition-colors group-hover:text-brand-light">۵ روز اخیر</span></div>
             <b className="num text-lg text-up">+<CountUp to={842} /> <span className="text-xs font-medium">میلیارد تومان</span></b>
-            <div className="mt-3 flex h-24 items-center gap-3">
-              {FLOW.map(([d, v], i) => (
-                <div key={d} className="flex h-full flex-1 flex-col items-center gap-1">
+            <div className="mt-3 flex h-[132px] items-stretch">
+              {FLOW.map(([d, v], i) => { const last = i === FLOW.length - 1, pos = v >= 0; return (
+                <div key={d} className={`group/b flex flex-1 flex-col items-center rounded-xl pb-1 transition-colors hover:bg-surface2/60 ${last ? 'bg-surface2/50' : ''}`}>
                   <div className="relative w-full flex-1">
-                    <motion.span initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: .2 + i * .06, duration: .4 }}
-                      style={{ height: `${Math.abs(v) / maxF * 50}%`, [v >= 0 ? 'bottom' : 'top']: '50%', transformOrigin: v >= 0 ? 'bottom' : 'top' }}
-                      className={`absolute inset-x-1 rounded-md ${v >= 0 ? 'bg-up/80' : 'bg-down/80'}`} />
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
+                    <span className="absolute inset-x-0 top-[66%] h-px bg-line" />
+                    <motion.span initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ delay: .15 + i * .07, duration: .55, ease: [.22, 1, .36, 1] }}
+                      style={{ height: `${Math.max(3, Math.abs(v) / maxF * 44)}%`, [pos ? 'bottom' : 'top']: pos ? '34%' : '66%', transformOrigin: pos ? 'bottom' : 'top' }}
+                      className={`absolute left-[calc(50%-10px)] w-5 transition-opacity ${last ? '' : 'opacity-60 group-hover/b:opacity-100'} ${pos ? 'rounded-t-md bg-gradient-to-t from-up/50 to-up' : 'rounded-b-md bg-gradient-to-b from-down/50 to-down'}`} />
+                    <span dir="ltr" style={pos ? { bottom: `calc(34% + ${Math.max(3, Math.abs(v) / maxF * 44)}% + 3px)` } : { bottom: 'calc(34% + 3px)' }}
+                      className={`num absolute inset-x-0 text-center text-[10px] font-bold ${pos ? 'text-up' : 'text-down'}`}>{pos ? '+' : '−'}{fa(Math.abs(v))}</span>
                   </div>
-                  <span className={`text-[10px] ${i === FLOW.length - 1 ? 'font-bold text-ink' : 'text-muted'}`}>{d}</span>
-                </div>
-              ))}
+                  <span className={`text-[10px] ${last ? 'font-bold text-ink' : 'text-muted'}`}>{d}</span>
+                </div>) })}
             </div>
           </motion.button>
         </div>
