@@ -1,5 +1,6 @@
 // داده‌های نمونه صفحه نماد (قطعی برای هر نماد)
 import { fa, orderBook, SYMBOLS } from './market'
+import { fv } from './display'
 
 function rnd(s) { let x = [...s].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483647; return () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646 }
 const short = (n) => n >= 1e12 ? fa(n / 1e12, 1) + ' همت' : n >= 1e9 ? fa(n / 1e9, 1) + ' میلیارد' : n >= 1e6 ? fa(n / 1e6, 1) + ' م' : n >= 1e3 ? fa(n / 1e3, 1) + ' هزار' : fa(n)
@@ -10,10 +11,10 @@ export function symbolData(x) {
   const low = Math.round(Math.min(x.p, prev) * (1 - r() * 0.02)), high = Math.round(Math.max(x.p, prev) * (1 + r() * 0.015))
   const vol = Math.round((40 + r() * 200) * 1e6)
   return {
-    market: x.ind === 'بانک‌ها' || r() > .4 ? 'بورس' : 'فرابورس',
+    vol, market: x.ind === 'بانک‌ها' || r() > .4 ? 'بورس' : 'فرابورس',
     prev, low, high, open: Math.round(prev * (1 + (r() - .5) * .01)),
     limLo: Math.round(prev * 0.97), limHi: Math.round(prev * 1.03),
-    stats: [['حجم معاملات', short(vol)], ['تعداد معاملات', fa(Math.round(1500 + r() * 6000))], ['ارزش معاملات', short(vol * x.p)], ['حجم مبنا', short(Math.round(r() * 3e6) + 1)], ['میانگین حجم ۱ ماهه', short(Math.round(vol * (0.8 + r())))]],
+    stats: [['حجم معاملات', fv(vol, short)], ['تعداد معاملات', fa(Math.round(1500 + r() * 6000))], ['ارزش معاملات', short(vol * x.p)], ['حجم مبنا', fv(Math.round(r() * 3e6) + 1, short)], ['میانگین حجم ۱ ماهه', fv(Math.round(vol * (0.8 + r())), short)]],
     book: orderBook(x.p),
     real: { buyPct: Math.round(45 + x.c * 5 + r() * 10), sellPct: Math.round(55 - x.c * 4 + r() * 10), power: +(0.6 + r() * 1.4 + x.c / 10).toFixed(2), money: Math.round((x.c * 40 + (r() - .4) * 80)) },
     fundamentals: [['EPS', fa(Math.round(x.p / (x.pe || 12)))], ['P/E', x.pe ? fa(x.pe, 2) : '—'], ['P/E گروه', fa(6 + r() * 5, 2)], ['P/S', fa(0.8 + r() * 3, 2)], ['P/NAV', fa(0.6 + r() * 1.5, 2)], ['سهام شناور', fa(Math.round(15 + r() * 25)) + '٪'], ['تعداد سهام', short(Math.round((2 + r() * 90) * 1e9))], ['ارزش بازار', x.mc]],

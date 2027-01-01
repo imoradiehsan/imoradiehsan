@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Segment from './Segment'
 import { useMe } from '../data/me'
 import Avatar from './Avatar'
@@ -12,6 +13,7 @@ import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Category, Graph, Activity, Filter, Discovery, Notification, Chat, Paper, Swap, TimeCircle, People, Document, ChevronLeft, Show, Work, Calendar } from 'react-iconly'
 import { fa, SYMBOLS } from '../data/market'
+import { fp, fv, unitName } from '../data/display'
 import { NEWS, TOOLS, CAP, CRYPTO, FOREX, GOODS, AGM, CoinIcon, PairIcon, Disc, goodsSvg } from './Tools'
 import { ChartTip } from './Tooltip'
 import { menuIco } from './SitePanel'
@@ -217,7 +219,7 @@ function IndexChart() {
 const GTABS = [['fx', 'ارز و طلا'], ['crypto', 'کریپتو'], ['forex', 'فارکس']]
 const gRows = (k) => k === 'crypto' ? CRYPTO.slice(0, 6).map(([s, n, p, , c]) => ({ k: s, icon: <CoinIcon s={s} size={28} />, t: s, sub: n, p, f: (v) => '$' + fa(v, p < 10 ? 4 : 2), c, go: 't:crypto' }))
   : k === 'forex' ? FOREX.slice(0, 6).map(([s, p, , c]) => ({ k: s, icon: <PairIcon s={s} size={28} />, t: s.slice(0, 3) + '/' + s.slice(3), sub: 'فارکس', p, f: (v) => fa(v, 4), c, go: 't:crypto' }))
-  : [...GOODS.cur.slice(0, 2), ...GOODS.coin.slice(0, 2), ...GOODS.gold.slice(0, 2)].map(([n, p, , c]) => ({ k: n, icon: goodsSvg(n) ? <Disc svg={goodsSvg(n)} size={28} /> : <span className="h-7 w-7 rounded-full bg-surface2" />, t: n, sub: 'ریال', p: p / 10, f: (v) => fa(Math.round(v)), c, go: 't:fx' }))
+  : [...GOODS.cur.slice(0, 2), ...GOODS.coin.slice(0, 2), ...GOODS.gold.slice(0, 2)].map(([n, p, , c]) => ({ k: n, icon: goodsSvg(n) ? <Disc svg={goodsSvg(n)} size={28} /> : <span className="h-7 w-7 rounded-full bg-surface2" />, t: n, sub: unitName(), p, f: (v) => fp(Math.round(v)), c, go: 't:fx' }))
 function Global() {
   const [k, setK] = useState('fx')
   const rows = useMemo(() => gRows(k), [k]), t = useTick()
@@ -261,7 +263,7 @@ function Heat({ openSym }) {
 // ---- upcoming events ----
 const EVENTS = [
   ...AGM.slice(0, 4).map(([s, , d, t, ag]) => { return { s, d, t: 'مجمع ' + t, sub: ag, c: 'bg-brand', tone: 'from-brand-light to-brand-dark', ring: 'ring-brand/30', go: 't:agm' } }),
-  ...CAP.slice(0, 2).map(([s, n, pc]) => ({ s, d: '۰۹/۲۴', t: 'افزایش سرمایه', sub: n + ' · ' + fa(pc) + ' مرحله', c: 'bg-up', tone: 'from-emerald-400 to-emerald-600', ring: 'ring-up/30', go: 't:capital' })),
+  ...CAP.slice(0, 2).map(([s, n, pc]) => ({ s, d: '۰۹/۲۴', t: 'افزایش سرمایه', sub: n + ' | ' + fa(pc) + ' مرحله', c: 'bg-up', tone: 'from-emerald-400 to-emerald-600', ring: 'ring-up/30', go: 't:capital' })),
 ].sort((a, b) => a.d.localeCompare(b.d))
 function Events() {
   return (
@@ -297,13 +299,13 @@ function Ideas() {
           <motion.button key={s} whileHover={{ y: -3 }} onClick={() => go('social')} className={`${card} group overflow-hidden text-right transition-colors hover:border-brand/40`}>
             <div className="relative aspect-[16/10] overflow-hidden bg-[#0d1117]">
               <AnalysisShot seed={i * 7 + 3} up={d > 0} />
-              <span className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${d > 0 ? 'bg-up' : 'bg-down'}`}>{s} · {d > 0 ? 'خرید' : 'فروش'}</span>
+              <span className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${d > 0 ? 'bg-up' : 'bg-down'}`}>{s}<Sep />{d > 0 ? 'خرید' : 'فروش'}</span>
             </div>
             <div className="p-3">
               <b className="line-clamp-2 h-10 text-xs leading-5 transition-colors group-hover:text-brand-light">{t}</b>
               <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
                 <span className="flex items-center gap-1.5"><Avatar name={u} size={24} />{u}</span>
-                <span className="num">♥ {fa(likes)} · {when}</span>
+                <span className="num">♥ {fa(likes)}<Sep />{when}</span>
               </div>
             </div>
           </motion.button>
@@ -374,7 +376,7 @@ export function MarketStatus() {
   return (
     <div className="relative" onMouseEnter={() => setOn(true)} onMouseLeave={() => setOn(false)}>
       <button onClick={() => setOn((v) => !v)} className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${tone[1]}`}>
-        <span className={`h-2 w-2 rounded-full ${tone[2]}`} />{open ? `بازار باز است · تا ${hm(CLOSE_M)}` : title}
+        <span className={`h-2 w-2 rounded-full ${tone[2]}`} />{open ? `بازار باز است | تا ${hm(CLOSE_M)}` : title}
       </button>
       <AnimatePresence>{on && (
         <Floating gap={8} onClose={() => setOn(false)} className="w-80 rounded-2xl border border-line bg-surface p-4 shadow-2xl">
@@ -397,7 +399,7 @@ export function MarketStatus() {
               <div className="num relative mt-2 flex h-4 justify-between text-[10px] text-muted"><span>۰۰:۰۰</span>{today && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${(OPEN_M + CLOSE_M) / 28.8}%` }}>{hm(OPEN_M)} – {hm(CLOSE_M)}</span>}<span>۲۴:۰۰</span></div>
             </div>
           </div>
-          <p className="mt-3 text-center text-[10px] text-muted">ساعت معاملات: شنبه تا چهارشنبه · به وقت تهران</p>
+          <p className="mt-3 text-center text-[10px] text-muted">ساعت معاملات: شنبه تا چهارشنبه، به وقت تهران</p>
         </Floating>
       )}</AnimatePresence>
     </div>
@@ -561,7 +563,7 @@ export default function MarketHome({ openSym }) {
                 <button key={x.s} onClick={() => openSym(x)} className="group flex w-full items-center gap-3 py-2.5 text-right">
                   <span className="min-w-0 flex-1"><b className="block text-sm transition-colors group-hover:text-brand-light">{x.s}</b><span className="block truncate text-[11px] text-muted">{x.n}</span></span>
                   <span className={`hidden w-20 sm:block ${x.c >= 0 ? 'text-up' : 'text-down'}`}><Spark data={x.spark.map((p) => p.v)} up={x.c >= 0} /></span>
-                  <span className="w-20 text-left"><b className="num block text-sm">{fa(x.p)}</b><span className="text-[11px]">{mv === 'vol' ? <span className="num text-muted">{x.vol}</span> : pct(x.c)}</span></span>
+                  <span className="w-20 text-left"><b className="num block text-sm">{fp(x.p)}</b><span className="text-[11px]">{mv === 'vol' ? <span className="num text-muted">{fv(x.volN, () => x.vol)}</span> : pct(x.c)}</span></span>
                 </button>
               ))}
             </div>
@@ -601,14 +603,14 @@ export default function MarketHome({ openSym }) {
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">آخرین اخبار</h3><button onClick={() => go('t:news')} className="flex items-center text-[11px] text-muted hover:text-brand-light">همه اخبار<ChevronLeft set="light" size={14} primaryColor="currentColor" /></button></div>
             <div className="flex flex-1 flex-col justify-between divide-y divide-line">
               <button onClick={() => go('t:news')} className="group block w-full pb-3 text-right">
-                <span className="mb-1.5 flex items-center gap-2"><span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">خبر برتر</span><span className="num text-[10px] text-muted">{NEWS[0].src} · {NEWS[0].h}</span></span>
+                <span className="mb-1.5 flex items-center gap-2"><span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-light">خبر برتر</span><span className="num text-[10px] text-muted">{NEWS[0].src}<Sep />{NEWS[0].h}</span></span>
                 <b className="line-clamp-2 text-sm leading-6 transition-colors group-hover:text-brand-light">{NEWS[0].t}</b>
                 <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted">{NEWS[0].body}</p>
               </button>
               {NEWS.slice(1, 5).map((n) => (
                 <button key={n.key} onClick={() => go('t:news')} className="group block w-full py-2.5 text-right">
                   <b className="line-clamp-1 text-xs leading-6 transition-colors group-hover:text-brand-light">{n.t}</b>
-                  <span className="num text-[10px] text-muted">{n.src} · {n.h}</span>
+                  <span className="num text-[10px] text-muted">{n.src}<Sep />{n.h}</span>
                 </button>
               ))}
             </div>

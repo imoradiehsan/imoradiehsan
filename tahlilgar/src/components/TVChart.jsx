@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import { toast } from './Toast'
 import GL from './glyphs'
 // چارت مبتنی بر Lightweight Charts (کتابخانه متن‌باز TradingView، Apache-2.0)
@@ -8,11 +9,14 @@ import { createChart, CrosshairMode, LineStyle } from 'lightweight-charts'
 import Floating from './Floating'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fa } from '../data/market'
+import { fp as rialPrice, firstRange } from '../data/display'
 
 const INTERVALS = [
   { k: '15m', t: '۱۵ دقیقه', sec: 900 }, { k: '1h', t: '۱ ساعت', sec: 3600 }, { k: '4h', t: '۴ ساعت', sec: 14400 },
   { k: '1D', t: 'روزانه', sec: 86400 }, { k: '1W', t: 'هفتگی', sec: 604800 },
 ]
+// first interval and number of candles for each default range
+const TV_FIRST = { '1d': ['15m', 26], '1w': ['1h', 40], '1m': ['1D', 30], '1y': ['1D', 250] }
 const TYPES = [
   { k: 'candle', t: 'شمعی' }, { k: 'hollow', t: 'شمعی توخالی' }, { k: 'bar', t: 'میله‌ای (OHLC)' },
   { k: 'line', t: 'خطی' }, { k: 'area', t: 'ناحیه‌ای' }, { k: 'baseline', t: 'خط مبنا' },
@@ -67,9 +71,11 @@ function Menu({ label, open, setOpen, children, w = 'w-52' }) {
   )
 }
 
-export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
+export default function TVChart({ sym, dark, technical = false, dp = 0, rial = false }) {
   const wrap = useRef(null), host = useRef(null), chart = useRef(null), main = useRef(null), extra = useRef([]), hlines = useRef([])
-  const [interval, setInterval_] = useState('1D')
+  const fpx = (v) => (rial ? rialPrice(v, dp) : fa(v, dp))   // share prices follow the chosen unit; an index or a coin keeps its own
+  const first = useRef(rial ? firstRange(TV_FIRST) : ['1D', 120])
+  const [interval, setInterval_] = useState(first.current[0])
   const [type, setType] = useState('candle')
   const [inds, setInds] = useState(['vol', 'ma20'])
   const [menu, setMenu] = useState(null)
@@ -97,7 +103,7 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: .08, bottom: .22 } },
       timeScale: { borderVisible: false, rightOffset: 6, barSpacing: 8, timeVisible: true },
-      localization: { priceFormatter: (p) => fa(p, dp), timeFormatter: (t) => faDate(t, true) },
+      localization: { priceFormatter: fpx, timeFormatter: (t) => faDate(t, true) },
     })
     chart.current = c
     setReady(true)
@@ -165,7 +171,7 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
       setLegend({ ...bars[i], prev: bars[Math.max(0, i - 1)].close })
     }
     c.subscribeCrosshairMove(onMove)
-    c.timeScale().setVisibleLogicalRange({ from: bars.length - 120, to: bars.length + 6 })
+    c.timeScale().setVisibleLogicalRange({ from: bars.length - (interval === first.current[0] ? first.current[1] : 120), to: bars.length + 6 })
     setTick((x) => x + 1)
     return () => c.unsubscribeCrosshairMove(onMove)
   }, [bars, type, inds, dark])
@@ -208,13 +214,13 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
     if (d.type === 'rect') return <rect key={k} x={Math.min(A.x, B.x)} y={Math.min(A.y, B.y)} width={Math.abs(B.x - A.x)} height={Math.abs(B.y - A.y)} fill="rgba(60,124,255,.12)" stroke={col} strokeWidth="1.5" />
     if (d.type === 'fib') {
       const x1 = Math.min(A.x, B.x), x2 = Math.max(A.x, B.x)
-      return <g key={k}>{FIB.map((f, i) => { const price = d.b.price + (d.a.price - d.b.price) * f, y = main.current.priceToCoordinate(price); const cols = [css('down'), '#f59e0b', css('up'), '#3C7CFF', '#22d3ee', '#a855f7', '#94a3b8']; return y == null ? null : <g key={f}><rect x={x1} y={y} width={x2 - x1} height={i < FIB.length - 1 ? Math.max(0, (main.current.priceToCoordinate(d.b.price + (d.a.price - d.b.price) * FIB[i + 1]) ?? y) - y) : 0} fill={cols[i]} opacity=".07" /><line x1={x1} x2={x2} y1={y} y2={y} stroke={cols[i]} strokeWidth="1" /><text x={x1 + 4} y={y - 3} fontSize="10" fill={cols[i]}>{f} ({fa(price)})</text></g> })}</g>
+      return <g key={k}>{FIB.map((f, i) => { const price = d.b.price + (d.a.price - d.b.price) * f, y = main.current.priceToCoordinate(price); const cols = [css('down'), '#f59e0b', css('up'), '#3C7CFF', '#22d3ee', '#a855f7', '#94a3b8']; return y == null ? null : <g key={f}><rect x={x1} y={y} width={x2 - x1} height={i < FIB.length - 1 ? Math.max(0, (main.current.priceToCoordinate(d.b.price + (d.a.price - d.b.price) * FIB[i + 1]) ?? y) - y) : 0} fill={cols[i]} opacity=".07" /><line x1={x1} x2={x2} y1={y} y2={y} stroke={cols[i]} strokeWidth="1" /><text x={x1 + 4} y={y - 3} fontSize="10" fill={cols[i]}>{f} ({fpx(price)})</text></g> })}</g>
     }
     if (d.type === 'measure') {
       const pct = ((d.b.price - d.a.price) / d.a.price) * 100, bars_ = d.b.logical - d.a.logical, upm = pct >= 0
       const fill = upm ? cssa('up', .15) : cssa('down', .15), st = upm ? css('up') : css('down')
       return <g key={k}><rect x={Math.min(A.x, B.x)} y={Math.min(A.y, B.y)} width={Math.abs(B.x - A.x)} height={Math.abs(B.y - A.y)} fill={fill} stroke={st} />
-        <foreignObject x={(A.x + B.x) / 2 - 70} y={Math.max(A.y, B.y) + 6} width="140" height="44"><div dir="rtl" style={{ background: st, color: '#fff', borderRadius: 8, fontSize: 11, padding: '4px 6px', textAlign: 'center', lineHeight: 1.5 }}>{fa(d.b.price - d.a.price)} ({upm ? '+' : '−'}{fa(Math.abs(pct), 2)}٪)<br />{fa(Math.abs(bars_))} کندل</div></foreignObject></g>
+        <foreignObject x={(A.x + B.x) / 2 - 70} y={Math.max(A.y, B.y) + 6} width="140" height="44"><div dir="rtl" style={{ background: st, color: '#fff', borderRadius: 8, fontSize: 11, padding: '4px 6px', textAlign: 'center', lineHeight: 1.5 }}>{fpx(d.b.price - d.a.price)} ({upm ? '+' : '−'}{fa(Math.abs(pct), 2)}٪)<br />{fa(Math.abs(bars_))} کندل</div></foreignObject></g>
     }
   }
 
@@ -264,20 +270,20 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
           {legend && (
             <div className="pointer-events-none absolute left-3 top-2 z-10 space-y-0.5 text-[11px]" dir="ltr">
               <div className="flex flex-wrap items-center gap-x-2">
-                <b className="text-ink">{sym.s} · {INTERVALS.find((x) => x.k === interval).t}</b>
-                {[['O', legend.open], ['H', legend.high], ['L', legend.low], ['C', legend.close]].map(([k, v]) => <span key={k} className="text-muted">{k}<b className={`num ml-0.5 ${legendCol}`}>{fa(v, dp)}</b></span>)}
-                <b className={`num ${legendCol}`}>{chg >= 0 ? '+' : '−'}{fa(Math.abs(chg), dp)} ({chg >= 0 ? '+' : '−'}{fa(Math.abs(chg / legend.prev * 100), 2)}٪)</b>
+                <b className="text-ink">{sym.s}<Sep />{INTERVALS.find((x) => x.k === interval).t}</b>
+                {[['O', legend.open], ['H', legend.high], ['L', legend.low], ['C', legend.close]].map(([k, v]) => <span key={k} className="text-muted">{k}<b className={`num ml-0.5 ${legendCol}`}>{fpx(v)}</b></span>)}
+                <b className={`num ${legendCol}`}>{chg >= 0 ? '+' : '−'}{fpx(Math.abs(chg))} ({chg >= 0 ? '+' : '−'}{fa(Math.abs(chg / legend.prev * 100), 2)}٪)</b>
               </div>
               {INDICATORS.filter((x) => inds.includes(x.k)).map((x) => <div key={x.k} className="text-muted"><i className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ background: x.c || '#94a3b8' }} />{x.d}</div>)}
             </div>
           )}
-          {tool !== 'cursor' && <div className="pointer-events-none absolute bottom-10 left-1/2 z-10 -translate-x-1/2 rounded-full bg-brand px-3 py-1 text-xs text-white shadow-glow" dir="rtl">{pending ? 'نقطه دوم را انتخاب کنید · کلیک راست برای لغو' : `${TOOLS.find((x) => x.k === tool).t}: روی چارت کلیک کنید`}</div>}
+          {tool !== 'cursor' && <div className="pointer-events-none absolute bottom-10 left-1/2 z-10 -translate-x-1/2 rounded-full bg-brand px-3 py-1 text-xs text-white shadow-glow" dir="rtl">{pending ? 'نقطه دوم را انتخاب کنید، کلیک راست برای لغو' : `${TOOLS.find((x) => x.k === tool).t}: روی چارت کلیک کنید`}</div>}
         </div>
 
         {osc && ready && <OscPane key={osc + sym.s + interval} kind={osc} setKind={setOsc} bars={bars} mainChart={chart} dark={dark} />}
         {technical && (
           <div className="flex h-11 shrink-0 items-center justify-between border-t border-line/70 px-3 text-xs text-muted">
-            <span>{sym.s} · {INTERVALS.find((x) => x.k === interval).t}</span>
+            <span>{sym.s}<Sep />{INTERVALS.find((x) => x.k === interval).t}</span>
             <div className="flex items-center gap-1">
               {!osc && <button onClick={() => setOsc('adx')} className="btn !h-7">+ اسیلاتور</button>}
               <button onClick={() => setLog(!log)} className={`btn !h-7 ${log ? 'btn-on' : ''}`} dir="ltr">log</button>

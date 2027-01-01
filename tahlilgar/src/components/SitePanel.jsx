@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Swap from './Swap'
 import Segment from './Segment'
 import { useMe } from '../data/me'
@@ -38,13 +39,16 @@ import Opinions from './Social'
 import { Intraday, RealLegal, Returns, Compare, Poll, Marquee } from './OverviewExtra'
 import { Change } from './Count'
 import { fa, SYMBOLS } from '../data/market'
+import { fp, fv, amt, isRial, firstRange, DAILY } from '../data/display'
+import { useLive } from '../data/live'
+import LivePrice from './LivePrice'
 import { symbolData } from '../data/symbol'
 import EmptyState from './Empty'
 import MarketHome from './Home'
 import SearchBox from './Search'
 import { GateCard, FeatureLanding } from './Gate'
 import { currentPlan } from './Subscription'
-import { PLAN_DAYS, RENEW_DAYS, setPlanDays, useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan, planBlocked, PLAN_KEYS, PLAN_NAMES, PLAN_GRAD } from '../data/session'
+import { RENEW_DAYS, useSession, NEED_AUTH, NEED_PLAN, needPlan, planBlocked, PLAN_NAMES, PLAN_GRAD } from '../data/session'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
@@ -321,7 +325,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <div className="flex items-center gap-3 justify-self-end">
         {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
-          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-10 w-10 place-items-center rounded-full"><Avatar me size={40} />{newMsgs > 0 && <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}</button>
+          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری، ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-10 w-10 place-items-center rounded-full"><Avatar me size={40} />{newMsgs > 0 && <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}</button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 scroll-y max-h-[calc(100vh-64px)] w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
@@ -329,7 +333,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <PlanBackdrop crown={84} crownClass="-bottom-5 left-16" />
                 <div className="relative flex items-center gap-2.5">
                   <span className="shrink-0 rounded-full ring-2 ring-white/40"><Avatar me size={48} /></span>
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">{mine.name}</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">{mine.name}</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<Sep /><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white px-3 py-1 text-xs font-bold text-[#15171C] transition-colors hover:bg-white/85">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
                 {sess.plan !== 'free' && <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-black/25"><i className="mr-auto block h-full rounded-full bg-white" style={{ width: `${Math.max(3, Math.min(100, sess.days / 90 * 100))}%` }} /></div>}
@@ -354,11 +358,6 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                   </button>
                 ))}</div>))}
               <div className="my-2 border-t border-line" />
-              <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (بعداً حذف می‌شود)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
-                <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div>
-                <div className="mt-1.5 grid grid-cols-4 gap-1">{[[PLAN_DAYS, 'عادی'], [5, '۵ روز مانده'], [1, 'روز آخر'], [0, 'تمام‌شده']].map(([n, t]) => { const on = n ? sess.plan !== 'free' && sess.days === n : !!sess.ended; return (
-                <button key={n} onClick={() => setPlanDays(n)} className={`h-7 whitespace-nowrap rounded-lg border text-[10px] transition-colors ${on ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{t}</button>) })}</div></div>
-              <div className="my-2 border-t border-line" />
               <button onClick={() => { setMenu(null); setDlg('logout') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL.logout} /></svg>خروج از حساب کاربری</button>
             </motion.div>
           )}</AnimatePresence>
@@ -378,7 +377,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             {/* same row as every page's breadcrumb: 48px tall, text centered */}
             <div className="flex h-12 items-center gap-1.5 text-xs text-muted">
               <button onClick={() => setPage('home')} className="hover:text-brand-light">بازار</button><span>/</span><button onClick={() => openIndustry?.(sym.ind)} title={`صنعت ${sym.ind}`} className="hover:text-brand-light">{sym.ind}</button><span>/</span><b className="text-ink">{sym.s}</b>
-              <span className="mr-auto flex items-center gap-1.5"><Clock /> · ۱۴۰۵/۰۷/۲۴</span>
+              <span className="mr-auto flex items-center gap-1.5"><Clock /><Sep />۱۴۰۵/۰۷/۲۴</span>
               <i className="mx-1 h-5 w-px bg-line" /><div className="flex items-center gap-1">
                   {SYMBOLS.some((x) => x.s === sym.s) && <WatchStar s={sym.s} />}
                   <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 20)}</button>
@@ -390,10 +389,9 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div className="flex items-center gap-3">
                 {sym.pair ? <span className="grid h-14 w-14 shrink-0 place-items-center"><PairIcon s={sym.pair} size={52} /></span> : sym.disc ? <span className="grid h-14 w-14 shrink-0 place-items-center"><Disc svg={sym.disc} size={52} /></span> : sym.img ? <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow ring-1 ring-line"><img src={sym.img} alt="" className="h-full w-full object-cover" /></span> : <SymTile s={sym.s} />}
                 <div>
-                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold" dir="auto">{sym.s}</h1><span className="text-[11px] text-muted"><b className="text-ink">{sym.n}</b> · {sym.mk || d.market}</span></div>
+                  <div className="flex items-center gap-2"><h1 className="text-2xl font-extrabold" dir="auto">{sym.s}</h1><span className="text-[11px] text-muted"><b className="text-ink">{sym.n}</b><Sep />{sym.mk || d.market}</span></div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className={`num text-xl font-extrabold ${chg >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{fa(sym.p, sym.dp || 0)}</span>
-                    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-bold ${chg >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{chg >= 0 ? '▲' : '▼'} {chg >= 0 ? '+' : '−'}{fa(Math.abs(chg), sym.cdp || 0)} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(sym.c), 2)}٪</span>
+                    <HeadPrice key={sym.s} sym={sym} chg={chg} />
                   </div>
                 </div>
               </div>
@@ -422,11 +420,11 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <Swap>
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .2 }} className="space-y-4 p-5">
             {tab === 'نمای کلی' && <Overview sym={sym} d={d} open={(k) => { if (k === 'details' && spend('detail', sym.s)) return; setDrawer(k) }} dark={dark} />}
-            {tab === 'چارت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} /></div>}
+            {tab === 'چارت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} rial={isRial(sym)} dark={dark} /></div>}
             {tab === 'اخبار و اطلاعیه‌ها' && <News d={d} />}
             {tab === 'حمایت/مقاومت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><SRChart sym={sym} dark={dark} /></div>}
             {tab === 'نظرات و تحلیل‌ها' && <Opinions bleed key={sym.s} sym={sym} />}
-            {tab === 'تکنیکال' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} technical dp={sym.dp || 0} /></div>}
+            {tab === 'تکنیکال' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} rial={isRial(sym)} dark={dark} technical dp={sym.dp || 0} /></div>}
           </motion.div>
         </Swap>
       </div>
@@ -587,13 +585,22 @@ function Overview({ sym, d, open, dark }) {
   )
 }
 
+// last price and change in the symbol header; shares move live, other markets show their own price
+function HeadPrice({ sym, chg }) {
+  const rial = isRial(sym), live = rial && sym.chg == null, v = useLive(sym, live), d = live && v.n ? chg + v.p - sym.p : chg, up = d >= 0
+  return <>
+    <span className={`num text-xl font-extrabold ${up ? 'text-up' : 'text-down'}`} dir="ltr">{live ? <LivePrice v={v} /> : rial ? fp(sym.p) : fa(sym.p, sym.dp || 0)}</span>
+    <span dir="ltr" className={`num flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-bold ${up ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>{up ? '▲' : '▼'} {up ? '+' : '−'}{rial ? fp(Math.abs(d), sym.cdp || 0) : fa(Math.abs(d), sym.cdp || 0)} <i className="h-4 w-px bg-current opacity-30" /> {fa(Math.abs(v.c), 2)}٪</span>
+  </>
+}
+
 function OrderBook({ d, prev, rows, cum }) {
   const book = rows ? d.book : d.book.slice(0, 3)
   let cb = 0, ca = 0
   const data = book.map((r) => ({ ...r, cb: (cb += r.bq), ca: (ca += r.aq) }))
   const mx = Math.max(...data.flatMap((r) => cum ? [r.cb, r.ca] : [r.bq, r.aq]))
   const pc = (p) => ((p - prev) / prev) * 100
-  const vol = (n) => n >= 1e5 ? fa(n / 1000, 1) + ' K' : fa(n)
+  const vol = (n) => `\u2066${fv(n, volK)}\u2069`, volK = (n) => n >= 1e5 ? fa(n / 1000, 1) + ' K' : fa(n)
   const pct = (p) => { const v = pc(p); return (v >= 0 ? '+' : '−') + fa(Math.abs(v), 2) + '٪' }
   // Volume bars grow outward from the price columns in the middle
   const Vol = ({ v, w, buy }) => (
@@ -619,8 +626,8 @@ function OrderBook({ d, prev, rows, cum }) {
               <motion.tr key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }} className="transition-colors hover:bg-surface2/40">
                 <td className="py-1">{fa(r.bn)}</td>
                 {Vol({ v: r.bq, w: ((cum ? r.cb : r.bq) / mx) * 100, buy: true })}
-                <td className="leading-tight"><b className="text-sm">{fa(r.bp)}</b><div className="text-[10px] text-up" dir="ltr">{pct(r.bp)}</div></td>
-                <td className="leading-tight"><b className="text-sm">{fa(r.ap)}</b><div className="text-[10px] text-down" dir="ltr">{pct(r.ap)}</div></td>
+                <td className="leading-tight"><b className="text-sm">{fp(r.bp)}</b><div className="text-[10px] text-up" dir="ltr">{pct(r.bp)}</div></td>
+                <td className="leading-tight"><b className="text-sm">{fp(r.ap)}</b><div className="text-[10px] text-down" dir="ltr">{pct(r.ap)}</div></td>
                 {Vol({ v: r.aq, w: ((cum ? r.ca : r.aq) / mx) * 100 })}
                 <td>{fa(r.an)}</td>
               </motion.tr>
@@ -629,8 +636,8 @@ function OrderBook({ d, prev, rows, cum }) {
         </table>
         <div className="mb-2 mt-auto flex items-center gap-3 pt-2 text-xs text-muted"><i className="flex-1 border-t border-dashed border-line" />جمع سفارش‌ها<i className="flex-1 border-t border-dashed border-line" /></div>
         <div className="num grid grid-cols-2 overflow-hidden rounded-xl text-[15px] font-bold">
-          <div className="grid grid-cols-2 bg-up/10 py-2 text-center text-up"><span>{fa(data.reduce((a, r) => a + r.bn, 0))}</span><span>{fa(data.at(-1).cb)}</span></div>
-          <div className="grid grid-cols-2 bg-down/10 py-2 text-center text-down"><span>{fa(data.at(-1).ca)}</span><span>{fa(data.reduce((a, r) => a + r.an, 0))}</span></div>
+          <div className="grid grid-cols-2 bg-up/10 py-2 text-center text-up"><span>{fa(data.reduce((a, r) => a + r.bn, 0))}</span><span>{vol(data.at(-1).cb)}</span></div>
+          <div className="grid grid-cols-2 bg-down/10 py-2 text-center text-down"><span>{vol(data.at(-1).ca)}</span><span>{fa(data.reduce((a, r) => a + r.an, 0))}</span></div>
         </div>
       </div>
     </div>
@@ -655,7 +662,7 @@ function candleName(o, h, l, c) {
 }
 
 // day-range hover card: shared app tooltip with title, value and change vs yesterday
-const RTip = ({ t, v, pct, tone, up }) => <Tooltip title={t} value={fa(v)} pct={pct} tone={tone} side={up ? 'top' : 'bottom'} />
+const RTip = ({ t, v, pct, tone, up }) => <Tooltip title={t} value={fp(v)} pct={pct} tone={tone} side={up ? 'top' : 'bottom'} />
 
 function Range({ sym, d }) {
   // axis = allowed daily band; the coloured part is today's traded range
@@ -680,7 +687,7 @@ function Range({ sym, d }) {
     <motion.div initial={{ left: '50%', opacity: 0 }} animate={{ left: `${pos(v)}%`, opacity: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 16 }}
       style={{ x: pos(v) > 70 ? '-100%' : pos(v) < 30 ? '0%' : '-50%' }}
       className={`group num absolute z-20 flex cursor-default items-center gap-1 whitespace-nowrap text-sm ${top ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
-      <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fa(v)}</b><span className={`text-xs ${tone(v)}`}>({pct(v)})</span>
+      <span className="text-[10px]">{top ? '▼' : '▲'}</span><b>{fp(v)}</b><span className={`text-xs ${tone(v)}`}>({pct(v)})</span>
       <RTip t={top ? 'آخرین قیمت معامله‌شده' : 'قیمت پایانی'} v={v} pct={pct(v)} tone={tone(v)} up={top} />
     </motion.div>
   )
@@ -700,9 +707,9 @@ function Range({ sym, d }) {
       </div>
       <div className="flex-1 pb-7" dir="ltr">
         <div className="num relative h-5 text-xs text-muted">
-          <span className="group absolute left-0 cursor-default hover:text-ink">{fa(lo)}<RTip t="کمترین قیمت مجاز امروز" v={lo} /></span>
-          <span className="group absolute -translate-x-1/2 cursor-default hover:text-ink" style={{ left: `${pos(d.prev)}%` }}>{fa(d.prev)}<RTip t="قیمت دیروز" v={d.prev} /></span>
-          <span className="group absolute right-0 cursor-default hover:text-ink">{fa(hi)}<RTip t="بیشترین قیمت مجاز امروز" v={hi} /></span>
+          <span className="group absolute left-0 cursor-default hover:text-ink">{fp(lo)}<RTip t="کمترین قیمت مجاز امروز" v={lo} /></span>
+          <span className="group absolute -translate-x-1/2 cursor-default hover:text-ink" style={{ left: `${pos(d.prev)}%` }}>{fp(d.prev)}<RTip t="قیمت دیروز" v={d.prev} /></span>
+          <span className="group absolute right-0 cursor-default hover:text-ink">{fp(hi)}<RTip t="بیشترین قیمت مجاز امروز" v={hi} /></span>
         </div>
         <div className="relative mx-1.5 mt-7 h-1.5 rounded-full bg-muted/30">
           <i className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted/60" style={{ left: `${pos(d.prev)}%` }} />
@@ -823,7 +830,7 @@ function Drawer({ k, close, sym, d, openSym }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/50" />
           <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ duration: .24, ease: [.32, .72, 0, 1] }} style={{ willChange: 'transform' }}
             data-overlay className={`glass glass-drawer fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
-            {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
+            {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} | ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
             <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
               {k === 'rows' && <FullBook sym={sym} prev={d.prev} />}
               {k === 'depth' && <DepthChart sym={sym} />}
@@ -833,8 +840,8 @@ function Drawer({ k, close, sym, d, openSym }) {
               {k === 'history' && <TradeHistory sym={sym} />}
               {k === 'real' && <RealPower sym={sym} />}
               {k === 'details' && <SymbolFlags sym={sym} />}
-              {k === 'strategy' && ['کاورد کال روی ' + sym.s, 'خرید پله‌ای در نواحی حمایتی', 'معامله شکست مقاومت ۱'].map((t, i) => <div key={t} className="rounded-xl bg-surface2/40 p-3"><b>{t}</b><div className="mt-1 text-xs text-muted">ریسک: {['کم', 'متوسط', 'زیاد'][i]} · افق: {['۱ ماه', '۳ ماه', '۲ هفته'][i]}</div></div>)}
-              {k === 'option' && [0.95, 1, 1.05, 1.1].map((m) => <div key={m} className="num flex justify-between rounded-xl bg-surface2/40 p-3"><span>ض{sym.s.slice(0, 3)}{fa(Math.round(sym.p * m / 100))}</span><span>اعمال {fa(Math.round(sym.p * m))}</span><b className="text-brand-light">{fa(Math.round(sym.p * .06 / m))}</b></div>)}
+              {k === 'strategy' && ['کاورد کال روی ' + sym.s, 'خرید پله‌ای در نواحی حمایتی', 'معامله شکست مقاومت ۱'].map((t, i) => <div key={t} className="rounded-xl bg-surface2/40 p-3"><b>{t}</b><div className="mt-1 text-xs text-muted">ریسک: {['کم', 'متوسط', 'زیاد'][i]}<Sep />افق: {['۱ ماه', '۳ ماه', '۲ هفته'][i]}</div></div>)}
+              {k === 'option' && [0.95, 1, 1.05, 1.1].map((m) => <div key={m} className="num flex justify-between rounded-xl bg-surface2/40 p-3"><span>ض{sym.s.slice(0, 3)}{fa(Math.round(sym.p * m / 100))}</span><span>اعمال {fp(Math.round(sym.p * m))}</span><b className="text-brand-light">{fp(Math.round(sym.p * .06 / m))}</b></div>)}
             </div>
           </motion.aside>
         </>
@@ -972,8 +979,8 @@ function Peers({ sym, openSym }) {
                 <motion.tr key={x.s} onClick={() => openSym(x.s)} transition={{ type: 'spring', stiffness: 400, damping: 36 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   className="cursor-pointer border-b border-line/50 text-center transition-colors hover:bg-surface2/40">
                   <td className="px-3 py-2.5 text-right"><div className="flex items-center gap-2"><i className={`h-2.5 w-2.5 rounded-sm ${x.chg >= 0 ? 'bg-up' : 'bg-down'}`} /><div><b className="text-sm">{x.s}</b><div className="text-[10px] text-muted">({x.mkt})</div></div></div></td>
-                  <td>{two(<b>{fa(x.p)}</b>, pct(x.chg))}</td>
-                  <td>{two(tri(x.vol), tri(x.avg))}</td>
+                  <td>{two(<b>{fp(x.p)}</b>, pct(x.chg))}</td>
+                  <td>{two(fv(x.vol, tri), fv(x.avg, tri))}</td>
                   <td className={x.eps < 0 ? 'text-down' : ''}>{fa(x.eps)}</td>
                   <td>{two(x.pe ? fa(x.pe, 2) : '-', x.ps ? fa(x.ps, 2) : '-')}</td>
                   <td>{tri(x.mc)}</td>
@@ -1062,7 +1069,7 @@ function FullBook({ sym, prev }) {
   const Vol = ({ q, buy }) => (
     <td className="px-1 py-1"><div className={`relative flex h-7 items-center ${buy ? 'justify-end' : 'justify-start'}`}>
       <motion.span initial={{ width: 0 }} animate={{ width: `${Math.max(3, q / mx * 100)}%` }} transition={{ duration: .5 }} className={`absolute inset-y-0 rounded-lg ${buy ? 'left-0 bg-up/20' : 'right-0 bg-down/20'}`} />
-      <span className="relative px-1.5" dir="ltr">{fa(q)}</span></div></td>
+      <span className="relative px-1.5" dir="ltr">{fv(q)}</span></div></td>
   )
   const empty = <><td className="py-3 text-muted/50">۰</td><td className="text-muted/50">۰</td><td className="text-muted/50">۰</td></>
   return (
@@ -1075,8 +1082,8 @@ function FullBook({ sym, prev }) {
         <tbody>
           {Array.from({ length: n }, (_, i) => { const b = bids[i], a = asks[i]; return (
             <motion.tr key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * .02 }} className="hover:bg-surface2/40">
-              {b ? <><td>{fa(b.n)}</td>{Vol({ q: b.q, buy: true })}<td className="leading-tight"><b>{fa(b.p)}</b>{pc(b.p)}</td></> : empty}
-              {a ? <><td className="border-r border-line leading-tight"><b>{fa(a.p)}</b>{pc(a.p)}</td>{Vol({ q: a.q })}<td>{fa(a.n)}</td></> : <><td className="border-r border-line py-3 text-muted/50">۰</td><td className="text-muted/50">۰</td><td className="text-muted/50">۰</td></>}
+              {b ? <><td>{fa(b.n)}</td>{Vol({ q: b.q, buy: true })}<td className="leading-tight"><b>{fp(b.p)}</b>{pc(b.p)}</td></> : empty}
+              {a ? <><td className="border-r border-line leading-tight"><b>{fp(a.p)}</b>{pc(a.p)}</td>{Vol({ q: a.q })}<td>{fa(a.n)}</td></> : <><td className="border-r border-line py-3 text-muted/50">۰</td><td className="text-muted/50">۰</td><td className="text-muted/50">۰</td></>}
             </motion.tr>) })}
         </tbody>
       </table>
@@ -1117,18 +1124,18 @@ function DepthChart({ sym }) {
         {yt.map((v) => <g key={v}><line x1={pl} x2={W - pr} y1={y(v)} y2={y(v)} stroke="rgb(var(--line))" strokeDasharray="3 4" />
           <text x={pl - 6} y={y(v) + 4} fontSize="10" textAnchor="end" fill="rgb(var(--muted))">{vfmt(v)}</text><text x={W - pr + 6} y={y(v) + 4} fontSize="10" fill="rgb(var(--muted))">{vfmt(v)}</text></g>)}
         {xt.map((p) => <g key={p}><line x1={x(p)} x2={x(p)} y1={pt} y2={H - pb} stroke="rgb(var(--line))" strokeDasharray="3 4" />
-          <text x={x(p)} y={H - pb + 16} fontSize="10" textAnchor="end" fill="rgb(var(--muted))" transform={`rotate(-40 ${x(p)} ${H - pb + 16})`}>{fa(p)}</text></g>)}
+          <text x={x(p)} y={H - pb + 16} fontSize="10" textAnchor="end" fill="rgb(var(--muted))" transform={`rotate(-40 ${x(p)} ${H - pb + 16})`}>{fp(p)}</text></g>)}
         <line x1={pl} x2={pl} y1={pt} y2={H - pb} stroke="rgb(var(--muted))" /><line x1={W - pr} x2={W - pr} y1={pt} y2={H - pb} stroke="rgb(var(--muted))" /><line x1={pl} x2={W - pr} y1={H - pb} y2={H - pb} stroke="rgb(var(--muted))" />
         <motion.path d={`${bPath} L${x(B.at(-1).p)},${y(0)} Z`} fill="url(#dg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6 }} />
         <motion.path d={bPath} fill="none" stroke="rgb(var(--up))" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .9 }} />
         <motion.path d={`${aPath} L${x(A.at(-1).p)},${y(0)} Z`} fill="url(#dr)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6 }} />
         <motion.path d={aPath} fill="none" stroke="rgb(var(--down))" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .9 }} />
         <line x1={x(mid)} x2={x(mid)} y1={pt} y2={H - pb} stroke="rgb(var(--muted))" strokeWidth="1.5" strokeDasharray="8 6" />
-        <text x={x(mid) + 5} y={pt + 12} fontSize="11" fill="rgb(var(--muted))">{fa(Math.round(mid))}</text>
+        <text x={x(mid) + 5} y={pt + 12} fontSize="11" fill="rgb(var(--muted))">{fp(mid)}</text>
         {hover && <g pointerEvents="none">
           <circle cx={x(hover.p)} cy={y(hover.v)} r="5" fill={hover.buy ? 'rgb(var(--up))' : 'rgb(var(--down))'} stroke="rgb(var(--surface))" strokeWidth="2" />
           <rect x={Math.min(W - pr - 120, Math.max(pl, x(hover.p) - 60))} y={Math.max(pt, y(hover.v) - 46)} width="120" height="36" rx="8" fill="rgb(var(--surface2))" stroke="rgb(var(--line))" />
-          <text x={Math.min(W - pr - 60, Math.max(pl + 60, x(hover.p)))} y={Math.max(pt, y(hover.v) - 46) + 15} fontSize="11" textAnchor="middle" fill="rgb(var(--ink))">{fa(hover.p)}</text>
+          <text x={Math.min(W - pr - 60, Math.max(pl + 60, x(hover.p)))} y={Math.max(pt, y(hover.v) - 46) + 15} fontSize="11" textAnchor="middle" fill="rgb(var(--ink))">{fp(hover.p)}</text>
           <text x={Math.min(W - pr - 60, Math.max(pl + 60, x(hover.p)))} y={Math.max(pt, y(hover.v) - 46) + 29} fontSize="10" textAnchor="middle" fill={hover.buy ? 'rgb(var(--up))' : 'rgb(var(--down))'}>{(hover.buy ? 'تقاضا ' : 'عرضه ') + vfmt(hover.v)}</text>
         </g>}
       </svg>
@@ -1145,7 +1152,7 @@ function DepthChart({ sym }) {
 function DepthSummary({ bids, asks, cb, ca }) {
   const bp = cb / (cb + ca) * 100, spread = asks[0].p - bids[0].p
   const walls = (rows) => [...rows].sort((a, b) => b.q - a.q).slice(0, 3)
-  const vf = (v) => fa(v / 1e6, 2) + ' M'
+  const vf = (v) => fv(v, (n) => fa(n / 1e6, 2) + ' M')
   const Stat = ({ t, v, c = '' }) => <div className="rounded-xl bg-surface2/40 px-3 py-2.5"><div className="text-[11px] text-muted">{t}</div><b className={`num mt-0.5 block text-sm ${c}`}>{v}</b></div>
   return (
     <div className="mt-5 space-y-4" dir="rtl">
@@ -1155,9 +1162,9 @@ function DepthSummary({ bids, asks, cb, ca }) {
         <div className="num mt-1.5 flex justify-between text-[11px] text-muted"><span>{vf(cb)}</span><span>{vf(ca)}</span></div>
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <Stat t="بهترین تقاضا" v={fa(bids[0].p)} c="text-up" />
-        <Stat t="بهترین عرضه" v={fa(asks[0].p)} c="text-down" />
-        <Stat t="اسپرد" v={`${fa(spread)} (${fa(spread / bids[0].p * 100, 2)}٪)`} />
+        <Stat t="بهترین تقاضا" v={fp(bids[0].p)} c="text-up" />
+        <Stat t="بهترین عرضه" v={fp(asks[0].p)} c="text-down" />
+        <Stat t="اسپرد" v={`${fp(spread)} (${fa(spread / bids[0].p * 100, 2)}٪)`} />
       </div>
       <div>
         <div className="mb-2 text-xs font-bold">بزرگ‌ترین سفارش‌ها</div>
@@ -1168,7 +1175,7 @@ function DepthSummary({ bids, asks, cb, ca }) {
               {walls(rows).map((r) => (
                 <div key={r.p} className="num relative flex justify-between px-3 py-1.5 text-xs">
                   <i className={`absolute inset-y-0 right-0 opacity-10 ${bg}`} style={{ width: r.q / walls(rows)[0].q * 100 + '%' }} />
-                  <span className="relative">{fa(r.p)}</span><span className="relative text-muted">{vf(r.q)}</span>
+                  <span className="relative">{fp(r.p)}</span><span className="relative text-muted">{vf(r.q)}</span>
                 </div>
               ))}
             </div>
@@ -1445,19 +1452,19 @@ function TradeCard({ t, title, onClick, i = 0 }) {
                     <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-2 text-center">
                       <div className="rounded-xl bg-surface2/50 px-2 py-2.5">
                         <div className="text-[10px] text-muted">حجم قدیم</div>
-                        <b className="mt-0.5 block text-[13px]" dir="ltr">{bigN(t.oldV)}</b>
+                        <b className="mt-0.5 block text-[13px]" dir="ltr">{fv(t.oldV, bigN)}</b>
                         <div className="text-[10px] text-muted" dir="ltr">{fa(t.oldP, 3)}٪</div>
                       </div>
                       <span className="self-center text-muted">←</span>
                       <div className={`rounded-xl px-2 py-2.5 ${up ? 'bg-up/10' : 'bg-down/10'}`}>
                         <div className="text-[10px] text-muted">{up ? 'حجم خرید' : 'حجم فروش'}</div>
-                        <b className={`mt-0.5 block text-[13px] ${col}`} dir="ltr">{up ? '+' : '−'}{bigN(Math.abs(t.newV - t.oldV))}</b>
+                        <b className={`mt-0.5 block text-[13px] ${col}`} dir="ltr">{up ? '+' : '−'}{fv(Math.abs(t.newV - t.oldV), bigN)}</b>
                         <div className={`text-[10px] ${col}`} dir="ltr">{up ? '+' : '−'}{fa(Math.abs(t.dP), 3)}٪</div>
                       </div>
                       <span className="self-center text-muted">←</span>
                       <div className="rounded-xl bg-surface2/50 px-2 py-2.5">
                         <div className="text-[10px] text-muted">حجم جدید</div>
-                        <b className="mt-0.5 block text-[13px]" dir="ltr">{bigN(t.newV)}</b>
+                        <b className="mt-0.5 block text-[13px]" dir="ltr">{fv(t.newV, bigN)}</b>
                         <div className="text-[10px] text-muted" dir="ltr">{fa(t.newP, 3)}٪</div>
                       </div>
                     </div>
@@ -1560,9 +1567,9 @@ function HolderHistory({ sym, close, openSym }) {
 }
 
 // full-height price chart (line/candle) with volume; trade dots: green = buy, red = sell. Click a dot to open that holder.
-const H_RANGES = [['۱ ماه', 22], ['۲ ماه', 44], ['۳ ماه', 66], ['۶ ماه', 130], ['۹ ماه', 195], ['۱ سال', 260], ['۲ سال', 320]]
+const H_RANGES = [['۱ هفته', 5], ['۱ ماه', 22], ['۲ ماه', 44], ['۳ ماه', 66], ['۶ ماه', 130], ['۹ ماه', 195], ['۱ سال', 260], ['۲ سال', 320]]
 function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
-  const [range, setRange] = useState('۱ ماه')
+  const [range, setRange] = useState(() => firstRange(DAILY))
   const n = H_RANGES.find((r) => r[0] === range)[1]
   const bars = useMemo(() => makeBars(sym, 86400).slice(-n), [sym, n])
   const box = useRef(null); const [W, setW] = useState(480), [H, setH] = useState(500)
@@ -1594,7 +1601,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
       <div ref={box} className="relative min-h-0 flex-1" dir="ltr" onMouseLeave={() => setCross(null)}
         onMouseMove={(e) => { const r = box.current.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - pl) / step); setCross(i >= 0 && i < bars.length ? i : null) }}>
         <svg width={W} height={H} className="absolute inset-0">
-          {[0, .25, .5, .75, 1].map((k) => { const v = lo + (hi - lo) * k; return <g key={k}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="rgb(var(--line))" strokeDasharray="3 4" /><text x={W - pr + 6} y={Y(v) + 4} fontSize="10" fill="rgb(var(--muted))">{fa(Math.round(v))}</text></g> })}
+          {[0, .25, .5, .75, 1].map((k) => { const v = lo + (hi - lo) * k; return <g key={k}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="rgb(var(--line))" strokeDasharray="3 4" /><text x={W - pr + 6} y={Y(v) + 4} fontSize="10" fill="rgb(var(--muted))">{fp(v)}</text></g> })}
           {ticks.map((i) => <g key={i}><line x1={X(i)} x2={X(i)} y1={pt} y2={H - pb} stroke="rgb(var(--line))" strokeDasharray="3 4" opacity=".6" />
             <text x={Math.min(W - pr - 22, Math.max(pl + 22, X(i)))} y={H - pb + 18} fontSize="11" textAnchor="middle" fill="rgb(var(--ink))" opacity=".75">{new Date(bars[i].time * 1000).toLocaleDateString('fa-IR-u-ca-persian', { month: 'short', day: 'numeric' })}</text></g>)}
           <line x1={W - pr} x2={W - pr} y1={pt} y2={H - pb} stroke="rgb(var(--muted))" opacity=".5" />
@@ -1606,7 +1613,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
             <line x1={X(ci)} x2={X(ci)} y1={pt} y2={H - pb} stroke="rgb(var(--down) / .75)" />
             <line x1={pl} x2={W - pr} y1={Y(bars[ci].close)} y2={Y(bars[ci].close)} stroke="rgb(var(--down) / .75)" />
             <rect x={W - pr + 2} y={Y(bars[ci].close) - 9} width={pr - 4} height="18" rx="5" fill="rgb(var(--down))" />
-            <text x={W - pr + pr / 2} y={Y(bars[ci].close) + 4} fontSize="10" fontWeight="700" textAnchor="middle" fill="#fff">{fa(Math.round(bars[ci].close))}</text>
+            <text x={W - pr + pr / 2} y={Y(bars[ci].close) + 4} fontSize="10" fontWeight="700" textAnchor="middle" fill="#fff">{fp(bars[ci].close)}</text>
           </g>}
           {trades.map((t, k) => { const i = idx(t); if (t.day >= bars.length) return null; const up = t.dP >= 0, x = X(i), y = Y(bars[i].close) + (up ? 22 : -22)
             const py = Y(bars[i].close), col = up ? 'rgb(var(--up))' : 'rgb(var(--down))', on = hover === k
@@ -1623,7 +1630,7 @@ function HistoryChart({ sym, trades, type, setType, filter, onPick }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .1 }}
             className="pointer-events-none absolute z-10" style={{ left: x > W / 2 ? x - 14 : x + 14, top: Math.min(H - (hv ? 200 : 160), Math.max(8, Y(b.close) + 14)), transform: x > W / 2 ? 'translateX(-100%)' : undefined }}>
             <HoverCard className={hv ? 'w-56 !border-brand/40' : ''} title={new Date(b.time * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })}
-              rows={(type === 'line' || hv ? [['قیمت', b.close, '#3C7CFF'], ['حجم', b.volume]] : [['اولین', b.open], ['آخرین', b.close], ['بیشترین', b.high], ['کمترین', b.low], ['حجم', b.volume]]).map(([k, v, c]) => [k, fa(Math.round(v)), c])}>
+              rows={(type === 'line' || hv ? [['قیمت', b.close, '#3C7CFF'], ['حجم', b.volume]] : [['اولین', b.open], ['آخرین', b.close], ['بیشترین', b.high], ['کمترین', b.low], ['حجم', b.volume]]).map(([k, v, c]) => [k, k === 'حجم' ? fv(v) : fp(v), c])}>
               {hv && <div className="mt-1.5 space-y-1 border-t border-line pt-1.5 text-[11px]">
                 <b className="block text-[12px] leading-5 text-ink">{hv.name}</b>
                 <div className="flex justify-between"><span className="text-muted">درصد {hv.dP >= 0 ? 'خرید' : 'فروش'}</span><b className={`num ${hv.dP >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{hv.dP >= 0 ? '+' : '−'}{fa(Math.abs(hv.dP), 3)}٪</b></div>
@@ -1659,9 +1666,9 @@ function TradeHistory({ sym }) {
         {list.map((r) => (
           <motion.div key={r.t} transition={{ type: 'spring', stiffness: 500, damping: 40 }} className={`${cols} border-b border-line/50 py-2.5 even:bg-surface2/30`}>
             <span className="text-muted">{new Date(r.t * 1000).toLocaleDateString('fa-IR-u-ca-persian', { year: '2-digit', month: '2-digit', day: '2-digit' })}</span>
-            <span dir="ltr">{fa(r.v)}</span>
-            <span className="flex items-center justify-center gap-1.5">{fa(Math.round(r.last))}{pct(r.lastP)}</span>
-            <span className="flex items-center justify-center gap-1.5"><b>{fa(Math.round(r.close))}</b>{pct(r.closeP)}</span>
+            <span dir="ltr">{fv(r.v)}</span>
+            <span className="flex items-center justify-center gap-1.5">{fp(r.last)}{pct(r.lastP)}</span>
+            <span className="flex items-center justify-center gap-1.5"><b>{fp(r.close)}</b>{pct(r.closeP)}</span>
           </motion.div>
         ))}
       </div>
@@ -1710,7 +1717,7 @@ function SoonPage({ k, close }) {
           <span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-brand/10 text-brand-light">{ico(m.I, 36)}</span>
           <h2 className="mt-5 text-xl font-extrabold">{m.label}</h2>
           <p className="mt-2 text-sm text-muted">{m.desc}</p>
-          <span className="mt-5 inline-block rounded-full border border-line px-4 py-1.5 text-xs text-muted">{m.g} · به‌زودی</span>
+          <span className="mt-5 inline-block rounded-full border border-line px-4 py-1.5 text-xs text-muted">{m.g}<Sep />به‌زودی</span>
         </motion.div>
       </div>
     </>

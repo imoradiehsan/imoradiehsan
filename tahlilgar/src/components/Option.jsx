@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Segment from './Segment'
 import GL from './glyphs'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -6,6 +7,7 @@ import { motion } from 'framer-motion'
 import { ChevronLeft, Setting } from 'react-iconly'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts'
 import { fa } from '../data/market'
+import { fp, fv } from '../data/display'
 import { useSession } from '../data/session'
 import { Dropdown, Modal } from './SitePanel'
 import { useSort, SortHead } from './sort'
@@ -79,7 +81,7 @@ const ALL = (() => { const a = []; UNDER.forEach(([u]) => EXP.forEach((_, ei) =>
 /* ---------- small building blocks ---------- */
 const card = 'rounded-2xl border border-line bg-surface2/25 dark:bg-card'
 const Pct = ({ v, d = 2, inline }) => <span className={`num ${inline ? 'inline-block' : 'block'} text-[11px] ${v >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{v >= 0 ? '' : '-'}{fa(Math.abs(v), d)}٪</span>
-const Cell = ({ v, p, d }) => <><span className="num block">{fa(v)}</span>{p !== undefined && <Pct v={p} d={d} />}</>
+const Cell = ({ v, p, d }) => <><span className="num block">{fp(v)}</span>{p !== undefined && <Pct v={p} d={d} />}</>
 const I = (d, s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const ICO = {
   map: GL.dashboard,
@@ -247,14 +249,14 @@ function Chain() {
   const th = 'sticky top-0 z-10 whitespace-nowrap bg-surface px-2.5 py-2.5 text-center text-[11px] font-medium text-muted'
   const td = 'whitespace-nowrap px-2.5 py-2 text-center text-xs'
   const uChg = +((rnd(hash(u + 'chg'))() - .45) * 6).toFixed(2)
-  const divider = (n, key) => <tr key={key}><td colSpan={n} className="p-0"><div className="sticky right-0 flex w-[min(100%,calc(100vw-120px))] items-center gap-3 px-4 py-1.5"><span className="h-px flex-1 bg-brand/40" /><span className="flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-[11px] ring-1 ring-brand/30"><span className="text-muted">قیمت نماد پایه</span><b className="text-brand-light">{u}</b><b className="num">{fa(P)}</b><Pct inline v={uChg} /></span><span className="h-px flex-1 bg-brand/40" /></div></td></tr>
+  const divider = (n, key) => <tr key={key}><td colSpan={n} className="p-0"><div className="sticky right-0 flex w-[min(100%,calc(100vw-120px))] items-center gap-3 px-4 py-1.5"><span className="h-px flex-1 bg-brand/40" /><span className="flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-[11px] ring-1 ring-brand/30"><span className="text-muted">قیمت نماد پایه</span><b className="text-brand-light">{u}</b><b className="num">{fp(P)}</b><Pct inline v={uChg} /></span><span className="h-px flex-1 bg-brand/40" /></div></td></tr>
   const baseRow = () => divider(12, 'base')
   const one = (rows) => {
     const at = rows.findIndex((c) => (c.side === 'c' ? c.K > P : c.K >= P)), i = at < 0 ? rows.length : at
     const tr = (c) => (
       <tr key={c.sym} onClick={() => setPick(c)} className={`cursor-pointer border-b border-line/60 transition-colors hover:bg-surface2/50 ${c.itm ? 'bg-up/[.035]' : ''}`}>
         <td className={`${td} sticky right-0 text-right ${c.itm ? 'bg-[rgb(var(--surface))] [background-image:linear-gradient(rgb(var(--up)/.035),rgb(var(--up)/.035))]' : 'bg-surface'}`}><b className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-sm ${c.vol > 2000 ? 'bg-up' : 'bg-muted/50'}`} />{c.sym}</b><span className={`text-[10px] font-bold ${c.itm ? 'text-up' : 'text-down'}`}>{c.itm ? 'ITM' : 'OTM'}</span></td>
-        <td className={td}><Cell v={c.be} p={c.beP} /></td><td className={`${td} num`}>{fa(c.lev)}</td><td className={`${td} num`}>{fa(c.vol)}</td>
+        <td className={td}><Cell v={c.be} p={c.beP} /></td><td className={`${td} num`}>{fa(c.lev)}</td><td className={`${td} num`}>{fv(c.vol)}</td>
         <td className={td}><Cell v={c.last} p={c.lastP} /></td><td className={td}><Cell v={c.close} p={c.closeP} /></td><td className={`${td} num`}>{fa(c.oi)}</td>
         <td className={td}><VolBar v={c.bidV} max={max} kind="bid" /></td><td className={td}><Cell v={c.bid} p={bp(c, 'bid')} /></td>
         <td className={td}><Cell v={c.ask} p={bp(c, 'ask')} /></td><td className={td}><VolBar v={c.askV} max={max} kind="ask" /></td>
@@ -275,7 +277,7 @@ function Chain() {
       rows.push(
         <tr key={K} className="border-b border-line/60">
           {half(c).map((x, i) => <td key={i} onClick={() => c && setPick(c)} className={`${td} cursor-pointer hover:bg-surface2/60 ${c?.itm ? 'bg-up/[.04]' : ''}`}>{x}</td>)}
-          <td className={`${td} bg-brand/10 font-bold`}><span className="num">{fa(K)}</span></td>
+          <td className={`${td} bg-brand/10 font-bold`}><span className="num">{fp(K)}</span></td>
           {half(p).reverse().map((x, i) => <td key={i} onClick={() => p && setPick(p)} className={`${td} cursor-pointer hover:bg-surface2/60 ${p?.itm ? 'bg-up/[.04]' : ''}`}>{x}</td>)}
         </tr>)
       return rows
@@ -293,7 +295,7 @@ function Chain() {
         <button onClick={() => setFull(!full)} title={full ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink">{I(full ? GL['fullscreen-exit'] : GL.fullscreen, 18)}</button>
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-5 text-xs text-muted">
-        <span>{u} <b className="num text-ink">{fa(P)}</b> <Pct inline v={uChg} /></span>
+        <span>{u} <b className="num text-ink">{fp(P)}</b> <Pct inline v={uChg} /></span>
         <span>سررسید <b className="num text-ink">{EXP[ei][1]}</b></span>
         <span>جمع حداکثری <b className="num text-ink">{fa(sum[0])}</b></span>
         <span>مانده تا حد بالا <b className="num text-up">{fa(sum[1])}</b></span>
@@ -346,7 +348,7 @@ function results(k, picked) {
   return out
 }
 const blue = (t) => <span className="text-brand-light">{t}</span>
-const uCell = (c) => <>{blue(c.name)}<span className="num block text-[11px] text-muted">({fa(c.P)})</span></>
+const uCell = (c) => <>{blue(c.name)}<span className="num block text-[11px] text-muted">({fp(c.P)})</span></>
 const dCell = (c) => <><span className="num block">{fa(c.days)}</span><span className="num block text-[11px] text-muted">{c.date}</span></>
 function colsOf(k) {
   const buy = (x) => <>{blue(x.c.sym)}</>
@@ -354,12 +356,12 @@ function colsOf(k) {
   const bid = { h: 'بهترین تقاضا', f: (x) => <Cell v={x.c.bid} p={x.c.bidP} d={1} /> }
   const base = [{ h: 'نماد پایه (قیمت)', f: (x) => uCell(x.c) }, { h: 'روز سررسید', f: (x) => dCell(x.c) }, { h: 'تعداد', f: (x) => <span className="num">{fa(x.c.askV * 3 + 1)}</span> }]
   if (k === 'married') return [{ h: 'خرید', f: buy }, { h: 'هزینه', s: 'cost', f: (x) => <Cell v={x.cost} p={x.costP} d={1} /> }, { h: 'تضمین قیمت', s: 'k', f: (x) => <Cell v={x.c.K} p={x.c.kP} d={1} /> }, ...base, bid, chart]
-  if (k === 'longput') return [{ h: 'خرید (قیمت)', f: (x) => <>{blue(x.c.sym)}<span className="num block text-[11px] text-muted">({fa(x.c.ask)})</span></> }, { h: 'اهرم', s: 'lev', f: (x) => <span className="num">{fa(x.c.lev)}</span> }, { h: 'سر به سر', f: (x) => <Cell v={x.c.be} p={x.c.beP} d={1} /> }, { h: 'شکست', f: (x) => <Cell v={x.c.K} p={x.c.kP} d={1} /> }, ...base, bid, chart]
+  if (k === 'longput') return [{ h: 'خرید (قیمت)', f: (x) => <>{blue(x.c.sym)}<span className="num block text-[11px] text-muted">({fp(x.c.ask)})</span></> }, { h: 'اهرم', s: 'lev', f: (x) => <span className="num">{fa(x.c.lev)}</span> }, { h: 'سر به سر', f: (x) => <Cell v={x.c.be} p={x.c.beP} d={1} /> }, { h: 'شکست', f: (x) => <Cell v={x.c.K} p={x.c.kP} d={1} /> }, ...base, bid, chart]
   if (k === 'longcall') return [{ h: 'خرید', f: buy }, { h: 'اهرم', s: 'lev', f: (x) => <span className="num">{fa(x.c.lev)}</span> }, { h: 'حداکثر ضرر', s: 'loss', f: (x) => <Cell v={x.loss} p={x.lossP} d={1} /> }, { h: 'سر به سر', s: 'be', f: (x) => <Cell v={x.c.be} p={x.c.beP} d={1} /> }, ...base, bid, chart]
-  if (k === 'last') return [{ h: 'خرید', f: buy }, { h: 'قیمت عرضه', f: (x) => <span className="num">{fa(x.c.ask)}</span> }, { h: 'ارزش ذاتی', f: (x) => <span className="num">{fa(x.intr)}</span> }, { h: 'سود خالص', s: 'net', f: (x) => <span className={`num font-bold ${x.net >= 0 ? 'text-up' : 'text-down'}`}>{fa(x.net)}</span> }, ...base, chart]
+  if (k === 'last') return [{ h: 'خرید', f: buy }, { h: 'قیمت عرضه', f: (x) => <span className="num">{fp(x.c.ask)}</span> }, { h: 'ارزش ذاتی', f: (x) => <span className="num">{fp(x.intr)}</span> }, { h: 'سود خالص', s: 'net', f: (x) => <span className={`num font-bold ${x.net >= 0 ? 'text-up' : 'text-down'}`}>{fp(x.net)}</span> }, ...base, chart]
   if (k === 'covered') return [{ h: 'فروش', f: buy }, { h: 'درآمد', s: 'inc', f: (x) => <Cell v={x.inc} p={x.incP} d={1} /> }, { h: 'قیمت اعمال', s: 'k', f: (x) => <Cell v={x.c.K} p={x.c.kP} d={1} /> }, { h: 'سر به سر', f: (x) => <Cell v={x.c.P - x.c.bid} p={-x.c.bid / x.c.P * 100} d={1} /> }, ...base, { h: 'بهترین عرضه', f: (x) => <Cell v={x.c.ask} p={x.c.askP} d={1} /> }, chart]
-  return [{ h: 'خرید (قیمت)', f: (x) => <>{blue(x.c.sym)}<span className="num block text-[11px] text-muted">({fa(x.c.ask)})</span></> }, { h: 'خرید (قیمت)', f: (x) => <>{blue(x.c2.sym)}<span className="num block text-[11px] text-muted">({fa(x.c2.ask)})</span></> }, { h: 'اهرم', s: 'lev', f: (x) => <span className="num">{fa(x.lev)}</span> },
-    { h: 'هزینه', s: 'cost', f: (x) => <span className="num">{fa(x.cost)}</span> }, { h: 'سر به سر بالا', f: (x) => <Cell v={x.c2.K + x.cost} p={((x.c2.K + x.cost) / x.c.P - 1) * 100} d={1} /> }, { h: 'سر به سر پایین', f: (x) => <Cell v={x.c.K - x.cost} p={((x.c.K - x.cost) / x.c.P - 1) * 100} d={1} /> }, ...base, chart]
+  return [{ h: 'خرید (قیمت)', f: (x) => <>{blue(x.c.sym)}<span className="num block text-[11px] text-muted">({fp(x.c.ask)})</span></> }, { h: 'خرید (قیمت)', f: (x) => <>{blue(x.c2.sym)}<span className="num block text-[11px] text-muted">({fp(x.c2.ask)})</span></> }, { h: 'اهرم', s: 'lev', f: (x) => <span className="num">{fa(x.lev)}</span> },
+    { h: 'هزینه', s: 'cost', f: (x) => <span className="num">{fp(x.cost)}</span> }, { h: 'سر به سر بالا', f: (x) => <Cell v={x.c2.K + x.cost} p={((x.c2.K + x.cost) / x.c.P - 1) * 100} d={1} /> }, { h: 'سر به سر پایین', f: (x) => <Cell v={x.c.K - x.cost} p={((x.c.K - x.cost) / x.c.P - 1) * 100} d={1} /> }, ...base, chart]
 }
 const GET = { cost: (x) => x.cost, k: (x) => x.c.K, lev: (x) => x.lev ?? x.c.lev, loss: (x) => x.loss, be: (x) => x.c.be, net: (x) => x.net, inc: (x) => x.inc }
 
@@ -389,7 +391,7 @@ function Wizard({ s }) {
           <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${s.c}`}>{I(SI[s.k], 22)}</span>
           <div className="min-w-0">
             <div className="flex items-center gap-2"><b className="truncate text-[15px]">{s.t}</b><span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${VT[s.vt]}`}>{s.view}</span></div>
-            <p className="mt-0.5 truncate text-xs text-muted">{s.d}{s.en ? ` · ${s.en}` : ''}</p>
+            <p className="mt-0.5 truncate text-xs text-muted">{s.d}{s.en ? ` | ${s.en}` : ''}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -414,7 +416,7 @@ function Wizard({ s }) {
             const on = picked.includes(n)
             return <button key={n} onClick={() => flip(n)} aria-pressed={on} className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${on ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-brand/40 hover:bg-surface2/40'}`}>
               <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-line group-hover:border-brand/60'}`}>{on && I(GL.check, 13)}</span>
-              <span className="min-w-0 flex-1"><b className="block truncate text-sm">{n}</b><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted"><span className="num">{fa(pr)}</span><i className="h-1 w-1 rounded-full bg-line" /><span><span className="num">{fa(count[n])}</span> قرارداد</span></span></span>
+              <span className="min-w-0 flex-1"><b className="block truncate text-sm">{n}</b><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted"><span className="num">{fp(pr)}</span><Sep /><span><span className="num">{fa(count[n])}</span> قرارداد</span></span></span>
               {FUNDS.includes(n) && <span className="shrink-0 rounded-md bg-surface2 px-1.5 py-0.5 text-[10px] text-muted">صندوق</span>}
             </button>
           })}</div> : <EmptyState compact icon="search" t="نمادی پیدا نشد" d="عبارت دیگری جستجو کنید یا فیلتر را روی «همه» بگذارید." />}
@@ -451,9 +453,9 @@ function Wizard({ s }) {
 }
 
 function ContractDetail({ c }) {
-  const rows = [['نماد پایه', `${c.name} · ${fa(c.P)}`], ['قیمت اعمال', fa(c.K)], ['سررسید', `${c.date} (${fa(c.days)} روز)`], ['وضعیت', c.itm ? 'در سود (ITM)' : 'زیان (OTM)'],
-    ['آخرین قیمت', fa(c.last)], ['قیمت پایانی', fa(c.close)], ['بهترین تقاضا', `${fa(c.bid)} · ${fa(c.bidV)}`], ['بهترین عرضه', `${fa(c.ask)} · ${fa(c.askV)}`],
-    ['قیمت سر به سر', fa(c.be)], ['اهرم', fa(c.lev)], ['حجم معاملات', fa(c.vol)], ['موقعیت باز', fa(c.oi)]]
+  const rows = [['نماد پایه', `${c.name} | ${fp(c.P)}`], ['قیمت اعمال', fp(c.K)], ['سررسید', `${c.date} (${fa(c.days)} روز)`], ['وضعیت', c.itm ? 'در سود (ITM)' : 'زیان (OTM)'],
+    ['آخرین قیمت', fp(c.last)], ['قیمت پایانی', fp(c.close)], ['بهترین تقاضا', `${fp(c.bid)} | ${fa(c.bidV)}`], ['بهترین عرضه', `${fp(c.ask)} | ${fa(c.askV)}`],
+    ['قیمت سر به سر', fp(c.be)], ['اهرم', fa(c.lev)], ['حجم معاملات', fv(c.vol)], ['موقعیت باز', fa(c.oi)]]
   return <div>
     <div className="mb-4 grid grid-cols-2 overflow-hidden rounded-2xl border border-line text-xs">{rows.map(([k, v], i) => (
       <div key={k} className={`flex items-center justify-between gap-2 px-3 py-2.5 ${i % 2 ? 'border-r border-line' : ''} ${i > 1 ? 'border-t border-line' : ''}`}><span className="text-muted">{k}</span><b className={`num ${k === 'وضعیت' ? (c.itm ? 'text-up' : 'text-down') : ''}`}>{v}</b></div>))}</div>
@@ -474,19 +476,19 @@ function Payoff({ s, x }) {
           <LineChart data={data} margin={{ top: 22, right: 12, left: 0, bottom: 0 }}>
             <defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset={off} stopColor="rgb(var(--up))" /><stop offset={off} stopColor="rgb(var(--down))" /></linearGradient></defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-            <XAxis dataKey="S" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} tickFormatter={(v) => fa(v)} />
-            <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} tickFormatter={(v) => fa(v)} width={56} />
+            <XAxis dataKey="S" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} tickFormatter={(v) => fp(v)} />
+            <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} tickFormatter={(v) => fp(v)} width={56} />
             <ReferenceLine y={0} stroke="rgb(var(--muted))" />
-            <ReferenceLine x={c.P} stroke="rgb(var(--muted))" strokeDasharray="5 4" label={{ value: `قیمت نماد پایه ${fa(c.P)}`, position: 'top', fontSize: 10, fill: 'rgb(var(--muted))' }} />
+            <ReferenceLine x={c.P} stroke="rgb(var(--muted))" strokeDasharray="5 4" label={{ value: `قیمت نماد پایه ${fp(c.P)}`, position: 'top', fontSize: 10, fill: 'rgb(var(--muted))' }} />
             {bes.map((b) => <ReferenceLine key={b} x={b} stroke="#5B8CFF" strokeDasharray="5 4" />)}
-            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => `قیمت نماد پایه ${fa(d.S)}`} rows={(d) => [['سود / زیان', <b key="v" className={`num ${d.y >= 0 ? 'text-up' : 'text-down'}`}>{fa(d.y)}</b>]]} />} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => `قیمت نماد پایه ${fp(d.S)}`} rows={(d) => [['سود / زیان', <b key="v" className={`num ${d.y >= 0 ? 'text-up' : 'text-down'}`}>{fp(d.y)}</b>]]} />} />
             <Line dataKey="y" stroke="url(#pf)" strokeWidth={2.5} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-xl bg-surface2/40 p-3"><span className="text-muted">قیمت سر به سر</span><b className="num mt-1 block">{bes.length ? bes.map((b) => fa(b)).join(' و ') : '-'}</b></div>
-        <div className="rounded-xl bg-surface2/40 p-3"><span className="text-muted">حداکثر زیان</span><b className="num mt-1 block text-down">{fa(Math.min(...ys))}</b></div>
+        <div className="rounded-xl bg-surface2/40 p-3"><span className="text-muted">قیمت سر به سر</span><b className="num mt-1 block">{bes.length ? bes.map((b) => fp(b)).join(' و ') : '-'}</b></div>
+        <div className="rounded-xl bg-surface2/40 p-3"><span className="text-muted">حداکثر زیان</span><b className="num mt-1 block text-down">{fp(Math.min(...ys))}</b></div>
       </div>
     </div>
   )

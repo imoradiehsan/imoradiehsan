@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import { palette } from '../data/palette'
 import GL from './glyphs'
 import Gate from './Gate'
@@ -10,6 +11,7 @@ import { createPortal } from 'react-dom'
 import { LineChart, Line, YAxis, ResponsiveContainer } from 'recharts'
 import { Search, Notification, Category, Chart, Wallet, Message, Plus, Delete, TimeCircle, InfoSquare } from 'react-iconly'
 import { SYMBOLS, fa } from '../data/market'
+import { fp, fv, amt, unitName } from '../data/display'
 import { Change } from './Count'
 import { useSort, SortHead } from './sort'
 import { Marquee } from './OverviewExtra'
@@ -239,7 +241,7 @@ function Watch({ sym, setSym, open }) {
               <ResponsiveContainer><LineChart data={x.spark}><YAxis hide domain={['dataMin', 'dataMax']} /><Line dataKey="v" dot={false} strokeWidth={1.6} isAnimationActive={false} stroke={x.c >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'} /></LineChart></ResponsiveContainer>
             </span>
             <span className="relative w-16 text-left">
-              <span className="num block text-sm font-semibold">{fa(x.p)}</span>
+              <span className="num block text-sm font-semibold">{fp(x.p)}</span>
               <Change c={x.c} className="!text-xs" />
             </span>
             <span role="button" title="جزئیات" onClick={(e) => { e.stopPropagation(); open(x) }} className="relative grid h-8 w-6 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-brand-light">‹</span>
@@ -260,13 +262,13 @@ function Portfolio({ open }) {
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-light via-brand to-[#14247a] p-5 text-white shadow-glow">
         <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="relative text-sm opacity-80">ارزش کل پرتفوی</div>
-        <div className="num relative mt-1 text-2xl font-bold">{fa(total / 10)} <small className="text-sm font-normal">تومان</small></div>
+        <div className="num relative mt-1 text-2xl font-bold">{fa(Math.round(amt(total)))} <small className="text-sm font-normal">{unitName()}</small></div>
         <div className="relative mt-3 flex gap-2 text-xs"><span className="rounded-full bg-white/15 px-2.5 py-1">سود امروز: ↑ ۱٫۸۴٪</span><span className="rounded-full bg-white/15 px-2.5 py-1">۴ نماد</span></div>
       </div>
       {rows.map((r) => (
         <motion.button whileHover={{ x: -3 }} key={r.s} onClick={() => open(r)} className="flex w-full items-center gap-3 rounded-2xl border border-line/60 bg-surface2/40 p-3 text-right">
-          <div className="flex-1"><div className="font-semibold">{r.s}</div><div className="num text-xs text-muted">{fa(r.q)} سهم · میانگین {fa(r.avg)}</div></div>
-          <div className="text-left"><div className="num text-sm">{fa(r.val / 10)}</div><Change c={r.pl} className="!text-xs" /></div>
+          <div className="flex-1"><div className="font-semibold">{r.s}</div><div className="num text-xs text-muted">{fa(r.q)} سهم<Sep />میانگین {fp(r.avg)}</div></div>
+          <div className="text-left"><div className="num text-sm">{fa(Math.round(amt(r.val)))}</div><Change c={r.pl} className="!text-xs" /></div>
         </motion.button>
       ))}
     </div>
@@ -279,13 +281,13 @@ function SymbolPage({ x, nav }) {
       <div className="flex items-center gap-3">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-light to-brand-dark text-lg font-bold text-white shadow-glow">{x.s.slice(0, 2)}</span>
         <div className="flex-1"><div className="text-lg font-bold">{x.s}</div><div className="text-xs text-muted">{x.n}</div></div>
-        <div className="text-left"><div className="num text-lg font-bold">{fa(x.p)}</div><Change c={x.c} /></div>
+        <div className="text-left"><div className="num text-lg font-bold">{fp(x.p)}</div><Change c={x.c} /></div>
       </div>
       <div className="h-24 rounded-2xl bg-surface2/40 p-2" dir="ltr">
         <ResponsiveContainer><LineChart data={x.spark}><YAxis hide domain={['dataMin', 'dataMax']} /><Line dataKey="v" dot={false} strokeWidth={2} stroke={x.c >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'} /></LineChart></ResponsiveContainer>
       </div>
       <div className="grid grid-cols-2 gap-2 text-sm">
-        {[['صنعت', x.ind], ['ارزش بازار', x.mc], ['حجم', x.vol], ['P/E', x.pe ? fa(x.pe, 1) : '—']].map(([k, v]) => (
+        {[['صنعت', x.ind], ['ارزش بازار', x.mc], ['حجم', fv(x.volN, () => x.vol)], ['P/E', x.pe ? fa(x.pe, 1) : '—']].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-surface2/40 p-3"><div className="text-xs text-muted">{k}</div><div className="num font-semibold">{v}</div></div>
         ))}
       </div>
@@ -297,7 +299,7 @@ function SymbolPage({ x, nav }) {
 }
 
 function HoldingPage({ h, nav }) {
-  const rows = [['تعداد سهم', fa(h.q)], ['میانگین خرید', fa(h.avg) + ' ریال'], ['قیمت روز', fa(h.x.p) + ' ریال'], ['ارزش روز', fa(h.val / 10) + ' تومان'], ['سود / زیان', fa(((h.x.p - h.avg) * h.q) / 10) + ' تومان']]
+  const rows = [['تعداد سهم', fa(h.q)], ['میانگین خرید', fp(h.avg) + ' ' + unitName()], ['قیمت روز', fp(h.x.p) + ' ' + unitName()], ['ارزش روز', fa(Math.round(amt(h.val))) + ' ' + unitName()], ['سود / زیان', fa(Math.round(amt((h.x.p - h.avg) * h.q))) + ' ' + unitName()]]
   return (
     <div className="space-y-4">
       <div className="rounded-3xl p-5 text-white" style={{ background: `linear-gradient(to bottom left, ${(h.pl >= 0 ? [0, 1] : [4, 3]).map((i) => palette().map[i]).join(', ')})` }}>
@@ -342,7 +344,7 @@ function PinEditor({ open, close, pins, save }) {
             <span className="num mt-1 text-[11px] text-muted">{fa(pins.length)} از {fa(MAX_PINS)}</span>
             <div className="mt-3 flex w-[60px] flex-col items-center gap-1 rounded-2xl border border-line bg-surface py-3">
               <div className="group relative grid h-10 w-10 place-items-center rounded-xl bg-brand/15 text-brand-light">{ic(Category, 20)}
-                <Tooltip title="دیده‌بان · ثابت" side="left" /></div>
+                <Tooltip title="دیده‌بان، ثابت" side="left" /></div>
               <i className="my-0.5 h-px w-8 bg-line" />
               <Reorder.Group axis="y" values={pins} onReorder={save} className="flex flex-col items-center gap-1">
                 {pins.map((k) => { const f = findPin(k); if (!f) return null; return (

@@ -232,7 +232,7 @@ export default function MarketMap({ openSym, variant = STOCK }) {
         </div>}
         {cellsEl}
         {hover && <TipBubble anchor={hover.r}>
-          <TipBody title={`${hover.d.name ? `${hover.d.name} · ` : ''}${hover.d.ind}`} value={hover.d.s} pct={`${hover.d.c > 0 ? '+' : hover.d.c < 0 ? '−' : ''}${fa(Math.abs(hover.d.c), 2)}٪`} tone={hover.d.c > 0 ? 'text-up' : hover.d.c < 0 ? 'text-down' : 'text-muted'} />
+          <TipBody title={`${hover.d.name ? `${hover.d.name} | ` : ''}${hover.d.ind}`} value={hover.d.s} pct={`${hover.d.c > 0 ? '+' : hover.d.c < 0 ? '−' : ''}${fa(Math.abs(hover.d.c), 2)}٪`} tone={hover.d.c > 0 ? 'text-up' : hover.d.c < 0 ? 'text-down' : 'text-muted'} />
         </TipBubble>}
       </div>
       <AnimatePresence>{setOpen && <SettingsPanel cfg={cfg} set={update} all={allInds} close={() => setSetOpen(false)} v={v} />}</AnimatePresence>

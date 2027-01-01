@@ -125,7 +125,7 @@ const SideRow = ({ on, onClick, children }) => <button onClick={onClick} classNa
 const ArtRows = ({ arr }) => {
   const { art } = useSt()
   return <div className="space-y-2">{arr.map((a) => (
-    <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` · ${a.by}`}</span></SideRow>))}</div>
+    <SideRow key={a.id} on={art === a.id} onClick={() => setSt({ art: a.id })}><b className="line-clamp-2 text-sm leading-6">{a.t}</b><span className="mt-1 block text-[11px] text-muted"><span className="num">{a.d}</span>{a.by && ` | ${a.by}`}</span></SideRow>))}</div>
 }
 
 // one category's articles, pushed as a page in the right panel (title and back live in the app bar)

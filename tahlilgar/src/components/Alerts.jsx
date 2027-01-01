@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Segment from './Segment'
 import GL from './glyphs'
 import { needPlan } from '../data/session'
@@ -5,7 +6,8 @@ import { ico as _ico } from './Icon'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Notification, TimeCircle, InfoSquare, EditSquare, Delete, Search } from 'react-iconly'
-import { SYMBOLS } from '../data/market'
+import { SYMBOLS, fa } from '../data/market'
+import { amt, unitName, toInput, fromInput } from '../data/display'
 import { Dropdown, Modal } from './SitePanel'
 import { Dialog } from './Watchlist'
 import { toast } from './Toast'
@@ -16,7 +18,10 @@ export const GENERAL = ['از بین رفتن صف خرید', 'از بین رف�
 export const METRICS = ['قیمت آخرین معامله', 'قیمت پایانی', 'درصد تغییر قیمت', 'حجم معامله', 'تعداد معامله']
 export const OPS = ['کوچکتر از', 'مساوی', 'بزرگتر از']
 const opts = (a) => a.map((t) => [t, t])
-export const describe = (a) => (a.type === 'general' ? a.cond : `${a.metric} ${a.op} ${a.val}`)
+// thresholds of price alerts are kept in rial and shown in the chosen unit
+const isPrice = (m) => m === METRICS[0] || m === METRICS[1]
+const toNum = (v) => +String(v).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace('٫', '.')
+export const describe = (a) => (a.type === 'general' ? a.cond : isPrice(a.metric) ? `${a.metric} ${a.op} ${fa(amt(toNum(a.val)), amt(toNum(a.val)) % 1 ? 1 : 0)} ${unitName()}` : `${a.metric} ${a.op} ${a.val}`)
 
 function Switch({ on, set, label, msg }) {
   return (
@@ -86,7 +91,7 @@ export function AlertForm({ init, onSave, onCancel }) {
   const [cond, setCond] = useState(init?.cond || GENERAL[0])
   const [metric, setMetric] = useState(init?.metric || METRICS[0])
   const [op, setOp] = useState(init?.op || OPS[0])
-  const [val, setVal] = useState(init?.val || '')
+  const [val, setVal] = useState(init?.val ? (isPrice(init.metric) ? toInput(toNum(init.val)) : init.val) : '')
   const hits = SYMBOLS.filter((x) => q && (x.s.includes(q) || x.n.includes(q)))
   const ok = s && (type === 'general' || val)
   const field = 'h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none transition-colors placeholder:text-muted focus:border-brand/60'
@@ -118,7 +123,7 @@ export function AlertForm({ init, onSave, onCancel }) {
             <AnimatePresence initial={false}>{type === 'value' && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="flex items-start gap-2">
                 <div className="w-36 shrink-0"><Dropdown full value={op} options={opts(OPS)} onChange={setOp} /></div>
-                <input value={val} onChange={(e) => setVal(e.target.value.replace(/[^\d.۰-۹٫]/g, ''))} inputMode="decimal" placeholder="مقدار را وارد کنید…" className={field + ' num !h-10 flex-1'} />
+                <input value={val} onChange={(e) => setVal(e.target.value.replace(/[^\d.۰-۹٫]/g, ''))} inputMode="decimal" placeholder={isPrice(metric) ? `قیمت به ${unitName()}…` : 'مقدار را وارد کنید…'} className={field + ' num !h-10 flex-1'} />
               </motion.div>
             )}</AnimatePresence>
           </div>
@@ -126,7 +131,7 @@ export function AlertForm({ init, onSave, onCancel }) {
       </div>
       <div className="sticky bottom-0 flex gap-2 border-t border-line bg-surface p-4">
         <button onClick={onCancel} className="h-11 flex-1 rounded-xl border border-line text-sm font-medium hover:bg-surface2">انصراف</button>
-        <motion.button whileTap={{ scale: .97 }} disabled={!ok} onClick={() => { if (onSave({ id: isEdit ? init.id : Date.now(), s, type, cond, metric, op, val }) === false) return; toast(isEdit ? `هشدار ${s} ویرایش شد` : `هشدار ${s} ساخته شد`) }}
+        <motion.button whileTap={{ scale: .97 }} disabled={!ok} onClick={() => { if (onSave({ id: isEdit ? init.id : Date.now(), s, type, cond, metric, op, val: val && isPrice(metric) ? String(fromInput(toNum(val))) : val }) === false) return; toast(isEdit ? `هشدار ${s} ویرایش شد` : `هشدار ${s} ساخته شد`) }}
           className="h-11 flex-1 rounded-xl bg-gradient-to-l from-brand-light to-brand-dark text-sm font-bold text-white shadow-glow disabled:opacity-40 disabled:shadow-none">{isEdit ? 'ویرایش هشدار' : 'ساخت هشدار'}</motion.button>
       </div>
     </div>
@@ -137,7 +142,7 @@ export function AlertForm({ init, onSave, onCancel }) {
 export function AlertHistory({ items = [] }) {
   return items.length ? (
     <div className="space-y-2 p-4">{items.map((h, i) => (
-      <div key={i} className="rounded-2xl border border-line bg-surface2/30 p-3 text-sm"><b className="text-brand-light">{h.s}</b><div className="mt-1 text-xs text-muted">{h.t} · {h.at}</div></div>
+      <div key={i} className="rounded-2xl border border-line bg-surface2/30 p-3 text-sm"><b className="text-brand-light">{h.s}</b><div className="mt-1 text-xs text-muted">{h.t}<Sep />{h.at}</div></div>
     ))}</div>
   ) : (
     <div className="grid min-h-full place-items-center p-8 text-center">
@@ -255,7 +260,7 @@ export function AlertIntro({ create }) {
           <motion.div initial={{ opacity: 0, y: 20, scale: .95 }} animate={{ opacity: [0, 1, 1, 0], y: [20, 0, 0, -6], scale: [.95, 1, 1, .98] }} transition={{ delay: 1.8, duration: 3.4, times: [0, .12, .85, 1], repeat: Infinity, repeatDelay: .6 }}
             className="absolute -bottom-8 -left-6 flex w-72 items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
             <motion.span animate={{ rotate: [0, -14, 12, -8, 0] }} transition={{ delay: 2, duration: .6, repeat: Infinity, repeatDelay: 3.4 }} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-light to-brand-dark text-white">{ic(Notification, 20)}</motion.span>
-            <span className="min-w-0 text-right"><b className="block text-sm">قیمت فولاد از ۶٬۵۰۰ گذشت</b><span className="text-[11px] text-muted">همین حالا · تحلیل‌گر بورس</span></span>
+            <span className="min-w-0 text-right"><b className="block text-sm">قیمت فولاد از ۶٬۵۰۰ گذشت</b><span className="text-[11px] text-muted">همین حالا<Sep />تحلیل‌گر بورس</span></span>
           </motion.div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, -6, 0] }} transition={{ opacity: { delay: .9 }, y: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
             className="absolute -right-4 -top-6 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-xl">

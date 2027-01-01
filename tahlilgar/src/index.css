@@ -202,3 +202,9 @@ svg[viewBox="0 0 24 24"] :is(path, circle, rect, line, polyline, ellipse) { stro
 /* toasts step above a drawer's footer, so they never cover its main button */
 .toaster { transition: bottom .24s cubic-bezier(.32, .72, 0, 1); }
 body:has([data-foot]) .toaster { bottom: 88px; }
+
+/* a price that just moved */
+@keyframes flash-up { from { background-color: rgb(var(--up) / .35); } to { background-color: transparent; } }
+@keyframes flash-down { from { background-color: rgb(var(--down) / .35); } to { background-color: transparent; } }
+.flash-up { animation: flash-up .9s ease-out; }
+.flash-down { animation: flash-down .9s ease-out; }

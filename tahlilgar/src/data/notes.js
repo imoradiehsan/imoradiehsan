@@ -8,4 +8,4 @@ export const notes = createStore('notes', () => {
 })
 const f = (o) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', ...o })
 const day = f({ year: 'numeric', month: '2-digit', day: '2-digit' }), time = f({ hour: '2-digit', minute: '2-digit', hour12: false })
-export const noteDate = (at) => `${day.format(at) === day.format(Date.now()) ? 'امروز' : day.format(at)} · ${time.format(at)}`
+export const noteDate = (at) => `${day.format(at) === day.format(Date.now()) ? 'امروز' : day.format(at)} | ${time.format(at)}`

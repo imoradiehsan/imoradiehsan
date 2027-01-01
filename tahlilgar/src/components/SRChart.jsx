@@ -1,3 +1,4 @@
+import Sep from './Sep'
 import Segment from './Segment'
 import GL from './glyphs'
 // نمودار حمایت و مقاومت: خطی/شمعی، تعدیل افزایش سرمایه، بازه زمانی و مقیاس لگاریتمی
@@ -6,6 +7,7 @@ import { createChart } from 'lightweight-charts'
 import { motion, AnimatePresence } from 'framer-motion'
 import { makeBars } from './TVChart'
 import { fa } from '../data/market'
+import { fp } from '../data/display'
 
 const RANGES = [['۱ ماه', 22], ['۲ ماه', 44], ['۳ ماه', 66], ['۶ ماه', 130], ['۹ ماه', 195], ['۱ سال', 260], ['۲ سال', 320]]
 const css = (n) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim().replace(/ /g, ',')})`
@@ -49,7 +51,7 @@ export default function SRChart({ sym, dark }) {
       grid: { vertLines: { color: css('line').replace('rgb', 'rgba').replace(')', ',.35)') }, horzLines: { color: css('line').replace('rgb', 'rgba').replace(')', ',.35)') } },
       rightPriceScale: { borderVisible: false, mode: log ? 1 : 0, scaleMargins: { top: .08, bottom: .25 } },
       timeScale: { borderVisible: false, tickMarkFormatter: (t) => new Date(t * 1000).toLocaleDateString('fa-IR-u-ca-persian', { month: 'short', day: 'numeric' }) },
-      localization: { priceFormatter: (p) => fa(p), timeFormatter: (t) => new Date(t * 1000).toLocaleDateString('fa-IR-u-ca-persian') },
+      localization: { priceFormatter: (p) => fp(p), timeFormatter: (t) => new Date(t * 1000).toLocaleDateString('fa-IR-u-ca-persian') },
       crosshair: { vertLine: { labelBackgroundColor: '#2E62FF' }, horzLine: { labelBackgroundColor: '#2E62FF' } },
     })
     const s = type === 'خطی'
@@ -84,13 +86,13 @@ export default function SRChart({ sym, dark }) {
       </AnimatePresence>
       <div className="relative min-h-0 flex-1" dir="ltr">
         <div ref={host} className="absolute inset-0" />
-        {near && <span dir="rtl" className={`pointer-events-none absolute right-16 top-2 z-10 flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${near.kind === 'مقاومت' ? 'bg-down/15 text-down' : 'bg-up/15 text-up'}`}><i className="h-1.5 w-1.5 rounded-full bg-current" />نزدیک خط {near.kind} {range}ه<span className="num font-medium opacity-80">· {fa(near.gap, 1)}٪ فاصله</span></span>}
+        {near && <span dir="rtl" className={`pointer-events-none absolute right-16 top-2 z-10 flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${near.kind === 'مقاومت' ? 'bg-down/15 text-down' : 'bg-up/15 text-up'}`}><i className="h-1.5 w-1.5 rounded-full bg-current" />نزدیک خط {near.kind} {range}ه<span className="num font-medium opacity-80"><Sep />{fa(near.gap, 1)}٪ فاصله</span></span>}
         <b className="pointer-events-none absolute left-3 top-2 z-10 text-sm">{sym.s}</b>
       </div>
       {levels.length > 0 && (
         <div className="flex shrink-0 flex-wrap gap-2 border-t border-line/70 px-3 py-2 text-xs">
           {levels.slice().sort((a, b) => b.price - a.price).map((l) => (
-            <span key={l.price} className={`num rounded-lg px-2 py-1 ${l.kind === 'مقاومت' ? 'bg-down/15 text-down' : 'bg-up/15 text-up'}`}>{l.kind} {fa(l.price)} · فاصله {fa(Math.abs(l.price - sym.p) / sym.p * 100, 1)}٪</span>
+            <span key={l.price} className={`num rounded-lg px-2 py-1 ${l.kind === 'مقاومت' ? 'bg-down/15 text-down' : 'bg-up/15 text-up'}`}>{l.kind} {fp(l.price)}<Sep />فاصله {fa(Math.abs(l.price - sym.p) / sym.p * 100, 1)}٪</span>
           ))}
         </div>
       )}
