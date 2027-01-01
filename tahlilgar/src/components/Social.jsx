@@ -84,7 +84,7 @@ export function Post({ p, me, onMenu, toggle, inThread }) {
   const [open, setOpen] = useState(inThread), [thread, setThread] = useState(false), [extra, setExtra] = useState(0)
   const long = p.t.length > 140 || p.t.split('\n').length > 4
   return (
-    <motion.article initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4">
+    <motion.article onContextMenu={(e) => { if (!onMenu || String(window.getSelection()) || e.target.closest('input, textarea, a[href]')) return; e.preventDefault(); onMenu(p, { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line bg-surface2/25 dark:bg-card p-4">
       <div className="flex items-start gap-3">
         <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u }))} title="مشاهده پروفایل" className="flex min-w-0 flex-1 items-start gap-3 text-right">
         <Avatar name={p.u} />
@@ -144,7 +144,7 @@ function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
         {!fold && (list.length ? <div className="divide-y divide-line/60 border-t border-line/60">{list.map((r) => {
           const v = votes[r.id]
           return (
-            <div key={r.id} className="px-4 py-3.5">
+            <div key={r.id} className="px-4 py-3.5" onContextMenu={(e) => { if (String(window.getSelection())) return; e.preventDefault(); setMenu({ r, rect: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY } }) }}>
               <div className="flex items-start gap-3">
                 <button onClick={() => window.dispatchEvent(new CustomEvent('open-user', { detail: r.u }))} title="مشاهده پروفایل"><Avatar name={r.u} /></button>
                 <div className="min-w-0 flex-1">

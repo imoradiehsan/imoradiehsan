@@ -8,6 +8,23 @@ import { toast } from './Toast'
 const typing = (el) => !!el?.closest?.('input, textarea, select, [contenteditable="true"]')
 const feat = (k) => window.dispatchEvent(new CustomEvent('open-feature', { detail: k }))
 const app = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }))
+// a component can open its own menu: onContextMenu={(e) => openCtx(e, [{ t, icon, run, danger }, '-', …], 'عنوان')}
+export const openCtx = (e, items, head) => { if (String(window.getSelection())) return; e.preventDefault(); e.stopPropagation(); app('open-ctx', { at: { x: e.clientX, y: e.clientY }, items: head ? [{ head }, ...items] : items }) }
+const pinned = (k) => { try { return (JSON.parse(localStorage.getItem('rail-pins')) || []).some((x) => x === k || x === 'r:' + k) } catch { return false } }
+const copy = (t, ok = 'کپی شد') => navigator.clipboard?.writeText(t).then(() => toast(ok), () => toast('کپی انجام نشد', 'error'))
+// save a recharts chart as a PNG
+function chartPng(svg, name) {
+  const r = svg.getBoundingClientRect(), c = svg.cloneNode(true), k = 2
+  c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', r.width); c.setAttribute('height', r.height)
+  const css = getComputedStyle(document.documentElement)
+  const src = new XMLSerializer().serializeToString(c).replace(/rgb\(var\(--([a-z0-9-]+)\)\)/g, (_, v) => `rgb(${css.getPropertyValue('--' + v).trim().replace(/ /g, ',')})`)
+  const img = new Image(); img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = r.width * k; cv.height = r.height * k
+    const g = cv.getContext('2d'); g.fillStyle = `rgb(${css.getPropertyValue('--surface').trim().replace(/ /g, ',')})`; g.fillRect(0, 0, cv.width, cv.height); g.scale(k, k); g.drawImage(img, 0, 0)
+    const a = document.createElement('a'); a.download = (name || 'نمودار') + '.png'; a.href = cv.toDataURL('image/png'); a.click(); toast('تصویر نمودار ذخیره شد')
+  }
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src)
+}
 
 // g + key jumps to a page
 const GO = [
@@ -34,7 +51,7 @@ export function KeysDialog({ open, onClose }) {
             </ul>
           </section>
         ))}
-        <p className="rounded-xl bg-surface2/50 p-3 text-xs leading-6 text-muted">روی هر نماد راست‌کلیک کنید تا گزینه‌های سریع مثل هشدار و کپی نماد باز شود.</p>
+        <p className="rounded-xl bg-surface2/50 p-3 text-xs leading-6 text-muted">راست‌کلیک در هر بخش گزینه‌های همان بخش را نشان می‌دهد: نماد، کارت امکانات، منوی کناری، فهرست‌ها، نظرات، جدول‌ها و نمودارها.</p>
       </div>
     </Modal>
   )
@@ -53,6 +70,14 @@ const IC = {
   panel: ico('M4 5h16v14H4zM15 5v14'),
   keys: ico('M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8'),
   back: ico('M9 6l6 6-6 6'),
+  pin: ico('M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v5'),
+  unpin: ico('M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v5M4 4l16 16'),
+  full: ico('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),
+  menu: ico('M4 6h16M4 12h16M4 18h10'),
+  image: ico('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'),
+  table: ico('M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'),
+  row: ico('M4 9h16v6H4z'),
+  list: ico('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'),
   edit: ico('M4 20h4L19 9l-4-4L4 16zM13 7l4 4'),
   trash: ico('M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'),
 }
@@ -105,16 +130,32 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
       else if (k === 'p') app('open-tab', 'port')
     }
     const cm = (e) => {
-      if (typing(e.target) || String(window.getSelection()) || e.target.closest?.('canvas')) return   // keep the browser menu for text
+      if (e.defaultPrevented) return   // the section already opened its own menu
+      const t = e.target instanceof Element ? e.target : e.target?.parentElement || document.body
+      if (typing(t) || String(window.getSelection()) || t.closest('canvas, a[href]')) return   // keep the browser menu for text, links and the trading chart
       e.preventDefault()
-      const el = e.target.closest?.('[data-sym]'), s = el?.dataset.sym
+      const at = { x: e.clientX, y: e.clientY }
+      const el = t.closest?.('[data-sym]'), s = el?.dataset.sym
+      // side-menu icon
+      const rail = !s && t.closest?.('[data-rail]')
+      if (rail) { const k = rail.dataset.rail, fixed = k === 'watch'; return setMenu({ at, items: [{ head: rail.dataset.railT }, { t: 'باز کردن', icon: IC.open, run: () => rail.click() }, ...(fixed ? [] : [{ t: 'برداشتن از منوی کناری', icon: IC.unpin, run: () => app('pin-toggle', k) }]), '-', { t: 'ویرایش منوی کناری', icon: IC.menu, run: () => app('edit-pins') }] }) }
+      // a feature: header menu items and cards on the market summary
+      const fe = !s && t.closest?.('[data-feat]')
+      if (fe) { const k = fe.dataset.feat, name = fe.dataset.featT || fe.innerText.split('\n')[0].trim(), on = pinned(k); return setMenu({ at, items: [{ head: name }, { t: 'باز کردن', icon: IC.open, run: () => feat(k) }, { t: 'باز کردن تمام‌صفحه', icon: IC.full, run: () => { feat(k); setTimeout(() => app('panel-collapse', true), 60) } }, '-', { t: on ? 'برداشتن از منوی کناری' : 'افزودن به منوی کناری', icon: on ? IC.unpin : IC.pin, run: () => app('pin-toggle', k) }, { t: 'کپی نام', icon: IC.copy, run: () => copy(name, 'نام کپی شد') }] }) }
+      // a chart
+      const svg = !s && t.closest?.('.recharts-wrapper')?.querySelector('svg.recharts-surface')
+      if (svg) { let title = null; for (let n = t.closest('.recharts-wrapper'), i = 0; n && i < 7 && !title; n = n.parentElement, i++) title = n.querySelector(':scope > h3, :scope > h4, :scope > div > h3, :scope > div > span.text-xs')?.innerText?.trim() || null; return setMenu({ at, items: [{ head: title || 'نمودار' }, { t: 'ذخیره تصویر نمودار', icon: IC.image, run: () => chartPng(svg, title) }, { t: 'تغییر تم نمودار (تم سایت)', icon: IC.theme, k: 'T', run: toggleTheme }] }) }
+      // a table row
+      const tr = !s && t.closest?.('tr'), table = tr?.closest('table')
+      if (tr && table) { const tsv = (rows) => rows.map((r) => [...r.cells].map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')).join('\n'); return setMenu({ at, items: [{ head: 'جدول' }, { t: 'کپی این ردیف', icon: IC.row, run: () => copy(tsv([tr]), 'ردیف کپی شد') }, { t: 'کپی کل جدول', icon: IC.table, run: () => copy(tsv([...table.rows]), 'جدول کپی شد؛ در اکسل قابل چسباندن است') }] }) }
       const items = s ? [
         { head: s },
         { t: 'باز کردن صفحه نماد', icon: IC.open, run: () => app('open-sym', s) },
         { t: 'نمودار تکنیکال', icon: IC.chart, run: () => app('open-sym', { s, tab: 'tech' }) },
         { t: 'هشدار قیمت', icon: IC.bell, k: 'A', run: () => { app('open-sym', s); setTimeout(() => app('sym-alert'), 50) } },
         '-',
-        { t: 'کپی نام نماد', icon: IC.copy, run: () => navigator.clipboard?.writeText(s).then(() => toast('نام نماد کپی شد'), () => toast('کپی انجام نشد', 'error')) },
+        { t: 'کپی نام نماد', icon: IC.copy, run: () => copy(s, 'نام نماد کپی شد') },
+        ...(!el.dataset.list ? [{ t: 'افزودن به دیده‌بان', icon: IC.list, run: () => app('wl-add-sym', s) }] : []),
         ...(el.dataset.list === 'port' ? [{ t: 'جزئیات و ویرایش', icon: IC.edit, run: () => app('port-detail', s) }] : []),
         ...(el.dataset.list ? ['-', { t: el.dataset.list === 'port' ? 'حذف از پرتفوی' : 'حذف از دیده‌بان', icon: IC.trash, k: 'Del', danger: true, run: () => app('wl-remove', s) }] : []),
       ] : [
@@ -125,12 +166,13 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
         { t: 'باز و بسته کردن پنل راست', icon: IC.panel, k: '[', run: togglePanel },
         { t: 'میانبرهای صفحه‌کلید', icon: IC.keys, k: '?', run: () => setKeys(true) },
       ]
-      setMenu({ at: { x: e.clientX, y: e.clientY }, items })
+      setMenu({ at, items })
     }
     addEventListener('keydown', kd); addEventListener('contextmenu', cm)
     return () => { removeEventListener('keydown', kd); removeEventListener('contextmenu', cm) }
   }, [toggleTheme, togglePanel])
   useEffect(() => { const f = () => setKeys(true); addEventListener('open-keys', f); return () => removeEventListener('open-keys', f) }, [])
+  useEffect(() => { const f = ({ detail }) => setMenu(detail); addEventListener('open-ctx', f); return () => removeEventListener('open-ctx', f) }, [])
   return <>
     <AnimatePresence>{menu && <Menu key={menu.at.x + ',' + menu.at.y} at={menu.at} items={menu.items} onClose={() => setMenu(null)} />}</AnimatePresence>
     <KeysDialog open={keys} onClose={() => setKeys(false)} />

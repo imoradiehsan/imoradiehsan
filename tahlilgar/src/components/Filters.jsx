@@ -11,6 +11,7 @@ import Tooltip from './Tooltip'
 import DragRow from './DragRow'
 import { FAB, FAB_TEXT, FAB_GHOST, FabBar, useFabHidden } from './Fab'
 import { Post as OpinionPost } from './Social'
+import { openCtx } from './Shortcuts'
 
 // Filter writing: my filters and the marketplace of top filters on the right, the chosen filter's details on the left.
 let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {}, conds: {}, meta: {}, run: null, runs: 500, live: {} }
@@ -237,12 +238,12 @@ export function FilterView() {
             <div className="flex items-center justify-between"><b className="text-sm">نظرات <span className="num font-normal text-muted">({fa(comments.length)})</span></b>
               <button onClick={() => setAllC(true)} className="flex items-center gap-0.5 text-xs text-muted hover:text-brand-light">بیشتر<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg></button></div>
             <div className="mt-3 space-y-3">
-              {comments.length ? comments.slice(-2).map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={() => toast('گزینه‌های نظر')} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
+              {comments.length ? comments.slice(-2).map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={(p) => openCtx(window.event, [{ t: 'مشاهده پروفایل', run: () => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u })) }, { t: 'کپی متن', run: () => navigator.clipboard?.writeText(p.t).then(() => toast('متن کپی شد')) }, '-', { t: 'گزارش', danger: true, run: () => toast('گزارش شما ثبت شد و بررسی می‌شود') }], p.u)} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
             </div>
           </div>
           <Modal side bare open={allC} onClose={() => setAllC(false)} title={`نظرات ${f.t}`}>
             <div className="flex h-full flex-col">
-              <div className="scroll-y min-h-0 flex-1 space-y-3 p-5">{comments.length ? comments.map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={() => toast('گزینه‌های نظر')} />) : <div className="py-10 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}</div>
+              <div className="scroll-y min-h-0 flex-1 space-y-3 p-5">{comments.length ? comments.map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={(p) => openCtx(window.event, [{ t: 'مشاهده پروفایل', run: () => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u })) }, { t: 'کپی متن', run: () => navigator.clipboard?.writeText(p.t).then(() => toast('متن کپی شد')) }, '-', { t: 'گزارش', danger: true, run: () => toast('گزارش شما ثبت شد و بررسی می‌شود') }], p.u)} />) : <div className="py-10 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}</div>
               <div className="border-t border-line p-4">
             <form onSubmit={(e) => { e.preventDefault(); if (!txt.trim()) return; setSt({ extra: { ...extra, [f.id]: [...(extra[f.id] || []), { id: 'x' + Date.now(), u: 'علی_رضایی', t: txt.trim(), d: 'همین حالا', v: 1, up: 0, dn: 0, c: 0 }] } }); setTxt('') }} className="flex gap-2">
               <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="نظر خود را بنویسید…" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" />
