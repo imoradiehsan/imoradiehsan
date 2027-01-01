@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TimeCircle } from 'react-iconly'
 import { fa, digits } from '../data/market'
 import { toast } from './Toast'
+import { jp, MONTHS, TODAY } from '../data/jalali'
+export { jp, MONTHS, TODAY }
 import { MarketStatus } from './Home'
 
 const faD = digits
@@ -31,10 +33,6 @@ function session(seed) {
 
 
 // --- Jalali calendar helpers (via Intl's persian calendar) ---
-const PF = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' })
-export const jp = (d) => { const o = Object.fromEntries(PF.formatToParts(d).map((p) => [p.type, +p.value])); return { y: o.year, m: o.month, d: o.day } }
-export const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
-export const TODAY = new Date(2026, 11, 2)   // = ۱۴۰۵/۰۹/۱۱ in the sample data
 export function monthDays(y, m) {
   // walk from a date inside the month back to day 1, then forward until the month changes
   let g = new Date(TODAY); const t = jp(g); g.setDate(g.getDate() + ((y - t.y) * 12 + (m - t.m)) * 30.4 | 0)

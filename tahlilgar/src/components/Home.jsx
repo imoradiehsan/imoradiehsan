@@ -1,3 +1,4 @@
+import { jp, MONTHS, TODAY } from '../data/jalali'
 import { useSession } from '../data/session'
 import { ico as _ico } from './Icon'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -141,20 +142,36 @@ function FeatureRail() {
 
 // ---- big index chart ----
 const IDX = [['شاخص کل', 3184520, 1.24], ['شاخص هم‌وزن', 924310, .68], ['شاخص فرابورس', 41260, -.31], ['شاخص قیمت', 1052300, .92]]
-const RANGES = [['d', '۱ روز', 40], ['w', '۱ هفته', 35], ['m', '۱ ماه', 30], ['y', '۱ سال', 52], ['h', '۶ ماه', 26]]
 const idxSeries = (base, c, n, seed) => {
   const w = walk(seed, n, c >= 0 ? .6 : -.6), last = w[w.length - 1]
   return w.map((v, i) => ({ i, v: Math.round(base * (1 + (v - last) / 900)) }))
 }
-const LABELS = { h: (i) => ['تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.min(5, Math.floor(i / 4.4))], d: (i) => `${fa(9 + Math.floor(i / 12))}:${fa((i % 12) * 5).padStart(2, '۰')}`, w: (i) => ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'][Math.floor(i / 7) % 5], m: (i) => `${fa(i + 1)} آذر`, y: (i) => ['دی', 'بهمن', 'اسفند', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'][Math.floor(i / 4.4) % 12] }
+// every trading day (Sat–Wed) of the last six months, oldest first
+const WEEKDAY = ['یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه']
+const IDX_DAYS = (() => {
+  const out = [], g = new Date(TODAY)
+  for (let k = 0; k < 183; k++, g.setDate(g.getDate() - 1)) { const w = g.getDay(); if (w !== 4 && w !== 5) out.unshift({ w, ...jp(g) }) }
+  return out
+})()
+const MONTH_TICKS = IDX_DAYS.flatMap((d, i) => (i && IDX_DAYS[i - 1].m !== d.m ? [i] : []))
+const dayTitle = (i) => { const d = IDX_DAYS[i]; return `${WEEKDAY[d.w]} ${fa(d.d)} ${MONTHS[d.m - 1]}` }
+// weekly shape filled in day by day; the last day moves by exactly today's change c
+const dailySeries = (base, c, seed) => {
+  const wk = idxSeries(base, c, 26, seed), f0 = wk[0].v, start = base / (1 + c * 5 / 100), N = IDX_DAYS.length
+  const fit = (v) => base - (base - v) * ((base - start) / (base - f0 || 1))
+  const noise = walk(seed + 5, N, 0), lo = Math.min(...noise), hi = Math.max(...noise)
+  const out = IDX_DAYS.map((_, i) => {
+    const x = i / (N - 1) * 25, a = Math.min(24, Math.floor(x)), f = (1 - Math.cos((x - a) * Math.PI)) / 2
+    const v = fit(wk[a].v) * (1 - f) + fit(wk[a + 1].v) * f
+    return { i, v: Math.round(v * (1 + (i && i < N - 1 ? ((noise[i] - lo) / (hi - lo || 1) - .5) * .012 : 0))) }
+  })
+  out[N - 2].v = Math.round(base / (1 + c / 100))
+  return out
+}
 function IndexChart() {
-  const [k, setK] = useState(0), r = 'h', tk = useTick()
-  const [t, base, c] = IDX[k], n = RANGES.find((x) => x[0] === r)[2]
-  const data = useMemo(() => {
-    const raw = idxSeries(base, c, n, k * 7 + n), want = c * (r === 'y' ? 8 : r === 'h' ? 5 : r === 'm' ? 3 : r === 'w' ? 1.6 : 1) / 100
-    const f0 = raw[0].v, start = base / (1 + want)
-    return raw.map((d, i) => ({ ...d, v: Math.round(base - (base - d.v) * ((base - start) / (base - f0 || 1))) }))
-  }, [k, r])
+  const [k, setK] = useState(0), tk = useTick()
+  const [t, base, c] = IDX[k]
+  const data = useMemo(() => dailySeries(base, c, k * 7 + 26), [k])
   const first = data[0].v, ch = (base - first) / first * 100, upc = ch >= 0, col = upc ? 'rgb(var(--up))' : 'rgb(var(--down))'
   return (
     <div className={`${card} p-4`}>
@@ -177,10 +194,10 @@ function IndexChart() {
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <defs><linearGradient id="hix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".3" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
-            <XAxis dataKey="i" tickFormatter={LABELS[r]} interval={Math.floor(n / 5)} padding={{ left: 14, right: 6 }} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="i" ticks={MONTH_TICKS} interval={0} tickFormatter={(i) => MONTHS[IDX_DAYS[i].m - 1]} padding={{ left: 14, right: 6 }} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={(v) => fa(v)} width={70} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
-            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => LABELS[r](d.i)} rows={(d) => { const dv = d.v - first, dp = dv / first * 100, c2 = dv >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'; return [[t, fa(d.v)], ['تغییر از ابتدای دوره', `${dv >= 0 ? '+' : '−'}${fa(Math.abs(dv))}`, c2], ['درصد تغییر', `${dp >= 0 ? '+' : '−'}${fa(Math.abs(dp), 2)}٪`, c2], ['فاصله تا مقدار فعلی', `${fa(Math.abs(base - d.v))}`]] }} />} />
-            <Area key={k + r} type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" isAnimationActive animationDuration={700} animationEasing="ease-out" />
+            <Tooltip isAnimationActive={false} cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => dayTitle(d.i)} rows={(d) => { const dv = d.v - first, dp = dv / first * 100, c2 = dv >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'; const dy = d.i ? (d.v / data[d.i - 1].v - 1) * 100 : null; return [[t, fa(d.v)], dy != null && ['تغییر روز', `${dy >= 0 ? '+' : '−'}${fa(Math.abs(dy), 2)}٪`, dy >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'], ['تغییر از ابتدای دوره', `${dv >= 0 ? '+' : '−'}${fa(Math.abs(dv))}`, c2], ['درصد تغییر', `${dp >= 0 ? '+' : '−'}${fa(Math.abs(dp), 2)}٪`, c2], ['فاصله تا مقدار فعلی', `${fa(Math.abs(base - d.v))}`]] }} />} />
+            <Area key={k} type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" activeDot={{ r: 4, fill: col, stroke: 'rgb(var(--surface))', strokeWidth: 2 }} isAnimationActive animationDuration={700} animationEasing="ease-out" />
           </AreaChart>
         </ResponsiveContainer>
       </div>
