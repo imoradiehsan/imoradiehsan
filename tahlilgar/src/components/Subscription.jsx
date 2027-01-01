@@ -6,7 +6,7 @@ import { fa } from '../data/market'
 import { Modal } from './SitePanel'
 import { COMPARE, TIERS } from '../data/compare'
 import { toast } from './Toast'
-import { PLAN_DAYS, useSession, PLAN_GRAD, PLAN_NAMES } from '../data/session'
+import { useSession, PLAN_GRAD, PLAN_NAMES } from '../data/session'
 import EmptyState from './Empty'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
@@ -27,8 +27,7 @@ export const PLANS = [
 ]
 export const REF = 'AAIAWPJ8'
 // the signed-in user's plan follows the session: none on the free plan or as a guest
-const DAYS = PLAN_DAYS
-export const currentPlan = (s) => s.guest || s.plan === 'free' ? null : { k: s.plan, days: DAYS, expires: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now() + DAYS * 864e5) }
+export const currentPlan = (s) => s.guest || s.plan === 'free' ? null : { k: s.plan, days: s.days, expires: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now() + s.days * 864e5) }
 export const useCurrent = () => currentPlan(useSession())
 const price = (pl, per) => { if (pl.no?.includes(per)) return null; const [, , m, o] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m, off = pl.fixed?.[per] ? Math.round((1 - pl.fixed[per] / full) * 100) : o; if (pl.fixed?.[per]) return { full, off, pay: pl.fixed[per], save: full - pl.fixed[per] }; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
 const T = (n) => fa(n) + ' تومان'

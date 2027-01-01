@@ -163,6 +163,7 @@ export default function Shortcuts({ toggleTheme, togglePanel }) {
         ...(el.dataset.list === 'port' ? [{ t: 'جزئیات و ویرایش', icon: IC.edit, run: () => app('port-detail', s) }] : []),
         { t: 'هشدار قیمت', icon: IC.bell, k: 'A', run: () => { app('open-sym', s); setTimeout(() => app('sym-alert'), 50) } },
         ...(!el.dataset.list ? [{ t: 'افزودن به دیده‌بان', icon: IC.list, run: () => app('wl-add-sym', s) }] : []),
+        { t: 'یادداشت', icon: IC.edit, run: () => { app('open-sym', s); setTimeout(() => app('sym-notes'), 50) } },
         { t: 'کپی نام نماد', icon: IC.copy, run: () => copy(s, 'نام نماد کپی شد') },
         ...(el.dataset.list ? ['-', { t: el.dataset.list === 'port' ? 'حذف از پرتفوی' : 'حذف از دیده‌بان', icon: IC.trash, k: 'Del', danger: true, run: () => app('wl-remove', s) }] : []),
       ] : [
