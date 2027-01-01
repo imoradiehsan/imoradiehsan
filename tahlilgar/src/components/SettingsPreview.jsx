@@ -7,8 +7,8 @@ import { fp, fv, unitName } from '../data/display'
 // Its height is in px, so it never moves while the text size changes.
 function Preview({ children }) {
   return (
-    <section aria-label="نمونه" className="flex h-[124px] shrink-0 flex-col overflow-hidden rounded-2xl border border-brand/30 bg-brand/[.06]">
-      <div className="flex h-[24px] shrink-0 items-center gap-2 border-b border-brand/20 px-4 text-[11px]">
+    <section aria-label="نمونه" className="flex h-[156px] shrink-0 flex-col overflow-hidden rounded-2xl border border-brand/30 bg-brand/[.06]">
+      <div className="flex h-[34px] shrink-0 items-center gap-2.5 border-b border-brand/20 px-5 text-[11px]">
         <b className="text-brand-light">نمونه</b><i aria-hidden className="h-3 w-px bg-brand/30" /><span className="truncate text-muted">فقط برای پیش‌نمایش است و با تغییر گزینه‌های پایین عوض می‌شود</span>
       </div>
       <div className="relative flex min-h-0 flex-1 items-stretch">{children}</div>
@@ -25,11 +25,11 @@ export function LookPreview({ zoom = 1 }) {
         <div className="min-w-0" style={{ zoom }}>
           <b className="block truncate text-base">فولاد</b>
           <span className="block truncate text-xs text-muted">فولاد مبارکه اصفهان</span>
-          <span className="block truncate text-xs">حجم معاملات <span className="num">{fa(142.6, 1)}</span> میلیون</span>
+          <span className="mt-1.5 block truncate text-xs">حجم معاملات <span className="num">{fa(142.6, 1)}</span> میلیون</span>
         </div>
         <div className="shrink-0 text-left" style={{ zoom }}>
           <b className="num block text-xl">{fp(6420)}</b>
-          <span dir="ltr" className="num block text-xs text-up">+{fa(2.84, 2)}٪</span>
+          <span dir="ltr" className="num mt-1.5 block text-xs text-up">+{fa(2.84, 2)}٪</span>
         </div>
       </div>
     </Preview>
@@ -44,12 +44,12 @@ export function NotifPreview({ n }) {
   const how = ['اعلان', n.sms && 'پیامک', n.sound && 'صدا'].filter(Boolean).join('، ')
   return (
     <Preview>
-      <div className="flex min-w-0 flex-1 flex-col justify-between px-4 py-2">
-        <div className="grid grid-cols-4 gap-2">
+      <div className="flex min-w-0 flex-1 flex-col justify-between px-5 py-3">
+        <div className="grid grid-cols-4 gap-3">
           {NOTES.map(([k, t, d]) => (
-            <div key={k} className={`flex h-10 min-w-0 items-center gap-2 rounded-xl border px-2.5 transition-all duration-200 ${n[k] ? 'border-brand/30 bg-surface dark:bg-card' : 'border-line opacity-50'}`}>
+            <div key={k} className={`flex h-[46px] min-w-0 items-center gap-2.5 rounded-xl border px-3 transition-all duration-200 ${n[k] ? 'border-brand/30 bg-surface dark:bg-card' : 'border-line opacity-50'}`}>
               <span className={n[k] ? 'text-brand-light' : 'text-muted'}><S d={d} /></span>
-              <span className="min-w-0"><b className="block truncate text-[11px] leading-4">{t}</b><span className="block truncate text-[10px] leading-4 text-muted">{n[k] ? 'می‌رسد' : 'خاموش'}</span></span>
+              <span className="min-w-0"><b className="block truncate text-[11px] leading-4">{t}</b><span className="block truncate mt-0.5 text-[10px] leading-4 text-muted">{n[k] ? 'می‌رسد' : 'خاموش'}</span></span>
             </div>
           ))}
         </div>
