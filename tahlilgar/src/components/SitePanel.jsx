@@ -317,7 +317,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
         <div className="flex items-center gap-3 justify-self-end">
         {sess.guest ? <button onClick={() => window.dispatchEvent(new Event('logout'))} className="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark">ورود / ثبت‌نام</button> :
         <div className="relative" {...hover('profile')}>
-          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" />{newMsgs > 0 && <span className="num pointer-events-none absolute -right-1 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-down px-1 pt-px text-[10px] font-bold leading-none text-white ring-2 ring-surface">{fa(newMsgs)}</span>}</button>
+          <button onClick={() => setMenu('profile')} aria-label={newMsgs ? `حساب کاربری · ${fa(newMsgs)} پیام نخوانده` : 'حساب کاربری'} className="relative grid h-9 w-9 place-items-center rounded-full"><img src={avatarUri('احسان مرادی')} alt="" className="h-9 w-9 rounded-full" />{newMsgs > 0 && <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}</button>
           <AnimatePresence>{menu === 'profile' && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .15 }} className="glass absolute left-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
               {/* account card: who, which plan, how long it lasts */}
