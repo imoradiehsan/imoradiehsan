@@ -244,7 +244,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 
   const hdrRef = useRef(null), [hw, setHw] = useState(1400)
   useEffect(() => { const el = hdrRef.current; if (!el) return; const ro = new ResizeObserver(([e]) => setHw(e.contentRect.width)); ro.observe(el); return () => ro.disconnect() }, [])
-  const wideH = hw >= 1260, midH = hw >= 980, tightH = hw < 860
+  const wideH = hw >= 1260, midH = hw >= 700, tightH = hw < 860
   const [srch, setSrch] = useState(false)
   useEffect(() => {
     const srch = () => setSrch(true)
@@ -263,7 +263,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
-        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${midH ? '!w-56 !px-3 border-line bg-surface2/40 hover:border-brand/40' : 'border-transparent hover:bg-surface2'}`}>
+        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${midH ? (hw >= 980 ? '!w-56' : '!w-40') + ' !px-3 border-line bg-surface2/40 hover:border-brand/40' : 'border-transparent hover:bg-surface2'}`}>
           <span className="shrink-0 text-muted">{ico(Search, 16)}</span>
           <span className={`w-0 min-w-0 flex-1 truncate text-right text-muted opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
           {wideH && <kbd className="shrink-0 text-[10px] text-muted" dir="ltr">Ctrl K</kbd>}
