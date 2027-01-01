@@ -6,11 +6,12 @@ const TIERS = {
   gold: { label: 'GOLD', a: '#FFC83D', b: '#F0A800' },
   silver: { label: 'SILVER', a: '#C9CFD8', b: '#A3ACB9' },
   bronze: { label: 'BRONZE', a: '#D98C55', b: '#B86A34' },
+  adfree: { label: 'AD-FREE', a: '#A8D483', b: '#5E8B3A' },
   option: { label: 'OPTION', a: '#9A8CFF', b: '#7462F2' },
 }
 // demo tiers for other users: stable per name; the signed-in user follows the session plan
 export const tierOf = (name = '', me = false) => {
-  if (me) { const s = session(); return s.guest || s.plan === 'free' ? null : 'gold' }
+  if (me) { const s = session(); return s.guest || s.plan === 'free' ? null : s.plan }
   const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % 6
   return ['gold', 'silver', 'bronze', 'option'][h] || null
 }

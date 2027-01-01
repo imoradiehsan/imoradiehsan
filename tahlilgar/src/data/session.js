@@ -10,11 +10,33 @@ export function useSession() {
 }
 // pages a guest cannot open, and pages that need a paid plan
 export const NEED_AUTH = new Set(['watch', 'port', 'alert', 'filter', 'strategy', 'social', 'settings', 'inbox', 'credit', 'sub', 'support', 'profile', 'option'])
-export const NEED_PLAN = new Set(['filter', 'strategy', 'alert'])
+// pages a plan does not include → the plans that do (per the plan comparison table).
+// filter writing, strategies and alerts are in every plan with limits; the ready-made filters need bronze or higher
+const BSG = 'برنزی، نقره‌ای یا طلایی'
+export const NEED_PLAN = { 't:sr': BSG, 't:pullback': BSG, 't:patterns': BSG, 't:diverge': BSG, 't:growth': BSG, 't:holders': BSG }
 
-// an action inside a page that the free plan does not include: ask to upgrade instead of running it.
+// plans in order; the stored plan is one of these keys
+export const PLAN_KEYS = ['free', 'adfree', 'bronze', 'silver', 'gold', 'option']
+export const PLAN_NAMES = { free: 'رایگان', adfree: 'حذف تبلیغات', bronze: 'برنزی', silver: 'نقره‌ای', gold: 'طلایی', option: 'آپشن' }
+// which plans a «برنزی، نقره‌ای یا طلایی» style text names
+const norm = (t) => t.replace(/\u200c/g, '')
+const plansIn = (t) => PLAN_KEYS.filter((k) => k !== 'free' && norm(t).includes(norm(PLAN_NAMES[k])))
+export const hasPlan = (plans, s = read()) => !s.guest && plansIn(plans).includes(s.plan)
+
+// an action inside a page that the current plan does not include: ask to upgrade instead of running it.
 // returns true when it was blocked (the caller then stops)
 export const needPlan = (name, plans = 'نقره‌ای یا طلایی') => {
-  const s = read(); if (s.guest || s.plan !== 'free') return false
+  const s = read(); if (s.guest || plansIn(plans).includes(s.plan)) return false
   window.dispatchEvent(new CustomEvent('need-plan', { detail: { name, plans } })); return true
+}
+
+export const planBlocked = (k, s = read()) => !s.guest && !!NEED_PLAN[k] && !hasPlan(NEED_PLAN[k], s)
+
+// timeframe a filter/strategy run may use (plan comparison table)
+export const tfNeed = (v, kind) => {
+  const t = String(v)
+  if (t.includes('دقیقه')) return needPlan(`${kind} در تایم‌فریم دقیقه‌ای`, 'طلایی')
+  if (t.includes('ساعت')) return needPlan(`${kind} در تایم‌فریم ساعتی`, kind === 'استراتژی' ? 'نقره‌ای یا طلایی' : 'طلایی')
+  if (t.includes('هفتگی') || t.includes('ماهانه')) return needPlan(`${kind} در تایم‌فریم هفتگی`, 'برنزی، نقره‌ای یا طلایی')
+  return false
 }

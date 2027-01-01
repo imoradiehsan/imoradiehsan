@@ -9,24 +9,26 @@ import EmptyState from './Empty'
 
 const PERIODS = [['1m', '۱ ماهه', 1, 0], ['3m', '۳ ماهه', 3, 10], ['1y', '۱ ساله', 12, 20]]
 export const PLANS = [
+  { k: 'adfree', t: 'حذف تبلیغات', monthly: 29000, grad: 'from-[#5E8B3A] to-[#A8D483]', ring: 'ring-[#A8D483]/60', fixed: { '1y': 299000 }, no: ['3m'],
+    top: ['حذف تبلیغات داخل برنامه'], more: [] },
   { k: 'bronze', t: 'برنزی', monthly: 140000, grad: 'from-[#8B5E4A] to-[#C08B6F]', ring: 'ring-[#C08B6F]/60',
-    top: ['مشاهده الگوها، واگرایی‌ها، پولبک‌ها', 'شخصی‌سازی نقشه بازار', 'شخصی‌سازی هشدار پیام ناظر'],
-    more: ['هشدارهای کلی نامحدود', 'دیده‌بان چندگانه'] },
+    top: ['مشاهده الگوها، واگرایی‌ها، پولبک‌ها، …', 'قابلیت شخصی‌سازی نقشه بازار', 'شخصی‌سازی هشدار پیام ناظر بازار'],
+    more: ['۴ دیده‌بان و ۴ پرتفوی با ظرفیت ۱۰ نماد', '۱۰ هشدار و ۱۰ فیلتر قابل ذخیره', 'پشتیبانی در پیام‌رسان'] },
   { k: 'silver', t: 'نقره‌ای', monthly: 280000, grad: 'from-[#6B7280] to-[#B8BFCC]', ring: 'ring-[#B8BFCC]/60', inherits: 'برنزی',
     top: ['دسترسی کامل به روند بازار', 'تغییر پارامتر اندیکاتورها در فیلتر و استراتژی', 'کسب درآمد از فیلتر و استراتژی'],
-    more: ['ساخت استراتژی شخصی', 'تاریخچه نامحدود نمودارها'] },
+    more: ['اجرای استراتژی زنده', 'نمودار ارزش دلاری نماد و کل بورس', 'پشتیبانی آموزشی'] },
   { k: 'gold', t: 'طلایی', monthly: 560000, grad: 'from-[#C9922E] to-[#F2C55C]', ring: 'ring-[#F2C55C]/70', inherits: 'نقره‌ای', popular: true,
     top: ['هشدار با پیامک', 'اجرای فیلتر زنده', 'دسترسی کامل به اطلاعات سهامداران عمده'],
-    more: ['سابقه کامل معاملات سهامداران', 'پشتیبانی اختصاصی'] },
+    more: ['فیلتر و استراتژی در تایم‌فریم دقیقه‌ای', 'جزئیات نماد نامحدود', 'پشتیبانی تلفنی'] },
   { k: 'option', t: 'آپشن', monthly: 390000, grad: 'from-[#2E62FF] to-[#5BC0F8]', ring: 'ring-[#5BC0F8]/60', separate: true,
-    top: ['دسترسی کامل به بخش آپشن', 'نقشه بازار آپشن', 'استراتژی‌های اختیار معامله'], more: [] },
+    top: ['دسترسی کامل به بخش آپشن', 'زنجیره و نمودار آپشن', 'پارامترها و استراتژی‌های آپشن'], more: [] },
 ]
 export const REF = 'AAIAWPJ8'
 // the signed-in user's plan follows the session: none on the free plan or as a guest
 const DAYS = 74
-export const currentPlan = (s) => s.guest || s.plan === 'free' ? null : { k: 'gold', days: DAYS, expires: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now() + DAYS * 864e5) }
+export const currentPlan = (s) => s.guest || s.plan === 'free' ? null : { k: s.plan, days: DAYS, expires: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now() + DAYS * 864e5) }
 export const useCurrent = () => currentPlan(useSession())
-const price = (pl, per) => { const [, , m, off] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
+const price = (pl, per) => { if (pl.no?.includes(per)) return null; const [, , m, o] = PERIODS.find((p) => p[0] === per); const full = pl.monthly * m, off = pl.fixed?.[per] ? Math.round((1 - pl.fixed[per] / full) * 100) : o; if (pl.fixed?.[per]) return { full, off, pay: pl.fixed[per], save: full - pl.fixed[per] }; return { full, off, pay: Math.round(full * (1 - off / 100)), save: full - Math.round(full * (1 - off / 100)) } }
 const T = (n) => fa(n) + ' تومان'
 const Check = ({ c = 'text-up' }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${c}`}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 
@@ -57,11 +59,12 @@ function PlanCard({ pl, per, onBuy, i }) {
       <div className="flex flex-1 flex-col p-5">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={per} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 4 }} transition={{ duration: .15 }}>
+            {!p ? <><div className="flex items-baseline gap-1.5"><span className="num text-2xl font-black">{fa(pl.monthly)}</span><span className="text-xs text-muted">تومان</span></div><div className="mt-1 flex h-5 items-center text-[11px] text-muted">این بازه ندارد؛ ماهانه یا سالانه</div></> : <>
             <div className="flex items-baseline gap-1.5"><span className="num text-2xl font-black">{fa(p.pay)}</span><span className="text-xs text-muted">تومان</span></div>
             <div className="mt-1 flex h-5 items-center gap-2 text-[11px]">
               {p.off ? <><span className="num text-muted line-through">{fa(p.full)}</span><span className="num rounded-md bg-down px-1.5 font-bold text-white">٪{fa(p.off)}</span><span className="text-up">سود <b className="num">{fa(p.save)}</b></span></>
                 : <span className="text-muted">ماهانه، بدون تخفیف</span>}
-            </div>
+            </div></>}
           </motion.div>
         </AnimatePresence>
         <div className="my-4 h-px bg-line" />
@@ -69,8 +72,8 @@ function PlanCard({ pl, per, onBuy, i }) {
         <ul className="space-y-2 text-xs">{[...pl.top, ...(open ? pl.more : [])].map((f) => <li key={f} className="flex gap-2"><Check />{f}</li>)}</ul>
         {pl.more.length > 0 && <button onClick={() => setOpen(!open)} className="mt-2 self-start text-[11px] text-brand-light">{open ? 'کمتر' : `+${fa(pl.more.length)} امکان دیگر`}</button>}
         <div className="flex-1" />
-        <motion.button whileTap={{ scale: .97 }} onClick={() => onBuy(pl)}
-          className={`mt-5 h-11 rounded-xl text-sm font-bold transition-colors ${cur ? 'border border-brand/50 bg-brand/10 text-brand-light hover:bg-brand/20' : 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow'}`}>
+        <motion.button whileTap={{ scale: .97 }} disabled={!p} onClick={() => onBuy(pl)}
+          className={`mt-5 h-11 rounded-xl text-sm font-bold transition-colors ${cur ? 'border border-brand/50 bg-brand/10 text-brand-light hover:bg-brand/20' : 'bg-gradient-to-l from-brand-light to-brand-dark text-white shadow-glow'} disabled:opacity-40`}>
           {cur ? 'تمدید اشتراک فعلی' : 'خرید'}
         </motion.button>
       </div>
@@ -81,7 +84,7 @@ function PlanCard({ pl, per, onBuy, i }) {
 function Checkout({ plan, per, setPer, close }) {
   const [code, setCode] = useState(''), [applied, setApplied] = useState(0)
   if (!plan) return <Modal side open={false} onClose={close} />
-  const p = price(plan, per), disc = Math.round(p.pay * applied / 100), tax = Math.round((p.pay - disc) * .1), total = p.pay - disc + tax
+  const p = price(plan, per) || price(plan, '1m'), disc = Math.round(p.pay * applied / 100), tax = Math.round((p.pay - disc) * .1), total = p.pay - disc + tax
   const row = (k, v, cls = '') => <div className="flex items-center justify-between py-1.5 text-sm"><span className="text-muted">{k}</span><b className={`num ${cls}`}>{v}</b></div>
   return (
     <Modal side open={!!plan} onClose={close} title={`خرید اشتراک ${plan.t}`}
@@ -179,12 +182,12 @@ const Mark = ({ v }) => v === true
   : v === false
     ? <span className="mx-auto grid h-5 w-5 place-items-center rounded-full bg-down/10 text-down/80"><svg strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span>
     : <span className="num">{v}</span>
-const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]', option: 'bg-gradient-to-br from-[#2E62FF] to-[#5BC0F8]' }
+const TIER_DOT = { free: 'border border-dashed border-muted bg-transparent', adfree: 'bg-gradient-to-br from-[#5E8B3A] to-[#A8D483]', bronze: 'bg-gradient-to-br from-[#8B5E4A] to-[#C08B6F]', silver: 'bg-gradient-to-br from-[#6B7280] to-[#B8BFCC]', gold: 'bg-gradient-to-br from-[#C9922E] to-[#F2C55C]', option: 'bg-gradient-to-br from-[#2E62FF] to-[#5BC0F8]' }
 export function CompareTable() {
   const CURRENT = useCurrent()
   const [open, setOpen] = useState(() => new Set([COMPARE[0][0]]))
   const hk = useHoverPlan()
-  const cols = 'grid grid-cols-[minmax(0,1.5fr)_repeat(5,minmax(0,1fr))] items-center'
+  const cols = 'grid grid-cols-[minmax(0,1.5fr)_repeat(6,minmax(0,1fr))] items-center'
   // hovered plan's column stands out, the others fade back
   const focus = TIERS.some(([k]) => k === hk) ? hk : null
   const colCls = (k) => `transition-[opacity,background-color] duration-200 ${focus ? (k === focus ? 'bg-brand/10 opacity-100' : 'opacity-30') : k === CURRENT?.k ? 'bg-brand/[.06]' : ''}`
@@ -236,7 +239,7 @@ export default function Subscription() {
   const [per, setPer] = useState('3m'), [buy, setBuy] = useState(null), [extra, setExtra] = useState(null)
   return (
     <div className="scroll-y h-full">
-      <div className="w-full space-y-6 p-6">
+      <div className="w-full space-y-6 px-6 pb-6 pt-2">
         {/* current plan: one slim line */}
         {CURRENT ? <div className="flex items-center gap-3 rounded-2xl border border-[#F2C55C]/25 bg-[#F2C55C]/5 px-4 py-3">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#C9922E] to-[#F2C55C] text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg></span>
@@ -259,7 +262,7 @@ export default function Subscription() {
         </div>
 
         {/* plans */}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">{PLANS.map((pl, i) => <PlanCard key={pl.k} pl={pl} per={per} onBuy={setBuy} i={i} />)}</div>
         <p className="-mt-2 flex items-center justify-center gap-1 text-[11px] text-muted"><svg strokeLinejoin="round" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>قیمت‌ها بدون ۱۰٪ مالیات بر ارزش افزوده است · پرداخت از درگاه امن بانکی</p>
 
         {/* other options */}

@@ -1,3 +1,4 @@
+import { needPlan } from '../data/session'
 import { ico as _ico } from './Icon'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -17,7 +18,7 @@ export const describe = (a) => (a.type === 'general' ? a.cond : `${a.metric} ${a
 
 function Switch({ on, set, label, msg }) {
   return (
-    <button onClick={() => { set(!on); msg && toast(`${msg} ${on ? 'غیرفعال' : 'فعال'} شد`, on ? 'info' : 'ok') }} className="flex items-center gap-2 text-xs text-muted">
+    <button onClick={() => { if (set(!on) === false) return; msg && toast(`${msg} ${on ? 'غیرفعال' : 'فعال'} شد`, on ? 'info' : 'ok') }} className="flex items-center gap-2 text-xs text-muted">
       <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><motion.span className="h-4 w-4 rounded-full bg-white shadow" /></span>{label}
     </button>
   )
@@ -33,7 +34,7 @@ export function AlertsHome({ list, setList, add, edit, sym, setSym }) {
     <div className="relative flex min-h-full flex-col">
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-4">
         <Switch on={ipo} set={setIpo} label="هشدار عرضه اولیه" msg="هشدار عرضه اولیه" />
-        <Switch on={sms} set={setSms} label="هشدار با پیامک" msg="ارسال هشدار با پیامک" />
+        <Switch on={sms} set={(v) => (v && needPlan('هشدار با پیامک', 'طلایی') ? false : setSms(v))} label="هشدار با پیامک" msg="ارسال هشدار با پیامک" />
       </div>
       {list.length ? (
         <div className="flex-1 space-y-2 p-4">
@@ -115,7 +116,7 @@ export function AlertForm({ init, onSave, onCancel }) {
           <div className="space-y-3 border-t border-line p-4">
             <div className="space-y-2">
               <span className="text-sm font-bold">شرط هشدار</span>
-              {type === 'general' ? <Dropdown full value={cond} options={opts(GENERAL)} onChange={setCond} /> : <Dropdown full value={metric} options={opts(METRICS)} onChange={setMetric} />}
+              {type === 'general' ? <Dropdown full value={cond} options={opts(GENERAL)} onChange={(v) => (v.startsWith('فیلتر پیام ناظر') && needPlan('هشدار فیلتر پیام ناظر بازار', 'برنزی، نقره‌ای یا طلایی')) || setCond(v)} /> : <Dropdown full value={metric} options={opts(METRICS)} onChange={setMetric} />}
             </div>
             <AnimatePresence initial={false}>{type === 'value' && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ pointerEvents: 'none', opacity: 0, height: 0 }} className="flex items-start gap-2">

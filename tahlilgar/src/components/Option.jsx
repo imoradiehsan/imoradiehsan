@@ -25,7 +25,8 @@ const subKey = 'optUntil'; const planSubs = new Set()
 const readUntil = () => +(localStorage.getItem(subKey) || 0)
 const usePlan = () => {
   const until = useSyncExternalStore((f) => (planSubs.add(f), () => planSubs.delete(f)), readUntil)
-  return { active: until > Date.now(), until, trialUsed: !!localStorage.getItem('optTrial') }
+  const s = useSession()
+  return { active: until > Date.now() || s.plan === 'option', until, trialUsed: !!localStorage.getItem('optTrial') }
 }
 const startTrial = () => {
   localStorage.setItem(subKey, String(Date.now() + 5 * 864e5)); localStorage.setItem('optTrial', '1')

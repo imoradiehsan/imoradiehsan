@@ -1,4 +1,4 @@
-import { useSession } from '../data/session'
+import { useSession, PLAN_NAMES } from '../data/session'
 import { Dropdown, Modal } from './SitePanel'
 import { useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -69,7 +69,7 @@ function Appearance({ ui, setUi, dark, setDark }) {
 
   return (
     <div className="scroll-y h-full">
-      <div className="px-6 py-6">
+      <div className="px-6 pb-6 pt-2">
         <div className="mb-4 flex items-end justify-between">
           <div><h2 className="text-lg font-bold">ظاهر برنامه</h2><p className="mt-0.5 text-xs text-muted">تغییرات فوراً اعمال و روی همین دستگاه ذخیره می‌شوند</p></div>
           {changed && <button onClick={reset} className="text-xs font-bold text-brand-light hover:underline">بازگشت به پیش‌فرض</button>}
@@ -271,7 +271,7 @@ function Account() {
         <div className="self-start rounded-2xl border border-line bg-surface2/20 p-5 text-center">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-lg font-bold text-white">{f.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join(' ') || '؟'}</span>
           <b className="mt-3 block">{f.name || 'بدون نام'}</b>
-          {sess.plan === 'free' ? <span className="mt-1 inline-block rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">بدون اشتراک</span> : <span className="mt-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-400">اشتراک طلایی</span>}
+          {sess.plan === 'free' ? <span className="mt-1 inline-block rounded-md bg-brand/10 px-2 py-0.5 text-[11px] text-brand-light">بدون اشتراک</span> : <span className="mt-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-400">اشتراک {PLAN_NAMES[sess.plan]}</span>}
         </div>
       </div>
     </Page>

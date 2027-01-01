@@ -35,7 +35,7 @@ import EmptyState from './Empty'
 import MarketHome from './Home'
 import { GateCard, FeatureLanding } from './Gate'
 import { currentPlan } from './Subscription'
-import { useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan } from '../data/session'
+import { useSession, NEED_AUTH, NEED_PLAN, setPlan, needPlan, planBlocked, PLAN_KEYS, PLAN_NAMES } from '../data/session'
 
 // one line icon per header menu item (keyed by item id)
 const MENU_PATHS = {
@@ -248,7 +248,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
   const [srch, setSrch] = useState(false)
   useEffect(() => {
     const srch = () => setSrch(true)
-    const alert = () => needPlan('هشدار', 'طلایی') || newAlert?.({ s: symRef.current.s })
+    const alert = () => newAlert?.({ s: symRef.current.s })
     const open = ({ detail }) => { const { s, tab: t } = typeof detail === 'string' ? { s: detail } : detail; const x = SYMBOLS.find((y) => y.s === s); if (!x) return toast('این نماد صفحه جداگانه ندارد', 'info'); setSym(x); setPage_(null); setTab(t === 'tech' ? 'تکنیکال' : 'نمای کلی') }
     addEventListener('open-search', srch); addEventListener('sym-alert', alert); addEventListener('open-sym', open)
     return () => { removeEventListener('open-search', srch); removeEventListener('sym-alert', alert); removeEventListener('open-sym', open) }
@@ -263,7 +263,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       <header ref={hdrRef} className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => { setMenu(null); setPage('home'); openApp?.('watch') }} title="صفحه اصلی" className="group flex shrink-0 items-center gap-2 rounded-lg"><img src="./logo.png" alt="تحلیل‌گر بورس" className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105" />{!tightH && <b className="whitespace-nowrap text-[15px] font-black tracking-tight">تحلیل‌گر <span className="text-brand-light">بورس</span></b>}</button>
         {/* one search control that smoothly shrinks to an icon on narrower screens */}
-        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface2/40 px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-within:border-brand/60 hover:border-brand/40 ${midH ? '!w-56 !px-3' : ''}`}>
+        <button type="button" onClick={() => setSrch(true)} title="جست‌وجوی نماد" className={`group flex h-9 w-9 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border px-[9px] text-sm transition-[width,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${midH ? '!w-56 !px-3 border-line bg-surface2/40 hover:border-brand/40' : 'border-transparent hover:bg-surface2'}`}>
           <span className="shrink-0 text-muted">{ico(Search, 16)}</span>
           <span className={`w-0 min-w-0 flex-1 truncate text-right text-muted opacity-0 transition-opacity duration-300 ${midH ? 'opacity-100 delay-200' : ''}`}>جست‌وجوی نماد</span>
           {wideH && <kbd className="shrink-0 text-[10px] text-muted" dir="ltr">Ctrl K</kbd>}
@@ -300,7 +300,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 <i aria-hidden className="absolute -left-6 -top-8 h-24 w-24 rounded-full bg-white/15" />
                 <div className="relative flex items-center gap-2.5">
                   <img src={avatarUri('احسان مرادی')} alt="" className="h-10 w-10 shrink-0 rounded-full ring-2 ring-white/40" />
-                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan !== 'free' && <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>}{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>اشتراک طلایی<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-sm">احسان مرادی</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan !== 'free' && <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16 3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5Zm0 2h14v2H5z" /></svg>}{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>اشتراک {PLAN_NAMES[sess.plan]}<i className="mx-0.5 opacity-60">·</i><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white/25 px-2.5 py-1 text-[11px] font-bold hover:bg-white/35">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
                 <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-white/25"><i className="block h-full w-[80%] rounded-full bg-white" /></div>
@@ -327,7 +327,8 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
                 ))}
               </div>
               <div className="my-2 border-t border-line" />
-              <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-muted hover:bg-surface2"><span className="flex-1">نمایش حالت بدون اشتراک</span><input type="checkbox" checked={sess.plan === 'free'} onChange={(e) => setPlan(e.target.checked ? 'free' : 'gold')} className="h-4 w-4 accent-[rgb(var(--brand))]" /></label>
+              <div className="px-2 py-1"><span className="mb-1.5 block text-[11px] text-muted">نمایش با اشتراک (آزمایشی)</span><div className="grid grid-cols-3 gap-1">{PLAN_KEYS.map((k) => (
+                <button key={k} onClick={() => setPlan(k)} className={`h-7 rounded-lg border text-[11px] transition-colors ${sess.plan === k ? 'border-brand bg-brand/15 font-bold text-brand-light' : 'border-line text-muted hover:text-ink'}`}>{PLAN_NAMES[k]}</button>))}</div></div>
               <div className="my-2 border-t border-line" />
               <button onClick={() => { setMenu(null); setDlg('logout') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[13px] text-down transition-colors hover:bg-down/10 [&>svg]:mx-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12H3m0 0 4-4m-4 4 4 4M10 5V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1" /></svg>خروج از حساب کاربری</button>
             </motion.div>
@@ -354,7 +355,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <i className="mx-1 h-4 w-px bg-line" /><div className="flex items-center gap-0.5">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-down/15" title="در حال معامله"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-down" /></span>
                   <motion.button whileTap={{ scale: .7 }} onClick={() => { setFav(!fav); toast(fav ? `${sym.s} از دیده‌بان حذف شد` : `${sym.s} به دیده‌بان اضافه شد`, fav ? 'info' : 'ok') }} title="افزودن به دیده‌بان" className={`grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 ${fav ? 'text-amber-400' : 'text-muted hover:text-ink'}`}><Star set={fav ? 'bold' : 'light'} size={15} primaryColor="currentColor" /></motion.button>
-                  <button title="هشدار قیمت" onClick={() => needPlan('هشدار', 'طلایی') || newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 15)}</button>
+                  <button title="هشدار قیمت" onClick={() => newAlert?.({ s: sym.s })} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(Notification, 15)}</button>
                   <button title="یادداشت" onClick={() => { setNote(localStorage.getItem('note:' + sym.s) || ''); setNoteOpen(true) }} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-surface2 text-muted hover:text-ink">{ico(EditSquare, 15)}</button>
                 </div>
             </div>
@@ -420,12 +421,12 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           <div className="min-h-0 flex-1"><IndustryView view={indView} setView={setIndView} dark={dark} pick={(x) => { setIndBack(null); setIndView(null); setTab('نمای کلی'); setSym(x) }} /></div>
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence>{appTab === 'alert' && !page && !sess.guest && sess.plan === 'free' && (
+      <AnimatePresence>{appTab === 'alert' && !page && planBlocked('alert', sess) && (
         <motion.div key="alert-lock" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
           <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><FeatureLanding k="alert" name="هشدار" /></div></div>
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence>{alertIntro && !page && !(!sess.guest && sess.plan === 'free') && (
+      <AnimatePresence>{alertIntro && !page && !planBlocked('alert', sess) && (
         <motion.div key="alert-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-20 bg-surface">
           <div className="flex h-full flex-col"><PageBar title="هشدار" group="امکانات" close={() => window.dispatchEvent(new CustomEvent('open-tab', { detail: 'watch' }))} /><div className="min-h-0 flex-1"><AlertIntro create={newAlert} /></div></div>
         </motion.div>
@@ -440,7 +441,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
       </Modal>
       <AnimatePresence>{page && !symFromTool && (
         <motion.div key={page} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: 12 }} transition={{ duration: .2 }} className="absolute inset-x-0 bottom-0 top-14 z-30 flex flex-col bg-surface">
-          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : !sess.guest && sess.plan === 'free' && NEED_PLAN.has(gk) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1">{g === 'plan' ? <FeatureLanding k={gk} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /> : <GateCard kind={g} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} />}</div></> })()
+          {(() => { const gk = page === 'tools' ? 't:' + toolSt.tool : page; const g = sess.guest && NEED_AUTH.has(gk) ? 'auth' : planBlocked(gk, sess) ? 'plan' : null; return g && <><PageBar title={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk] || 'صفحه'} group={MENU_ITEMS[gk]?.g || 'حساب کاربری'} close={() => setPage(null)} /><div className="min-h-0 flex-1">{g === 'plan' ? <FeatureLanding k={gk} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} /> : <GateCard kind={g} name={MENU_ITEMS[gk]?.label || PAGE_NAMES[gk]} />}</div></> })()
           || (page === 'home'
             ? <MarketHome openSym={(x) => { setPage(null); setTab('نمای کلی'); setSym(x) }} />
             : page === 'settings'
