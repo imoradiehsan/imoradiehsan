@@ -1,5 +1,6 @@
 import GL from './glyphs'
 import { useSession, PLAN_NAMES } from '../data/session'
+import { PALETTES, applyPalette } from '../data/palette'
 import { useMe, BIO_MAX } from '../data/me'
 import PhotoPicker from './PhotoPicker'
 import DeviceLogo from './DeviceLogo'
@@ -199,7 +200,13 @@ function DataDisplay() {
           <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Seg value={d.unit} set={(v) => set({ unit: v })} opts={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
           <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Seg value={d.vol} set={(v) => set({ vol: v })} opts={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
           <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Seg value={d.range} set={(v) => set({ range: v })} opts={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
-          <Row t="رنگ صعود و نزول" d="رنگ‌بندی مثبت و منفی"><Seg value={d.colors} set={(v) => { set({ colors: v }); document.documentElement.classList.toggle('pal-bo', v === 'bo') }} opts={[['gr', 'سبز / قرمز'], ['bo', 'آبی / نارنجی']]} /></Row>
+          <div className="px-5 py-3"><div className="text-sm">رنگ صعود و نزول</div><div className="text-[11px] text-muted">رنگ‌بندی مثبت و منفی در کل برنامه</div>
+            <div role="radiogroup" aria-label="رنگ صعود و نزول" className="mt-2.5 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
+              {PALETTES.map((p) => <button key={p.k} role="radio" aria-checked={d.colors === p.k} onClick={() => { set({ colors: p.k }); applyPalette(p.k) }} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${d.colors === p.k ? 'border-brand bg-brand/10' : 'border-line hover:bg-surface2/50'}`}>
+                <span aria-hidden dir="ltr" className="flex shrink-0 gap-1">{[[p.map[0], 'M12 7l5 9H7z'], [p.map[4], 'M12 17l5-9H7z']].map(([c, a]) => <i key={a} className="grid h-7 w-7 place-items-center rounded-lg" style={{ background: c }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d={a} /></svg></i>)}</span>
+                <span className="min-w-0"><b className="block text-xs">{p.t}</b><span className="block text-[11px] leading-5 text-muted">{p.d}</span></span>
+              </button>)}
+            </div></div>
           <Row t="چشمک تغییر قیمت" d="هایلایت کوتاه هنگام تغییر قیمت در دیده‌بان"><Toggle on={d.flash} set={(v) => set({ flash: v })} /></Row>
         </Card>
     </Page>

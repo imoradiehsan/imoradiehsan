@@ -29,8 +29,8 @@ function AnalysisShot({ seed, up }) {
   const a = y(pts[3]), b = y(pts[n - 3]), tz = up ? y(hi - 1) : y(lo + 1)
   return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
     {[.25, .5, .75].map((g) => <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="#ffffff10" strokeWidth=".5" />)}
-    <rect x={W * .62} y={Math.min(tz, tz + (up ? 10 : -10))} width={W * .38} height="10" fill={up ? '#22c55e22' : '#ef444422'} />
-    {pts.map((v, i) => { const o = i ? pts[i - 1] : v, c = v >= o ? '#22c55e' : '#ef4444', t = y(Math.max(o, v)), bt = y(Math.min(o, v)); return <g key={i}><line x1={x(i) + 1.6} x2={x(i) + 1.6} y1={t - 2} y2={bt + 2} stroke={c} strokeWidth=".6" /><rect x={x(i)} y={t} width="3.2" height={Math.max(1, bt - t)} fill={c} /></g> })}
+    <rect x={W * .62} y={Math.min(tz, tz + (up ? 10 : -10))} width={W * .38} height="10" fill={up ? 'rgb(var(--up) / .13)' : 'rgb(var(--down) / .13)'} />
+    {pts.map((v, i) => { const o = i ? pts[i - 1] : v, c = v >= o ? 'rgb(var(--up))' : 'rgb(var(--down))', t = y(Math.max(o, v)), bt = y(Math.min(o, v)); return <g key={i}><line x1={x(i) + 1.6} x2={x(i) + 1.6} y1={t - 2} y2={bt + 2} stroke={c} strokeWidth=".6" /><rect x={x(i)} y={t} width="3.2" height={Math.max(1, bt - t)} fill={c} /></g> })}
     <line x1={x(3)} y1={a} x2={x(n - 3)} y2={b} stroke="#5B8CFF" strokeWidth="1.1" strokeDasharray="3 2" />
     <line x1="0" x2={W} y1={H - 10} y2={H - 10} stroke="#ffffff14" strokeWidth=".5" />
   </svg>

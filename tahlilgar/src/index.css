@@ -22,8 +22,12 @@ html.dark.navy {
   --bg: 7 10 20; --surface: 15 20 36; --surface2: 24 31 54; --card: 20 26 46;
   --line: 44 54 86; --muted: 132 144 175; --on-signal: 7 10 20;
 }
-html.pal-bo { --up: 29 110 220; --down: 214 110 20; }
-html.dark.pal-bo, .dark.pal-bo { --up: 90 160 255; --down: 255 150 60; }
+html.pal-bo { --up: 29 110 220; --down: 190 84 0; }
+html.pal-br { --up: 20 90 215; --down: 205 25 45; }
+html.pal-py { --up: 104 58 200; --down: 138 98 0; }
+html.dark.pal-bo { --up: 90 160 255; --down: 255 150 60; }
+html.dark.pal-br { --up: 96 165 255; --down: 255 92 92; }
+html.dark.pal-py { --up: 178 150 255; --down: 240 200 60; }
 html, body { font-family: IRANYekanX, Tahoma, sans-serif; font-feature-settings: "ss02"; }
 body { @apply bg-bg text-ink transition-colors duration-500; }
 

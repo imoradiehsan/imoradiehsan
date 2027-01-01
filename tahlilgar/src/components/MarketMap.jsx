@@ -1,3 +1,4 @@
+import { palette } from '../data/palette'
 import GL from './glyphs'
 import { needPlan, session } from '../data/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -63,10 +64,8 @@ export function squarify(items, x, y, w, h) {
 }
 function worst(row, side) { const s = row.reduce((a, b) => a + b.a, 0), mx = Math.max(...row.map((d) => d.a)), mn = Math.min(...row.map((d) => d.a)); return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn)) }
 
-const BUCKETS_GR = [[3.5, '#15A04A', 'بیشتر از ۳٫۵٪'], [1, '#1F7A4C', 'بین ۱٪ و ۳٫۵٪'], [-1, '#3A4256', 'بین −۱٪ و ۱٪'], [-3.5, '#7A2E46', 'بین −۱٪ و −۳٫۵٪'], [-Infinity, '#C8233F', 'کمتر از −۳٫۵٪']]
-// blue/orange palette (settings › data display) for color-blind friendly maps
-const BUCKETS_BO = BUCKETS_GR.map(([t, , l], i) => [t, ['#2F7BEA', '#285A9E', '#3A4256', '#9A5A26', '#E07A1F'][i], l])
-const buckets = () => (document.documentElement.classList.contains('pal-bo') ? BUCKETS_BO : BUCKETS_GR)
+const STEPS = [[3.5, 'بیشتر از ۳٫۵٪'], [1, 'بین ۱٪ و ۳٫۵٪'], [-1, 'بین −۱٪ و ۱٪'], [-3.5, 'بین −۱٪ و −۳٫۵٪'], [-Infinity, 'کمتر از −۳٫۵٪']]
+const buckets = () => STEPS.map(([t, l], i) => [t, palette().map[i], l])   // colours follow the rise/fall setting
 const color = (c) => buckets().find(([t]) => c >= t)[1]
 const GROUPS = ['بورس', 'فرابورس', 'فرابورس پایه', 'حق تقدم']
 const FONT = [['xl', 'خیلی بزرگ', 1.45], ['l', 'بزرگ', 1.2], ['m', 'متوسط', 1], ['s', 'کوچک', .82], ['xs', 'خیلی کوچک', .68]]
