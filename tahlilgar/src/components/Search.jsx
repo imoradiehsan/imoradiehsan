@@ -18,7 +18,7 @@ const norm = (t = '') => String(t).toLowerCase().replace(/ي/g, 'ی').replace(/�
 // best match first: whole name, then its beginning, then anywhere
 const rank = (t, ...fields) => Math.min(...fields.map((f, i) => { const v = norm(f); return v === t ? 0 : v.startsWith(t) ? 1 + i : v.includes(t) ? 5 + i : 99 }))
 
-const PAD = 8   // space between the field and its frame
+const PAD = 0   // the frame starts exactly on the button, so the field stays put and the top gap is the header's own
 const KINDS = [['stock', 'سهام'], ['crypto', 'کریپتو'], ['forex', 'فارکس'], ['goods', 'طلا، ارز و کالا']]
 const POPULAR = ['فولاد', 'شستا', 'خودرو', 'وبملت', 'crBTC', 'gدلار', 'gطلای ۱۸ عیار', 'fxEURUSD']
 const Pct = ({ v }) => <span dir="ltr" className={`num text-[11px] ${v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-muted'}`}>{v > 0 ? '+' : v < 0 ? '−' : ''}{fa(Math.abs(v), 2)}٪</span>
@@ -36,7 +36,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
   const rectOf = (r) => { const b = r.current?.getBoundingClientRect(); return b && { left: b.left, width: b.width, top: b.top, height: b.height } }
   const btn = () => { const r = rectOf(from); return r?.width ? r : { left: innerWidth / 2 - 80, width: 160, top: 10, height: 36 } }
   const frame = () => {
-    const r = btn(), ar = rectOf(area) || { left: 0, width: innerWidth }, right = r.left + r.width + PAD, top = Math.max(16, r.top - PAD)   // clear of the window's top edge
+    const r = btn(), ar = rectOf(area) || { left: 0, width: innerWidth }, right = r.left + r.width + PAD, top = Math.max(0, r.top - PAD)
     const w = Math.min(560, Math.max(right - ar.left - 12, Math.min(360, ar.width - 24)))
     return { left: Math.max(ar.left + 12, right - w), width: w, top, height: Math.min(640, innerHeight - top - 16) }
   }
@@ -85,7 +85,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
   return (
     <div data-overlay dir="rtl" role="dialog" aria-modal="true" aria-label="جست‌وجوی نماد" className="fixed inset-0 z-[90]">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} onMouseDown={close} className="absolute inset-0 bg-black/60" />
-      <motion.div initial={{ ...start, borderRadius: 26 }} animate={{ ...b, borderRadius: 26 }} exit={{ ...start, borderRadius: 26, opacity: [1, 1, 0], transition: { ...T, duration: .26 } }} transition={T}
+      <motion.div initial={{ ...start, borderRadius: 18 }} animate={{ ...b, borderRadius: 18 }} exit={{ ...start, borderRadius: 18, opacity: [1, 1, 0], transition: { ...T, duration: .26 } }} transition={T}
         className="fixed flex flex-col overflow-clip bg-surface shadow-2xl ring-1 ring-line" style={{ padding: PAD }}>
         <div className={`flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface2 text-[13px] ${small ? 'px-[9px]' : 'px-3'}`}>
           <span className="shrink-0 text-muted">{ico(SearchIcon, 18)}</span>
@@ -93,7 +93,7 @@ function Box({ close, from, area, onSymbol, onMarket }) {
           {q && <button onClick={() => { setQ(''); input.current?.focus() }} className="shrink-0 text-xs text-muted transition-colors hover:text-ink">پاک کردن</button>}
           <button onClick={close} aria-label="بستن" className="-ml-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"><G d={GL.close} s={16} /></button>
         </div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: .14, duration: .2 } }} exit={{ opacity: 0, transition: { duration: .08 } }} className="flex min-h-0 flex-1 flex-col" style={{ width: b.width - PAD * 2 }}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: .14, duration: .2 } }} exit={{ opacity: 0, transition: { duration: .08 } }} className="flex min-h-0 flex-1 flex-col px-1 pb-1" style={{ width: b.width - PAD * 2 }}>
           <div className="flex shrink-0 flex-wrap items-center gap-2 px-2 pb-1 pt-4">
             {KINDS.filter(([k]) => !kind || k === kind).map(([k, l]) => <button key={k} aria-pressed={kind === k} onClick={() => filter(k)} className={`${chip} ${kind === k ? 'border-transparent bg-ink font-bold text-surface' : 'border-transparent bg-surface2/70 text-muted hover:bg-surface2 hover:text-ink'}`}>{l}{kind === k && <G d={GL.close} s={13} />}</button>)}
             {kind === 'stock' && <Dropdown value={ind} options={inds} onChange={setInd} />}
