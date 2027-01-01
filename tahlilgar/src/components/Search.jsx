@@ -23,8 +23,8 @@ const KINDS = [['stock', 'سهام'], ['crypto', 'کریپتو'], ['forex', 'ف�
 const POPULAR = ['فولاد', 'شستا', 'خودرو', 'وبملت', 'crBTC', 'gدلار', 'gطلای ۱۸ عیار', 'fxEURUSD']
 const Pct = ({ v }) => <span dir="ltr" className={`num text-[11px] ${v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-muted'}`}>{v > 0 ? '+' : v < 0 ? '−' : ''}{fa(Math.abs(v), 2)}٪</span>
 
-// the header's search button opens a frame right where it is: the field stays put and looks the same,
-// the frame grows around it (down and to the left) and keeps one size whatever is typed
+// the header's search button grows into a frame on the same line, centred in the site panel;
+// the frame keeps one size whatever is typed
 export default function Search({ open, close, from, area, onSymbol, onMarket }) {
   const n = useRef(0), was = useRef(false)   // every opening is a fresh box, even while the last one is still closing
   if (open && !was.current) n.current++
@@ -35,14 +35,15 @@ export default function Search({ open, close, from, area, onSymbol, onMarket }) 
 function Box({ close, from, area, onSymbol, onMarket }) {
   const rectOf = (r) => { const b = r.current?.getBoundingClientRect(); return b && { left: b.left, width: b.width, top: b.top, height: b.height } }
   const btn = () => { const r = rectOf(from); return r?.width ? r : { left: innerWidth / 2 - 80, width: 160, top: 10, height: 36 } }
+  // always centred in the site panel, at a width that follows the panel's; only the height of the button's line is kept
   const frame = () => {
-    const r = btn(), ar = rectOf(area) || { left: 0, width: innerWidth }, right = r.left + r.width + PAD, top = Math.max(0, r.top - PAD)
-    const w = Math.min(560, Math.max(right - ar.left - 12, Math.min(360, ar.width - 24)))
-    return { left: Math.max(ar.left + 12, right - w), width: w, top, height: Math.min(640, innerHeight - top - 16) }
+    const ar = rectOf(area) || { left: 0, width: innerWidth }, t0 = btn().top - PAD, top = t0 >= 0 && t0 < 80 ? t0 : 12   // stacked panels: the header can be far down the page
+    const w = Math.min(ar.width - 24, Math.max(420, Math.min(760, ar.width * .6)))
+    return { left: ar.left + (ar.width - w) / 2, width: w, top, height: Math.min(640, innerHeight - top - 16) }
   }
   const [a] = useState(() => { const r = btn(); return { left: r.left - PAD, width: r.width + PAD * 2, top: Math.max(0, r.top - PAD), height: r.height + PAD * 2, small: r.width < 60 } }), [b, setB] = useState(frame)
   const { small, ...start } = a
-  useEffect(() => { const f = () => setB(frame()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  useEffect(() => { const f = () => setB(frame()), ro = new ResizeObserver(f); area.current && ro.observe(area.current); addEventListener('resize', f); return () => { ro.disconnect(); removeEventListener('resize', f) } }, [])
   const [kind, setKind] = useState(null), [ind, setInd] = useState(null)
   const [q, setQ] = useState(''), [i, setI] = useState(0)
   const [rec, setRec] = recent.use()
