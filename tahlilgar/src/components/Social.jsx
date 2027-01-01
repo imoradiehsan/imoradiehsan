@@ -15,10 +15,14 @@ import EmptyState from './Empty'
 import ActionMenu, { MI } from './ActionMenu'
 
 const COLORS = ['#2E62FF', '#14B8A6', '#F59E0B', '#A855F7', '#EC4899', '#22C55E', '#0EA5E9']
-const Avatar_ = ({ name, size = 40, ring }) => (
-  <img src={avatarUri(name)} alt="" width={size} height={size} className="shrink-0 rounded-full" style={{ width: size, height: size, boxShadow: ring ? '0 0 0 2px rgb(var(--surface)), 0 0 0 4px #3C7CFF' : undefined }} />
+const Avatar_ = ({ name, size = 40 }) => (
+  <img src={avatarUri(name)} alt="" width={size} height={size} className="shrink-0 rounded-full" style={{ width: size, height: size }} />
 )
-const Avatar = ({ name, size = 40, ring }) => <PlanRing tier={tierOf(name, name === 'احسان' || name === ME)} size={size}><Avatar_ name={name} size={size} ring={ring} /></PlanRing>
+const Avatar = ({ name, size = 40 }) => <PlanRing tier={tierOf(name, name === 'احسان' || name === ME)} size={size}><Avatar_ name={name} size={size} /></PlanRing>
+// story ring: a thin line with a clear gap to the photo; grey once the story is seen
+// (cut with a mask, so the line is equally thick all the way round at any screen scale)
+const ringCut = 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))'
+const StoryRing = ({ seen, children }) => <span className="relative grid shrink-0 rounded-full p-[5px]"><i aria-hidden className={`absolute inset-0 rounded-full ${seen ? 'bg-muted/50' : 'bg-gradient-to-tr from-brand via-violet-500 to-fuchsia-500'}`} style={{ mask: ringCut, WebkitMask: ringCut }} />{children}</span>
 const Ico = {
   eye: <svg strokeLinejoin="round" strokeLinecap="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>,
   up: (f) => <svg strokeLinecap="round" width="18" height="18" viewBox="0 0 24 24" fill={f ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M7 10v11H3V10h4Zm0 0 4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7" /></svg>,
@@ -180,7 +184,7 @@ function Preview({ st, onClick }) {
       className="relative hidden h-[min(56vh,440px)] w-48 shrink-0 overflow-hidden rounded-2xl opacity-60 transition-opacity hover:opacity-90 lg:block" style={{ background: `linear-gradient(160deg, ${st.slides[0][1]}, #0c0c0d)` }}>
       <p className="absolute inset-x-3 top-6 line-clamp-3 text-center text-xs font-bold text-white/70">{st.slides[0][0]}</p>
       <span className="absolute inset-0 grid place-content-center justify-items-center gap-1 bg-black/45 text-white">
-        <span className="grid rounded-full bg-gradient-to-tr from-brand via-violet-500 to-fuchsia-500 p-[3px]"><span className="grid rounded-full border-2 border-black"><Avatar name={st.u} size={64} /></span></span>
+        <StoryRing><Avatar name={st.u} size={64} /></StoryRing>
         <b className="text-sm">{st.label}</b><span className="text-xs opacity-80">{st.t}</span>
       </span>
     </button>)
@@ -341,13 +345,13 @@ export default function Opinions({ sym, feed, bleed }) {
       {/* stories */}
       <div className="flex gap-4 overflow-x-auto border-b border-line px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button onClick={() => (mine ? openStory(stories.indexOf(mine)) : setSheet('story'))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
-          <span className="relative"><Avatar name="احسان" size={56} ring={!!mine} />
+          <span className="relative">{mine ? <StoryRing seen={seen.includes(mine.u)}><Avatar name="احسان" size={50} /></StoryRing> : <span className="grid h-[60px] w-[60px] place-items-center"><Avatar name="احسان" size={56} /></span>}
             <span onClick={(e) => { e.stopPropagation(); setSheet('story') }} className="absolute -bottom-0.5 -right-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-surface bg-brand leading-none text-white"><svg className="block shrink-0" strokeLinejoin="round" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span></span>
           استوری شما
         </button>
         {stories.filter((s) => s.u !== ME).map((s) => (
           <button key={s.u} onClick={() => openStory(stories.indexOf(s))} className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[11px]">
-            <span className={`grid rounded-full p-[2.5px] ${seen.includes(s.u) ? 'bg-line' : 'bg-gradient-to-tr from-brand via-violet-500 to-fuchsia-500'}`}><span className="grid rounded-full border-2 border-surface"><Avatar name={s.u} size={50} /></span></span>
+            <StoryRing seen={seen.includes(s.u)}><Avatar name={s.u} size={50} /></StoryRing>
             <span className="w-full truncate">{s.label}</span>
           </button>
         ))}

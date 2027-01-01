@@ -20,6 +20,8 @@ export const NEED_PLAN = { 't:sr': BSG, 't:pullback': BSG, 't:patterns': BSG, 't
 export const PLAN_KEYS = ['free', 'adfree', 'bronze', 'silver', 'gold', 'option']
 export const PLAN_NAMES = { free: 'رایگان', adfree: 'حذف تبلیغات', bronze: 'برنزی', silver: 'نقره‌ای', gold: 'طلایی', option: 'آپشن' }
 // card colour of each plan (deep enough for white text)
+// the same pairs as raw colours [dark, light], for gradients that are not classes: keep both lists in step
+export const PLAN_HEX = { adfree: ['#4E7530', '#82AE5C'], bronze: ['#7A4E3B', '#B57F62'], silver: ['#566070', '#939DAD'], gold: ['#C9922E', '#F2C55C'], option: ['#2E62FF', '#5BC0F8'] }
 export const PLAN_GRAD = { free: 'from-brand-dark to-brand-light', adfree: 'from-[#4E7530] to-[#82AE5C]', bronze: 'from-[#7A4E3B] to-[#B57F62]', silver: 'from-[#566070] to-[#939DAD]', gold: 'from-[#C9922E] to-[#F2C55C]', option: 'from-[#2E62FF] to-[#5BC0F8]' }
 // which plans a «برنزی، نقره‌ای یا طلایی» style text names
 const norm = (t) => t.replace(/\u200c/g, '')
