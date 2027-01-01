@@ -281,9 +281,12 @@ function StoryViewer({ stories, idx, setIdx, onClose, say }) {
   )
 }
 
-const TABS = [['latest', 'آخرین نظرات'], ['best', 'نظرات برگزیده'], ['analysis', 'تحلیل']]
-export default function Opinions({ sym }) {
-  const [tab, setTab] = useState('latest')
+const SYM_TABS = [['latest', 'آخرین نظرات'], ['best', 'نظرات برگزیده'], ['analysis', 'تحلیل']]
+// market-wide feed: latest analyses, and posts from people you follow
+const FEED_TABS = [['analysis', 'آخرین تحلیل‌ها'], ['following', 'دنبال‌شده‌ها']]
+export default function Opinions({ sym, feed }) {
+  const TABS = feed ? FEED_TABS : SYM_TABS
+  const [tab, setTab] = useState(feed ? 'analysis' : 'latest')
   // keep the latest/featured/analysis tabs floating right under the symbol's sticky tab bar
   const tabsRef = useRef(null), [barH, setBarH] = useState(0), [stuck, setStuck] = useState(false), [fabHidden, setFabHidden] = useState(false)
   useEffect(() => {
@@ -298,8 +301,9 @@ export default function Opinions({ sym }) {
   }, [barH])
   useEffect(() => { const bar = document.querySelector('[data-symtabs]'); if (!bar) return; const m = () => setBarH(bar.offsetHeight); m(); const ro = new ResizeObserver(m); ro.observe(bar); return () => ro.disconnect() }, [])
   const pick = (k) => { setTab(k); const sc = tabsRef.current?.closest('.scroll-y'); if (sc && stuck) tabsRef.current.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
-  const [posts, setPosts] = useState(() => seedPosts(sym))
-  useEffect(() => setPosts(seedPosts(sym)), [sym])
+  const seed = () => feed ? seedPosts(sym).map((p, i) => ({ ...p, follow: p.follow || i % 3 === 0 })) : seedPosts(sym)
+  const [posts, setPosts] = useState(seed)
+  useEffect(() => setPosts(seed()), [sym.s])
   const [stories, setStories] = useState(STORIES)
   const [seen, setSeen] = useState([])
   const [view, setView] = useState(null)
@@ -308,7 +312,7 @@ export default function Opinions({ sym }) {
   const [draft, setDraft] = useState({ t: '', kind: 'نظر' })
   const say = (m) => toast(m)
   const toggle = (id, k) => setPosts((ps) => ps.map((p) => (p.id !== id ? p : k === 'liked' ? { ...p, liked: !p.liked, disliked: false } : k === 'disliked' ? { ...p, disliked: !p.disliked, liked: false } : { ...p, [k]: !p[k] })))
-  const list = posts.filter((p) => (tab === 'latest' ? p.kind === 'نظر' : tab === 'best' ? p.best : p.kind === 'تحلیل'))
+  const list = posts.filter((p) => (tab === 'following' ? p.follow : tab === 'latest' ? p.kind === 'نظر' : tab === 'best' ? p.best : p.kind === 'تحلیل'))
   const openStory = (k) => { setView(k); setSeen((s) => [...new Set([...s, stories[k].u])]) }
   const nextStory = () => (view < stories.length - 1 ? openStory(view + 1) : setView(null))
   const addStory = (type) => {
@@ -361,7 +365,7 @@ export default function Opinions({ sym }) {
       </div>
       <div className="space-y-3 p-5">
         <AnimatePresence initial={false}>{list.map((p) => <Post key={p.id} p={p} me={ME} toggle={toggle} onMenu={(p, rect) => setMenu({ p, rect })} />)}</AnimatePresence>
-        {!list.length && <EmptyState icon="chat" t="هنوز موردی ثبت نشده است" d="اولین نفری باشید که نظرش را می‌نویسد" />}
+        {!list.length && (tab === 'following' ? <EmptyState icon="chat" t="هنوز کسی را دنبال نکرده‌اید" d="روی دکمه «دنبال» کنار هر تحلیل‌گر بزنید تا نوشته‌هایش این‌جا بیاید" /> : <EmptyState icon="chat" t="هنوز موردی ثبت نشده است" d="اولین نفری باشید که نظرش را می‌نویسد" />)}
       </div>
       {/* compose */}
       <div className="pointer-events-none sticky bottom-0 z-20 h-0">

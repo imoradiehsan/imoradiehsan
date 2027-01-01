@@ -364,6 +364,7 @@ function Promo({ t, d, cta, k, g, art }) {
 const ART_CROWN = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="m4 9 3.5 3L12 6l4.5 6L20 9l-1.5 9h-13z" fill="white" fillOpacity=".85" /><path d="M5.5 18h13" stroke="white" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" /></svg>
 const ART_STRAT = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M5 16l4-4 3 3 6-7" stroke="white" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="18" cy="8" r="1.6" fill="white" /><path d="M5 19h14" stroke="white" strokeOpacity=".5" strokeWidth="1.2" strokeLinecap="round" /></svg>
 const ART_MAP = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><rect x="5" y="5" width="7" height="8" rx="1" fill="white" fillOpacity=".85" /><rect x="13" y="5" width="6" height="5" rx="1" fill="white" fillOpacity=".55" /><rect x="13" y="11" width="6" height="8" rx="1" fill="white" fillOpacity=".7" /><rect x="5" y="14" width="7" height="5" rx="1" fill="white" fillOpacity=".45" /></svg>
+const ART_FEED = <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M8.5 13.5l2-2 2 1.5 3-3.5" /></svg>
 const ART_TREND = <svg width="120" height="120" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="white" fillOpacity=".12" /><path d="M6 18v-4M10 18v-7M14 18v-5M18 18V7" stroke="white" strokeOpacity=".85" strokeWidth="2.2" strokeLinecap="round" /></svg>
 function MiniMap() {
   const t = useTick()
@@ -402,6 +403,7 @@ function TopPromos() {
         <div className="absolute inset-0 flex flex-col gap-3">
           <Promo k="map" t="نقشه بازار" d="کل بازار را در یک نگاه ببینید" cta="مشاهده" g="from-[#16A34A] via-[#15803D] to-[#065F46]" art={ART_MAP} />
           <Promo k="trend" t="روند بازار" d="ورود و خروج پول را دنبال کنید" cta="مشاهده" g="from-brand-light via-brand to-indigo-700" art={ART_TREND} />
+          <Promo k="feed" t="تحلیل‌ها" d="تحلیل‌ها و نظرات دنبال‌شده‌ها" cta="مشاهده" g="from-[#9333EA] via-[#7C3AED] to-[#4C1D95]" art={ART_FEED} />
         </div>
       </div>
     </div>
