@@ -531,8 +531,9 @@ function ConditionWizard({ open, close, onAdd }) {
     <div className="space-y-2">{INDS.filter(([n, fk]) => !only || fk === only).map(([n, fk]) => { const fam = famOf(fk); return (
       <div key={n} className="flex h-11 overflow-hidden rounded-xl border border-line bg-surface2/30 transition-colors hover:border-brand/50">
         <button onClick={() => pick(indLabel(n, defP(fam)), fk)} className="flex-1 px-4 text-center font-mono text-[13px] hover:bg-brand/5" dir="ltr">{indLabel(n, defP(fam))}</button>
-        <button title="تنظیمات" onClick={() => setCfg({ name: n, fam, p: defP(fam), apply: (lab) => pick(lab, fk) })} className="grid w-11 place-items-center border-r border-line text-muted hover:bg-surface2/60 hover:text-ink">{ICO(GL.settings, 17)}</button>
+        <button title="تنظیمات" onClick={() => { if (!needPlan('تغییر پارامتر اندیکاتور در شروط فیلتر', 'نقره‌ای یا طلایی')) setCfg({ name: n, fam, p: defP(fam), apply: (lab) => pick(lab, fk) }) }} className="grid w-11 place-items-center border-r border-line text-muted hover:bg-surface2/60 hover:text-ink">{ICO(GL.settings, 17)}</button>
       </div>) })}</div>)
+  // called as a function, not <Num/>: as a component it would be rebuilt on each key and the field would lose focus
   const Num = ({ fields, done }) => (
     <div className="space-y-2.5">{fields.map(([k, lab]) => (
       <label key={k} className="flex items-center justify-between gap-4"><span className="text-sm">{lab}</span><input value={num[k] ?? ''} onChange={(e) => setNum({ ...num, [k]: e.target.value.replace(/[^0-9۰-۹.٬,-]/g, '') })} inputMode="decimal" className="num h-10 w-40 rounded-xl border border-line bg-surface2/40 text-center text-sm outline-none focus:border-brand" /></label>))}
@@ -543,16 +544,16 @@ function ConditionWizard({ open, close, onAdd }) {
   else if (st.step === 1) body = st.cat === 'اندیکاتور' ? <IndList pick={(lab, fk) => set({ subj: lab, fk, step: 2 })} /> : <div className="space-y-2">{CATS[st.cat].map((x) => <Row key={x} onClick={() => (st.cat === 'کندل' ? finish({ a: x }) : set({ subj: x, fk: null, step: 2 }))}>{x}</Row>)}</div>
   else if (st.step === 2) body = <div className="space-y-2">{OPS.map(([o]) => <Row key={o} onClick={() => { setNum(o.startsWith('روند') ? { d: '1', acc: '100' } : {}); set({ op: o, step: 3 }) }}>{o}</Row>)}</div>
   else if (st.step === 3) {
-    if (kind === 'btw') body = <Num fields={[['lo', 'حد پایین'], ['hi', 'حد بالا']]} done={() => finish({ a: subj, t: 'بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: V('lo'), hi: V('hi') } })} />
-    else if (kind === 'trend') body = <Num fields={[['d', 'بازه (روز)'], ['acc', 'میزان دقت (٪)']]} done={() => finish({ a: subj, ...TR(st.op.replace('روند ', '')), v: { d: V('d'), acc: V('acc') } })} />
+    if (kind === 'btw') body = Num({ fields: [['lo', 'حد پایین'], ['hi', 'حد بالا']], done: () => finish({ a: subj, t: 'بین {lo} و {hi} باشد', f: [['lo', 'حد پایین'], ['hi', 'حد بالا']], v: { lo: V('lo'), hi: V('hi') } }) })
+    else if (kind === 'trend') body = Num({ fields: [['d', 'بازه (روز)'], ['acc', 'میزان دقت (٪)']], done: () => finish({ a: subj, ...TR(st.op.replace('روند ', '')), v: { d: V('d'), acc: V('acc') } }) })
     else body = <div className="space-y-2">{['اندیکاتور', 'مقدار ثابت'].map((x) => <Row key={x} onClick={() => set({ tt: x, step: 4 })}>{x}</Row>)}</div>
   } else if (st.step === 4) {
     const after = (target) => (kind === 'cmp' ? finish({ a: `${subj} ${st.op} ${target}` }) : set({ target, step: 5 }))
     body = st.tt === 'اندیکاتور' ? <IndList only={typeof st.fk === 'string' ? st.fk : undefined} pick={(lab) => after(lab)} />
-      : <Num fields={[['x', 'مقدار']]} done={() => after(fa(V('x')))} />
+      : Num({ fields: [['x', 'مقدار']], done: () => after(fa(V('x'))) })
   } else if (st.step === 5) {
     const near = kind === 'near'
-    body = <Num fields={[['p', near ? 'درصد نزدیکی' : 'درصد فاصله']]} done={() => finish({ a: subj, t: `${near ? 'به' : 'از'} ${st.tt === 'اندیکاتور' ? 'اندیکاتور ' : ''}${st.target} {p}٪ ${near ? 'نزدیک' : 'فاصله داشته'} باشد`, f: [['p', near ? 'درصد نزدیکی' : 'درصد فاصله']], v: { p: V('p') } })} />
+    body = Num({ fields: [['p', near ? 'درصد نزدیکی' : 'درصد فاصله']], done: () => finish({ a: subj, t: `${near ? 'به' : 'از'} ${st.tt === 'اندیکاتور' ? 'اندیکاتور ' : ''}${st.target} {p}٪ ${near ? 'نزدیک' : 'فاصله داشته'} باشد`, f: [['p', near ? 'درصد نزدیکی' : 'درصد فاصله']], v: { p: V('p') } }) })
   }
   return (
     <Modal side bare open={open} onClose={close} title="شرط جدید">

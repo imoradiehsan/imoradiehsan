@@ -9,7 +9,9 @@ import { fa, digits } from '../data/market'
 import { toast } from './Toast'
 import { jp, MONTHS, TODAY } from '../data/jalali'
 export { jp, MONTHS, TODAY }
-import { MarketStatus } from './Home'
+import { MarketStatus, dayNotOver } from './Home'
+import { demoMarket } from '../data/demo'
+import { needPlan, useSession } from '../data/session'
 
 const faD = digits
 const UP = 'rgb(var(--up))', DN = 'rgb(var(--down))', BL = '#3C7CFF'
@@ -171,21 +173,29 @@ const S = {
 }
 const fmtT = (v) => faD((v / 1e12).toFixed(v && v < 1e13 ? 1 : 0).replace(/\.0$/, '')) + ' T'
 
+const lastSession = () => { const d = new Date(TODAY); do d.setDate(d.getDate() - 1); while ((d.getDay() + 1) % 7 >= 5); return jp(d) }
+
 export default function MarketTrend() {
-  const [date, setDate] = useState(() => jp(TODAY)), [cal, setCal] = useState(false)
+  // bronze gets end-of-day data: until today's session is over it sees the last finished day
+  const { plan } = useSession(), [demo] = demoMarket.use(), [, tick] = useState(0)
+  useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 30e3); return () => clearInterval(id) }, [demo])
+  const eod = plan === 'bronze' && dayNotOver()
+  const [picked, setPicked] = useState(() => jp(TODAY)), [cal, setCal] = useState(false)
+  const date = useMemo(() => (eod && key(picked) === key(jp(TODAY)) ? lastSession() : picked), [picked, eod])
+  const setDate = (j) => { if (eod && key(j) === key(jp(TODAY)) && needPlan('روند زنده بازار', 'نقره‌ای یا طلایی')) return false; setPicked(j); return true }
   const isToday = key(date) === key(jp(TODAY))
   const [hover, setHover] = useState(null)   // shared crosshair across all four charts
   const data = useMemo(() => session(date.y * 7 + date.m * 31 + date.d), [date])
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden p-4">
       <div className="flex shrink-0 items-center justify-between text-xs">
-        {isToday ? <MarketStatus /> : <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full bg-muted" />سابقه<Sep /><span className="num" dir="ltr">{faD(key(date))}</span></span>}
+        {isToday ? <MarketStatus /> : <span className="flex items-center gap-1.5 text-muted"><i className="h-2 w-2 rounded-full bg-muted" />سابقه<Sep /><span className="num" dir="ltr">{faD(key(date))}</span>{eod && <><Sep /><span>داده امروز بعد از پایان بازار نمایش داده می‌شود</span></>}</span>}
         <div className="relative flex items-center gap-2">
-          {!isToday && <button onClick={() => setDate(jp(TODAY))} className="text-brand-light">بازگشت به امروز</button>}
+          {!isToday && <button onClick={() => setDate(jp(TODAY))} className="text-brand-light">{eod ? 'مشاهده روند زنده' : 'بازگشت به امروز'}</button>}
           <button onClick={() => setCal(!cal)} className={`btn !h-8 ${cal || !isToday ? 'btn-on' : ''}`}>
             <TimeCircle set="light" size={15} primaryColor="currentColor" />سابقه{!isToday && <span className="num">: {faD(key(date))}</span>}
           </button>
-          <AnimatePresence>{cal && <DatePicker value={date} onPick={(j) => { setDate(j); key(j) !== key(jp(TODAY)) && toast(`روند بازار ${faD(key(j))}`, 'info') }} close={() => setCal(false)} />}</AnimatePresence>
+          <AnimatePresence>{cal && <DatePicker value={date} onPick={(j) => { setDate(j) && key(j) !== key(jp(TODAY)) && toast(`روند بازار ${faD(key(j))}`, 'info') }} close={() => setCal(false)} />}</AnimatePresence>
         </div>
       </div>
       <div key={key(date)} className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3">
