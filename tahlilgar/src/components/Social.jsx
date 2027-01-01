@@ -1,4 +1,5 @@
 import { needPlan } from '../data/session'
+import { spend } from '../data/session'
 import { avatarUri } from '../data/avatar'
 import PlanRing, { tierOf } from './PlanRing'
 import { FAB_TEXT } from './Fab'
@@ -405,7 +406,7 @@ export default function Opinions({ sym, feed, bleed }) {
         <p className="mb-3 text-xs leading-6 text-muted">نوع استوری را انتخاب کنید. استوری‌ها ۲۴ ساعت نمایش داده می‌شوند.</p>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {[['photo', 'استوری عکس', Ico.cam], ['poll', 'استوری نظرسنجی', Ico.poll], ['q', 'استوری سوال', Ico.q], ['live', 'پخش زنده', Ico.live]].map(([k, t, ic]) => (
-            <button key={k} onClick={() => ((k === 'poll' || k === 'q') && needPlan(k === 'poll' ? 'استوری نظرسنجی' : 'استوری سوال', 'برنزی، نقره‌ای یا طلایی')) || addStory(k)} className={`flex w-full items-center justify-between px-4 py-3.5 text-sm hover:bg-surface2 ${k === 'live' ? 'text-down' : ''}`}>{t}{ic}</button>
+            <button key={k} onClick={() => ((k === 'poll' || k === 'q') && needPlan(k === 'poll' ? 'استوری نظرسنجی' : 'استوری سوال', 'برنزی، نقره‌ای یا طلایی')) || (k !== 'live' && spend(k === 'photo' ? 'story' : 'poll')) || addStory(k)} className={`flex w-full items-center justify-between px-4 py-3.5 text-sm hover:bg-surface2 ${k === 'live' ? 'text-down' : ''}`}>{t}{ic}</button>
           ))}
         </div>
       </Modal>

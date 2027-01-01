@@ -1,4 +1,5 @@
 import { useSort, SortHead } from './sort'
+import { atLimit, spend, leftToday } from '../data/session'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { fa, digits, SYMBOLS } from '../data/market'
@@ -15,7 +16,9 @@ import { Post as OpinionPost } from './Social'
 import { openCtx } from './Shortcuts'
 
 // Filter writing: my filters and the marketplace of top filters on the right, the chosen filter's details on the left.
-let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {}, conds: {}, meta: {}, run: null, runs: 500, live: {} }
+// backtest date older than the plan allows → upgrade prompt
+const tooOld = (d) => { const t = jp(TODAY); return atLimit('backtest', Math.max(0, (t.y - d.y) * 12 + t.m - d.m + (d.d < t.d ? 1 : 0) - 1)) }
+let st = { sel: 'm1', tab: 'mine', mine: null, rated: {}, bought: {}, extra: {}, val: null, quota: {}, conds: {}, meta: {}, run: null, live: {} }
 const subs = new Set()
 const setSt = (p) => { st = { ...st, ...p }; subs.forEach((f) => f()) }
 const useSt = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => st)
@@ -95,9 +98,9 @@ export function FilterSide({ push }) {
     <div ref={sideRef} className="relative flex h-full flex-col">
       <CommonRun mode={common} list={list} close={() => setCommon(null)} />
       <RunResult />
-      <LiveStart id={liveDlg} close={() => setLiveDlg(null)} onStart={(r) => { setSt({ live: { ...live, [liveDlg]: [...(live[liveDlg] || []), { id: Date.now(), ...r }] } }); setLiveDlg(null); toast('فیلتر زنده شروع شد') }} />
+      <LiveStart id={liveDlg} close={() => setLiveDlg(null)} onStart={(r) => { if (atLimit('liveFilter', Object.values(live).flat().length)) return; setSt({ live: { ...live, [liveDlg]: [...(live[liveDlg] || []), { id: Date.now(), ...r }] } }); setLiveDlg(null); toast('فیلتر زنده شروع شد') }} />
       <Modal side open={codeDlg} onClose={() => setCodeDlg(false)} title="ثبت کد فیلتر اشتراکی">
-        <form onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!c) return; const id = 'c' + Date.now(); setSt({ mine: [{ id, t: `فیلتر ${c}`, n: 3, code: c }, ...list], sel: id }); setCode(''); setCodeDlg(false); toast('فیلتر به فیلترهای من اضافه شد') }}>
+        <form onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!c || atLimit('filter', list.length)) return; const id = 'c' + Date.now(); setSt({ mine: [{ id, t: `فیلتر ${c}`, n: 3, code: c }, ...list], sel: id }); setCode(''); setCodeDlg(false); toast('فیلتر به فیلترهای من اضافه شد') }}>
           <p className="text-xs leading-6 text-muted">کد فیلتری را که با شما به اشتراک گذاشته شده وارد کنید تا به فیلترهای شما اضافه شود.</p>
           <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" placeholder="مثلاً FVIL98" className="mt-3 h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-center font-mono text-sm tracking-widest outline-none placeholder:font-sans placeholder:tracking-normal focus:border-brand" />
           <div className="mt-4 flex gap-2"><button type="button" onClick={() => setCodeDlg(false)} className="h-10 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button disabled={!code.trim()} className="h-10 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-40">ثبت کد</button></div>
@@ -118,7 +121,7 @@ export function FilterSide({ push }) {
                 <div className="min-w-0 flex-1"><b className="block truncate text-[13px]">{f.t}</b>
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.n)} شرط</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
                 <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); if (!needPlan('اجرای فیلتر زنده', 'طلایی')) setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
-                <button title="اجرا" onClick={(e) => { e.stopPropagation(); setSt({ run: f.id, sel: f.id, runs: st.runs - 1 }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
+                <button title="اجرا" onClick={(e) => { e.stopPropagation(); if (!spend('filterRun')) setSt({ run: f.id, sel: f.id }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
                 <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('فیلتر حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
               {(live[f.id] || []).length > 0 && <div className="mx-2.5 -mt-px space-y-1">{(live[f.id] || []).map((r, i) => (
@@ -138,7 +141,7 @@ export function FilterSide({ push }) {
                 <div className="fixed inset-0 z-40" onClick={() => setNewMenu(false)} />
                 <motion.div initial={{ opacity: 0, y: 6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .97 }} transition={{ duration: .14 }}
                   className="glass absolute bottom-14 left-0 z-50 w-72 max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
-                  {[['ساخت فیلتر شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => { const id = 'n' + Date.now(); setSt({ mine: [{ id, t: 'فیلتر جدید', n: 0, d: '۱۴۰۵/۱۰/۰۵' }, ...list], sel: id }) }], ['ثبت کد فیلتر اشتراکی', 'فیلتری که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => setCodeDlg(true)]].map(([t, d, path, fn]) => (
+                  {[['ساخت فیلتر شخصی جدید', 'شرط‌ها را خودتان بچینید', 'M12 5v14M5 12h14', () => { if (atLimit('filter', list.length)) return; const id = 'n' + Date.now(); setSt({ mine: [{ id, t: 'فیلتر جدید', n: 0, d: '۱۴۰۵/۱۰/۰۵' }, ...list], sel: id }) }], ['ثبت کد فیلتر اشتراکی', 'فیلتری که کدش را دارید اضافه کنید', 'M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8', () => !atLimit('filter', list.length) && setCodeDlg(true)]].map(([t, d, path, fn]) => (
                     <button key={t} onClick={() => { setNewMenu(false); fn() }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-right transition-colors hover:bg-surface2/60">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-light"><svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={path} /></svg></span>
                       <span className="min-w-0"><b className="block text-[13px]">{t}</b><span className="text-[11px] text-muted">{d}</span></span>
@@ -192,7 +195,7 @@ export function FilterView() {
   const [pick, setPick] = useState(false)
   const [stars, setStars] = useState(0), [hover, setHover] = useState(0), [allC, setAllC] = useState(false)
   useEffect(() => { setStars(0); setHover(0) }, [f.id])
-  const run = (d) => (left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))
+  const run = (d) => (tooOld(d) ? null : left > 0 ? setSt({ val: { id: f.id, date: d }, quota: { ...quota, [f.id]: left - 1 } }) : toast('سقف ۱۰ بار اعتبارسنجی این فیلتر تمام شده است'))
   const comments = [...(COMMENTS[f.id] || []), ...(extra[f.id] || [])].map((c) => ({ ...c, kind: 'pub' }))
   const has = own || bought[f.id] || !f.price
   const code = 'F' + (f.id.length * 1373 + f.t.length * 97).toString(36).toUpperCase().padStart(5, '0')
@@ -442,8 +445,8 @@ function FilterEditor({ f }) {
       {/* floating actions */}
       <FabBar hidden={fabHidden} className="left-5">
         <button title="اشتراک‌گذاری کد فیلتر" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className={FAB_GHOST}>{ICO(P_SHARE, 20)}</button>
-        {!f.bought && <button disabled={!list.length} onClick={() => { setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)), run: f.id, runs: st.runs - 1 }) }} className={FAB_TEXT}>{I.play}ذخیره و اجرای فیلتر</button>}
-        {f.bought && <button onClick={() => setSt({ run: f.id, runs: st.runs - 1 })} className={FAB_TEXT}>{I.play}اجرای فیلتر</button>}
+        {!f.bought && <button disabled={!list.length} onClick={() => { if (!spend('filterRun')) setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)), run: f.id }) }} className={FAB_TEXT}>{I.play}ذخیره و اجرای فیلتر</button>}
+        {f.bought && <button onClick={() => { if (!spend('filterRun')) setSt({ run: f.id }) }} className={FAB_TEXT}>{I.play}اجرای فیلتر</button>}
       </FabBar>
       <Modal side open={ren} onClose={() => setRen(false)} title="نام فیلتر" actions={<><button onClick={() => setRen(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={rename} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <form onSubmit={(e) => { e.preventDefault(); rename() }}><input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" /></form>
@@ -569,7 +572,7 @@ function ConditionWizard({ open, close, onAdd }) {
 
 // ---- single filter run output ----
 function RunResult() {
-  const { run, runs, meta, conds } = useSt()
+  const { run, meta, conds } = useSt()
   const f = run && byId(run)
   const [watch, setWatch] = useState({})
   const m = { tf: 'روزانه', date: null, ...((run && meta[run]) || {}) }
@@ -581,7 +584,7 @@ function RunResult() {
         <div className="num border-b border-line bg-surface2/40 py-2 text-center text-sm">{m.date ? digits(key(m.date)) : digits(key(back(0)))}</div>
         <div className="grid grid-cols-2 divide-x divide-x-reverse divide-line border-b border-line">
           <div className="flex items-center gap-2 px-5 py-4 text-sm"><span className="text-muted">نمادهای خروجی فیلتر</span><b className="num mr-auto text-lg">{fa(rows.length)}</b></div>
-          <div className="space-y-1.5 px-5 py-3 text-xs"><div className="flex justify-between"><span className="text-muted">تایم‌فریم</span><b>{m.tf}</b></div><div className="flex justify-between"><span className="text-muted">اجرای باقی‌مانده امروز</span><b className="num">{fa(runs)}</b></div></div>
+          <div className="space-y-1.5 px-5 py-3 text-xs"><div className="flex justify-between"><span className="text-muted">تایم‌فریم</span><b>{m.tf}</b></div><div className="flex justify-between"><span className="text-muted">اجرای باقی‌مانده امروز</span><b className="num">{leftToday('filterRun') === Infinity ? 'نامحدود' : fa(leftToday('filterRun'))}</b></div></div>
         </div>
         <div className="scroll-y min-h-0 flex-1">
           <table className="w-full text-sm">
