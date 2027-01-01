@@ -106,4 +106,6 @@ html.en-digits .num { font-feature-settings: "tnum"; }
 .pr-bar { transform-box: fill-box; transform-origin: bottom; animation: pr-bar 2.6s ease-in-out infinite }
 .pr-line { stroke-dasharray: 60; animation: pr-line 2.8s ease-out infinite alternate }
 .pr-float { animation: pr-float 3.6s ease-in-out infinite }
+.pr-art * { animation-play-state: paused !important }
+.group:hover .pr-art * { animation-play-state: running !important }
 @media (prefers-reduced-motion: reduce) { .pr-tile, .pr-bar, .pr-line, .pr-float { animation: none } }
