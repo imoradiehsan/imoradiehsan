@@ -200,7 +200,7 @@ export function CompareTable() {
     return (
     <section className="-mx-3">
       <div>
-        <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface`}>
+        <div className={`${cols} sticky top-0 z-10 border-b border-line bg-surface2`}>
                     <span />{TIERS.map(([k, t]) => (
             <span key={k} className={`flex flex-col items-center gap-1 whitespace-nowrap py-2 text-[9px] ${colCls(k)} ${k === 'option' ? 'border-r border-line/60' : ''}`}>
               <PlanDisc k={k} /><b>{SHORT[k] || t}</b>
