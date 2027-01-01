@@ -24,7 +24,8 @@ export default function PlanRing({ tier, size, quiet, children }) {
   const text = size >= 32
   return (
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} title={title}>
-      {children}
+      {/* the photo is cut half a pixel in, so its dark edge never shows outside the band */}
+      <span className="block" style={{ clipPath: 'circle(calc(50% - .5px))' }}>{children}</span>
       {/* the band: an angular gradient cut to a ring, so the colour stays even along the arc and only the two ends fade */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full" style={{
         background: `conic-gradient(from 0deg, transparent 0deg 110deg, ${light} 150deg, ${dark} 230deg, ${dark} 262deg, transparent 305deg 360deg)`,

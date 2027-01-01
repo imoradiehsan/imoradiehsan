@@ -332,7 +332,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               <div role="button" aria-label="مشاهده پروفایل" onClick={() => { setMenu(null); setPage('social') }} className={`relative cursor-pointer overflow-hidden rounded-xl bg-gradient-to-bl ${PLAN_GRAD[sess.plan]} px-3 pb-3 pt-3 text-white transition hover:brightness-105`}>
                 <PlanBackdrop />
                 <div className="relative flex items-center gap-2.5">
-                  <span className="shrink-0 rounded-full ring-2 ring-white/40"><Avatar me size={48} /></span>
+                  <Avatar me size={48} />
                   <span className="min-w-0 flex-1"><b className="block truncate text-sm">{mine.name}</b><span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] opacity-90">{sess.plan === 'free' ? 'بدون اشتراک فعال' : <>{sess.plan !== 'adfree' && 'اشتراک '}{PLAN_NAMES[sess.plan]}<Sep /><b className="num">{fa(currentPlan(sess)?.days || 0)}</b> روز</>}</span></span>
                   <button onClick={(e) => { e.stopPropagation(); setMenu(null); setPage('sub') }} className="shrink-0 rounded-lg bg-white px-3 py-1 text-xs font-bold text-[#15171C] transition-colors hover:bg-white/85">{sess.plan === 'free' ? 'خرید' : 'تمدید'}</button>
                 </div>
