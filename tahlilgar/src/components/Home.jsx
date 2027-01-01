@@ -114,7 +114,7 @@ function FeatureRail() {
       <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">امکانات تحلیل‌گر</h3><span className="text-[11px] text-muted">برای دیدن بقیه بکشید یا اسکرول کنید</span></div>
       <Scroller>
         {FEATURES.map(([k, t, d, I, g]) => (
-          <motion.button key={k} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
+          <motion.button key={k} data-feat={k} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
             <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}>{menuIco(k, 20)}</span>
             <b className="mt-3 block text-sm transition-colors group-hover:text-brand-light">{t}</b>
             <span className="mt-0.5 block truncate text-[11px] text-muted">{d}</span>
@@ -165,7 +165,7 @@ function IndexChart() {
             <defs><linearGradient id="hix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".3" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
             <XAxis dataKey="i" tickFormatter={LABELS[r]} interval={Math.floor(n / 5)} padding={{ left: 14, right: 6 }} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
             <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={(v) => fa(v)} width={70} tick={{ fontSize: 10, fill: 'rgb(var(--muted))' }} axisLine={false} tickLine={false} />
-            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={({ active, payload }) => active && payload?.length ? <ChartTip title={LABELS[r](payload[0].payload.i)} rows={[[t, fa(payload[0].value)]]} /> : null} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--muted))', strokeDasharray: '3 3' }} content={<ChartTip title={(d) => LABELS[r](d.i)} rows={(d) => { const dv = d.v - first, dp = dv / first * 100, c2 = dv >= 0 ? 'rgb(var(--up))' : 'rgb(var(--down))'; return [[t, fa(d.v)], ['تغییر از ابتدای دوره', `${dv >= 0 ? '+' : '−'}${fa(Math.abs(dv))}`, c2], ['درصد تغییر', `${dp >= 0 ? '+' : '−'}${fa(Math.abs(dp), 2)}٪`, c2], ['فاصله تا مقدار فعلی', `${fa(Math.abs(base - d.v))}`]] }} />} />
             <Area key={k + r} type="monotone" dataKey="v" stroke={col} strokeWidth={2} fill="url(#hix)" isAnimationActive animationDuration={700} animationEasing="ease-out" />
           </AreaChart>
         </ResponsiveContainer>
@@ -195,7 +195,7 @@ function Global() {
       </div>
       <div className="flex flex-1 flex-col justify-between divide-y divide-line">
         {rows.map((x, j) => (
-          <button key={x.k} onClick={() => go(x.go)} className="group flex items-center gap-3 py-2 text-right">
+          <button key={x.k} data-feat={x.go} onClick={() => go(x.go)} className="group flex items-center gap-3 py-2 text-right">
             {x.icon}
             <span className="min-w-0 flex-1"><b className="block truncate text-sm transition-colors group-hover:text-brand-light">{x.t}</b><span className="block truncate text-[11px] text-muted">{x.sub}</span></span>
             <span className="text-left"><b className="num block text-sm" dir="ltr"><Live v={x.p * (1 + jit(j + 30, t, .0015))} fmt={x.f} /></b><span className="text-[11px]">{pct(x.c + jit(j + 70, t, .05))}</span></span>
@@ -353,7 +353,7 @@ function AdCarousel() {
 
 function Promo({ t, d, cta, k, g, art }) {
   return (
-    <motion.button whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`group relative flex flex-1 overflow-hidden rounded-3xl bg-gradient-to-br ${g} p-5 text-right text-white`}>
+    <motion.button data-feat={k} whileHover={{ y: -2 }} whileTap={{ scale: .98 }} onClick={() => go(k)} className={`group relative flex flex-1 overflow-hidden rounded-3xl bg-gradient-to-br ${g} p-5 text-right text-white`}>
       {/* soft decoration */}
       <i aria-hidden className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-110" />
       <i aria-hidden className="pointer-events-none absolute -bottom-14 left-24 h-28 w-28 rounded-full bg-white/[.06]" />
@@ -377,7 +377,7 @@ function MiniMap() {
   const groups = useMemo(() => { const m = {}; SYMBOLS.forEach((x) => { (m[x.ind] ||= []).push(x) }); return Object.entries(m).sort((a, b) => b[1].length - a[1].length).slice(0, 6) }, [])
   const col = (c) => c >= 3 ? 'bg-[#15A04A]' : c >= 1 ? 'bg-[#1F7A43]' : c > -1 ? 'bg-[#3A3D45]' : c > -3 ? 'bg-[#8E2A33]' : 'bg-[#C62F3B]'
   return (
-    <button onClick={() => go('map')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
+    <button data-feat="map" onClick={() => go('map')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
       <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">نقشه بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-1">{groups.map(([n, xs]) => (
         <div key={n} className="flex min-h-[44px] flex-col gap-1 rounded-lg bg-surface2/40 p-1">
@@ -392,7 +392,7 @@ function MiniMap() {
 function MiniTrend() {
   const t = useTick(), mx = Math.max(...FLOW.map((x) => Math.abs(x[1])))
   return (
-    <button onClick={() => go('trend')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
+    <button data-feat="trend" onClick={() => go('trend')} className="group flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card p-3 text-right transition-colors hover:border-brand/40">
       <div className="mb-2 flex items-center justify-between px-1"><b className="text-sm">روند بازار</b><span className="flex items-center text-[11px] text-muted transition-colors group-hover:text-brand-light">مشاهده کامل<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="m15 18-6-6 6-6" /></svg></span></div>
       <div className="flex items-end justify-between px-1"><span className="text-[11px] text-muted">ورود پول حقیقی امروز</span><b className="num text-sm text-up">+<Live v={842 + Math.round(jit(3, t, 12))} fmt={(v) => fa(v)} /> <span className="text-[10px] font-medium">میلیارد</span></b></div>
       <div className="mt-2 flex min-h-0 flex-1 items-end gap-1.5">{FLOW.map(([d, v]) => (
@@ -467,7 +467,7 @@ export default function MarketHome({ openSym }) {
             </div>
           </motion.div>
           {/* real money */}
-          <motion.button {...rise(6)} onClick={() => go('trend')} className={`${card} group p-4 text-right transition-colors hover:border-brand/40`}>
+          <motion.button {...rise(6)} data-feat="trend" onClick={() => go('trend')} className={`${card} group p-4 text-right transition-colors hover:border-brand/40`}>
             <div className="mb-1 flex items-center justify-between"><h3 className="font-bold">ورود پول حقیقی</h3><span className="text-[11px] text-muted transition-colors group-hover:text-brand-light">۵ روز اخیر</span></div>
             <b className="num text-lg text-up">+<CountUp to={842} /> <span className="text-xs font-medium">میلیارد تومان</span></b>
             <div className="mt-3 flex h-24 items-center gap-3">

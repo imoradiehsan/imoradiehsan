@@ -10,6 +10,7 @@ import { symbolData } from '../data/symbol'
 import { useSort, SortHead } from './sort'
 import { Modal, Dropdown } from './SitePanel'
 import EmptyState from './Empty'
+import { openCtx } from './Shortcuts'
 
 const big = (n) => (n >= 1e9 ? fa(n / 1e9, 1) + ' B' : n >= 1e6 ? fa(n / 1e6, 1) + ' M' : n >= 1e3 ? fa(n / 1e3, 1) + ' K' : fa(n))
 const sgn = (v, d = 2) => `${v >= 0 ? '+' : '−'}${fa(Math.abs(v), d)}٪`
@@ -279,8 +280,9 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
     const add = () => setSheet(subRef.current === 'port' ? 'padd' : 'add')
     const rm = ({ detail: x }) => { const code = x || symRef.current?.s; if (subRef.current === 'port') { if (plistRef.current.items.includes(code)) setPdel(code) } else if (listRef.current.items.includes(code)) setDel(code) }
     const det = ({ detail: x }) => setPdetail(x)
-    addEventListener('wl-step', step); addEventListener('wl-add', add); addEventListener('wl-remove', rm); addEventListener('port-detail', det)
-    return () => { removeEventListener('wl-step', step); removeEventListener('wl-add', add); removeEventListener('wl-remove', rm); removeEventListener('port-detail', det) }
+    const addSym = ({ detail: code }) => { const L = listRef.current; if (L.items.includes(code)) return toast(`${code} در «${L.name}» هست`, 'info'); setLists((ls) => ls.map((l) => (l.id === L.id ? { ...l, items: [...l.items, code] } : l))); toast(`نماد ${code} به ${L.name} اضافه شد`) }
+    addEventListener('wl-step', step); addEventListener('wl-add', add); addEventListener('wl-remove', rm); addEventListener('port-detail', det); addEventListener('wl-add-sym', addSym)
+    return () => { removeEventListener('wl-step', step); removeEventListener('wl-add', add); removeEventListener('wl-remove', rm); removeEventListener('port-detail', det); removeEventListener('wl-add-sym', addSym) }
   }, [])
   const showChart = opts.chart   // same columns in reorder mode: only the handle appears
   // inline template: dynamic Tailwind class names would not be generated at build time
@@ -631,7 +633,7 @@ function ChipRail({ items, active, pick, manage }) {
         {items.map((l) => {
           const on = l.id === active
           return (
-            <button key={l.id} data-on={on || undefined} onClick={() => pick(l.id)} title={`${l.name} · ${fa(l.items.length)} نماد`}
+            <button key={l.id} data-on={on || undefined} onClick={() => pick(l.id)} onContextMenu={(e) => openCtx(e, [{ t: 'نمایش این فهرست', run: () => pick(l.id) }, { t: 'تغییر نام، ترتیب یا حذف…', run: manage }, { t: 'فهرست جدید', run: manage }, '-', { t: `کپی نمادها (${fa(l.items.length)})`, run: () => navigator.clipboard?.writeText(l.items.join('، ')).then(() => toast('نمادهای فهرست کپی شد')) }], l.name)} title={`${l.name} · ${fa(l.items.length)} نماد`}
               className={`relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${on ? 'font-bold text-white' : 'bg-surface2/60 text-muted hover:bg-surface2 hover:text-ink'}`}>
               {on && <motion.span layoutId="chip-on" transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-lg bg-brand" />}
               <span className="relative max-w-[7rem] truncate">{l.name.replace(/^(دیده‌بان|پرتفوی) /, '')}</span>

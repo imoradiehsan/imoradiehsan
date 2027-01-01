@@ -42,6 +42,7 @@ export default function App() {
   const toggleTheme = useCallback(() => setDark((d) => !d), [])
   const togglePanel = useCallback(() => setCollapsed((c) => !c), [])
   useEffect(() => { const f = ({ detail: t }) => { setTab(t); setCollapsed(false) }; addEventListener('open-tab', f); return () => removeEventListener('open-tab', f) }, [])
+  useEffect(() => { const f = ({ detail: c }) => setCollapsed(!!c); addEventListener('panel-collapse', f); return () => removeEventListener('panel-collapse', f) }, [])
   const [alertIntro, setAlertIntro] = useState(false)   // alert tab with no alerts → site panel shows the intro
   const [pageReq, setPageReq] = useState(null)   // app-panel buttons that open a site-panel page (e.g. rail settings)
   const [indView, setIndView] = useState(null)     // selected industry {name, mode}: list on the right, content on the left
