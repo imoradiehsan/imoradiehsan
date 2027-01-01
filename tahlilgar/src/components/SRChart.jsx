@@ -38,6 +38,8 @@ export default function SRChart({ sym, dark }) {
     return b.map((x) => (x.time < all[cut].time ? { ...x, open: x.open * k, high: x.high * k, low: x.low * k, close: x.close * k } : x))
   }, [all, n, adj])
   const levels = useMemo(() => (n < 60 ? [] : findLevels(bars, sym.p).slice(-6)), [bars, n, sym.p])
+  // the closest line to today's price, named by the range it was found in («نزدیک خط مقاومت ۳ ماهه»)
+  const near = useMemo(() => { if (!levels.length) return null; const l = levels.reduce((a, b) => (Math.abs(b.price - sym.p) < Math.abs(a.price - sym.p) ? b : a)); const gap = Math.abs(l.price - sym.p) / sym.p * 100; return gap <= 6 ? { ...l, gap } : null }, [levels, sym.p])
 
   useEffect(() => {
     const c = createChart(host.current, {
@@ -88,6 +90,7 @@ export default function SRChart({ sym, dark }) {
       </AnimatePresence>
       <div className="relative min-h-0 flex-1" dir="ltr">
         <div ref={host} className="absolute inset-0" />
+        {near && <span dir="rtl" className={`pointer-events-none absolute right-16 top-2 z-10 flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${near.kind === 'مقاومت' ? 'bg-down/15 text-down' : 'bg-up/15 text-up'}`}><i className="h-1.5 w-1.5 rounded-full bg-current" />نزدیک خط {near.kind} {range}ه<span className="num font-medium opacity-80">· {fa(near.gap, 1)}٪ فاصله</span></span>}
         <b className="pointer-events-none absolute left-3 top-2 z-10 text-sm">{sym.s}</b>
       </div>
       {levels.length > 0 && (

@@ -595,7 +595,8 @@ function SupRes() {
       <div className="mb-3"><Seg id="sr-r" v={r} set={setR} opts={SR_RANGES} /></div>
       <List items={items} render={(x) => (<>
         <Head s={x.s} m={x.m} t={x.date} />
-        <div className="mt-2 text-xs text-muted">قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num font-semibold ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></div>
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted"><span>قیمت {side === 'sup' ? 'حمایت' : 'مقاومت'}: <b className={`num font-semibold ${side === 'sup' ? 'text-up' : 'text-down'}`}>{fa(x.p)}</b></span>
+          <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${side === 'sup' ? 'bg-up/15 text-up' : 'bg-down/15 text-down'}`}>نزدیک خط {side === 'sup' ? 'حمایت' : 'مقاومت'} {SR_RANGES.find((o) => o[0] === r)[1]}ه</span></div>
       </>)} />
     </>
   )

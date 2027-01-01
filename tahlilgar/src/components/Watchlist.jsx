@@ -159,10 +159,10 @@ const FEE = 0.00575
 // the last row of a list: add a symbol (also the N key)
 function AddRow({ onClick }) {
   return (
-    <button onClick={onClick} className="group flex w-full items-center gap-3 border-b border-line/60 px-3 py-2.5 text-right transition-colors hover:bg-brand/5">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-dashed border-brand/50 text-brand-light transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white">{I.plus}</span>
-      <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">افزودن نماد</b><span className="block truncate text-[11px] text-muted">جستجو و انتخاب از همه نمادهای بازار</span></span>
-      <kbd className="grid h-6 min-w-6 place-items-center rounded-md border border-line bg-surface2 px-1.5 font-sans text-[11px] font-bold text-muted">N</kbd>
+    <button onClick={onClick} className="group flex h-11 w-full items-center gap-2 px-3 text-right text-xs text-muted transition-colors hover:text-brand-light">
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md [&>svg]:h-4 [&>svg]:w-4">{I.plus}</span>
+      <span className="flex-1">افزودن نماد</span>
+      <kbd className="grid h-5 min-w-5 place-items-center rounded border border-line px-1 font-sans text-[10px] font-bold opacity-0 transition-opacity group-hover:opacity-100">N</kbd>
     </button>
   )
 }
@@ -230,8 +230,8 @@ function Portfolio({ sym, onPick, items, setItems, reorder, settings, holds, onA
       {reorder
         ? <Reorder.Group axis="y" values={items} onReorder={setItems} className="select-none">{items.map((s) => { const x = rows.find((r) => r.s === s); return x && <PortRow key={s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} onDetail={onDetail} /> })}</Reorder.Group>
         : sorted.map((x) => <PortRow key={x.s} x={x} reorder={reorder} onPick={onPick} cols={cols} sym={sym} amtCell={amtCell} onDetail={onDetail} />)}
-      {!reorder && <AddRow onClick={onAdd} />}
-      {!rows.length && <EmptyState icon="list" t="این پرتفوی هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
+      {!reorder && rows.length > 0 && <AddRow onClick={onAdd} />}
+      {!rows.length && <EmptyState icon="list" t="این پرتفوی هنوز نمادی ندارد" d="اولین سهم خود را با تعداد و قیمت خرید اضافه کنید" action={['افزودن نماد', onAdd]} />}
     </>
   )
 }
@@ -342,8 +342,8 @@ export default function Watchlist({ sym, setSym, initial = 'watch' }) {
                 ) : sorted.map((r) => <Row key={r.s} r={r} cols={cols} active={sym.s === r.s} onPick={setSym} onRemove={setDel} />)}
               </>
             )}
-            {!rows.length && <EmptyState icon="list" t="این دیده‌بان هنوز نمادی ندارد" d="با «افزودن نماد» اولین سهم را اضافه کنید" />}
-            {!reorder && <AddRow onClick={() => setSheet('add')} />}
+            {!rows.length && <EmptyState icon="list" t="این دیده‌بان هنوز نمادی ندارد" d="نمادهایی را که دنبال می‌کنید اینجا اضافه کنید" action={['افزودن نماد', () => setSheet('add')]} />}
+            {!reorder && rows.length > 0 && <AddRow onClick={() => setSheet('add')} />}
             {false && <button onClick={() => setSheet('add')} className="group flex w-full items-center gap-3 border-b border-line/60 px-3 py-2.5 text-right transition-colors hover:bg-brand/5">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-dashed border-brand/50 text-brand-light transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white">{I.plus}</span>
               <span className="min-w-0 flex-1"><b className="block text-xs text-brand-light">افزودن نماد</b><span className="block truncate text-[11px] text-muted">جستجو و انتخاب از همه نمادهای بازار</span></span>
@@ -510,19 +510,19 @@ function PortDetail({ code, hold, items, holds, fee, close, save, remove }) {
     const close_ = Math.round(y.p * (1 - y.c / 300))
     const val = h.q * y.p, cost = h.q * h.avg, tradeFee = Math.round(cost * 0.00375), pl = val - cost - (fee ? val * FEE : 0)
     const tot = items.reduce((a, s) => { const z = SYMBOLS.find((t) => t.s === s); const hh = holds[s]; return a + (z && hh ? hh.q * z.p : 0) }, 0) || val
-    const cell = (k, val_, cls = '') => <div className="flex items-center justify-between gap-3 py-2.5"><span className="text-xs text-muted">{k}</span><span className={`num text-sm font-bold ${cls}`}>{val_}</span></div>
+    const cell = (k, val_, cls = '') => <div className="flex h-12 items-center justify-between gap-3"><span className="text-xs text-muted">{k}</span><span className={`num text-sm font-bold ${cls}`}>{val_}</span></div>
     const field = 'h-9 w-28 rounded-lg border border-brand/50 bg-surface2 px-2 text-center text-sm outline-none focus:border-brand'
     body = <>
       <div className="mb-4 text-center"><h4 className="text-lg font-black">{y.s}</h4><p className="num mt-0.5 text-xs text-muted">تاریخ خرید: {h.date || '—'}</p></div>
       <div className="grid grid-cols-1 divide-y divide-line/60 sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0">
         <div className="divide-y divide-line/60">
-          {edit ? <div className="flex items-center justify-between gap-3 py-2"><span className="text-xs text-muted">تعداد خرید</span><input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} className={field} /></div> : cell('تعداد خرید', fa(h.q))}
+          {edit ? <div className="flex h-12 items-center justify-between gap-3"><span className="text-xs text-muted">تعداد خرید</span><input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} className={field} /></div> : cell('تعداد خرید', fa(h.q))}
           {cell('ارزش فعلی', big(val))}
           {cell(<span className="inline-flex items-center gap-1">هزینه معامله<Tip text="کارمزد خرید که هنگام معامله از شما کسر شده؛ کارمزد خرید و فروش این سهم ۰٫۰۰۰۳۷۵ است"><span className="grid h-4 w-4 cursor-help place-items-center rounded-full border border-line text-[10px]">؟</span></Tip></span>, fa(tradeFee))}
           {cell('درصد از پرتفوی', fa(val / tot * 100, 2) + '٪')}
         </div>
         <div className="divide-y divide-line/60">
-          {edit ? <div className="flex items-center justify-between gap-3 py-2"><span className="text-xs text-muted">قیمت خرید</span><input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={field} /></div> : cell('قیمت خرید', fa(h.avg))}
+          {edit ? <div className="flex h-12 items-center justify-between gap-3"><span className="text-xs text-muted">قیمت خرید</span><input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={field} /></div> : cell('قیمت خرید', fa(h.avg))}
           {cell('آخرین', <>{fa(y.p)} <Pct v={y.c} className="text-[10px]" /></>)}
           {cell('پایانی', fa(close_))}
           {cell(pl >= 0 ? 'سود' : 'ضرر', <span dir="ltr">{big(Math.abs(pl))} ({sgn(pl / cost * 100)})</span>, pl >= 0 ? 'text-up' : 'text-down')}

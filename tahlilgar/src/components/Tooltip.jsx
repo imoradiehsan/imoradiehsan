@@ -59,7 +59,7 @@ export default function Tooltip({ title, value, pct, tone = '', text, children, 
       {anchor && createPortal(
         <div ref={bub} role="tooltip" dir="rtl"
           style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, opacity: pos ? 1 : 0 }}
-          className={`tip-pop pointer-events-none fixed z-[9999] max-w-[240px] rounded-xl border border-line bg-surface2 px-3 py-2 text-right shadow-2xl ${value == null && !text && !children ? 'whitespace-nowrap' : ''} ${wide ? '!max-w-[340px]' : ''}`}>
+          className={`tip-pop pointer-events-none fixed z-[9999] max-w-[240px] rounded-xl border border-line bg-surface2 px-3 py-2 text-right shadow-2xl ${value == null && !text && !children && String(title ?? '').length <= 34 ? 'whitespace-nowrap' : 'leading-6'} ${wide ? '!max-w-[340px]' : ''}`}>
           {title && <span className={`block ${value != null || text || children ? 'text-[11px] text-muted' : 'text-xs font-medium text-ink'}`}>{title}</span>}
           {value != null && (
             <span className="num mt-0.5 flex items-center gap-2 whitespace-nowrap text-sm font-bold text-ink">
