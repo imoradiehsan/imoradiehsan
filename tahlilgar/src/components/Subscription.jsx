@@ -263,7 +263,7 @@ export default function Subscription() {
         {/* billing period */}
         <div className="flex flex-col items-center gap-3 pt-2">
           <h2 className="text-lg font-black">انتخاب پلن</h2>
-          <Segment value={per} onChange={(k) => setPer(k)} items={PERIODS.map(([k, t, , off]) => [k, <>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</>])} />
+          <Segment big value={per} onChange={(k) => setPer(k)} items={PERIODS.map(([k, t, , off]) => [k, <>{t}{off ? <span className="num rounded-md bg-up/15 px-1.5 text-[10px] font-bold text-up">٪{fa(off)} تخفیف</span> : null}</>])} />
         </div>
 
         {/* plans */}

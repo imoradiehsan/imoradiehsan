@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import GL from './glyphs'
 import Tooltip, { HoverCard } from './Tooltip'
@@ -185,7 +186,7 @@ export function Returns({ sym }) {
   return (
     <Card title={<span className="flex items-center gap-1.5">بازدهی نماد <ReturnsInfo /></span>}>
       <Underline id="ret" items={['تقویمی', 'معاملاتی', 'ابتدای دوره']} value={mode} onChange={setMode} />
-      <AnimatePresence mode="wait"><motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
+      <Swap><motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></Swap>
     </Card>
   )
 }
@@ -201,7 +202,7 @@ export function Compare({ sym }) {
     <Card title="مقایسه با صنعت و شاخص" actions={
       <Dropdown align="left" value={period} onChange={setPeriod} options={['۱ هفته', '۱ ماه', '۳ ماه', '۱ سال'].map((p) => [p, p])} />}>
       <Underline id="cmp" items={['تقویمی', 'معاملاتی', 'ابتدای دوره']} value={mode} onChange={setMode} />
-      <AnimatePresence mode="wait"><motion.div key={mode + period} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></AnimatePresence>
+      <Swap><motion.div key={mode + period} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} className="space-y-2">{rows.map(([t, v]) => <BarRow key={t} label={t} v={v} max={max} />)}</motion.div></Swap>
     </Card>
   )
 }

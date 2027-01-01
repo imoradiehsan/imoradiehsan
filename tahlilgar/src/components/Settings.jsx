@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import GL from './glyphs'
 import { useSession, PLAN_NAMES } from '../data/session'
@@ -78,13 +79,13 @@ function Appearance({ ui, setUi, dark, setDark }) {
             </div>
           </Row>
           <Row title="ضخامت متن" desc="ضخیم برای خوانایی در صفحه‌های کم‌نور">
-            <Segment value={ui.weight} onChange={set('weight')} items={[['m', 'متوسط'], ['b', 'ضخیم']]} />
+            <Segment big value={ui.weight} onChange={set('weight')} items={[['m', 'متوسط'], ['b', 'ضخیم']]} />
           </Row>
           <Row title="نمایش اعداد" desc="ارقام قیمت‌ها، درصدها و تاریخ‌ها">
-            <Segment value={ui.digits} onChange={set('digits')} items={[['fa', 'فارسی ۱۲۳'], ['en', <>انگلیسی <Lat>123</Lat></>]]} />
+            <Segment big value={ui.digits} onChange={set('digits')} items={[['fa', 'فارسی ۱۲۳'], ['en', <>انگلیسی <Lat>123</Lat></>]]} />
           </Row>
           <Row title="پوسته" desc="رنگ کلی برنامه">
-            <Segment value={!dark ? 'l' : navy ? 'n' : 'd'} onChange={(v) => { setDark(v !== 'l'); setNavy(v === 'n'); document.documentElement.classList.toggle('navy', v === 'n') }}
+            <Segment big value={!dark ? 'l' : navy ? 'n' : 'd'} onChange={(v) => { setDark(v !== 'l'); setNavy(v === 'n'); document.documentElement.classList.toggle('navy', v === 'n') }}
               items={[['d', 'مشکی', dot('bg-[#0A0A0C]')], ['n', 'سرمه‌ای', dot('bg-[#1B2A5C]')], ['l', 'روشن', dot('bg-white')]]} />
           </Row>
         </div>
@@ -188,9 +189,9 @@ function DataDisplay() {
   return (
     <Page head={<Head t="نمایش داده‌ها" d="قالب اعداد و نمودارها در کل برنامه" />}>
         <Card>
-          <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Segment value={d.unit} onChange={(v) => set({ unit: v })} items={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
-          <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Segment value={d.vol} onChange={(v) => set({ vol: v })} items={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
-          <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Segment value={d.range} onChange={(v) => set({ range: v })} items={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
+          <Row t="واحد قیمت" d="قیمت سهام به ریال یا تومان"><Segment big value={d.unit} onChange={(v) => set({ unit: v })} items={[['rial', 'ریال'], ['toman', 'تومان']]} /></Row>
+          <Row t="نمایش حجم" d="خلاصه (M، B) یا عدد کامل"><Segment big value={d.vol} onChange={(v) => set({ vol: v })} items={[['short', 'خلاصه'], ['full', 'کامل']]} /></Row>
+          <Row t="بازه پیش‌فرض نمودار" d="هنگام باز کردن نمودار نماد"><Segment big value={d.range} onChange={(v) => set({ range: v })} items={[['1d', 'روز'], ['1w', 'هفته'], ['1m', 'ماه'], ['1y', 'سال']]} /></Row>
           <div className="px-5 py-3"><div className="text-sm">رنگ صعود و نزول</div><div className="text-[11px] text-muted">رنگ‌بندی مثبت و منفی در کل برنامه</div>
             <div role="radiogroup" aria-label="رنگ صعود و نزول" className="mt-2.5 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
               {PALETTES.map((p) => <button key={p.k} role="radio" aria-checked={d.colors === p.k} onClick={() => { set({ colors: p.k }); applyPalette(p.k) }} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-colors ${d.colors === p.k ? 'border-brand bg-brand/10' : 'border-line hover:bg-surface2/50'}`}>
@@ -283,10 +284,10 @@ function Security() {
 export default function Settings(props) {
   const cur = useSec()
   return (
-    <AnimatePresence mode="wait">
+    <Swap>
       <motion.div key={cur} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0 }} transition={{ duration: .15 }} className="h-full">
         {cur === 'look' ? <Appearance {...props} /> : cur === 'notif' ? <Notifications /> : cur === 'data' ? <DataDisplay /> : cur === 'account' ? <Account /> : <Security />}
       </motion.div>
-    </AnimatePresence>
+    </Swap>
   )
 }

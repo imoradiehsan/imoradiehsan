@@ -108,7 +108,7 @@ export function AlertForm({ init, onSave, onCancel }) {
         <div className="rounded-2xl border border-line bg-surface2/25 dark:bg-card">
           <div className="flex items-center justify-between p-4">
             <span className="text-sm font-bold">نوع هشدار</span>
-            <Segment value={type} onChange={(k) => setType(k)} items={[['general', 'کلی'], ['value', 'مقادیر']]} />
+            <Segment big value={type} onChange={(k) => setType(k)} items={[['general', 'کلی'], ['value', 'مقادیر']]} />
           </div>
           <div className="space-y-3 border-t border-line p-4">
             <div className="space-y-2">

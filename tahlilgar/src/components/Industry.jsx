@@ -1,3 +1,4 @@
+import Swap from './Swap'
 import Segment from './Segment'
 import GL from './glyphs'
 import { useMemo, useState } from 'react'
@@ -121,7 +122,7 @@ export function IndustryView({ view, setView, pick, dark }) {
         </div>
         <Segment value={mode} onChange={(k) => setView({ name, mode: k })} items={MODES.map(([k, t]) => [k, t, <Ico k={k} s={13} />])} />
       </div>
-      <AnimatePresence mode="wait" initial={false}>
+      <Swap>
         <motion.div key={name + mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, transition: { duration: .06 } }} transition={{ duration: .18 }} className="flex min-h-0 flex-1 flex-col">
           {mode === 'comments' ? <div className="scroll-y min-h-0 flex-1"><Opinions sym={pseudo} /></div>
             : mode === 'trend' ? <div className="min-h-0 flex-1"><MarketTrend /></div>
@@ -144,7 +145,7 @@ export function IndustryView({ view, setView, pick, dark }) {
               </div>
             </>}
         </motion.div>
-      </AnimatePresence>
+      </Swap>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import Codal from './Codal'
+import Swap from './Swap'
 import Segment from './Segment'
 import { useMe } from '../data/me'
 import GL from './glyphs'
@@ -134,9 +134,10 @@ export const MENUS = [
 // symbol-page drawers the free plan does not include (see the plan comparison)
 const PLAN_LINKS = { peers: 'برنزی، نقره‌ای یا طلایی', real: 'برنزی، نقره‌ای یا طلایی', history: 'برنزی، نقره‌ای یا طلایی', big: 'برنزی، نقره‌ای یا طلایی' }
 const TABS = ['نمای کلی', 'چارت', 'تکنیکال', 'حمایت/مقاومت', 'اخبار و اطلاعیه‌ها', 'نظرات و تحلیل‌ها']   // price first, then news and people
+// the symbol itself, its trades and money, its holders, then comparison and tools; the least used end up in «بیشتر»
 const LINKS = [
-  ['peers', 'هم‌گروه‌ها', TwoUsers], ['strategy', 'استراتژی', Discovery], ['option', 'آپشن', Category], ['details', 'جزئیات نماد', InfoCircle],
-  ['real', 'قدرت حقیقی', Graph], ['history', 'سابقه معاملات', TimeCircle], ['big', 'سابقه سهامداران', People], ['holders', 'سهامداران', Work],
+  ['details', 'جزئیات نماد', InfoCircle], ['history', 'سابقه معاملات', TimeCircle], ['real', 'قدرت حقیقی', Graph], ['holders', 'سهامداران', Work],
+  ['big', 'سابقه سهامداران', People], ['peers', 'هم‌گروه‌ها', TwoUsers], ['strategy', 'استراتژی', Discovery], ['option', 'آپشن', Category],
 ]
 const ico = (I, s = 18) => _ico(I, s)
 
@@ -372,7 +373,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 
       <div ref={scroller} className="scroll-y min-h-0 flex-1">
         {/* Breadcrumb + symbol header */}
-        <AnimatePresence mode="wait">
+        <Swap>
           <motion.div key="symhead" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -8 }} transition={{ duration: .22 }} className="px-5">
             {/* same row as every page's breadcrumb: 48px tall, text centered */}
             <div className="flex h-12 items-center gap-1.5 text-xs text-muted">
@@ -407,7 +408,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
               </div>}
             </div>
           </motion.div>
-        </AnimatePresence>
+        </Swap>
 
         {/* Symbol tabs */}
         <div ref={tabsBar} data-symtabs className="sticky top-0 z-30 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-surface px-5">
@@ -418,7 +419,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
           ))}
         </div>
 
-        <AnimatePresence mode="wait">
+        <Swap>
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ pointerEvents: 'none', opacity: 0, y: -6 }} transition={{ duration: .2 }} className="space-y-4 p-5">
             {tab === 'نمای کلی' && <Overview sym={sym} d={d} open={(k) => { if (k === 'details' && spend('detail', sym.s)) return; setDrawer(k) }} dark={dark} />}
             {tab === 'چارت' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} /></div>}
@@ -427,7 +428,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
             {tab === 'نظرات و تحلیل‌ها' && <Opinions bleed key={sym.s} sym={sym} />}
             {tab === 'تکنیکال' && <div data-chart style={{ height: cardH }} className="overflow-hidden rounded-2xl border border-line"><TVChart sym={sym} dark={dark} technical dp={sym.dp || 0} /></div>}
           </motion.div>
-        </AnimatePresence>
+        </Swap>
       </div>
 
       <AnimatePresence>{appTab === 'ind' && indView && !page && (
@@ -509,7 +510,7 @@ export default function SitePanel({ pageReq, ui, setUi, appTab, indView, setIndV
 }
 
 // external sources for the symbol, tucked behind «بیشتر» at the end of the quick links
-const EXT = [['TSETMC', 'سایت مدیریت فناوری بورس'], ['پیام ناظر', 'پیام‌های ناظر بازار']]
+const EXT = [['کدال', Paper, (s) => 'https://www.codal.ir/ReportList.aspx?search&Symbol=' + encodeURIComponent(s)], ['پیام ناظر', Notification, () => 'https://www.tsetmc.com/'], ['TSETMC', Chart, () => 'https://www.tsetmc.com/']]
 const linkGo = (k, t, open) => (k === 'strategy' ? window.dispatchEvent(new CustomEvent('open-feature', { detail: 'strategy' })) : PLAN_LINKS[k] && needPlan(t, PLAN_LINKS[k]) ? null : open(k))
 // a header menu opens centred under its own item and moves sideways only as far as it must to stay inside the panel
 const placeMenu = (el) => {
@@ -549,14 +550,11 @@ function MoreLinks({ sym, extra = [], open }) {
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL.more} /></svg>بیشتر</button>
       <AnimatePresence>{on && (
         <Floating align="right" onClose={() => setOn(false)} className="w-60 rounded-xl border border-line bg-surface p-1 shadow-2xl">
-          {[...extra, ['codal', 'کدال', Paper]].map(([k, t, I]) => (
+          {extra.map(([k, t, I]) => (
             <button key={k} onClick={() => { setOn(false); linkGo(k, t, open) }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-bold transition-colors hover:bg-surface2"><span className="text-brand-light">{ico(I, 16)}</span>{t}</button>))}
-          <div className="my-1 h-px bg-line" />
-          {EXT.map(([t, d]) => (
-            <a key={t} href="#" onClick={(e) => { e.preventDefault(); setOn(false); toast(`${t} برای ${sym.s} در پنجره جدید باز می‌شود`) }} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface2">
-              <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-[11px] text-muted">{d}</span></span>
-              <svg className="shrink-0 text-muted group-hover:text-brand-light" strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['external-link']} /></svg>
-            </a>))}
+          {extra.length > 0 && <div className="my-1 h-px bg-line" />}
+          {EXT.map(([t, I, url]) => (
+            <a key={t} href={url(sym.s)} target="_blank" rel="noopener noreferrer" title="در پنجره جدید باز می‌شود" onClick={() => setOn(false)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-bold transition-colors hover:bg-surface2"><span className="text-brand-light">{ico(I, 16)}</span>{t}</a>))}
         </Floating>)}</AnimatePresence>
     </span>
   )
@@ -825,14 +823,13 @@ function Drawer({ k, close, sym, d, openSym }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ pointerEvents: 'none', opacity: 0 }} onClick={close} className="fixed inset-0 z-40 bg-black/50" />
           <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ pointerEvents: 'none', x: '-100%' }} transition={{ duration: .24, ease: [.32, .72, 0, 1] }} style={{ willChange: 'transform' }}
             data-overlay className={`glass glass-drawer fixed inset-y-0 left-0 z-50 flex w-full flex-col border-r border-line bg-surface shadow-2xl max-w-lg`}>
-            {k !== 'holders' && k !== 'big' && k !== 'codal' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
-            <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'codal' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
+            {k !== 'holders' && k !== 'big' && <div className="flex h-14 items-center justify-between border-b border-line px-4"><b>{k === 'rows' ? `همه مظنه‌ها ${sym.s}` : k === 'depth' ? `نمودار عمق ردیف‌ها ${sym.s}` : k === 'holders' ? `سهامداران عمده ${sym.s}` : k === 'real' ? `سابقه قدرت حقیقی ${sym.s}` : k === 'peers' ? `هم‌گروه‌های ${sym.s}` : `${DRAWER_TITLES[k]} · ${sym.s}`}</b><span className="flex items-center gap-1">{k === 'holders' && <HoldersHelp />}<button onClick={close} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button></span></div>}
+            <div className={`flex-1 space-y-2 p-4 text-sm ${k === 'real' || k === 'peers' || k === 'holders' || k === 'big' || k === 'history' ? 'flex min-h-0 flex-col overflow-hidden !space-y-0 !p-0' : 'scroll-y'}`}>
               {k === 'rows' && <FullBook sym={sym} prev={d.prev} />}
               {k === 'depth' && <DepthChart sym={sym} />}
               {k === 'peers' && <Peers sym={sym} openSym={openSym} />}
               {k === 'holders' && <Holders sym={sym} close={close} openSym={openSym} />}
               {k === 'big' && <HolderHistory sym={sym} close={close} openSym={openSym} />}
-              {k === 'codal' && <Codal key={sym.s} sym={sym} close={close} />}
               {k === 'history' && <TradeHistory sym={sym} />}
               {k === 'real' && <RealPower sym={sym} />}
               {k === 'details' && <SymbolFlags sym={sym} />}
@@ -1300,7 +1297,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
       </div>
         </motion.div>
       )}</AnimatePresence>
-      <AnimatePresence mode="wait" initial={false}>
+      <Swap>
         <motion.div key={hist ? 'h' : 'p'} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .18 }} className="scroll-y min-h-0 flex-1 p-4">
           {hist ? (
             <div className="space-y-2">
@@ -1341,7 +1338,7 @@ function HolderPage({ h, sym, hist, setHist, openSym }) {
             </>
           )}
         </motion.div>
-      </AnimatePresence>
+      </Swap>
     </div>
   )
 }
@@ -1363,13 +1360,13 @@ function Holders({ sym, close, openSym }) {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={GL['arrow-right']} /></svg>
           </motion.button>
         )}</AnimatePresence>
-        <AnimatePresence mode="wait" initial={false}>
+        <Swap>
           <motion.b key={title} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ pointerEvents: 'none', opacity: 0, x: 12 }} transition={{ duration: .15 }} className="min-w-0 flex-1"><Marquee>{title}</Marquee></motion.b>
-        </AnimatePresence>
+        </Swap>
         <HoldersHelp />
         <button onClick={close} title="بستن" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface2"><CloseIcon /></button>
       </div>
-      <AnimatePresence mode="wait" initial={false}>
+      <Swap>
         {sel != null ? (
           <motion.div key="page" className="min-h-0 flex-1" initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ pointerEvents: 'none', x: -40, opacity: 0 }} transition={{ duration: .22 }}>
             <HolderPage h={list[sel]} sym={sym} hist={hist} setHist={setHist} openSym={openSym} />
@@ -1395,7 +1392,7 @@ function Holders({ sym, close, openSym }) {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </Swap>
     </div>
   )
 }
