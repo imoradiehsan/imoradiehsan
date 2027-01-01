@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { ChevronLeft, Setting } from 'react-iconly'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts'
@@ -222,7 +223,7 @@ function VolBar({ v, max, kind }) {
 function Chain() {
   const o = useOpt(), u = o.chainU, setU = (x) => setOpt({ chainU: x }), [ei, setEi] = useState(0), [side, setSide] = useState('c'), [pctBy, setPctBy] = useState('chg')
   const [full, setFull] = useState(false), [cfg, setCfg] = useState(false), [draft, setDraft] = useState('chg')
-  useEffect(() => { if (!full) return; const k = (e) => e.key === 'Escape' && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [full])
+  useEffect(() => { if (!full) return; const k = (e) => e.key === 'Escape' && !document.querySelector('[data-overlay]') && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [full])
   const P = UNDER.find((x) => x[0] === u)[2]
   const calls = useMemo(() => contracts(u, ei, 'c'), [u, ei]), puts = useMemo(() => contracts(u, ei, 'p'), [u, ei])
   const r = rnd(hash(u + 'sum' + ei))
@@ -265,8 +266,9 @@ function Chain() {
     })
   }
   const body = (
-    <div className={full ? 'fixed inset-0 z-[55] flex flex-col bg-surface p-5' : 'flex min-h-0 flex-1 flex-col px-5 pb-5'}>
+    <div className={full ? 'fixed inset-0 z-[55] flex flex-col bg-surface p-5 pt-4' : 'flex min-h-0 flex-1 flex-col px-5 pb-5'}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        {full && <b className="ml-2 text-base">زنجیره آپشن</b>}
         <Dropdown value={u} options={UNDER.map(([n]) => [n, n])} onChange={setU} />
         <Dropdown value={ei} options={EXP.map(([d, t], i) => [i, `${fa(d)} روز (${t})`])} onChange={setEi} />
         <Dropdown value={side} options={SIDE_OPTS} onChange={setSide} />
@@ -290,7 +292,7 @@ function Chain() {
       </div>
     </div>
   )
-  return <>{body}
+  return <>{full ? createPortal(<div dir="rtl" className="font-[inherit]">{body}</div>, document.body) : body}
     <Modal side open={cfg} onClose={() => setCfg(false)} title="تنظیمات زنجیره آپشن" actions={<><button onClick={() => setCfg(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setPctBy(draft); setCfg(false); toast('تنظیمات ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">تایید</button></>}>
       <label className="mb-2 block text-xs text-muted">نمایش درصد تقاضا و عرضه بر حسب:</label>
       <Dropdown full value={draft} options={[['chg', 'تغییرات قیمت'], ['be', 'قیمت سر به سر']]} onChange={setDraft} />
