@@ -88,14 +88,14 @@ const INDICES = [
 const ASSETS = [['دلار آزاد', '۸۴٬۲۵۰', .42], ['سکه امامی', '۹۲٬۴۰۰٬۰۰۰', -.35], ['طلای ۱۸ عیار', '۸٬۹۱۰٬۰۰۰', .18], ['بیت‌کوین', '$۹۴٬۸۲۰', 1.92]]
 const FLOW = [['شنبه', 412], ['یک‌شنبه', -268], ['دوشنبه', 185], ['سه‌شنبه', 630], ['امروز', 842]]
 const FEATURES = [
-  ['watch', 'دیده‌بان', 'نمادهای مورد علاقه شما', Show, 'from-sky-500 to-brand'],
-  ['indices', 'شاخص‌ها', 'تأثیر و روند شاخص‌ها', Graph, 'from-brand to-indigo-500'],
-  ['holders', 'سهامداران', 'خرید و فروش بزرگان', Work, 'from-emerald-500 to-teal-500'],
-  ['filter', 'فیلترنویسی', 'بازار و فیلترهای شما', Filter, 'from-violet-500 to-fuchsia-500'],
+  ['filter', 'فیلترنویسی', 'نماد مناسب را پیدا کنید', Filter, 'from-violet-500 to-fuchsia-500'],
   ['strategy', 'استراتژی', 'شرط خرید و فروش', Discovery, 'from-amber-500 to-orange-500'],
   ['alert', 'هشدار', 'باخبر شوید، جا نمانید', Notification, 'from-rose-500 to-pink-500'],
-  ['social', 'شبکه اجتماعی', 'نظر و تحلیل کاربران', Chat, 'from-cyan-500 to-sky-500'],
-  ['learn', 'آموزش', 'از پایه تا حرفه‌ای', Paper, 'from-lime-500 to-emerald-500'],
+  ['map', 'نقشه بازار', 'کل بازار در یک نگاه', Graph, 'from-emerald-500 to-teal-500'],
+  ['option', 'آپشن', 'زنجیره و استراتژی‌ها', Work, 'from-sky-500 to-brand'],
+  ['trend', 'روند بازار', 'شاخص کل و جریان پول', Graph, 'from-cyan-500 to-sky-500'],
+  ['holders', 'سهامداران', 'خرید و فروش بزرگان', Work, 'from-lime-500 to-emerald-500'],
+  ['social', 'شبکه اجتماعی', 'نظر و تحلیل کاربران', Chat, 'from-brand to-indigo-500'],
 ]
 
 // ---- features: horizontal rail (wheel, drag, arrows) ----
@@ -127,7 +127,7 @@ function Scroller({ children, gap = 'gap-3' }) {
 function FeatureRail() {
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">امکانات تحلیل‌گر</h3><span className="text-[11px] text-muted">برای دیدن بقیه بکشید یا اسکرول کنید</span></div>
+      <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">مهم‌ترین امکانات</h3><span className="text-[11px] text-muted">برای دیدن بقیه بکشید یا اسکرول کنید</span></div>
       <Scroller>
         {FEATURES.map(([k, t, d, I, g]) => (
           <motion.button key={k} data-feat={k} whileTap={{ scale: .97 }} onClick={() => go(k)} draggable={false} className={`${card} group w-44 shrink-0 select-none p-4 text-right transition-colors hover:border-brand/40`}>
