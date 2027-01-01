@@ -186,9 +186,10 @@ const Page = ({ head, preview, children }) => (
   <div className="flex h-full flex-col px-6 pt-2">{head}{preview}<div className="scroll-y -mx-6 min-h-0 flex-1 px-6 pb-6 pt-4"><div className="flex flex-col gap-3">{children}</div></div></div>
 )
 
+const NOTIF_T = { alert: 'اعلان هشدارها', inbox: 'اعلان پاسخ پشتیبانی', ipo: 'اعلان عرضه اولیه', news: 'اعلان اخبار', sms: 'پیامک هشدارها', sound: 'صدای اعلان', quiet: 'ساعت سکوت' }
 function Notifications() {
   const [n, set] = usePref('set-notif', { alert: true, sms: false, inbox: true, ipo: true, news: false, sound: true, quiet: false, from: '23', to: '07' })
-  const tg = (k) => <Toggle on={n[k]} set={(v) => { set({ [k]: v }); toast(v ? 'روشن شد' : 'خاموش شد', 'info') }} />
+  const tg = (k) => <Toggle on={n[k]} set={(v) => { set({ [k]: v }); toast(`${NOTIF_T[k]} ${v ? 'روشن' : 'خاموش'} شد`, v ? 'ok' : 'info') }} />
   return (
     <Page head={<Head t="اعلان‌ها" d="انتخاب کنید درباره چه چیزهایی و چگونه باخبر شوید" />}
       preview={<NotifPreview n={n} />}>

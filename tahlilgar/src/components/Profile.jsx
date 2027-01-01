@@ -42,6 +42,7 @@ const USERS = ['سهام‌یار', 'سهام_۱۴۰۵', 'سهام‌دار نم
 /* ---------- right panel ---------- */
 // followers / following: a side sheet with both lists as tabs
 const FOL_NAMES = ['بورس‌باز', 'سرمایه‌گذار_صبور', 'نوسان‌گیر', 'معامله‌گر_شب', 'پرایس‌اکشن', 'بنیادی‌کار', 'چارتیست', 'تریدر_تازه‌کار', 'موج‌سوار', 'سهام‌یار', 'سهام‌شناس', 'تحلیل‌دوست']
+export const PEOPLE = [...new Set([...USERS, ...FOL_NAMES])]
 const folList = (seed, n) => Array.from({ length: Math.min(n, 30) }, (_, i) => FOL_NAMES[(seed + i * 5) % FOL_NAMES.length] + (i >= FOL_NAMES.length ? '_' + fa(i) : ''))
 export function FollowSheet({ u, counts, tab, onTab, onClose }) {
   const [fol, setFol] = useState({})
@@ -54,7 +55,7 @@ export function FollowSheet({ u, counts, tab, onTab, onClose }) {
         : <div className="-mx-2">{list.map((x, i) => (
           <div key={x} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface2">
             <button onClick={(e) => { onClose(); openUser(x)(e) }} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar n={x} s={38} img={TONES[i % TONES.length]} /><span className="min-w-0"><b className="block truncate text-sm">{x}</b><span className="text-[11px] text-muted">{fa((seed * (i + 3)) % 400 + 5)} دنبال‌کننده</span></span></button>
-            <button onClick={() => setFol({ ...fol, [x]: !fol[x] })} className={`h-8 shrink-0 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[x] ? 'border border-line text-muted' : 'bg-brand text-white hover:bg-brand-dark'}`}>{fol[x] ? 'دنبال شده' : 'دنبال کردن'}</button>
+            <button onClick={() => { const was = !!fol[x]; setFol({ ...fol, [x]: !was }); toast.follow(x, was, () => setFol((f) => ({ ...f, [x]: true }))) }} className={`h-8 shrink-0 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[x] ? 'border border-line text-muted' : 'bg-brand text-white hover:bg-brand-dark'}`}>{fol[x] ? 'دنبال شده' : 'دنبال کردن'}</button>
           </div>))}
           {n > list.length && <div className="py-3 text-center text-[11px] text-muted">و {fa(n - list.length)} نفر دیگر</div>}</div>}
     </Modal>
@@ -127,7 +128,7 @@ export function UserSearch({ push }) {
       <div className="scroll-y min-h-0 flex-1 p-2">{list.map((u, i) => (
         <div key={u} className="flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-surface2">
           <button onClick={() => push({ k: 'uprof', u, tone: TONES[i % TONES.length], title: u })} className="flex min-w-0 flex-1 items-center gap-3 text-right"><Avatar n={u} s={36} img={TONES[i % TONES.length]} /><b className="flex-1 truncate text-sm">{u}</b></button>
-          <button onClick={() => setFol({ ...fol, [u]: !fol[u] })} className={`h-8 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[u] ? 'border border-line text-muted' : 'bg-brand text-white'}`}>{fol[u] ? 'دنبال شده' : 'دنبال کردن'}</button>
+          <button onClick={() => { const was = !!fol[u]; setFol({ ...fol, [u]: !was }); toast.follow(u, was, () => setFol((f) => ({ ...f, [u]: true }))) }} className={`h-8 rounded-lg px-3.5 text-xs font-bold transition-colors ${fol[u] ? 'border border-line text-muted' : 'bg-brand text-white'}`}>{fol[u] ? 'دنبال شده' : 'دنبال کردن'}</button>
         </div>))}
         {!list.length && <div className="grid h-32 place-items-center text-xs text-muted">کاربری پیدا نشد</div>}</div>
     </div>
@@ -153,7 +154,7 @@ export function UserProfile({ u, tone, back }) {
           <div className="mt-4 grid grid-cols-4">{stats.map(([t, v], i) => i < 2 ? <div key={t}><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></div>
             : <button key={t} onClick={() => setFs(i === 2 ? 'in' : 'out')} className="rounded-xl transition-colors hover:bg-surface2"><b className="num block text-base">{fa(v)}</b><span className="text-[10px] text-muted">{t}</span></button>)}</div>
           <div className="mt-4 flex gap-2">
-            <button onClick={() => setFol(!fol)} className={`h-10 flex-1 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
+            <button onClick={() => { setFol(!fol); toast.follow(u, fol, () => setFol(true)) }} className={`h-10 flex-1 rounded-xl text-sm font-bold ${fol ? 'border border-line text-muted hover:bg-surface2' : 'bg-brand text-white'}`}>{fol ? 'دنبال شده' : 'دنبال کردن'}</button>
             <button onClick={() => setSt({ chat: u })} className="h-10 flex-1 rounded-xl bg-brand/10 text-sm font-bold text-brand-light hover:bg-brand/20">پیام</button>
             <button onClick={() => setMenu(true)} aria-label="گزینه‌های بیشتر" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:bg-surface2 hover:text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5"><path d={GL.more} /></svg></button>
           </div>
@@ -218,7 +219,7 @@ const SEED_C = [['سهام‌یار', 'تبریک به برندگان 👏'], ['
 function PostSheet({ p, open, onClose }) {
   const { me } = useSt()
   const [liked, setLiked] = useState(false), [cs, setCs] = useState(SEED_C), [v, setV] = useState('')
-  const send = () => { if (!v.trim()) return; setCs([...cs, [me.name, v.trim()]]); setV('') }
+  const send = () => { if (!v.trim()) return; setCs([...cs, [me.name, v.trim()]]); setV(''); toast('دیدگاه شما ثبت شد') }
   const text = p.kind === 'cup'
     ? `🎉 برندگان سری مسابقات پیش‌بینی بازار بورس، ${p.t} ${p.y} 🎉\nدر بازار پر افت و خیز بورس، در ماه گذشته برندگان مسابقه پیش‌بینی موفق به دریافت اشتراک برنزی ۱ ماهه رایگان شدند 🥈\nبرای اطلاعات بیشتر درباره شرکت در مسابقه به پست‌های قبلی پروفایل تحلیل‌گر بورس مراجعه کنید.\nمعاملات پرسودی را برایتان آرزومندیم 🌱`
     : p.s
@@ -288,8 +289,8 @@ function TextFeed({ u, tab }) {
   const I = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
   const items = [
     ['پروفایل', I(<path d={GL['user-card']} />), () => openUser(menu.p.u)()],
-    ['کپی', I(<path d={GL.copy} />), () => { navigator.clipboard?.writeText(menu.p.t).catch(() => {}); toast('متن کپی شد') }],
-    ['اشتراک', I(<path d={GL.share} />), () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast('لینک پست کپی شد') }],
+    ['کپی', I(<path d={GL.copy} />), () => { toast.copy(menu.p.t, 'متن کپی شد') }],
+    ['اشتراک', I(<path d={GL.share} />), () => { toast.copy(location.href, 'لینک پست کپی شد') }],
     ['گزارش', I(<path d={GL.report} />), () => toast('گزارش شما ثبت شد و بررسی می‌شود'), true],
   ]
   return (

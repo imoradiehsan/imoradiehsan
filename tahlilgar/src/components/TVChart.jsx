@@ -1,3 +1,4 @@
+import { toast } from './Toast'
 import GL from './glyphs'
 // چارت مبتنی بر Lightweight Charts (کتابخانه متن‌باز TradingView، Apache-2.0)
 import Tooltip from './Tooltip'
@@ -296,7 +297,7 @@ export default function TVChart({ sym, dark, technical = false, dp = 0 }) {
           <i className="my-1 h-px w-6 bg-line" />
           <button title="آهنربا" onClick={() => setMagnet(!magnet)} className={`grid h-9 w-9 place-items-center rounded-lg ${magnet ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}><Icon><path d={GL.magnet} /></Icon></button>
           <button title={hideDraw ? 'نمایش ترسیم‌ها' : 'پنهان کردن ترسیم‌ها'} onClick={() => setHideDraw(!hideDraw)} className={`grid h-9 w-9 place-items-center rounded-lg ${hideDraw ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}><Icon><path d={GL[hideDraw ? 'eye-off' : 'eye']} /></Icon></button>
-          <button title="حذف همه ترسیم‌ها" onClick={() => { setDrawings([]); setPending(null) }} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-down/15 hover:text-down"><Icon><path d={GL.trash} /></Icon></button>
+          <button title="حذف همه ترسیم‌ها" onClick={() => { const was = drawings; setDrawings([]); setPending(null); if (was.length) toast.undo('همه ترسیم‌ها پاک شد', () => setDrawings(was)) }} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-down/15 hover:text-down"><Icon><path d={GL.trash} /></Icon></button>
           {drawings.length > 0 && <span className="num mt-1 text-[10px] text-muted">{fa(drawings.length)}</span>}
         </div>
       </div>

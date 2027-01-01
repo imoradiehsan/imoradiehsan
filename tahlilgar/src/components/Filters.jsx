@@ -8,6 +8,7 @@ import { Modal, Dropdown } from './SitePanel'
 import { DatePicker, jp, TODAY, key } from './MarketTrend'
 import { AnimatePresence } from 'framer-motion'
 import { toast } from './Toast'
+import { watchLists } from '../data/lists'
 import { needPlan, tfNeed } from '../data/session'
 import EmptyState from './Empty'
 import Tooltip from './Tooltip'
@@ -123,7 +124,7 @@ export function FilterSide({ push }) {
                   <span className="mt-1 flex items-center gap-2 text-[11px] text-muted"><span className="num">{fa(f.n)} شرط</span>{f.bought && <><i className="h-3 w-px bg-line" /><span>خریداری شده</span></>}</span></div>
                 <button title="اجرای زنده" aria-label="اجرای زنده" onClick={(e) => { e.stopPropagation(); if (!needPlan('اجرای فیلتر زنده', 'طلایی')) setLiveDlg(f.id) }} className={`group relative grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-down/10 ${(live[f.id] || []).length ? 'text-down' : 'text-muted hover:text-down'}`}><svg strokeLinejoin="round" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.live} /></svg>{(live[f.id] || []).length > 0 && <i className="absolute right-1 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-down ring-2 ring-surface" />}</button>
                 <button title="اجرا" onClick={(e) => { e.stopPropagation(); if (!spend('filterRun')) setSt({ run: f.id, sel: f.id }) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-brand/10 hover:text-brand-light">{I.play}</button>
-                <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast('فیلتر حذف شد') }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
+                <button title="حذف" onClick={(e) => { e.stopPropagation(); const n = list.filter((x) => x.id !== f.id); const was = { mine: list, sel }; setSt({ mine: n, sel: sel === f.id ? n[0]?.id : sel }); toast.undo(`«${f.t}» حذف شد`, () => setSt(was)) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{I.del}</button>
               </div>
               {(live[f.id] || []).length > 0 && <div className="mx-2.5 -mt-px space-y-1">{(live[f.id] || []).map((r, i) => (
                 <div key={r.id} className={`flex h-11 items-center gap-2 border border-line bg-surface2/30 px-3 text-xs ${i === 0 ? 'rounded-b-xl border-t-0' : 'rounded-xl'}`}>
@@ -220,7 +221,7 @@ export function FilterView() {
           <p className="mt-4 text-sm leading-7 text-ink/90">{f.desc}</p>
           <div className="mt-4 flex items-center justify-between rounded-xl bg-surface2/40 px-3 py-2 text-xs">
             <span className="text-muted">کد فیلتر</span>
-            <button onClick={() => { navigator.clipboard?.writeText(code); toast('کد فیلتر کپی شد') }} title="کپی کد" className="flex items-center gap-2 text-ink hover:text-brand-light"><b dir="ltr" className="font-mono tracking-wider">{code}</b>{I.copy}</button>
+            <button onClick={() => { toast.copy(code, 'کد فیلتر کپی شد') }} title="کپی کد" className="flex items-center gap-2 text-ink hover:text-brand-light"><b dir="ltr" className="font-mono tracking-wider">{code}</b>{I.copy}</button>
           </div>
         </div>
         {!own && <>
@@ -243,12 +244,12 @@ export function FilterView() {
             <div className="flex items-center justify-between"><b className="text-sm">نظرات <span className="num font-normal text-muted">({fa(comments.length)})</span></b>
               <button onClick={() => setAllC(true)} className="flex items-center gap-0.5 text-xs text-muted hover:text-brand-light">بیشتر<svg strokeLinejoin="round" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL['chevron-left']} /></svg></button></div>
             <div className="mt-3 space-y-3">
-              {comments.length ? comments.slice(-2).map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={(p) => openCtx(window.event, [{ t: 'مشاهده پروفایل', run: () => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u })) }, { t: 'کپی متن', run: () => navigator.clipboard?.writeText(p.t).then(() => toast('متن کپی شد')) }, '-', { t: 'گزارش', danger: true, run: () => toast('گزارش شما ثبت شد و بررسی می‌شود') }], p.u)} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
+              {comments.length ? comments.slice(-2).map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={(p) => openCtx(window.event, [{ t: 'مشاهده پروفایل', run: () => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u })) }, { t: 'کپی متن', run: () => toast.copy(p.t, 'متن کپی شد') }, '-', { t: 'گزارش', danger: true, run: () => toast('گزارش شما ثبت شد و بررسی می‌شود') }], p.u)} />) : <div className="py-6 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}
             </div>
           </div>
           <Modal side bare open={allC} onClose={() => setAllC(false)} title={`نظرات ${f.t}`}>
             <div className="flex h-full flex-col">
-              <div className="scroll-y min-h-0 flex-1 space-y-3 p-5">{comments.length ? comments.map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={(p) => openCtx(window.event, [{ t: 'مشاهده پروفایل', run: () => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u })) }, { t: 'کپی متن', run: () => navigator.clipboard?.writeText(p.t).then(() => toast('متن کپی شد')) }, '-', { t: 'گزارش', danger: true, run: () => toast('گزارش شما ثبت شد و بررسی می‌شود') }], p.u)} />) : <div className="py-10 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}</div>
+              <div className="scroll-y min-h-0 flex-1 space-y-3 p-5">{comments.length ? comments.map((c) => <OpinionPost key={c.id} p={c} me="" toggle onMenu={(p) => openCtx(window.event, [{ t: 'مشاهده پروفایل', run: () => window.dispatchEvent(new CustomEvent('open-user', { detail: p.u })) }, { t: 'کپی متن', run: () => toast.copy(p.t, 'متن کپی شد') }, '-', { t: 'گزارش', danger: true, run: () => toast('گزارش شما ثبت شد و بررسی می‌شود') }], p.u)} />) : <div className="py-10 text-center text-xs text-muted">هنوز نظری ثبت نشده است!</div>}</div>
               <div className="border-t border-line p-4">
             <form onSubmit={(e) => { e.preventDefault(); if (!txt.trim()) return; setSt({ extra: { ...extra, [f.id]: [...(extra[f.id] || []), { id: 'x' + Date.now(), u: 'علی_رضایی', t: txt.trim(), d: 'همین حالا', v: 1, up: 0, dn: 0, c: 0 }] } }); setTxt('') }} className="flex gap-2">
               <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="نظر خود را بنویسید…" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" />
@@ -401,7 +402,7 @@ function FilterEditor({ f }) {
   const setM = (p) => setSt({ meta: { ...meta, [f.id]: { ...m, ...p } } })
   const [tfDlg, setTfDlg] = useState(false), [tfTmp, setTfTmp] = useState(m.tf), [mins, setMins] = useState(1)
   const [cal, setCal] = useState(false), [add, setAdd] = useState(false), [ren, setRen] = useState(false), [name, setName] = useState(f.t)
-  const rename = () => { const t = name.trim() || f.t; setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, t } : x)) }); setRen(false) }
+  const rename = () => { const t = name.trim() || f.t; setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, t } : x)) }); setRen(false); if (t !== f.t) toast(`نام فیلتر به «${t}» تغییر کرد`) }
   const [shift, setShift] = useState(null), [shiftV, setShiftV] = useState('0'), [edit, setEdit] = useState(null), [vals, setVals] = useState({})
   const nextId = list.reduce((a, c) => Math.max(a, c.id), 0) + 1
   const rootRef = useRef(null), fabHidden = useFabHidden(rootRef)
@@ -434,7 +435,7 @@ function FilterEditor({ f }) {
                 <div className="min-w-0 flex-1 px-4 py-3"><b className="block text-sm font-medium">{c.a}</b>{c.t && <span className="mt-0.5 block text-xs leading-6 text-muted">{condText(c)}</span>}</div>
                 <div className="flex items-center gap-1 px-2">
                   {c.f && <button title="ویرایش شرط" onClick={() => { setEdit(c.id); setVals(Object.fromEntries(c.f.map(([k]) => [k, String(c.v?.[k] ?? '')]))) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface2/60 hover:text-ink">{ICO(P_EDIT)}</button>}
-                  <button title="حذف شرط" onClick={() => setList(list.filter((x) => x.id !== c.id))} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{ICO(P_TRASH)}</button>
+                  <button title="حذف شرط" onClick={() => { const was = list; setList(list.filter((x) => x.id !== c.id)); toast.undo('شرط حذف شد', () => setSt({ conds: { ...st.conds, [f.id]: was } })) }} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-down/10 hover:text-down">{ICO(P_TRASH)}</button>
                 </div>
                 <button onClick={() => { setShift(c.id); setShiftV(String(c.s || 0)) }} className={`group relative num grid w-12 shrink-0 place-items-center border-r border-line text-sm font-bold transition-colors hover:bg-brand/10 ${c.s ? 'text-brand-light' : 'text-brand-light/60'}`}>{fa(c.s || 0)}<Tooltip title="شیفت" text={c.s ? `این شرط ${fa(c.s)} روز قبل بررسی می‌شود` : 'بدون شیفت. برای تغییر کلیک کنید'} /></button>
               </div>))}
@@ -445,14 +446,14 @@ function FilterEditor({ f }) {
       </div>
       {/* floating actions */}
       <FabBar hidden={fabHidden} className="left-5">
-        <button title="اشتراک‌گذاری کد فیلتر" onClick={() => { navigator.clipboard?.writeText('F' + f.id.toUpperCase()); toast('کد فیلتر کپی شد') }} className={FAB_GHOST}>{ICO(P_SHARE, 20)}</button>
+        <button title="اشتراک‌گذاری کد فیلتر" onClick={() => { toast.copy('F' + f.id.toUpperCase(), 'کد فیلتر کپی شد') }} className={FAB_GHOST}>{ICO(P_SHARE, 20)}</button>
         {!f.bought && <button disabled={!list.length} onClick={() => { if (!spend('filterRun')) setSt({ mine: (mine || MINE).map((x) => (x.id === f.id ? { ...x, n: list.length } : x)), run: f.id }) }} className={FAB_TEXT}>{I.play}ذخیره و اجرای فیلتر</button>}
         {f.bought && <button onClick={() => { if (!spend('filterRun')) setSt({ run: f.id }) }} className={FAB_TEXT}>{I.play}اجرای فیلتر</button>}
       </FabBar>
       <Modal side open={ren} onClose={() => setRen(false)} title="نام فیلتر" actions={<><button onClick={() => setRen(false)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={rename} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <form onSubmit={(e) => { e.preventDefault(); rename() }}><input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-xl border border-line bg-surface2/40 px-3 text-sm outline-none focus:border-brand" /></form>
       </Modal>
-      <Modal side open={shift != null} onClose={() => setShift(null)} title="ویرایش روزهای شیفت" actions={<><button onClick={() => setShift(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const v = Math.max(0, Math.min(365, parseInt(String(shiftV).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 0)); setList(list.map((x) => (x.id === shift ? { ...x, s: v } : x))); setShift(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={shift != null} onClose={() => setShift(null)} title="ویرایش روزهای شیفت" actions={<><button onClick={() => setShift(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const v = Math.max(0, Math.min(365, parseInt(String(shiftV).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 0)); setList(list.map((x) => (x.id === shift ? { ...x, s: v } : x))); setShift(null); toast('روزهای شیفت ذخیره شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         <p className="text-xs leading-6 text-muted">با تعیین شیفت می‌توانید شرط را در روزهای قبل اعمال کنید. مثلاً اگر شیفت را ۳ بگذارید، این شرط ۳ روز قبل بررسی می‌شود.</p>
         <div className="mt-4 flex items-center justify-center gap-3 text-sm"><span>شیفت</span>
           <div className="flex items-center rounded-xl border border-line bg-surface2/40">
@@ -461,7 +462,7 @@ function FilterEditor({ f }) {
             <button onClick={() => setShiftV(String(Math.min(365, (+shiftV || 0) + 1)))} className="grid h-10 w-10 place-items-center text-lg text-muted hover:text-ink">+</button>
           </div><span className="text-muted">روز</span></div>
       </Modal>
-      <Modal side open={edit != null} onClose={() => setEdit(null)} title="ویرایش شرط" actions={<><button onClick={() => setEdit(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setList(list.map((x) => (x.id === edit ? { ...x, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) } : x))); setEdit(null) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={edit != null} onClose={() => setEdit(null)} title="ویرایش شرط" actions={<><button onClick={() => setEdit(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { setList(list.map((x) => (x.id === edit ? { ...x, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) } : x))); setEdit(null); toast('شرط ویرایش شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         {(() => { const c = list.find((x) => x.id === edit); if (!c) return null; return <>
           <p className="text-xs text-muted">{c.a}</p>
           <div className="mt-3 space-y-2.5">{c.f.map(([k, label]) => (
@@ -470,7 +471,7 @@ function FilterEditor({ f }) {
           <p className="mt-4 rounded-xl bg-surface2/40 px-3 py-2 text-xs leading-6 text-muted"><b className="text-ink">{c.a}</b> {condText({ ...c, v: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, toNum(v)])) })}</p></> })()}
       </Modal>
       {/* timeframe dialog */}
-      <TfDialog open={tfDlg} value={m.tf} long={TF_CHIPS} onClose={() => setTfDlg(false)} onSave={(v) => { if (tfNeed(v, 'فیلتر')) return; setM({ tf: v }); setTfDlg(false) }} />
+      <TfDialog open={tfDlg} value={m.tf} long={TF_CHIPS} onClose={() => setTfDlg(false)} onSave={(v) => { if (tfNeed(v, 'فیلتر')) return; setM({ tf: v }); setTfDlg(false); toast(`تایم‌فریم روی ${v} تنظیم شد`) }} />
       <ConditionWizard open={add} close={() => setAdd(false)} onAdd={(c) => { setList([...list, { id: nextId, s: 0, ...c }]); setAdd(false); toast('شرط اضافه شد') }} />
     </div>
   )
@@ -561,7 +562,7 @@ function ConditionWizard({ open, close, onAdd }) {
           <button onClick={close} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button>
         </div>
       </div>
-      <Modal side open={!!cfg} onClose={() => setCfg(null)} title={cfg ? `تنظیمات ${cfg.fam.t}` : ''} actions={<><button onClick={() => setCfg(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const lab = indLabel(cfg.name, cfg.p); const fn = cfg.apply; setCfg(null); fn(lab) }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
+      <Modal side open={!!cfg} onClose={() => setCfg(null)} title={cfg ? `تنظیمات ${cfg.fam.t}` : ''} actions={<><button onClick={() => setCfg(null)} className="h-11 flex-1 rounded-xl border border-line text-sm text-muted hover:text-ink">انصراف</button><button onClick={() => { const lab = indLabel(cfg.name, cfg.p); const fn = cfg.apply; setCfg(null); fn(lab); toast('تنظیمات اندیکاتور اعمال شد') }} className="h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-dark">ذخیره</button></>}>
         {cfg && <div className="space-y-2.5" dir="ltr">{cfg.fam.f.map(([lab], i) => (
           <label key={lab} className="flex items-center justify-between gap-4"><span className="text-sm">{lab}</span><input value={cfg.p.v[i]} onChange={(e) => { const v = [...cfg.p.v]; v[i] = e.target.value.replace(/[^0-9.]/g, ''); setCfg({ ...cfg, p: { ...cfg.p, v } }) }} inputMode="decimal" className="h-10 w-28 rounded-xl border border-line bg-surface2/40 text-center text-sm outline-none focus:border-brand" /></label>))}
           {cfg.p.src && <div className="pt-1"><span className="text-sm">Source</span><div className="mt-2 grid grid-cols-4 gap-1.5">{SRC.map((x) => <button key={x} onClick={() => setCfg({ ...cfg, p: { ...cfg.p, src: x } })} className={`h-9 rounded-lg border text-xs transition-colors ${cfg.p.src === x ? 'border-brand bg-brand text-white' : 'border-line text-muted hover:text-ink'}`}>{x}</button>)}</div></div>}
@@ -575,7 +576,12 @@ function ConditionWizard({ open, close, onAdd }) {
 function RunResult() {
   const { run, meta, conds } = useSt()
   const f = run && byId(run)
-  const [watch, setWatch] = useState({})
+  const [wl, setWl] = watchLists.use(), L0 = wl[0], watch = Object.fromEntries(L0.items.map((c) => [c, true]))   // the same lists as the watchlist panel
+  const flip = (c) => {
+    const was = L0.items, put = (items) => setWl((ls) => ls.map((l) => (l.id === L0.id ? { ...l, items } : l)))
+    if (watch[c]) { put(was.filter((x) => x !== c)); toast.undo(`${c} از «${L0.name}» حذف شد`, () => put(was)) }
+    else if (!atLimit('watchCap', was.length)) { put([...was, c]); toast(`${c} به «${L0.name}» اضافه شد`) }
+  }
   const m = { tf: 'روزانه', date: null, ...((run && meta[run]) || {}) }
   const rows = f ? (() => { const seed = [...(f.id + (m.date ? key(m.date) : 't') + m.tf + JSON.stringify(conds[f.id] || ''))].reduce((a, c) => a * 31 + c.charCodeAt(0), 5); const R = rng(seed); const n = Math.floor(R() * 9); return [...SYMBOLS].sort(() => R() - .5).slice(0, n).map((x) => ({ ...x, close: Math.round(x.p * (1 + (R() - .5) * .02)) })) })() : []
   const [lRows, lSo, lTg] = useSort(rows, { s: (x) => x.s, p: (x) => x.c, close: (x) => x.close })
@@ -595,7 +601,7 @@ function RunResult() {
                 <td className="px-5 py-3"><b>{x.s}</b><div className="text-[11px] text-muted">{x.n}</div></td>
                 <td className="num px-3 text-center"><span>{fa(x.p)}</span><div className={`text-[11px] ${x.c >= 0 ? 'text-up' : 'text-down'}`} dir="ltr">{x.c >= 0 ? '+' : ''}{fa(x.c, 2)}٪</div></td>
                 <td className="num px-3 text-center">{fa(x.close)}</td>
-                <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => { setWatch({ ...watch, [x.s]: !watch[x.s] }); toast(watch[x.s] ? 'از دیده‌بان حذف شد' : 'به دیده‌بان اضافه شد') }} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.check} /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
+                <td className="px-5 text-left"><button title={watch[x.s] ? 'در دیده‌بان' : 'افزودن به دیده‌بان'} onClick={() => flip(x.s)} className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${watch[x.s] ? 'bg-brand/15 text-brand-light' : 'text-muted hover:bg-surface2 hover:text-ink'}`}>{watch[x.s] ? <svg strokeLinejoin="round" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d={GL.check} /></svg> : <b className="text-lg leading-none">+</b>}</button></td>
               </tr>))}</tbody>
           </table>
           {!rows.length && <EmptyState icon="filter" t="امروز هیچ نمادی شرط‌های این فیلتر را نداشت" d="تاریخ یا شرط‌ها را تغییر دهید" />}

@@ -100,7 +100,7 @@ export function Post({ p, me, onMenu, toggle, inThread }) {
           <span className="num text-xs text-muted">{p.edited ? 'ویرایش شده: ' : ''}{p.d}</span>
         </div>
         </button>
-        {p.u !== me && <motion.button whileTap={{ scale: .94 }} onClick={() => toggle(p.id, 'follow')} className={`btn !h-8 !px-4 ${p.follow ? 'btn-on' : ''}`}>{p.follow ? 'دنبال‌شده' : 'دنبال'}</motion.button>}
+        {p.u !== me && <motion.button whileTap={{ scale: .94 }} onClick={() => { toggle(p.id, 'follow'); toast.follow(p.u, p.follow, () => toggle(p.id, 'follow')) }} className={`btn !h-8 !px-4 ${p.follow ? 'btn-on' : ''}`}>{p.follow ? 'دنبال‌شده' : 'دنبال'}</motion.button>}
       </div>
       <p className={`mt-3 whitespace-pre-line text-sm leading-7 ${!open && long ? 'line-clamp-4' : ''}`}>{p.t}</p>
       {p.img && <img src={p.img} alt="" className="mt-3 aspect-square w-40 rounded-xl border border-line object-cover" />}
@@ -129,7 +129,7 @@ function seedReplies(p) {
 function Thread({ open, p, me, onMenu, toggle, onClose, onAdd }) {
   const [list, setList] = useState(() => seedReplies(p)), [fold, setFold] = useState(false), [to, setTo] = useState(null), [txt, setTxt] = useState(''), [menu, setMenu] = useState(null), [votes, setVotes] = useState({})
   const inp = useRef(null)
-  const send = () => { const t = txt.trim(); if (!t) return; setList((l) => [...l, { id: Date.now(), u: me || 'شما', t, d: 'همین حالا', up: 0, dn: 0, q: to && { u: to.u, t: to.t } }]); setTxt(''); setTo(null); setFold(false); onAdd() }
+  const send = () => { const t = txt.trim(); if (!t) return; setList((l) => [...l, { id: Date.now(), u: me || 'شما', t, d: 'همین حالا', up: 0, dn: 0, q: to && { u: to.u, t: to.t } }]); setTxt(''); setTo(null); setFold(false); onAdd(); toast('پاسخ شما ثبت شد') }
   const vote = (id, k) => setVotes((v) => ({ ...v, [id]: v[id] === k ? null : k }))
   return (
     <Modal side open={open} title={<>نظر <bdi>{p.u}</bdi></>} onClose={onClose}
@@ -395,8 +395,8 @@ export default function Opinions({ sym, feed, bleed }) {
       {/* post menu */}
       <ActionMenu rect={menu?.rect} onClose={() => setMenu(null)} items={menu ? [
         ['پروفایل', MI.profile, () => window.dispatchEvent(new CustomEvent('open-user', { detail: menu.p.u }))],
-        ['کپی', MI.copy, () => navigator.clipboard?.writeText(menu.p.t).then(() => say('متن کپی شد'), () => say('کپی انجام نشد'))],
-        ['اشتراک', MI.share, () => say('لینک نظر کپی شد')],
+        ['کپی', MI.copy, () => toast.copy(menu.p.t, 'متن کپی شد')],
+        ['اشتراک', MI.share, () => toast.copy(location.href.split('#')[0] + '#post-' + menu.p.id, 'لینک نظر کپی شد')],
         ['گزارش', MI.report, () => setSheet('report'), true]] : []} />
 
       <Modal side open={sheet === 'report'} title="گزارش نظر" onClose={() => setSheet(null)}>
